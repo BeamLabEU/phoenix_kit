@@ -416,10 +416,10 @@ msgstr "Aktiivne"
 
 #: lib/modules/sitemap/web/settings.html.heex:42
 #: lib/modules/storage/web/bucket_page.html.heex:20
-#: lib/modules/storage/web/renditions_component.ex:738
-#: lib/modules/storage/web/renditions_component.ex:803
-#: lib/modules/storage/web/renditions_component.ex:949
-#: lib/modules/storage/web/renditions_component.ex:1018
+#: lib/modules/storage/web/renditions_component.ex:743
+#: lib/modules/storage/web/renditions_component.ex:808
+#: lib/modules/storage/web/renditions_component.ex:954
+#: lib/modules/storage/web/renditions_component.ex:1023
 #: lib/modules/storage/web/settings.html.heex:137
 #: lib/modules/storage/web/settings.html.heex:229
 #: lib/modules/storage/web/settings.html.heex:330
@@ -532,8 +532,8 @@ msgid "Account Information"
 msgstr "Konto teave"
 
 #: lib/modules/sitemap/web/settings.html.heex:92
-#: lib/modules/storage/web/renditions_component.ex:752
-#: lib/modules/storage/web/renditions_component.ex:967
+#: lib/modules/storage/web/renditions_component.ex:757
+#: lib/modules/storage/web/renditions_component.ex:972
 #: lib/modules/storage/web/settings.html.heex:158
 #: lib/phoenix_kit_web/components/media_gallery.html.heex:69
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:332
@@ -685,7 +685,7 @@ msgstr "Punktloend"
 #: lib/modules/storage/web/libraries_component.ex:401
 #: lib/modules/storage/web/library_page.html.heex:77
 #: lib/modules/storage/web/profiles_component.ex:559
-#: lib/modules/storage/web/renditions_component.ex:392
+#: lib/modules/storage/web/renditions_component.ex:397
 #: lib/phoenix_kit/mentions/live.ex:260
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:41
 #: lib/phoenix_kit_web/components/account_menu.ex:611
@@ -1026,10 +1026,10 @@ msgstr "Andmekaitsejärelevaataja kontakt salvestatud"
 
 #: lib/modules/storage/web/bucket_page.ex:539
 #: lib/modules/storage/web/profiles_component.ex:669
-#: lib/modules/storage/web/renditions_component.ex:843
-#: lib/modules/storage/web/renditions_component.ex:881
-#: lib/modules/storage/web/renditions_component.ex:1058
-#: lib/modules/storage/web/renditions_component.ex:1096
+#: lib/modules/storage/web/renditions_component.ex:848
+#: lib/modules/storage/web/renditions_component.ex:886
+#: lib/modules/storage/web/renditions_component.ex:1063
+#: lib/modules/storage/web/renditions_component.ex:1101
 #: lib/modules/storage/web/settings.html.heex:314
 #: lib/phoenix_kit_web/components/core/bulk_select.ex:228
 #: lib/phoenix_kit_web/components/image_editor.ex:1032
@@ -1082,10 +1082,10 @@ msgstr "Kirjeldus"
 #: lib/modules/storage/web/bucket_page.html.heex:21
 #: lib/modules/storage/web/profiles_component.ex:605
 #: lib/modules/storage/web/profiles_component.ex:886
-#: lib/modules/storage/web/renditions_component.ex:738
-#: lib/modules/storage/web/renditions_component.ex:807
-#: lib/modules/storage/web/renditions_component.ex:949
-#: lib/modules/storage/web/renditions_component.ex:1022
+#: lib/modules/storage/web/renditions_component.ex:743
+#: lib/modules/storage/web/renditions_component.ex:812
+#: lib/modules/storage/web/renditions_component.ex:954
+#: lib/modules/storage/web/renditions_component.ex:1027
 #: lib/modules/storage/web/settings.html.heex:137
 #: lib/modules/storage/web/settings.html.heex:233
 #: lib/phoenix_kit_web/components/core/badge.ex:191
@@ -1123,10 +1123,10 @@ msgid "Draft"
 msgstr "Mustand"
 
 #: lib/modules/storage/web/profiles_component.ex:632
-#: lib/modules/storage/web/renditions_component.ex:823
-#: lib/modules/storage/web/renditions_component.ex:861
-#: lib/modules/storage/web/renditions_component.ex:1038
-#: lib/modules/storage/web/renditions_component.ex:1076
+#: lib/modules/storage/web/renditions_component.ex:828
+#: lib/modules/storage/web/renditions_component.ex:866
+#: lib/modules/storage/web/renditions_component.ex:1043
+#: lib/modules/storage/web/renditions_component.ex:1081
 #: lib/modules/storage/web/settings.html.heex:299
 #: lib/phoenix_kit_web/components/core/admin_edit_link.ex:53
 #: lib/phoenix_kit_web/components/core/admin_edit_link.ex:63
@@ -1322,8 +1322,8 @@ msgstr "Jälgitavad"
 msgid "Forgot your password?"
 msgstr "Unustasid parooli?"
 
-#: lib/modules/storage/web/renditions_component.ex:726
-#: lib/modules/storage/web/renditions_component.ex:750
+#: lib/modules/storage/web/renditions_component.ex:731
+#: lib/modules/storage/web/renditions_component.ex:755
 #, elixir-autogen, elixir-format
 msgid "Format"
 msgstr "Vorming"
@@ -1477,10 +1477,10 @@ msgstr "Logi parooliga sisse"
 msgid "Manage your cookie settings"
 msgstr "Halda oma küpsiste seadeid"
 
-#: lib/modules/storage/web/renditions_component.ex:717
-#: lib/modules/storage/web/renditions_component.ex:748
-#: lib/modules/storage/web/renditions_component.ex:935
-#: lib/modules/storage/web/renditions_component.ex:961
+#: lib/modules/storage/web/renditions_component.ex:722
+#: lib/modules/storage/web/renditions_component.ex:753
+#: lib/modules/storage/web/renditions_component.ex:940
+#: lib/modules/storage/web/renditions_component.ex:966
 #: lib/phoenix_kit_web/live/activity/index.html.heex:168
 #: lib/phoenix_kit_web/live/activity/index.html.heex:313
 #, elixir-autogen, elixir-format
@@ -1955,7 +1955,7 @@ msgstr "SWIFT/BIC"
 #: lib/modules/storage/web/library_page.html.heex:79
 #: lib/modules/storage/web/library_page.html.heex:325
 #: lib/modules/storage/web/library_page.html.heex:357
-#: lib/modules/storage/web/renditions_component.ex:445
+#: lib/modules/storage/web/renditions_component.ex:450
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:67
 #: lib/phoenix_kit_web/components/core/markdown_editor.ex:357
 #: lib/phoenix_kit_web/components/core/markdown_editor.ex:441
@@ -2115,10 +2115,10 @@ msgid "State/Province"
 msgstr "Maakond/provints"
 
 #: lib/modules/storage/web/profiles_component.ex:865
-#: lib/modules/storage/web/renditions_component.ex:737
-#: lib/modules/storage/web/renditions_component.ex:751
-#: lib/modules/storage/web/renditions_component.ex:948
-#: lib/modules/storage/web/renditions_component.ex:966
+#: lib/modules/storage/web/renditions_component.ex:742
+#: lib/modules/storage/web/renditions_component.ex:756
+#: lib/modules/storage/web/renditions_component.ex:953
+#: lib/modules/storage/web/renditions_component.ex:971
 #: lib/modules/storage/web/settings.html.heex:136
 #: lib/modules/storage/web/settings.html.heex:157
 #: lib/modules/storage/web/settings.html.heex:866
@@ -2488,10 +2488,10 @@ msgid "Delete bucket"
 msgstr "Kustuta bucket"
 
 #: lib/modules/storage/web/bucket_page.html.heex:45
-#: lib/modules/storage/web/renditions_component.ex:832
-#: lib/modules/storage/web/renditions_component.ex:870
-#: lib/modules/storage/web/renditions_component.ex:1047
-#: lib/modules/storage/web/renditions_component.ex:1085
+#: lib/modules/storage/web/renditions_component.ex:837
+#: lib/modules/storage/web/renditions_component.ex:875
+#: lib/modules/storage/web/renditions_component.ex:1052
+#: lib/modules/storage/web/renditions_component.ex:1090
 #: lib/modules/storage/web/settings.html.heex:265
 #: lib/modules/storage/web/settings.html.heex:306
 #: lib/phoenix_kit_web/live/modules/languages.html.heex:251
@@ -2508,10 +2508,10 @@ msgid "Edit bucket"
 msgstr "Muuda bucket"
 
 #: lib/modules/storage/web/bucket_page.html.heex:45
-#: lib/modules/storage/web/renditions_component.ex:832
-#: lib/modules/storage/web/renditions_component.ex:870
-#: lib/modules/storage/web/renditions_component.ex:1047
-#: lib/modules/storage/web/renditions_component.ex:1085
+#: lib/modules/storage/web/renditions_component.ex:837
+#: lib/modules/storage/web/renditions_component.ex:875
+#: lib/modules/storage/web/renditions_component.ex:1052
+#: lib/modules/storage/web/renditions_component.ex:1090
 #: lib/modules/storage/web/settings.html.heex:265
 #: lib/modules/storage/web/settings.html.heex:306
 #: lib/phoenix_kit_web/live/settings/users.html.heex:662
@@ -2600,7 +2600,7 @@ msgstr "Määra vaikimisi"
 #: lib/modules/storage/web/settings.html.heex:155
 #: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:24
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:105
-#: lib/phoenix_kit_web/live/users/media_storage.ex:572
+#: lib/phoenix_kit_web/live/users/media_storage.ex:586
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:68
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:588
 #, elixir-autogen, elixir-format
@@ -2872,8 +2872,8 @@ msgstr "Kliendi ID"
 msgid "Client Secret"
 msgstr "Kliendi saladus"
 
-#: lib/modules/storage/web/renditions_component.ex:944
-#: lib/modules/storage/web/renditions_component.ex:965
+#: lib/modules/storage/web/renditions_component.ex:949
+#: lib/modules/storage/web/renditions_component.ex:970
 #, elixir-autogen, elixir-format
 msgid "Codec"
 msgstr "Kodek"
@@ -3054,7 +3054,7 @@ msgstr "Nädala esimene päev"
 msgid "Format Override"
 msgstr "Vormingu alistamine"
 
-#: lib/modules/storage/web/renditions_component.ex:1128
+#: lib/modules/storage/web/renditions_component.ex:1133
 #, elixir-autogen, elixir-format
 msgid "Format Override:"
 msgstr "Vormingu alistamine:"
@@ -3109,7 +3109,7 @@ msgstr "Kuidas kellaaegu kuvatakse"
 msgid "If behind nginx/apache, ensure"
 msgstr "Kui kasutate nginx/apache'i, veenduge"
 
-#: lib/modules/storage/web/renditions_component.ex:1125
+#: lib/modules/storage/web/renditions_component.ex:1130
 #, elixir-autogen, elixir-format
 msgid "Images use 1-100 scale (compression quality)"
 msgstr "Pildid kasutavad 1-100 skaalat (tihenduse kvaliteet)"
@@ -3126,7 +3126,7 @@ msgstr "Võti:"
 msgid "Label"
 msgstr "Silt"
 
-#: lib/modules/storage/web/renditions_component.ex:1129
+#: lib/modules/storage/web/renditions_component.ex:1134
 #, elixir-autogen, elixir-format
 msgid "Leave empty to preserve original format, or specify jpg/png/webp/mp4"
 msgstr "Jäta tühjaks algse vormingu säilitamiseks või täpsusta jpg/png/webp/mp4"
@@ -3137,7 +3137,7 @@ msgstr "Jäta tühjaks algse vormingu säilitamiseks või täpsusta jpg/png/webp
 msgid "Legal"
 msgstr "Juriidiline"
 
-#: lib/modules/storage/web/bucket_form.ex:628
+#: lib/modules/storage/web/bucket_form.ex:635
 #: lib/modules/storage/web/bucket_form.html.heex:64
 #, elixir-autogen, elixir-format
 msgid "Local Filesystem"
@@ -3178,9 +3178,9 @@ msgstr "Halda kasutajate registreerimist, vaikimisi seadeid ja kohandatud välju
 #: lib/modules/storage/web/libraries_component.ex:545
 #: lib/modules/storage/web/library_page.html.heex:83
 #: lib/modules/storage/web/profiles_component.ex:683
-#: lib/modules/storage/web/renditions_component.ex:432
-#: lib/modules/storage/web/renditions_component.ex:746
-#: lib/modules/storage/web/renditions_component.ex:957
+#: lib/modules/storage/web/renditions_component.ex:437
+#: lib/modules/storage/web/renditions_component.ex:751
+#: lib/modules/storage/web/renditions_component.ex:962
 #: lib/modules/storage/web/settings.html.heex:145
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:147
 #: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:18
@@ -3278,11 +3278,11 @@ msgstr "OAuth teenusepakkujad"
 msgid "OAuth Setup Instructions"
 msgstr "OAuth seadistamisjuhised"
 
-#: lib/modules/storage/web/renditions_component.ex:728
-#: lib/modules/storage/web/renditions_component.ex:790
-#: lib/modules/storage/web/renditions_component.ex:945
-#: lib/modules/storage/web/renditions_component.ex:1005
-#: lib/phoenix_kit_web/live/users/media_storage.ex:571
+#: lib/modules/storage/web/renditions_component.ex:733
+#: lib/modules/storage/web/renditions_component.ex:795
+#: lib/modules/storage/web/renditions_component.ex:950
+#: lib/modules/storage/web/renditions_component.ex:1010
+#: lib/phoenix_kit_web/live/users/media_storage.ex:585
 #, elixir-autogen, elixir-format
 msgid "Original"
 msgstr "Originaal"
@@ -3308,20 +3308,20 @@ msgid "Project Title"
 msgstr "Projekti pealkiri"
 
 #: lib/modules/storage/web/dimension_form.html.heex:299
-#: lib/modules/storage/web/renditions_component.ex:724
-#: lib/modules/storage/web/renditions_component.ex:749
+#: lib/modules/storage/web/renditions_component.ex:729
+#: lib/modules/storage/web/renditions_component.ex:754
 #, elixir-autogen, elixir-format
 msgid "Quality"
 msgstr "Kvaliteet"
 
 #: lib/modules/storage/web/dimension_form.html.heex:297
-#: lib/modules/storage/web/renditions_component.ex:942
-#: lib/modules/storage/web/renditions_component.ex:963
+#: lib/modules/storage/web/renditions_component.ex:947
+#: lib/modules/storage/web/renditions_component.ex:968
 #, elixir-autogen, elixir-format
 msgid "Quality (CRF)"
 msgstr "Kvaliteet (CRF)"
 
-#: lib/modules/storage/web/renditions_component.ex:1124
+#: lib/modules/storage/web/renditions_component.ex:1129
 #, elixir-autogen, elixir-format
 msgid "Quality Settings:"
 msgstr "Kvaliteedi seaded:"
@@ -3349,13 +3349,13 @@ msgstr "Kohustuslik väli"
 msgid "Reset"
 msgstr "Lähtesta"
 
-#: lib/modules/storage/web/renditions_component.ex:658
+#: lib/modules/storage/web/renditions_component.ex:663
 #, elixir-autogen, elixir-format
 msgid "Reset to Defaults"
 msgstr "Lähtesta vaikimisi seadetele"
 
-#: lib/modules/storage/web/renditions_component.ex:931
-#: lib/modules/storage/web/renditions_component.ex:959
+#: lib/modules/storage/web/renditions_component.ex:936
+#: lib/modules/storage/web/renditions_component.ex:964
 #, elixir-autogen, elixir-format
 msgid "Resolution"
 msgstr "Resolutsioon"
@@ -3575,12 +3575,12 @@ msgstr "Kasutaja saab seda välja muuta"
 msgid "Services asked, in this order, until one answers: %{services}. Defaults to OFF for privacy."
 msgstr "Teenused, millelt küsitakse selles järjekorras, kuni üks vastab: %{services}. Privaatsuse tagamiseks vaikimisi VÄLJAS."
 
-#: lib/modules/storage/web/renditions_component.ex:1126
+#: lib/modules/storage/web/renditions_component.ex:1131
 #, elixir-autogen, elixir-format
 msgid "Video Settings:"
 msgstr "Video seaded:"
 
-#: lib/modules/storage/web/renditions_component.ex:1127
+#: lib/modules/storage/web/renditions_component.ex:1132
 #, elixir-autogen, elixir-format
 msgid "Videos use CRF 0-51 scale (lower = higher quality)"
 msgstr "Videod kasutavad CRF 0-51 skaalat (madalam = parem kvaliteet)"
@@ -4399,7 +4399,7 @@ msgstr "Anna juurdepääs Google Docs'ile ja Google Drive'ile"
 
 #: lib/modules/storage/web/bucket_page.html.heex:318
 #: lib/modules/storage/web/health_component.ex:138
-#: lib/modules/storage/web/settings.ex:166
+#: lib/modules/storage/web/settings.ex:164
 #, elixir-autogen, elixir-format
 msgid "Health"
 msgstr "Seisund"
@@ -4701,7 +4701,7 @@ msgstr "Liikmed"
 
 #: lib/modules/storage/web/settings.html.heex:940
 #: lib/phoenix_kit_web/components/core/integration_picker.ex:186
-#: lib/phoenix_kit_web/live/users/media_storage.ex:564
+#: lib/phoenix_kit_web/live/users/media_storage.ex:578
 #, elixir-autogen, elixir-format
 msgid "Missing"
 msgstr "Puudub"
@@ -5714,7 +5714,7 @@ msgstr "nõuab, et"
 #: lib/modules/storage/web/bucket_page.html.heex:9
 #: lib/modules/storage/web/dimension_form.html.heex:11
 #: lib/modules/storage/web/library_page.html.heex:9
-#: lib/modules/storage/web/settings.ex:83
+#: lib/modules/storage/web/settings.ex:81
 #: lib/modules/storage/web/settings.html.heex:5
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:267
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:536
@@ -5730,7 +5730,7 @@ msgstr "nõuab, et"
 #: lib/phoenix_kit_web/live/users/media_detail.ex:97
 #: lib/phoenix_kit_web/live/users/media_detail.ex:100
 #: lib/phoenix_kit_web/live/users/media_detail.ex:103
-#: lib/phoenix_kit_web/live/users/media_storage.ex:123
+#: lib/phoenix_kit_web/live/users/media_storage.ex:124
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:669
 #, elixir-autogen, elixir-format
 msgid "Media"
@@ -6097,7 +6097,7 @@ msgstr "Lisa staatilisse saidikaardi"
 
 #: lib/modules/sitemap/web/settings.ex:90
 #: lib/modules/sitemap/web/settings.html.heex:549
-#: lib/modules/storage/web/settings.ex:168
+#: lib/modules/storage/web/settings.ex:166
 #, elixir-autogen
 msgid "Configuration"
 msgstr "Seadistus"
@@ -7768,7 +7768,7 @@ msgid "Date & Time"
 msgstr "Kuupäev ja kellaaeg"
 
 #: lib/modules/storage/web/library_sync.ex:89
-#: lib/modules/storage/web/settings.ex:672
+#: lib/modules/storage/web/settings.ex:670
 #: lib/modules/storage/web/settings.html.heex:249
 #: lib/modules/storage/web/settings.html.heex:289
 #: lib/phoenix_kit_web/components/core/activity_list.ex:39
@@ -8579,8 +8579,8 @@ msgstr "Kasutaja/Seanss"
 msgid "you"
 msgstr "sina"
 
-#: lib/modules/storage/web/renditions_component.ex:713
-#: lib/modules/storage/web/renditions_component.ex:747
+#: lib/modules/storage/web/renditions_component.ex:718
+#: lib/modules/storage/web/renditions_component.ex:752
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:72
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:592
 #, elixir-autogen, elixir-format
@@ -9148,7 +9148,7 @@ msgstr "OpenAI nõuab positiivset saldot, enne kui API tagastab vastuseid, isegi
 
 #: lib/phoenix_kit_web/components/core/file_exif_panel.ex:254
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:699
-#: lib/phoenix_kit_web/live/users/media_storage.ex:575
+#: lib/phoenix_kit_web/live/users/media_storage.ex:589
 #, elixir-autogen, elixir-format
 msgid "Other"
 msgstr "Muu"
@@ -9677,58 +9677,58 @@ msgid "New User Defaults"
 msgstr "Uue kasutaja vaikeseaded"
 
 #: lib/modules/storage/web/bucket_page.ex:325
-#: lib/modules/storage/web/settings.ex:475
+#: lib/modules/storage/web/settings.ex:471
 #, elixir-autogen, elixir-format
 msgid "Bucket deleted successfully"
 msgstr "Bucket kustutati edukalt"
 
 #: lib/modules/storage/web/bucket_page.ex:307
-#: lib/modules/storage/web/settings.ex:398
+#: lib/modules/storage/web/settings.ex:394
 #, elixir-autogen, elixir-format
 msgid "Bucket disabled successfully"
 msgstr "Bucket keelati edukalt"
 
 #: lib/modules/storage/web/bucket_page.ex:306
-#: lib/modules/storage/web/settings.ex:397
+#: lib/modules/storage/web/settings.ex:393
 #, elixir-autogen, elixir-format
 msgid "Bucket enabled successfully"
 msgstr "Bucket lubati edukalt"
 
-#: lib/modules/storage/web/bucket_form.ex:63
+#: lib/modules/storage/web/bucket_form.ex:66
 #: lib/modules/storage/web/bucket_page.ex:98
 #: lib/modules/storage/web/bucket_page.ex:161
 #: lib/modules/storage/web/bucket_page.ex:368
-#: lib/modules/storage/web/settings.ex:388
-#: lib/modules/storage/web/settings.ex:480
+#: lib/modules/storage/web/settings.ex:384
+#: lib/modules/storage/web/settings.ex:476
 #, elixir-autogen, elixir-format
 msgid "Bucket not found"
 msgstr "Salvestuskohta ei leitud"
 
 #: lib/modules/storage/web/bucket_page.ex:338
 #: lib/modules/storage/web/bucket_page.ex:343
-#: lib/modules/storage/web/settings.ex:492
+#: lib/modules/storage/web/settings.ex:488
 #, elixir-autogen, elixir-format
 msgid "Failed to delete bucket"
 msgstr "Bucketi kustutamine ebaõnnestus"
 
-#: lib/modules/storage/web/settings.ex:519
+#: lib/modules/storage/web/settings.ex:517
 #, elixir-autogen, elixir-format
 msgid "Failed to repair: %{reason}"
 msgstr "Parandamine ebaõnnestus: %{reason}"
 
-#: lib/modules/storage/web/bucket_form.ex:398
+#: lib/modules/storage/web/bucket_form.ex:405
 #: lib/modules/storage/web/bucket_page.ex:316
-#: lib/modules/storage/web/settings.ex:408
+#: lib/modules/storage/web/settings.ex:404
 #, elixir-autogen, elixir-format
 msgid "Failed to update bucket"
 msgstr "Bucketi uuendamine ebaõnnestus"
 
-#: lib/modules/storage/web/settings.ex:509
+#: lib/modules/storage/web/settings.ex:505
 #, elixir-autogen, elixir-format
 msgid "Storage module repaired: %{summary}"
 msgstr "Salvestusmoodul parandatud: %{summary}"
 
-#: lib/modules/storage/web/settings.ex:380
+#: lib/modules/storage/web/settings.ex:376
 #, elixir-autogen, elixir-format
 msgid "Storage settings updated successfully"
 msgstr "Salvestusseaded uuendati edukalt"
@@ -10331,7 +10331,7 @@ msgstr "Ühtegi faili ei vasta otsingule."
 msgid "Try a different term or clear the search"
 msgstr "Proovi teist otsingusõna või tühjenda otsing"
 
-#: lib/modules/storage/web/bucket_form.ex:580
+#: lib/modules/storage/web/bucket_form.ex:587
 #, elixir-autogen, elixir-format
 msgid "Add Storage Bucket"
 msgstr "Lisa salvestusbucket"
@@ -10615,10 +10615,10 @@ msgid "Could not rotate the image."
 msgstr "Pilti ei saanud pöörata."
 
 #: lib/modules/storage/web/library_page.ex:207
-#: lib/modules/storage/web/renditions_component.ex:184
-#: lib/modules/storage/web/renditions_component.ex:209
-#: lib/modules/storage/web/renditions_component.ex:248
-#: lib/modules/storage/web/renditions_component.ex:264
+#: lib/modules/storage/web/renditions_component.ex:189
+#: lib/modules/storage/web/renditions_component.ex:214
+#: lib/modules/storage/web/renditions_component.ex:253
+#: lib/modules/storage/web/renditions_component.ex:269
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:891
 #, elixir-autogen, elixir-format
 msgid "Could not save"
@@ -14235,7 +14235,7 @@ msgstr "seanssi"
 #: lib/modules/storage/web/profiles_component.ex:569
 #: lib/modules/storage/web/profiles_component.ex:589
 #: lib/modules/storage/web/profiles_component.ex:801
-#: lib/modules/storage/web/settings.ex:162
+#: lib/modules/storage/web/settings.ex:160
 #, elixir-autogen, elixir-format
 msgid "Buckets"
 msgstr "Bucketid"
@@ -15654,7 +15654,7 @@ msgstr "Standardväljad"
 
 #: lib/modules/storage/web/libraries_component.ex:403
 #: lib/modules/storage/web/profiles_component.ex:561
-#: lib/modules/storage/web/renditions_component.ex:394
+#: lib/modules/storage/web/renditions_component.ex:399
 #, elixir-autogen, elixir-format
 msgid "Create"
 msgstr "Loo"
@@ -15713,7 +15713,7 @@ msgstr "Kogu ei leitud"
 #: lib/modules/storage/web/library_page.html.heex:10
 #: lib/modules/storage/web/profiles_component.ex:570
 #: lib/modules/storage/web/profiles_component.ex:618
-#: lib/modules/storage/web/settings.ex:165
+#: lib/modules/storage/web/settings.ex:163
 #: lib/modules/storage/web/settings.html.heex:452
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:281
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1284
@@ -16033,7 +16033,7 @@ msgstr[0] "%{count} salvestatud objektil pole veel salvestatud asukohta. Seda ot
 msgstr[1] "%{count} salvestatud objektil pole veel salvestatud asukohta. Neid otsitakse taustal ja seni jagatakse neid edasi."
 
 #: lib/modules/storage/web/bucket_page.ex:335
-#: lib/modules/storage/web/settings.ex:489
+#: lib/modules/storage/web/settings.ex:485
 #, elixir-autogen, elixir-format
 msgid "This bucket still holds files, so it cannot be deleted. Disable it to stop storing new files there."
 msgstr "Selles bucketis on veel faile, seega seda ei saa kustutada. Keelake see, et sinna enam uusi faile ei salvestataks."
@@ -16111,7 +16111,7 @@ msgstr "Bucket lisati profiili"
 msgid "Bucket taken out of the profile. Its files are copied to the profile's other buckets, then removed from it."
 msgstr "Bucket eemaldati profiilist. Selle failid kopeeritakse profiili teistesse bucketitesse ja seejärel eemaldatakse sellest."
 
-#: lib/modules/storage/web/renditions_component.ex:457
+#: lib/modules/storage/web/renditions_component.ex:462
 #, elixir-autogen, elixir-format
 msgid "Check every file"
 msgstr "Kontrolli kõiki faile"
@@ -16182,9 +16182,9 @@ msgstr "Näidatakse esimest %{count} kirjet %{total}-st."
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:821
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:396
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2597
-#: lib/phoenix_kit_web/live/users/media_storage.ex:66
-#: lib/phoenix_kit_web/live/users/media_storage.ex:122
-#: lib/phoenix_kit_web/live/users/media_storage.ex:148
+#: lib/phoenix_kit_web/live/users/media_storage.ex:67
+#: lib/phoenix_kit_web/live/users/media_storage.ex:123
+#: lib/phoenix_kit_web/live/users/media_storage.ex:149
 #, elixir-autogen, elixir-format
 msgid "Storage"
 msgstr "Salvestus"
@@ -16216,7 +16216,7 @@ msgstr "Salvestusprofiil salvestatud"
 
 #: lib/modules/storage/web/profiles_component.ex:524
 #: lib/modules/storage/web/profiles_component.ex:647
-#: lib/modules/storage/web/settings.ex:163
+#: lib/modules/storage/web/settings.ex:161
 #: lib/modules/storage/web/settings.html.heex:432
 #, elixir-autogen, elixir-format
 msgid "Storage profiles"
@@ -16243,14 +16243,14 @@ msgid "Up to date"
 msgstr "Ajakohane"
 
 #: lib/modules/storage/web/profiles_component.ex:653
-#: lib/modules/storage/web/renditions_component.ex:460
+#: lib/modules/storage/web/renditions_component.ex:465
 #, elixir-autogen, elixir-format
 msgid "Used by %{count} library."
 msgid_plural "Used by %{count} libraries."
 msgstr[0] "Kasutab %{count} kogu."
 msgstr[1] "Kasutab %{count} kogu."
 
-#: lib/modules/storage/web/renditions_component.ex:441
+#: lib/modules/storage/web/renditions_component.ex:446
 #, elixir-autogen, elixir-format
 msgid "Users may choose it for their own libraries"
 msgstr "Kasutajad võivad seda oma kogude jaoks valida"
@@ -16269,8 +16269,8 @@ msgstr "Ootel"
 msgid "Waiting for"
 msgstr "Ootab"
 
-#: lib/modules/storage/web/renditions_component.ex:764
-#: lib/modules/storage/web/renditions_component.ex:979
+#: lib/modules/storage/web/renditions_component.ex:769
+#: lib/modules/storage/web/renditions_component.ex:984
 #, elixir-autogen, elixir-format
 msgid "standard"
 msgstr "standardne"
@@ -16316,27 +16316,27 @@ msgstr "Kompaktne vaade"
 msgid "Check again"
 msgstr "Kontrolli uuesti"
 
-#: lib/modules/storage/web/settings.ex:173
+#: lib/modules/storage/web/settings.ex:171
 #, elixir-autogen, elixir-format
 msgid "External libraries"
 msgstr "Välised teegid"
 
-#: lib/modules/storage/web/settings.ex:692
+#: lib/modules/storage/web/settings.ex:690
 #, elixir-autogen, elixir-format
 msgid "Image variants, resizing and conversion"
 msgstr "Pildivariandid, suuruse muutmine ja teisendamine"
 
-#: lib/modules/storage/web/settings.ex:666
+#: lib/modules/storage/web/settings.ex:664
 #, elixir-autogen, elixir-format
 msgid "Not found on this server: %{tools}."
 msgstr "Selles serveris ei leitud: %{tools}."
 
-#: lib/modules/storage/web/settings.ex:704
+#: lib/modules/storage/web/settings.ex:702
 #, elixir-autogen, elixir-format
 msgid "PDF page count and metadata"
 msgstr "PDF-i lehekülgede arv ja metaandmed"
 
-#: lib/modules/storage/web/settings.ex:703
+#: lib/modules/storage/web/settings.ex:701
 #, elixir-autogen, elixir-format
 msgid "PDF preview images"
 msgstr "PDF-i eelvaatepildid"
@@ -16361,7 +16361,7 @@ msgstr "See lähtestab vaikimisi dimensioonid ja parandab puuduva bucketite sead
 msgid "Tool"
 msgstr "Tööriist"
 
-#: lib/modules/storage/web/settings.ex:169
+#: lib/modules/storage/web/settings.ex:167
 #: lib/phoenix_kit/api/public_discovery/guide.ex:152
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:362
 #, elixir-autogen, elixir-format
@@ -16373,39 +16373,39 @@ msgstr "Tööriistad"
 msgid "Used for"
 msgstr "Kasutatakse"
 
-#: lib/modules/storage/web/settings.ex:702
+#: lib/modules/storage/web/settings.ex:700
 #, elixir-autogen, elixir-format
 msgid "Video dimensions, duration and capture date"
 msgstr "Video mõõtmed, kestus ja jäädvustamise kuupäev"
 
-#: lib/modules/storage/web/settings.ex:701
+#: lib/modules/storage/web/settings.ex:699
 #, elixir-autogen, elixir-format
 msgid "Video variants and thumbnails"
 msgstr "Videovariandid ja pisipildid"
 
-#: lib/modules/storage/web/settings.ex:693
+#: lib/modules/storage/web/settings.ex:691
 #, elixir-autogen, elixir-format
 msgid "Zoomable tiles for large images"
 msgstr "Suumitavad paanid suurte piltide jaoks"
 
-#: lib/modules/storage/web/settings.ex:638
+#: lib/modules/storage/web/settings.ex:636
 #, elixir-autogen, elixir-format
 msgid "added %{count} bucket to the Default profile"
 msgid_plural "added %{count} buckets to the Default profile"
 msgstr[0] "lisati %{count} bucket vaikeprofiili"
 msgstr[1] "lisati %{count} bucketit vaikeprofiili"
 
-#: lib/modules/storage/web/settings.ex:652
+#: lib/modules/storage/web/settings.ex:650
 #, elixir-autogen, elixir-format
 msgid "cleared the missing default bucket"
 msgstr "eemaldati puuduv vaikimisi bucket"
 
-#: lib/modules/storage/web/settings.ex:635
+#: lib/modules/storage/web/settings.ex:633
 #, elixir-autogen, elixir-format
 msgid "created bucket '%{name}'"
 msgstr "loodi bucket „%{name}“"
 
-#: lib/modules/storage/web/settings.ex:645
+#: lib/modules/storage/web/settings.ex:643
 #, elixir-autogen, elixir-format
 msgid "lowered the Default profile to %{count} copy"
 msgid_plural "lowered the Default profile to %{count} copies"
@@ -16486,24 +16486,24 @@ msgstr "Kas teisaldada kõigi selliste bucketite võtmed integratsioonidesse?"
 msgid "Move this bucket's keys into an integration? The bucket keeps working."
 msgstr "Kas teisaldada selle bucketi võtmed integratsiooni? Bucket töötab edasi."
 
-#: lib/modules/storage/web/settings.ex:440
+#: lib/modules/storage/web/settings.ex:436
 #, elixir-autogen, elixir-format
 msgid "Moved %{moved} bucket(s); %{failed} could not be moved and were left as they were."
 msgstr "Teisaldati %{moved} bucket(it); %{failed} ei õnnestunud teisaldada ja need jäid samaks."
 
-#: lib/modules/storage/web/settings.ex:430
+#: lib/modules/storage/web/settings.ex:426
 #, elixir-autogen, elixir-format
 msgid "Moved the keys of %{count} bucket into an integration."
 msgid_plural "Moved the keys of %{count} buckets into an integration."
 msgstr[0] "%{count} bucketi võtmed teisaldati integratsiooni."
 msgstr[1] "%{count} bucketi võtmed teisaldati integratsiooni."
 
-#: lib/modules/storage/web/bucket_form.ex:158
+#: lib/modules/storage/web/bucket_form.ex:161
 #, elixir-autogen, elixir-format
 msgid "Moving keys creates an integration, which needs access to Integrations."
 msgstr "Võtmete teisaldamine loob integratsiooni, mis nõuab juurdepääsu integratsioonidele."
 
-#: lib/modules/storage/web/settings.ex:453
+#: lib/modules/storage/web/settings.ex:449
 #, elixir-autogen, elixir-format
 msgid "Moving keys creates integrations, which needs access to Integrations."
 msgstr "Võtmete teisaldamine loob integratsioone, mis nõuab juurdepääsu integratsioonidele."
@@ -16560,17 +16560,17 @@ msgstr "Lõpp-punkt ei tohi olla kohalik, privaatne ega metaandmete aadress"
 msgid "The endpoint must use https"
 msgstr "Lõpp-punkt peab kasutama https-i"
 
-#: lib/modules/storage/web/bucket_form.ex:285
+#: lib/modules/storage/web/bucket_form.ex:292
 #, elixir-autogen, elixir-format
 msgid "The keys could not be moved. Nothing was changed."
 msgstr "Võtmeid ei õnnestunud teisaldada. Midagi ei muudetud."
 
-#: lib/modules/storage/web/bucket_form.ex:271
+#: lib/modules/storage/web/bucket_form.ex:278
 #, elixir-autogen, elixir-format
 msgid "The keys now live in an integration."
 msgstr "Võtmed asuvad nüüd integratsioonis."
 
-#: lib/modules/storage/web/bucket_form.ex:278
+#: lib/modules/storage/web/bucket_form.ex:285
 #, elixir-autogen, elixir-format
 msgid "The saved keys could not be read, so they were not moved. Pick a connection with working keys instead."
 msgstr "Salvestatud võtmeid ei õnnestunud lugeda, seega neid ei teisaldatud. Valige selle asemel ühendus töötavate võtmetega."
@@ -17095,7 +17095,7 @@ msgstr "Kuvatakse iga e-kirja päises."
 msgid "Source"
 msgstr "Allikas"
 
-#: lib/modules/storage/web/renditions_component.ex:523
+#: lib/modules/storage/web/renditions_component.ex:528
 #: lib/phoenix_kit_web/live/settings/email_preview.html.heex:101
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:503
 #, elixir-autogen, elixir-format
@@ -17397,8 +17397,8 @@ msgstr "Mitu koopiat igast failist hoitakse ja kus:"
 msgid "Library setting saved"
 msgstr "Raamatukogu seadistus salvestatud"
 
-#: lib/modules/storage/web/bucket_form.ex:522
-#: lib/modules/storage/web/bucket_form.ex:530
+#: lib/modules/storage/web/bucket_form.ex:529
+#: lib/modules/storage/web/bucket_form.ex:537
 #, elixir-autogen, elixir-format
 msgid "Bucket created successfully"
 msgstr "Bucket on loodud"
@@ -17489,7 +17489,7 @@ msgstr "Kestus"
 #: lib/phoenix_kit_web/live/components/library_activity.ex:285
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:299
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:355
-#: lib/phoenix_kit_web/live/users/media_storage.ex:567
+#: lib/phoenix_kit_web/live/users/media_storage.ex:581
 #, elixir-autogen, elixir-format
 msgid "Failed"
 msgstr "Ebaõnnestus"
@@ -17502,7 +17502,7 @@ msgstr "Lõppenud"
 #: lib/modules/storage/web/bucket_page.html.heex:583
 #: lib/modules/storage/web/history_component.ex:198
 #: lib/modules/storage/web/library_page.html.heex:367
-#: lib/modules/storage/web/settings.ex:170
+#: lib/modules/storage/web/settings.ex:168
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:250
 #, elixir-autogen, elixir-format
 msgid "History"
@@ -17982,7 +17982,7 @@ msgstr "replika"
 msgid "the \"%{profile}\" profile (%{use})"
 msgstr "profiil „%{profile}“ (%{use})"
 
-#: lib/modules/storage/web/bucket_form.ex:573
+#: lib/modules/storage/web/bucket_form.ex:580
 #, elixir-autogen, elixir-format
 msgid "%{name} (Default)"
 msgstr "%{name} (Vaikimisi)"
@@ -18002,7 +18002,7 @@ msgstr "Bucket lisatakse ainult süsteemi: see ei võta vastu ega edasta midagi,
 msgid "The bucket joins this profile as a primary (written and served), and the profile's files are placed again. Change its role there."
 msgstr "Bucket liitub selle profiiliga peamisena (kirjutatakse ja serveeritakse) ning profiili failid paigutatakse uuesti. Muuda selle rolli seal."
 
-#: lib/modules/storage/web/bucket_form.ex:524
+#: lib/modules/storage/web/bucket_form.ex:531
 #, elixir-autogen, elixir-format
 msgid "It is in no storage profile yet, so nothing is written to it: add it to one on the Storage profiles tab."
 msgstr "See ei kuulu veel ühtegi salvestusprofiili, seega sinna ei kirjutata midagi: lisa see profiili vahelehel „Salvestusprofiilid“."
@@ -18083,7 +18083,7 @@ msgid "By library"
 msgstr "Kogude kaupa"
 
 #: lib/modules/storage/web/bucket_page.html.heex:111
-#: lib/modules/storage/web/settings.ex:167
+#: lib/modules/storage/web/settings.ex:165
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:267
 #, elixir-autogen, elixir-format
 msgid "CDN"
@@ -18404,7 +18404,7 @@ msgstr "{{site_name}} tervitab teid"
 msgid "No confirmation email on record — use Resend below."
 msgstr "Kinnituskirja saatmise kohta pole kirjet — kasuta allolevat nuppu „Saada uuesti“."
 
-#: lib/modules/storage/web/bucket_form.ex:301
+#: lib/modules/storage/web/bucket_form.ex:308
 #, elixir-autogen, elixir-format
 msgid "%{path} is a file, not a folder."
 msgstr "%{path} on fail, mitte kaust."
@@ -18419,7 +18419,7 @@ msgstr "Failid salvestatakse kausta"
 msgid "The application cannot write to"
 msgstr "Rakendus ei saa kirjutada kausta"
 
-#: lib/modules/storage/web/bucket_form.ex:308
+#: lib/modules/storage/web/bucket_form.ex:315
 #, elixir-autogen, elixir-format
 msgid "The application cannot write to %{path}."
 msgstr "Rakendus ei saa kirjutada kausta %{path}."
@@ -18500,7 +18500,7 @@ msgstr "Lisa sellele profiilile pilve-bucket, et hoida koopiaid pilves."
 msgid "Cloud copies"
 msgstr "Pilvekoopiad"
 
-#: lib/modules/storage/web/bucket_form.ex:544
+#: lib/modules/storage/web/bucket_form.ex:551
 #, elixir-autogen, elixir-format
 msgid "Each file is stored on %{copies} of the %{count} primary buckets of its kind, so files are spread across them, not mirrored. Change the copies on the Storage profiles tab."
 msgstr "Iga fail salvestatakse %{copies} oma liigi %{count} põhibucketist, seega failid jaotatakse nende vahel, mitte ei peegeldata. Muuda koopiaid vahekaardil „Salvestusprofiilid“."
@@ -18527,12 +18527,12 @@ msgstr "Kohalikud koopiad"
 msgid "The cloud buckets hold nothing at 0 cloud copies. Set Cloud copies to keep a copy off this server."
 msgstr "Pilve-bucketid ei hoia midagi 0 pilvekoopia korral. Määra pilvekoopiad, et hoida koopia sellest serverist väljaspool."
 
-#: lib/modules/storage/web/bucket_form.ex:565
+#: lib/modules/storage/web/bucket_form.ex:572
 #, elixir-autogen, elixir-format
 msgid "The profile keeps no cloud copies, so nothing is written to this bucket yet: set Cloud copies on the Storage profiles tab."
 msgstr "Profiil ei hoia pilvekoopiaid, seega sellesse bucketisse ei kirjutata veel midagi: määra pilvekoopiad vahekaardil „Salvestusprofiilid“."
 
-#: lib/modules/storage/web/bucket_form.ex:559
+#: lib/modules/storage/web/bucket_form.ex:566
 #, elixir-autogen, elixir-format
 msgid "The profile keeps no local copies, so nothing is written to this bucket yet: set Local copies on the Storage profiles tab."
 msgstr "Profiil ei hoia kohalikke koopiaid, seega sellesse bucketisse ei kirjutata veel midagi: määra kohalikud koopiad vahekaardil „Salvestusprofiilid“."
@@ -18687,7 +18687,7 @@ msgstr "Kes selle kogu lõi, ümber nimetas või muutis. Need kirjed säilitatak
 msgid "Without trash"
 msgstr "Ilma prügikastita"
 
-#: lib/modules/storage/web/renditions_component.ex:369
+#: lib/modules/storage/web/renditions_component.ex:374
 #, elixir-autogen, elixir-format
 msgid "A new install starts with 8 standard renditions: 4 image sizes (thumbnail, small, medium, large) and 4 video ones (360p, 720p, 1080p, video thumbnail)."
 msgstr "Uus paigaldus algab 8 standardvariandiga: 4 pildisuurust (thumbnail, small, medium, large) ja 4 videovarianti (360p, 720p, 1080p, video pisipilt)."
@@ -18697,14 +18697,14 @@ msgstr "Uus paigaldus algab 8 standardvariandiga: 4 pildisuurust (thumbnail, sma
 msgid "A unique name for this rendition"
 msgstr "Selle variandi unikaalne nimi"
 
-#: lib/modules/storage/web/renditions_component.ex:669
+#: lib/modules/storage/web/renditions_component.ex:674
 #, elixir-autogen, elixir-format
 msgid "Add a rendition to start making smaller copies of uploads."
 msgstr "Lisa variant, et hakata üleslaadimistest väiksemaid koopiaid tegema."
 
 #: lib/modules/storage/web/dimension_form.ex:191
-#: lib/modules/storage/web/renditions_component.ex:676
-#: lib/modules/storage/web/renditions_component.ex:695
+#: lib/modules/storage/web/renditions_component.ex:681
+#: lib/modules/storage/web/renditions_component.ex:700
 #, elixir-autogen, elixir-format
 msgid "Add image rendition"
 msgstr "Lisa pildivariant"
@@ -18715,21 +18715,21 @@ msgid "Add rendition"
 msgstr "Lisa variant"
 
 #: lib/modules/storage/web/dimension_form.ex:192
-#: lib/modules/storage/web/renditions_component.ex:682
-#: lib/modules/storage/web/renditions_component.ex:913
+#: lib/modules/storage/web/renditions_component.ex:687
+#: lib/modules/storage/web/renditions_component.ex:918
 #, elixir-autogen, elixir-format
 msgid "Add video rendition"
 msgstr "Lisa videovariant"
 
-#: lib/modules/storage/web/renditions_component.ex:841
-#: lib/modules/storage/web/renditions_component.ex:878
-#: lib/modules/storage/web/renditions_component.ex:1056
-#: lib/modules/storage/web/renditions_component.ex:1093
+#: lib/modules/storage/web/renditions_component.ex:846
+#: lib/modules/storage/web/renditions_component.ex:883
+#: lib/modules/storage/web/renditions_component.ex:1061
+#: lib/modules/storage/web/renditions_component.ex:1098
 #, elixir-autogen, elixir-format
 msgid "Are you sure you want to delete this rendition?"
 msgstr "Kas oled kindel, et soovid selle variandi kustutada?"
 
-#: lib/modules/storage/web/renditions_component.ex:652
+#: lib/modules/storage/web/renditions_component.ex:657
 #, elixir-autogen, elixir-format
 msgid "Are you sure? This will delete all current renditions and restore the 8 standard ones. This action cannot be undone."
 msgstr "Oled kindel? See kustutab kõik praegused variandid ja taastab 8 standardvarianti. Seda ei saa tagasi võtta."
@@ -18744,22 +18744,22 @@ msgstr "Koopiad ja variandid"
 msgid "Copies, renditions and deep zoom are set per library"
 msgstr "Koopiad, variandid ja sügavzuum määratakse kogu kaupa"
 
-#: lib/modules/storage/web/renditions_component.ex:124
+#: lib/modules/storage/web/renditions_component.ex:127
 #, elixir-autogen, elixir-format
 msgid "Could not delete the rendition"
 msgstr "Variandi kustutamine ebaõnnestus"
 
-#: lib/modules/storage/web/renditions_component.ex:153
+#: lib/modules/storage/web/renditions_component.ex:158
 #, elixir-autogen, elixir-format
 msgid "Could not reset renditions: %{reason}"
 msgstr "Variantide lähtestamine ebaõnnestus: %{reason}"
 
-#: lib/modules/storage/web/renditions_component.ex:138
+#: lib/modules/storage/web/renditions_component.ex:141
 #, elixir-autogen, elixir-format
 msgid "Could not update the rendition"
 msgstr "Variandi uuendamine ebaõnnestus"
 
-#: lib/modules/storage/web/renditions_component.ex:436
+#: lib/modules/storage/web/renditions_component.ex:441
 #, elixir-autogen, elixir-format
 msgid "Create renditions automatically after an upload"
 msgstr "Loo variandid pärast üleslaadimist automaatselt"
@@ -18770,7 +18770,7 @@ msgstr "Loo variandid pärast üleslaadimist automaatselt"
 msgid "Deep zoom"
 msgstr "Sügavzuum"
 
-#: lib/modules/storage/web/renditions_component.ex:689
+#: lib/modules/storage/web/renditions_component.ex:694
 #, elixir-autogen, elixir-format
 msgid "Image renditions"
 msgstr "Pildivariandid"
@@ -18780,18 +18780,18 @@ msgstr "Pildivariandid"
 msgid "Lets large images be zoomed in to full detail in the viewer, from tiles cut the first time someone zooms. Turning it off stops serving tiles; the ones already made stay stored and are used again if you turn it on. Needs ImageMagick."
 msgstr "Võimaldab suuri pilte vaaturis täisdetailini suumida; paanid lõigatakse esimesel suumimisel. Väljalülitamine lõpetab paanide serveerimise; juba tehtud jäävad salvestatuks ja neid kasutatakse uuesti, kui sisse lülitad. Vajab ImageMagicku."
 
-#: lib/modules/storage/web/renditions_component.ex:668
+#: lib/modules/storage/web/renditions_component.ex:673
 #, elixir-autogen, elixir-format
 msgid "No renditions yet"
 msgstr "Variante veel pole"
 
-#: lib/modules/storage/web/renditions_component.ex:1122
+#: lib/modules/storage/web/renditions_component.ex:1127
 #, elixir-autogen, elixir-format
 msgid "Quality and format"
 msgstr "Kvaliteet ja vorming"
 
-#: lib/modules/storage/web/renditions_component.ex:814
-#: lib/modules/storage/web/renditions_component.ex:1029
+#: lib/modules/storage/web/renditions_component.ex:819
+#: lib/modules/storage/web/renditions_component.ex:1034
 #, elixir-autogen, elixir-format
 msgid "Rendition actions"
 msgstr "Variandi toimingud"
@@ -18801,7 +18801,7 @@ msgstr "Variandi toimingud"
 msgid "Rendition created"
 msgstr "Variant loodud"
 
-#: lib/modules/storage/web/renditions_component.ex:110
+#: lib/modules/storage/web/renditions_component.ex:113
 #, elixir-autogen, elixir-format
 msgid "Rendition deleted"
 msgstr "Variant kustutatud"
@@ -18812,7 +18812,7 @@ msgid "Rendition name"
 msgstr "Variandi nimi"
 
 #: lib/modules/storage/web/dimension_form.ex:116
-#: lib/modules/storage/web/renditions_component.ex:135
+#: lib/modules/storage/web/renditions_component.ex:138
 #, elixir-autogen, elixir-format
 msgid "Rendition updated"
 msgstr "Variant uuendatud"
@@ -18831,7 +18831,7 @@ msgstr "Variandid"
 msgid "Renditions changed. Existing files are updated in the background."
 msgstr "Variandid muudetud. Olemasolevaid faile uuendatakse taustal."
 
-#: lib/modules/storage/web/renditions_component.ex:146
+#: lib/modules/storage/web/renditions_component.ex:149
 #, elixir-autogen, elixir-format
 msgid "Renditions reset to the standard ones"
 msgstr "Variandid lähtestati standardvariantideks"
@@ -18851,7 +18851,7 @@ msgstr "Salvestatud nii, nagu nende kogu soovib, koos variantidega"
 msgid "Update rendition"
 msgstr "Uuenda varianti"
 
-#: lib/modules/storage/web/renditions_component.ex:905
+#: lib/modules/storage/web/renditions_component.ex:910
 #, elixir-autogen, elixir-format
 msgid "Video renditions"
 msgstr "Videovariandid"
@@ -18871,7 +18871,7 @@ msgstr "Millised variandid tehakse automaatselt:"
 msgid "Which renditions its uploads get: smaller copies such as thumbnails and video resolutions. Chosen now; it does not change afterwards."
 msgstr "Millised variandid selle üleslaadimised saavad: väiksemad koopiad, nagu pisipildid ja videolahutused. Valitakse nüüd ja hiljem ei muutu."
 
-#: lib/modules/storage/web/settings.ex:655
+#: lib/modules/storage/web/settings.ex:653
 #, elixir-autogen, elixir-format
 msgid "reset %{count} renditions"
 msgstr "%{count} varianti lähtestati"
@@ -18891,22 +18891,22 @@ msgstr "Vaatur avaneb juba sisselülitatud joonistustööriistadega, nii et saat
 msgid "Personal-library files are counted but not listed here."
 msgstr "Isiklike teekide faile arvestatakse, kuid neid siin ei loetleta."
 
-#: lib/modules/storage/web/renditions_component.ex:117
+#: lib/modules/storage/web/renditions_component.ex:120
 #, elixir-autogen, elixir-format
 msgid "%{name} is a standard rendition every rendition profile has; it cannot be deleted"
 msgstr "%{name} on standardvariant, mis on igas variandiprofiilis; seda ei saa kustutada"
 
-#: lib/modules/storage/web/renditions_component.ex:226
+#: lib/modules/storage/web/renditions_component.ex:231
 #, elixir-autogen, elixir-format
 msgid "A library uses this rendition profile; it cannot be deleted"
 msgstr "Üks kogu kasutab seda variandiprofiili; seda ei saa kustutada"
 
-#: lib/modules/storage/web/renditions_component.ex:366
+#: lib/modules/storage/web/renditions_component.ex:371
 #, elixir-autogen, elixir-format
 msgid "A rendition is a smaller or re-encoded copy of an upload, such as a thumbnail or a 720p video, made for faster loading. A rendition profile lists the renditions a library's uploads get; a library picks its profile when it is created."
 msgstr "Variant on üleslaetud faili väiksem või ümberkodeeritud koopia, näiteks pisipilt või 720p video, mis tehakse kiiremaks laadimiseks. Variandiprofiil loetleb variandid, mida kogu üleslaadimised saavad; kogu valib oma profiili loomisel."
 
-#: lib/modules/storage/web/renditions_component.ex:451
+#: lib/modules/storage/web/renditions_component.ex:456
 #, elixir-autogen, elixir-format
 msgid "Check every file of this rendition profile now? Renditions a file is missing are made in the background."
 msgstr "Kas kontrollida nüüd selle variandiprofiili kõiki faile? Failil puuduvad variandid tehakse taustal."
@@ -18916,12 +18916,12 @@ msgstr "Kas kontrollida nüüd selle variandiprofiili kõiki faile? Failil puudu
 msgid "Chosen when the library was created and not changed afterwards: moving a library's files is a bulk job. To move where files live, change the storage profile's buckets."
 msgstr "Valitud kogu loomisel ja hiljem ei muudeta: kogu failide teisaldamine on massitöö. Failide asukoha muutmiseks muuda salvestusprofiili bucketeid."
 
-#: lib/modules/storage/web/renditions_component.ex:478
+#: lib/modules/storage/web/renditions_component.ex:483
 #, elixir-autogen, elixir-format
 msgid "Delete profile"
 msgstr "Kustuta profiil"
 
-#: lib/modules/storage/web/renditions_component.ex:475
+#: lib/modules/storage/web/renditions_component.ex:480
 #, elixir-autogen, elixir-format
 msgid "Delete this rendition profile and its renditions?"
 msgstr "Kas kustutada see variandiprofiil ja selle variandid?"
@@ -18931,17 +18931,17 @@ msgstr "Kas kustutada see variandiprofiil ja selle variandid?"
 msgid "Every file is stored where its library's storage profile wants it, with the renditions of its rendition profile."
 msgstr "Iga fail asub seal, kus selle kogu salvestusprofiil soovib, koos oma variandiprofiili variantidega."
 
-#: lib/modules/storage/web/renditions_component.ex:242
+#: lib/modules/storage/web/renditions_component.ex:247
 #, elixir-autogen, elixir-format
 msgid "Every file of this rendition profile will be checked, and missing renditions made."
 msgstr "Selle variandiprofiili kõiki faile kontrollitakse ja puuduvad variandid tehakse."
 
-#: lib/modules/storage/web/renditions_component.ex:466
+#: lib/modules/storage/web/renditions_component.ex:471
 #, elixir-autogen, elixir-format
 msgid "Every library without its own profile uses this one."
 msgstr "Iga kogu, millel pole oma profiili, kasutab seda."
 
-#: lib/modules/storage/web/renditions_component.ex:362
+#: lib/modules/storage/web/renditions_component.ex:367
 #, elixir-autogen, elixir-format
 msgid "New rendition profile"
 msgstr "Uus variandiprofiil"
@@ -18955,29 +18955,29 @@ msgstr "Uus variandiprofiil"
 msgid "Rendition profile"
 msgstr "Variandiprofiil"
 
-#: lib/modules/storage/web/renditions_component.ex:167
+#: lib/modules/storage/web/renditions_component.ex:172
 #, elixir-autogen, elixir-format
 msgid "Rendition profile created"
 msgstr "Variandiprofiil loodud"
 
-#: lib/modules/storage/web/renditions_component.ex:218
+#: lib/modules/storage/web/renditions_component.ex:223
 #, elixir-autogen, elixir-format
 msgid "Rendition profile deleted"
 msgstr "Variandiprofiil kustutatud"
 
-#: lib/modules/storage/web/renditions_component.ex:386
+#: lib/modules/storage/web/renditions_component.ex:391
 #, elixir-autogen, elixir-format
 msgid "Rendition profile name"
 msgstr "Variandiprofiili nimi"
 
-#: lib/modules/storage/web/renditions_component.ex:178
+#: lib/modules/storage/web/renditions_component.ex:183
 #, elixir-autogen, elixir-format
 msgid "Rendition profile saved"
 msgstr "Variandiprofiil salvestatud"
 
 #: lib/modules/storage/web/dimension_form.html.heex:13
-#: lib/modules/storage/web/renditions_component.ex:351
-#: lib/modules/storage/web/settings.ex:164
+#: lib/modules/storage/web/renditions_component.ex:356
+#: lib/modules/storage/web/settings.ex:162
 #: lib/modules/storage/web/settings.html.heex:441
 #, elixir-autogen, elixir-format
 msgid "Rendition profiles"
@@ -18988,12 +18988,12 @@ msgstr "Variandiprofiilid"
 msgid "The reconciler copies files to the buckets their library's storage profile uses, removes copies it no longer uses, and makes the renditions its rendition profile lists. It runs by itself; a file stays here while something could not be done yet, and is tried again."
 msgstr "Ühtlustaja kopeerib failid kogu salvestusprofiili kasutatavatesse bucketitesse, eemaldab koopiad, mida see enam ei kasuta, ja teeb variandid, mida kogu variandiprofiil loetleb. See töötab ise; fail jääb siia, kuni midagi pole veel õnnestunud teha, ning proovitakse uuesti."
 
-#: lib/modules/storage/web/renditions_component.ex:419
+#: lib/modules/storage/web/renditions_component.ex:424
 #, elixir-autogen, elixir-format
 msgid "This profile is missing standard renditions: %{names}. Until they are added, those are served as the nearest smaller rendition or a placeholder."
 msgstr "Sellest profiilist puuduvad standardvariandid: %{names}. Kuni neid pole lisatud, serveeritakse lähimat väiksemat varianti või kohatäidet."
 
-#: lib/modules/storage/web/renditions_component.ex:230
+#: lib/modules/storage/web/renditions_component.ex:235
 #, elixir-autogen, elixir-format
 msgid "This rendition profile cannot be deleted"
 msgstr "Seda variandiprofiili ei saa kustutada"
@@ -19008,88 +19008,88 @@ msgstr "Kas iga fail on salvestatud nii, nagu selle salvestusprofiil ja variandi
 msgid "Which storage profile and rendition profile a library uses, and its deep zoom:"
 msgstr "Millist salvestusprofiili ja variandiprofiili kogu kasutab ning selle sügavzuum:"
 
-#: lib/modules/storage/web/renditions_component.ex:296
+#: lib/modules/storage/web/renditions_component.ex:301
 #, elixir-autogen, elixir-format
 msgid "%{width} px wide"
 msgstr "%{width} px lai"
 
-#: lib/modules/storage/web/renditions_component.ex:305
+#: lib/modules/storage/web/renditions_component.ex:310
 #, elixir-autogen, elixir-format
 msgid "%{width} × %{height} px"
 msgstr "%{width} × %{height} px"
 
-#: lib/modules/storage/web/renditions_component.ex:895
+#: lib/modules/storage/web/renditions_component.ex:900
 #, elixir-autogen, elixir-format
 msgid "A rendition never enlarges an image: one smaller than the size stays as it is."
 msgstr "Variant ei suurenda pilti kunagi: väiksem pilt jääb samaks."
 
-#: lib/modules/storage/web/renditions_component.ex:313
+#: lib/modules/storage/web/renditions_component.ex:318
 #: lib/phoenix_kit_web/live/components/library_activity.ex:618
 #, elixir-autogen, elixir-format
 msgid "Automatic"
 msgstr "Automaatne"
 
-#: lib/modules/storage/web/renditions_component.ex:721
-#: lib/modules/storage/web/renditions_component.ex:779
-#: lib/modules/storage/web/renditions_component.ex:891
-#: lib/modules/storage/web/renditions_component.ex:939
-#: lib/modules/storage/web/renditions_component.ex:994
-#: lib/modules/storage/web/renditions_component.ex:1104
+#: lib/modules/storage/web/renditions_component.ex:726
+#: lib/modules/storage/web/renditions_component.ex:784
+#: lib/modules/storage/web/renditions_component.ex:896
+#: lib/modules/storage/web/renditions_component.ex:944
+#: lib/modules/storage/web/renditions_component.ex:999
+#: lib/modules/storage/web/renditions_component.ex:1109
 #, elixir-autogen, elixir-format
 msgid "Fixed size"
 msgstr "Kindel suurus"
 
-#: lib/modules/storage/web/renditions_component.ex:720
-#: lib/modules/storage/web/renditions_component.ex:775
-#: lib/modules/storage/web/renditions_component.ex:887
-#: lib/modules/storage/web/renditions_component.ex:938
-#: lib/modules/storage/web/renditions_component.ex:990
-#: lib/modules/storage/web/renditions_component.ex:1102
+#: lib/modules/storage/web/renditions_component.ex:725
+#: lib/modules/storage/web/renditions_component.ex:780
+#: lib/modules/storage/web/renditions_component.ex:892
+#: lib/modules/storage/web/renditions_component.ex:943
+#: lib/modules/storage/web/renditions_component.ex:995
+#: lib/modules/storage/web/renditions_component.ex:1107
 #, elixir-autogen, elixir-format
 msgid "Keeps proportions"
 msgstr "Säilitab proportsioonid"
 
-#: lib/modules/storage/web/renditions_component.ex:309
+#: lib/modules/storage/web/renditions_component.ex:314
 #, elixir-autogen, elixir-format
 msgid "cropped to fit"
 msgstr "kärbitud sobitamiseks"
 
-#: lib/modules/storage/web/renditions_component.ex:298
+#: lib/modules/storage/web/renditions_component.ex:303
 #, elixir-autogen, elixir-format
 msgid "height follows the image"
 msgstr "kõrgus järgib pilti"
 
-#: lib/modules/storage/web/renditions_component.ex:1108
+#: lib/modules/storage/web/renditions_component.ex:1113
 #, elixir-autogen, elixir-format
 msgid "A rendition never enlarges a video: one smaller than the size stays as it is."
 msgstr "Variant ei suurenda videot kunagi: väiksem video jääb samaks."
 
-#: lib/modules/storage/web/renditions_component.ex:1111
+#: lib/modules/storage/web/renditions_component.ex:1116
 #, elixir-autogen, elixir-format
 msgid "Quality is the CRF number: lower means better quality and a bigger file."
 msgstr "Kvaliteet on CRF-number: madalam tähendab paremat kvaliteeti ja suuremat faili."
 
-#: lib/modules/storage/web/renditions_component.ex:307
+#: lib/modules/storage/web/renditions_component.ex:312
 #, elixir-autogen, elixir-format
 msgid "fits inside, shape kept"
 msgstr "mahub sisse, kuju säilib"
 
-#: lib/modules/storage/web/renditions_component.ex:299
+#: lib/modules/storage/web/renditions_component.ex:304
 #, elixir-autogen, elixir-format
 msgid "height follows the video"
 msgstr "kõrgus järgib videot"
 
-#: lib/modules/storage/web/renditions_component.ex:1105
+#: lib/modules/storage/web/renditions_component.ex:1110
 #, elixir-autogen, elixir-format
 msgid "the video is scaled to fit inside the box, keeping its shape: nothing is cropped or stretched."
 msgstr "video skaleeritakse kasti sisse mahtuma, säilitades kuju: midagi ei kärbita ega venitata."
 
-#: lib/modules/storage/web/renditions_component.ex:1103
+#: lib/modules/storage/web/renditions_component.ex:1108
 #, elixir-autogen, elixir-format
 msgid "the width is set and the height follows each video."
 msgstr "laius on fikseeritud ja kõrgus järgib iga videot."
 
-#: lib/modules/storage/web/renditions_component.ex:288
+#: lib/modules/storage/web/renditions_component.ex:293
 #, elixir-autogen, elixir-format
 msgid "%{height} px tall"
 msgstr "%{height} px kõrge"
@@ -19134,22 +19134,22 @@ msgstr "Laius sobib fotode veergu ja kõrgele panoraamile, mis võib olla nii pi
 msgid "Width: the height follows each photo"
 msgstr "Laius: kõrgus järgib iga fotot"
 
-#: lib/modules/storage/web/renditions_component.ex:308
+#: lib/modules/storage/web/renditions_component.ex:313
 #, elixir-autogen, elixir-format
 msgid "cropped around the subject"
 msgstr "kärbitud peamise objekti ümber"
 
-#: lib/modules/storage/web/renditions_component.ex:892
+#: lib/modules/storage/web/renditions_component.ex:897
 #, elixir-autogen, elixir-format
 msgid "the image is scaled to fill the box and the excess is cropped, around the middle or, when set, around the subject."
 msgstr "pilt skaleeritakse kasti täitma ja üleliigne kärbitakse keskelt või, kui nii on seatud, peamise objekti ümbert."
 
-#: lib/modules/storage/web/renditions_component.ex:888
+#: lib/modules/storage/web/renditions_component.ex:893
 #, elixir-autogen, elixir-format
 msgid "the width or the height is set, as chosen, and the other side follows each image."
 msgstr "fikseeritud on laius või kõrgus, nagu valitud, ja teine külg järgib iga pilti."
 
-#: lib/modules/storage/web/renditions_component.ex:288
+#: lib/modules/storage/web/renditions_component.ex:293
 #, elixir-autogen, elixir-format
 msgid "width follows the image"
 msgstr "laius järgib pilti"
@@ -19159,7 +19159,7 @@ msgstr "laius järgib pilti"
 msgid "A square thumbnail cut from the middle can chop off what the photo is about. libvips looks at a small copy of each photo, finds where the eye goes (edges, colour, skin tone), and the crop is made around that spot."
 msgstr "Keskelt lõigatud ruudukujuline pisipilt võib ära lõigata selle, millest foto räägib. libvips vaatab iga foto väikest koopiat, leiab, kuhu pilk läheb (servad, värv, nahatoon), ja kärpimine tehakse selle koha ümber."
 
-#: lib/modules/storage/web/settings.ex:699
+#: lib/modules/storage/web/settings.ex:697
 #, elixir-autogen, elixir-format
 msgid "Finds the subject of a photo, so a rendition can crop around it"
 msgstr "Leiab foto peamise objekti, et variant saaks selle ümber kärpida"
@@ -19207,7 +19207,7 @@ msgstr "HEIC-foto salvestatakse, aga sellest ei saa teha ühtegi varianti (pisip
 msgid "Install ImageMagick with HEIC support for this server's operating system (libheif with an HEVC decoder such as libde265), then check again."
 msgstr "Paigalda selle serveri operatsioonisüsteemile ImageMagick HEIC-toega (libheif koos HEVC-dekooderiga, näiteks libde265) ja kontrolli uuesti."
 
-#: lib/modules/storage/web/settings.ex:696
+#: lib/modules/storage/web/settings.ex:694
 #, elixir-autogen, elixir-format
 msgid "Reads HEIC photos (iPhone and many Android phones) to make renditions of them"
 msgstr "Loeb HEIC-fotosid (iPhone ja paljud Androidi telefonid), et neist variante teha"
@@ -19409,12 +19409,12 @@ msgstr "Ainult kõrged pildid (1:2 või kõrgemad)"
 msgid "Wide pictures only (panoramas, 2:1 or wider)"
 msgstr "Ainult laiad pildid (panoraamid, 2:1 või laiemad)"
 
-#: lib/modules/storage/web/renditions_component.ex:328
+#: lib/modules/storage/web/renditions_component.ex:333
 #, elixir-autogen, elixir-format
 msgid "tall pictures only"
 msgstr "ainult kõrged pildid"
 
-#: lib/modules/storage/web/renditions_component.ex:327
+#: lib/modules/storage/web/renditions_component.ex:332
 #, elixir-autogen, elixir-format
 msgid "wide pictures only"
 msgstr "ainult laiad pildid"
@@ -19642,7 +19642,7 @@ msgid "Permanently delete this file? This cannot be undone."
 msgstr "Kas kustutada see fail jäädavalt? Seda ei saa tagasi võtta."
 
 #: lib/phoenix_kit_web/components/media_canvas_viewer.ex:1036
-#: lib/phoenix_kit_web/live/users/media_storage.ex:566
+#: lib/phoenix_kit_web/live/users/media_storage.ex:580
 #, elixir-autogen, elixir-format
 msgid "Processing"
 msgstr "Töötlemisel"
@@ -19669,22 +19669,22 @@ msgstr[1] "%{count} varianti puuduvad, on aegunud või pole kuhugi salvestatud."
 msgid "%{ok} of %{total} copies match the checksum they were stored with."
 msgstr "%{ok} koopiat %{total}-st vastab salvestatud kontrollsummale."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:549
+#: lib/phoenix_kit_web/live/users/media_storage.ex:563
 #, elixir-autogen, elixir-format
 msgid "%{px} px tall"
 msgstr "%{px} px kõrge"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:555
+#: lib/phoenix_kit_web/live/users/media_storage.ex:569
 #, elixir-autogen, elixir-format
 msgid "%{px} px wide"
 msgstr "%{px} px lai"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:414
+#: lib/phoenix_kit_web/live/users/media_storage.ex:415
 #, elixir-autogen, elixir-format
 msgid "An edit is being applied. Try again shortly."
 msgstr "Muudatust rakendatakse. Proovi varsti uuesti."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:705
+#: lib/phoenix_kit_web/live/users/media_storage.ex:719
 #, elixir-autogen, elixir-format
 msgid "Another pass is working on this file."
 msgstr "Selle failiga tegeleb juba teine läbimine."
@@ -19709,7 +19709,7 @@ msgstr "Kontrollsumma (SHA-256)"
 msgid "Checksum of the original (SHA-256)"
 msgstr "Originaali kontrollsumma (SHA-256)"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:583
+#: lib/phoenix_kit_web/live/users/media_storage.ex:597
 #, elixir-autogen, elixir-format
 msgid "Could not read"
 msgstr "Lugemine ebaõnnestus"
@@ -19724,7 +19724,7 @@ msgstr "Kustuta muutmata originaal"
 msgid "Delete the unedited original? The edit becomes permanent and this cannot be undone."
 msgstr "Kas kustutada muutmata originaal? Muudatus muutub jäädavaks ja seda ei saa tagasi võtta."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:579
+#: lib/phoenix_kit_web/live/users/media_storage.ex:593
 #, elixir-autogen, elixir-format
 msgid "Differs"
 msgstr "Erineb"
@@ -19760,23 +19760,23 @@ msgstr "Loo"
 msgid "Make every rendition again from the original? This can take a while."
 msgstr "Kas luua kõik variandid originaalist uuesti? See võib võtta aega."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:578
+#: lib/phoenix_kit_web/live/users/media_storage.ex:592
 #, elixir-autogen, elixir-format
 msgid "Matches"
 msgstr "Vastab"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:582
+#: lib/phoenix_kit_web/live/users/media_storage.ex:596
 #, elixir-autogen, elixir-format
 msgid "No checksum recorded"
 msgstr "Kontrollsummat pole salvestatud"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:568
-#: lib/phoenix_kit_web/live/users/media_storage.ex:581
+#: lib/phoenix_kit_web/live/users/media_storage.ex:582
+#: lib/phoenix_kit_web/live/users/media_storage.ex:595
 #, elixir-autogen, elixir-format
 msgid "No copy"
 msgstr "Koopia puudub"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:580
+#: lib/phoenix_kit_web/live/users/media_storage.ex:594
 #, elixir-autogen, elixir-format
 msgid "Not in bucket"
 msgstr "Pole bucketis"
@@ -19791,12 +19791,12 @@ msgstr "Objekt"
 msgid "Open in media view"
 msgstr "Ava meediavaates"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:573
+#: lib/phoenix_kit_web/live/users/media_storage.ex:587
 #, elixir-autogen, elixir-format
 msgid "Other format"
 msgstr "Muu vorming"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:565
+#: lib/phoenix_kit_web/live/users/media_storage.ex:579
 #, elixir-autogen, elixir-format
 msgid "Out of date"
 msgstr "Aegunud"
@@ -19811,7 +19811,7 @@ msgstr "Salvestatud"
 msgid "Regenerate all"
 msgstr "Loo kõik uuesti"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:477
+#: lib/phoenix_kit_web/live/users/media_storage.ex:480
 #, elixir-autogen, elixir-format
 msgid "Regenerated %{count} rendition."
 msgid_plural "Regenerated %{count} renditions."
@@ -19830,7 +19830,7 @@ msgstr "Loon uuesti…"
 msgid "Rendition"
 msgstr "Variant"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:465
+#: lib/phoenix_kit_web/live/users/media_storage.ex:468
 #, elixir-autogen, elixir-format
 msgid "Rendition made."
 msgstr "Variant loodud."
@@ -19845,24 +19845,24 @@ msgstr "Taasta originaal"
 msgid "Restore the unedited original? The edit is removed."
 msgstr "Kas taastada muutmata originaal? Muudatus eemaldatakse."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:319
-#: lib/phoenix_kit_web/live/users/media_storage.ex:415
+#: lib/phoenix_kit_web/live/users/media_storage.ex:320
+#: lib/phoenix_kit_web/live/users/media_storage.ex:416
 #, elixir-autogen, elixir-format
 msgid "Something is already running."
 msgstr "Midagi juba töötab."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:563
+#: lib/phoenix_kit_web/live/users/media_storage.ex:577
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:309
 #, elixir-autogen, elixir-format
 msgid "Stored"
 msgstr "Salvestatud"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:496
+#: lib/phoenix_kit_web/live/users/media_storage.ex:499
 #, elixir-autogen, elixir-format
 msgid "That did not finish. Try again."
 msgstr "See ei lõppenud. Proovi uuesti."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:420
+#: lib/phoenix_kit_web/live/users/media_storage.ex:421
 #, elixir-autogen, elixir-format
 msgid "The change could not be made."
 msgstr "Muudatust ei õnnestunud teha."
@@ -19877,12 +19877,12 @@ msgstr "Otsitavat faili pole olemas või see on kustutatud."
 msgid "The last edit could not be applied."
 msgstr "Viimast muudatust ei õnnestunud rakendada."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:466
+#: lib/phoenix_kit_web/live/users/media_storage.ex:469
 #, elixir-autogen, elixir-format
 msgid "The rendition could not be made."
 msgstr "Varianti ei õnnestunud luua."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:484
+#: lib/phoenix_kit_web/live/users/media_storage.ex:487
 #, elixir-autogen, elixir-format
 msgid "The renditions could not be regenerated."
 msgstr "Variante ei õnnestunud uuesti luua."
@@ -19892,12 +19892,12 @@ msgstr "Variante ei õnnestunud uuesti luua."
 msgid "There was nothing to check: no copy is recorded for this file."
 msgstr "Kontrollida polnud midagi: sellele failile pole koopiat salvestatud."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:418
+#: lib/phoenix_kit_web/live/users/media_storage.ex:419
 #, elixir-autogen, elixir-format
 msgid "This image has annotations; restoring would move them."
 msgstr "Sellel pildil on märkused; taastamine liigutaks neid."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:413
+#: lib/phoenix_kit_web/live/users/media_storage.ex:414
 #, elixir-autogen, elixir-format
 msgid "This image has not been edited."
 msgstr "Seda pilti pole muudetud."
@@ -19907,7 +19907,7 @@ msgstr "Seda pilti pole muudetud."
 msgid "This image was edited. Its unedited original is kept, and can be downloaded or restored."
 msgstr "Seda pilti on muudetud. Muutmata originaal on alles ning selle saab alla laadida või taastada."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:158
+#: lib/phoenix_kit_web/live/users/media_storage.ex:159
 #, elixir-autogen, elixir-format
 msgid "Unnamed file"
 msgstr "Nimetu fail"
@@ -19928,18 +19928,18 @@ msgstr "Üles laadis"
 msgid "Verifying…"
 msgstr "Kontrollin…"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:574
+#: lib/phoenix_kit_web/live/users/media_storage.ex:588
 #, elixir-autogen, elixir-format
 msgid "With annotations"
 msgstr "Märkustega"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:315
-#: lib/phoenix_kit_web/live/users/media_storage.ex:328
+#: lib/phoenix_kit_web/live/users/media_storage.ex:316
+#: lib/phoenix_kit_web/live/users/media_storage.ex:329
 #, elixir-autogen, elixir-format
 msgid "You may not change storage."
 msgstr "Sul pole õigust salvestust muuta."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:412
+#: lib/phoenix_kit_web/live/users/media_storage.ex:413
 #, elixir-autogen, elixir-format
 msgid "You may not change this image."
 msgstr "Sul pole õigust seda pilti muuta."
@@ -20079,7 +20079,7 @@ msgstr "Aeglane loetleda ja varundada"
 msgid "Too many"
 msgstr "Liiga palju"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:442
+#: lib/phoenix_kit_web/live/users/media_storage.ex:445
 #, elixir-autogen, elixir-format
 msgid "%{count} problem is left. See the report."
 msgid_plural "%{count} problems are left. See the report."
@@ -20087,30 +20087,30 @@ msgstr[0] "Alles on %{count} probleem. Vaata aruannet."
 msgstr[1] "Alles on %{count} probleemi. Vaata aruannet."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:195
-#: lib/phoenix_kit_web/live/users/media_storage.ex:673
+#: lib/phoenix_kit_web/live/users/media_storage.ex:687
 #, elixir-autogen, elixir-format
 msgid "Copied back into %{bucket} from %{from}."
 msgstr "Kopeeritud tagasi kausta %{bucket} allikast %{from}."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:218
-#: lib/phoenix_kit_web/live/users/media_storage.ex:697
+#: lib/phoenix_kit_web/live/users/media_storage.ex:711
 #, elixir-autogen, elixir-format
 msgid "Could not be fixed in %{bucket}."
 msgstr "Kaustas %{bucket} ei õnnestunud parandada."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:220
-#: lib/phoenix_kit_web/live/users/media_storage.ex:699
+#: lib/phoenix_kit_web/live/users/media_storage.ex:713
 #, elixir-autogen, elixir-format
 msgid "Could not be made again."
 msgstr "Uuesti loomine ei õnnestunud."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:213
-#: lib/phoenix_kit_web/live/users/media_storage.ex:691
+#: lib/phoenix_kit_web/live/users/media_storage.ex:705
 #, elixir-autogen, elixir-format
 msgid "Could not be read from %{bucket}; left as it is."
 msgstr "Kaustast %{bucket} ei õnnestunud lugeda; jäetud nii nagu on."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:439
+#: lib/phoenix_kit_web/live/users/media_storage.ex:442
 #, elixir-autogen, elixir-format
 msgid "Everything is intact now."
 msgstr "Nüüd on kõik terve."
@@ -20126,30 +20126,30 @@ msgid "Fixing…"
 msgstr "Parandan…"
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:207
-#: lib/phoenix_kit_web/live/users/media_storage.ex:685
+#: lib/phoenix_kit_web/live/users/media_storage.ex:699
 #, elixir-autogen, elixir-format
 msgid "Found in %{bucket} and recorded."
 msgstr "Leitud kaustast %{bucket} ja registreeritud."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:197
-#: lib/phoenix_kit_web/live/users/media_storage.ex:675
+#: lib/phoenix_kit_web/live/users/media_storage.ex:689
 #, elixir-autogen, elixir-format
 msgid "Made again from the original."
 msgstr "Loodud uuesti originaalist."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:210
-#: lib/phoenix_kit_web/live/users/media_storage.ex:688
+#: lib/phoenix_kit_web/live/users/media_storage.ex:702
 #, elixir-autogen, elixir-format
 msgid "No good copy exists anywhere, and it cannot be made again."
 msgstr "Terveid koopiaid pole kusagil ja seda ei saa uuesti luua."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:708
+#: lib/phoenix_kit_web/live/users/media_storage.ex:722
 #, elixir-autogen, elixir-format
 msgid "Not everything the profiles ask for could be made."
 msgstr "Kõike, mida profiilid nõuavad, ei õnnestunud luua."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:215
-#: lib/phoenix_kit_web/live/users/media_storage.ex:694
+#: lib/phoenix_kit_web/live/users/media_storage.ex:708
 #, elixir-autogen, elixir-format
 msgid "Not made again: the original is damaged."
 msgstr "Uuesti loomata: originaal on kahjustatud."
@@ -20164,7 +20164,7 @@ msgstr "Loeb iga koopia tagasi, asendab puuduva või kahjustatud hea koopiaga v�
 msgid "Repair report"
 msgstr "Paranduse aruanne"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:702
+#: lib/phoenix_kit_web/live/users/media_storage.ex:716
 #, elixir-autogen, elixir-format
 msgid "Sizes and copies match the library's profiles."
 msgstr "Suurused ja koopiad vastavad kogu profiilidele."
@@ -20291,19 +20291,19 @@ msgid "Storage log"
 msgstr "Salvestuse logi"
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:201
-#: lib/phoenix_kit_web/live/users/media_storage.ex:679
+#: lib/phoenix_kit_web/live/users/media_storage.ex:693
 #, elixir-autogen, elixir-format
 msgid "Copied into %{bucket}."
 msgstr "Kopeeritud kausta %{bucket}."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:198
-#: lib/phoenix_kit_web/live/users/media_storage.ex:676
+#: lib/phoenix_kit_web/live/users/media_storage.ex:690
 #, elixir-autogen, elixir-format
 msgid "Made from the original."
 msgstr "Loodud originaalist."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:204
-#: lib/phoenix_kit_web/live/users/media_storage.ex:682
+#: lib/phoenix_kit_web/live/users/media_storage.ex:696
 #, elixir-autogen, elixir-format
 msgid "Removed from %{bucket}, which the profile no longer uses."
 msgstr "Eemaldatud kaustast %{bucket}, mida profiil enam ei kasuta."
@@ -20353,7 +20353,7 @@ msgstr "HDR-fotod"
 msgid "Keep the HDR (gain map)"
 msgstr "Säilita HDR (gain map)"
 
-#: lib/modules/storage/web/renditions_component.ex:322
+#: lib/modules/storage/web/renditions_component.ex:327
 #, elixir-autogen, elixir-format
 msgid "keeps HDR"
 msgstr "säilitab HDR"
@@ -20373,7 +20373,7 @@ msgstr "Kaamera metaandmed"
 msgid "Remove the camera's metadata"
 msgstr "Eemalda kaamera metaandmed"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:538
+#: lib/phoenix_kit_web/live/users/media_storage.ex:552
 #, elixir-autogen, elixir-format
 msgid "%{count} frame"
 msgid_plural "%{count} frames"
@@ -25117,7 +25117,7 @@ msgstr "Põhiline"
 msgid "Browse Media"
 msgstr "Sirvi meediat"
 
-#: lib/modules/storage/web/bucket_form.ex:385
+#: lib/modules/storage/web/bucket_form.ex:392
 #, elixir-autogen, elixir-format
 msgid "Bucket updated successfully"
 msgstr "Bucket uuendati edukalt"
@@ -25361,7 +25361,7 @@ msgstr "Täitmisel"
 msgid "Expires:"
 msgstr "Aegub:"
 
-#: lib/modules/storage/web/bucket_form.ex:372
+#: lib/modules/storage/web/bucket_form.ex:379
 #, elixir-autogen, elixir-format
 msgid "Failed to create bucket"
 msgstr "Bucketi loomine ebaõnnestus"
@@ -25554,7 +25554,7 @@ msgstr "Kehtetud pipeline'i nimed — kasuta ainult tähti, numbreid ja alakriip
 msgid "Invalid regex pattern(s), not saved: %{patterns}"
 msgstr "Kehtetud regex-mustrid, ei salvestatud: %{patterns}"
 
-#: lib/modules/storage/web/bucket_form.ex:319
+#: lib/modules/storage/web/bucket_form.ex:326
 #, elixir-autogen, elixir-format
 msgid "Invalid storage path format. Please check the path and try again."
 msgstr "Kehtetu salvestusasukoha vorming. Kontrolli asukohta ja proovi uuesti."
@@ -25991,12 +25991,70 @@ msgstr "Rämpsposti kaebus"
 msgid "Static routes updated"
 msgstr "Staatilised marsruudid uuendatud"
 
-#: lib/modules/storage/web/bucket_form.ex:191
+#: lib/modules/storage/web/bucket_form.ex:198
 #, elixir-autogen, elixir-format
 msgid "Storage path could not be created: %{reason}. Please create it manually."
 msgstr "Salvestusasukohta ei saanud luua: %{reason}. Palun loo see käsitsi."
 
-#: lib/modules/storage/web/bucket_form.ex:172
+#: lib/modules/storage/web/error_text.ex:36
+#: lib/modules/storage/web/error_text.ex:96
+#, elixir-autogen, elixir-format
+msgid "permission denied"
+msgstr "juurdepääs keelatud"
+
+#: lib/modules/storage/web/error_text.ex:37
+#: lib/modules/storage/web/error_text.ex:101
+#, elixir-autogen, elixir-format
+msgid "the disk is read-only"
+msgstr "ketas on kirjutuskaitstud"
+
+#: lib/modules/storage/web/error_text.ex:38
+#: lib/modules/storage/web/error_text.ex:99
+#, elixir-autogen, elixir-format
+msgid "no space left on the disk"
+msgstr "kettal pole vaba ruumi"
+
+#: lib/modules/storage/web/error_text.ex:41
+#, elixir-autogen, elixir-format
+msgid "part of the path is a file, not a folder"
+msgstr "osa teest on fail, mitte kaust"
+
+#: lib/modules/storage/web/error_text.ex:43
+#, elixir-autogen, elixir-format
+msgid "the path is too long"
+msgstr "tee on liiga pikk"
+
+#: lib/modules/storage/web/error_text.ex:48
+#, elixir-autogen, elixir-format
+msgid "see the server log for details"
+msgstr "üksikasjad leiad serveri logist"
+
+#: lib/modules/storage/web/error_text.ex:85
+#, elixir-autogen, elixir-format
+msgid "the bucket does not exist"
+msgstr "salvestuskohta pole olemas"
+
+#: lib/modules/storage/web/error_text.ex:88
+#, elixir-autogen, elixir-format
+msgid "the file was not found"
+msgstr "faili ei leitud"
+
+#: lib/modules/storage/web/error_text.ex:91
+#, elixir-autogen, elixir-format
+msgid "the storage refused access, check the keys and their permissions"
+msgstr "salvestusteenus keeldus juurdepääsust, kontrolli võtmeid ja nende õigusi"
+
+#: lib/modules/storage/web/error_text.ex:94
+#, elixir-autogen, elixir-format
+msgid "the storage could not be reached"
+msgstr "salvestusteenusega ei saadud ühendust"
+
+#: lib/modules/storage/web/error_text.ex:102
+#, elixir-autogen, elixir-format
+msgid "the storage reported an error"
+msgstr "salvestusteenus teatas veast"
+
+#: lib/modules/storage/web/bucket_form.ex:175
 #, elixir-autogen, elixir-format
 msgid "Storage path created: %{path}"
 msgstr "Salvestusasukoht loodud: %{path}"
@@ -29391,132 +29449,132 @@ msgstr "Laadi üles"
 msgid "Restore your unsaved draft?"
 msgstr "Kas taastada salvestamata mustand?"
 
-#: lib/modules/storage/web/renditions_component.ex:489
+#: lib/modules/storage/web/renditions_component.ex:494
 #, elixir-autogen, elixir-format
 msgid "Watermark"
 msgstr "Vesimärk"
 
-#: lib/modules/storage/web/renditions_component.ex:492
+#: lib/modules/storage/web/renditions_component.ex:497
 #, elixir-autogen, elixir-format
 msgid "Drawn on the image renditions you choose when they are made. The original upload is never watermarked, and renditions left unticked stay clean. Saving remakes the affected renditions in the background."
 msgstr "Joonistatakse valitud pildivariantidele nende loomisel. Üles laaditud originaalile vesimärki ei lisata ja märkimata variandid jäävad puhtaks. Salvestamisel tehakse mõjutatud variandid taustal uuesti."
 
-#: lib/modules/storage/web/renditions_component.ex:510
+#: lib/modules/storage/web/renditions_component.ex:515
 #, elixir-autogen, elixir-format
 msgid "Watermark this profile's renditions"
 msgstr "Lisa selle profiili variantidele vesimärk"
 
-#: lib/modules/storage/web/renditions_component.ex:515
+#: lib/modules/storage/web/renditions_component.ex:520
 #, elixir-autogen, elixir-format
 msgid "Style"
 msgstr "Stiil"
 
-#: lib/modules/storage/web/renditions_component.ex:517
+#: lib/modules/storage/web/renditions_component.ex:522
 #, elixir-autogen, elixir-format
 msgid "Strip along the bottom"
 msgstr "Riba all servas"
 
-#: lib/modules/storage/web/renditions_component.ex:518
+#: lib/modules/storage/web/renditions_component.ex:523
 #, elixir-autogen, elixir-format
 msgid "Mark in a corner"
 msgstr "Märk nurgas"
 
-#: lib/modules/storage/web/renditions_component.ex:529
+#: lib/modules/storage/web/renditions_component.ex:534
 #, elixir-autogen, elixir-format
 msgid "Logo (a stored image's file ID, optional)"
 msgstr "Logo (salvestatud pildi faili ID, valikuline)"
 
-#: lib/modules/storage/web/renditions_component.ex:533
+#: lib/modules/storage/web/renditions_component.ex:538
 #, elixir-autogen, elixir-format
 msgid "In the text, {site_url} becomes the site's address and {site_name} its name. Leave the text blank for a logo alone."
 msgstr "Tekstis asendatakse {site_url} saidi aadressiga ja {site_name} selle nimega. Ainult logo jaoks jäta tekst tühjaks."
 
-#: lib/modules/storage/web/renditions_component.ex:541
+#: lib/modules/storage/web/renditions_component.ex:546
 #, elixir-autogen, elixir-format
 msgid "Corner"
 msgstr "Nurk"
 
-#: lib/modules/storage/web/renditions_component.ex:543
+#: lib/modules/storage/web/renditions_component.ex:548
 #, elixir-autogen, elixir-format
 msgid "Bottom right"
 msgstr "All paremal"
 
-#: lib/modules/storage/web/renditions_component.ex:544
+#: lib/modules/storage/web/renditions_component.ex:549
 #, elixir-autogen, elixir-format
 msgid "Bottom left"
 msgstr "All vasakul"
 
-#: lib/modules/storage/web/renditions_component.ex:545
+#: lib/modules/storage/web/renditions_component.ex:550
 #, elixir-autogen, elixir-format
 msgid "Top right"
 msgstr "Üleval paremal"
 
-#: lib/modules/storage/web/renditions_component.ex:546
+#: lib/modules/storage/web/renditions_component.ex:551
 #, elixir-autogen, elixir-format
 msgid "Top left"
 msgstr "Üleval vasakul"
 
-#: lib/modules/storage/web/renditions_component.ex:552
+#: lib/modules/storage/web/renditions_component.ex:557
 #, elixir-autogen, elixir-format
 msgid "Width (% of the picture)"
 msgstr "Laius (% pildist)"
 
-#: lib/modules/storage/web/renditions_component.ex:559
+#: lib/modules/storage/web/renditions_component.ex:564
 #, elixir-autogen, elixir-format
 msgid "Opacity (%)"
 msgstr "Läbipaistmatus (%)"
 
-#: lib/modules/storage/web/renditions_component.ex:566
+#: lib/modules/storage/web/renditions_component.ex:571
 #, elixir-autogen, elixir-format
 msgid "Margin (% of the width)"
 msgstr "Veeris (% laiusest)"
 
-#: lib/modules/storage/web/renditions_component.ex:573
+#: lib/modules/storage/web/renditions_component.ex:578
 #, elixir-autogen, elixir-format
 msgid "Position"
 msgstr "Asukoht"
 
-#: lib/modules/storage/web/renditions_component.ex:575
+#: lib/modules/storage/web/renditions_component.ex:580
 #, elixir-autogen, elixir-format
 msgid "Below the picture (the rendition gets taller)"
 msgstr "Pildi all (variant muutub kõrgemaks)"
 
-#: lib/modules/storage/web/renditions_component.ex:576
+#: lib/modules/storage/web/renditions_component.ex:581
 #, elixir-autogen, elixir-format
 msgid "Over the bottom of the picture"
 msgstr "Pildi alumise osa peal"
 
-#: lib/modules/storage/web/renditions_component.ex:582
+#: lib/modules/storage/web/renditions_component.ex:587
 #, elixir-autogen, elixir-format
 msgid "Height (% of the width)"
 msgstr "Kõrgus (% laiusest)"
 
-#: lib/modules/storage/web/renditions_component.ex:588
+#: lib/modules/storage/web/renditions_component.ex:593
 #, elixir-autogen, elixir-format
 msgid "Background colour"
 msgstr "Taustavärv"
 
-#: lib/modules/storage/web/renditions_component.ex:594
+#: lib/modules/storage/web/renditions_component.ex:599
 #, elixir-autogen, elixir-format
 msgid "Background opacity (%, over the picture only)"
 msgstr "Tausta läbipaistmatus (%, ainult pildi peal)"
 
-#: lib/modules/storage/web/renditions_component.ex:601
+#: lib/modules/storage/web/renditions_component.ex:606
 #, elixir-autogen, elixir-format
 msgid "Text colour"
 msgstr "Teksti värv"
 
-#: lib/modules/storage/web/renditions_component.ex:607
+#: lib/modules/storage/web/renditions_component.ex:612
 #, elixir-autogen, elixir-format
 msgid "Renditions that get the watermark"
 msgstr "Variandid, mis saavad vesimärgi"
 
-#: lib/modules/storage/web/renditions_component.ex:637
+#: lib/modules/storage/web/renditions_component.ex:642
 #, elixir-autogen, elixir-format
 msgid "Save watermark"
 msgstr "Salvesta vesimärk"
 
-#: lib/modules/storage/web/renditions_component.ex:198
+#: lib/modules/storage/web/renditions_component.ex:203
 #, elixir-autogen, elixir-format
 msgid "Watermark saved"
 msgstr "Vesimärk salvestatud"
@@ -31299,7 +31357,7 @@ msgstr "Kustutatud; koopia asukohas %{buckets} eemaldatakse, kui bucket vastab."
 msgid "Failed to save tax settings"
 msgstr "Maksuseadete salvestamine ebaõnnestus"
 
-#: lib/modules/storage/web/renditions_component.ex:495
+#: lib/modules/storage/web/renditions_component.ex:500
 #, elixir-autogen, elixir-format
 msgid "Galleries and image sets leave the original out, but a link to the original itself still shows it without the watermark."
 msgstr "Galeriid ja pildikomplektid jätavad originaali välja, kuid link originaalile endale näitab seda endiselt ilma vesimärgita."

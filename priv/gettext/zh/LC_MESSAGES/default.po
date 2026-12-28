@@ -408,10 +408,10 @@ msgstr "活跃"
 
 #: lib/modules/sitemap/web/settings.html.heex:42
 #: lib/modules/storage/web/bucket_page.html.heex:20
-#: lib/modules/storage/web/renditions_component.ex:738
-#: lib/modules/storage/web/renditions_component.ex:803
-#: lib/modules/storage/web/renditions_component.ex:949
-#: lib/modules/storage/web/renditions_component.ex:1018
+#: lib/modules/storage/web/renditions_component.ex:743
+#: lib/modules/storage/web/renditions_component.ex:808
+#: lib/modules/storage/web/renditions_component.ex:954
+#: lib/modules/storage/web/renditions_component.ex:1023
 #: lib/modules/storage/web/settings.html.heex:137
 #: lib/modules/storage/web/settings.html.heex:229
 #: lib/modules/storage/web/settings.html.heex:330
@@ -523,8 +523,8 @@ msgid "Account Information"
 msgstr "账户信息"
 
 #: lib/modules/sitemap/web/settings.html.heex:92
-#: lib/modules/storage/web/renditions_component.ex:752
-#: lib/modules/storage/web/renditions_component.ex:967
+#: lib/modules/storage/web/renditions_component.ex:757
+#: lib/modules/storage/web/renditions_component.ex:972
 #: lib/modules/storage/web/settings.html.heex:158
 #: lib/phoenix_kit_web/components/media_gallery.html.heex:69
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:332
@@ -676,7 +676,7 @@ msgstr "项目符号列表"
 #: lib/modules/storage/web/libraries_component.ex:401
 #: lib/modules/storage/web/library_page.html.heex:77
 #: lib/modules/storage/web/profiles_component.ex:559
-#: lib/modules/storage/web/renditions_component.ex:392
+#: lib/modules/storage/web/renditions_component.ex:397
 #: lib/phoenix_kit/mentions/live.ex:260
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:41
 #: lib/phoenix_kit_web/components/account_menu.ex:611
@@ -1017,10 +1017,10 @@ msgstr "DPO 联系方式已保存"
 
 #: lib/modules/storage/web/bucket_page.ex:539
 #: lib/modules/storage/web/profiles_component.ex:669
-#: lib/modules/storage/web/renditions_component.ex:843
-#: lib/modules/storage/web/renditions_component.ex:881
-#: lib/modules/storage/web/renditions_component.ex:1058
-#: lib/modules/storage/web/renditions_component.ex:1096
+#: lib/modules/storage/web/renditions_component.ex:848
+#: lib/modules/storage/web/renditions_component.ex:886
+#: lib/modules/storage/web/renditions_component.ex:1063
+#: lib/modules/storage/web/renditions_component.ex:1101
 #: lib/modules/storage/web/settings.html.heex:314
 #: lib/phoenix_kit_web/components/core/bulk_select.ex:228
 #: lib/phoenix_kit_web/components/image_editor.ex:1032
@@ -1073,10 +1073,10 @@ msgstr "描述"
 #: lib/modules/storage/web/bucket_page.html.heex:21
 #: lib/modules/storage/web/profiles_component.ex:605
 #: lib/modules/storage/web/profiles_component.ex:886
-#: lib/modules/storage/web/renditions_component.ex:738
-#: lib/modules/storage/web/renditions_component.ex:807
-#: lib/modules/storage/web/renditions_component.ex:949
-#: lib/modules/storage/web/renditions_component.ex:1022
+#: lib/modules/storage/web/renditions_component.ex:743
+#: lib/modules/storage/web/renditions_component.ex:812
+#: lib/modules/storage/web/renditions_component.ex:954
+#: lib/modules/storage/web/renditions_component.ex:1027
 #: lib/modules/storage/web/settings.html.heex:137
 #: lib/modules/storage/web/settings.html.heex:233
 #: lib/phoenix_kit_web/components/core/badge.ex:191
@@ -1114,10 +1114,10 @@ msgid "Draft"
 msgstr "草稿"
 
 #: lib/modules/storage/web/profiles_component.ex:632
-#: lib/modules/storage/web/renditions_component.ex:823
-#: lib/modules/storage/web/renditions_component.ex:861
-#: lib/modules/storage/web/renditions_component.ex:1038
-#: lib/modules/storage/web/renditions_component.ex:1076
+#: lib/modules/storage/web/renditions_component.ex:828
+#: lib/modules/storage/web/renditions_component.ex:866
+#: lib/modules/storage/web/renditions_component.ex:1043
+#: lib/modules/storage/web/renditions_component.ex:1081
 #: lib/modules/storage/web/settings.html.heex:299
 #: lib/phoenix_kit_web/components/core/admin_edit_link.ex:53
 #: lib/phoenix_kit_web/components/core/admin_edit_link.ex:63
@@ -1313,8 +1313,8 @@ msgstr "关注中"
 msgid "Forgot your password?"
 msgstr "忘记密码？"
 
-#: lib/modules/storage/web/renditions_component.ex:726
-#: lib/modules/storage/web/renditions_component.ex:750
+#: lib/modules/storage/web/renditions_component.ex:731
+#: lib/modules/storage/web/renditions_component.ex:755
 #, elixir-autogen, elixir-format
 msgid "Format"
 msgstr "格式"
@@ -1468,10 +1468,10 @@ msgstr "使用密码登录"
 msgid "Manage your cookie settings"
 msgstr "管理您的 Cookie 设置"
 
-#: lib/modules/storage/web/renditions_component.ex:717
-#: lib/modules/storage/web/renditions_component.ex:748
-#: lib/modules/storage/web/renditions_component.ex:935
-#: lib/modules/storage/web/renditions_component.ex:961
+#: lib/modules/storage/web/renditions_component.ex:722
+#: lib/modules/storage/web/renditions_component.ex:753
+#: lib/modules/storage/web/renditions_component.ex:940
+#: lib/modules/storage/web/renditions_component.ex:966
 #: lib/phoenix_kit_web/live/activity/index.html.heex:168
 #: lib/phoenix_kit_web/live/activity/index.html.heex:313
 #, elixir-autogen, elixir-format
@@ -1946,7 +1946,7 @@ msgstr "SWIFT/BIC"
 #: lib/modules/storage/web/library_page.html.heex:79
 #: lib/modules/storage/web/library_page.html.heex:325
 #: lib/modules/storage/web/library_page.html.heex:357
-#: lib/modules/storage/web/renditions_component.ex:445
+#: lib/modules/storage/web/renditions_component.ex:450
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:67
 #: lib/phoenix_kit_web/components/core/markdown_editor.ex:357
 #: lib/phoenix_kit_web/components/core/markdown_editor.ex:441
@@ -2105,10 +2105,10 @@ msgid "State/Province"
 msgstr "州/省"
 
 #: lib/modules/storage/web/profiles_component.ex:865
-#: lib/modules/storage/web/renditions_component.ex:737
-#: lib/modules/storage/web/renditions_component.ex:751
-#: lib/modules/storage/web/renditions_component.ex:948
-#: lib/modules/storage/web/renditions_component.ex:966
+#: lib/modules/storage/web/renditions_component.ex:742
+#: lib/modules/storage/web/renditions_component.ex:756
+#: lib/modules/storage/web/renditions_component.ex:953
+#: lib/modules/storage/web/renditions_component.ex:971
 #: lib/modules/storage/web/settings.html.heex:136
 #: lib/modules/storage/web/settings.html.heex:157
 #: lib/modules/storage/web/settings.html.heex:866
@@ -2478,10 +2478,10 @@ msgid "Delete bucket"
 msgstr "删除存储桶"
 
 #: lib/modules/storage/web/bucket_page.html.heex:45
-#: lib/modules/storage/web/renditions_component.ex:832
-#: lib/modules/storage/web/renditions_component.ex:870
-#: lib/modules/storage/web/renditions_component.ex:1047
-#: lib/modules/storage/web/renditions_component.ex:1085
+#: lib/modules/storage/web/renditions_component.ex:837
+#: lib/modules/storage/web/renditions_component.ex:875
+#: lib/modules/storage/web/renditions_component.ex:1052
+#: lib/modules/storage/web/renditions_component.ex:1090
 #: lib/modules/storage/web/settings.html.heex:265
 #: lib/modules/storage/web/settings.html.heex:306
 #: lib/phoenix_kit_web/live/modules/languages.html.heex:251
@@ -2498,10 +2498,10 @@ msgid "Edit bucket"
 msgstr "编辑存储桶"
 
 #: lib/modules/storage/web/bucket_page.html.heex:45
-#: lib/modules/storage/web/renditions_component.ex:832
-#: lib/modules/storage/web/renditions_component.ex:870
-#: lib/modules/storage/web/renditions_component.ex:1047
-#: lib/modules/storage/web/renditions_component.ex:1085
+#: lib/modules/storage/web/renditions_component.ex:837
+#: lib/modules/storage/web/renditions_component.ex:875
+#: lib/modules/storage/web/renditions_component.ex:1052
+#: lib/modules/storage/web/renditions_component.ex:1090
 #: lib/modules/storage/web/settings.html.heex:265
 #: lib/modules/storage/web/settings.html.heex:306
 #: lib/phoenix_kit_web/live/settings/users.html.heex:662
@@ -2590,7 +2590,7 @@ msgstr "设为默认"
 #: lib/modules/storage/web/settings.html.heex:155
 #: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:24
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:105
-#: lib/phoenix_kit_web/live/users/media_storage.ex:572
+#: lib/phoenix_kit_web/live/users/media_storage.ex:586
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:68
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:588
 #, elixir-autogen, elixir-format
@@ -2862,8 +2862,8 @@ msgstr "客户端 ID"
 msgid "Client Secret"
 msgstr "客户端密钥"
 
-#: lib/modules/storage/web/renditions_component.ex:944
-#: lib/modules/storage/web/renditions_component.ex:965
+#: lib/modules/storage/web/renditions_component.ex:949
+#: lib/modules/storage/web/renditions_component.ex:970
 #, elixir-autogen, elixir-format
 msgid "Codec"
 msgstr "编解码器"
@@ -3044,7 +3044,7 @@ msgstr "每周第一天"
 msgid "Format Override"
 msgstr "格式覆盖"
 
-#: lib/modules/storage/web/renditions_component.ex:1128
+#: lib/modules/storage/web/renditions_component.ex:1133
 #, elixir-autogen, elixir-format
 msgid "Format Override:"
 msgstr "格式覆盖："
@@ -3099,7 +3099,7 @@ msgstr "时间的显示方式"
 msgid "If behind nginx/apache, ensure"
 msgstr "如果位于 nginx/apache 之后，请确保"
 
-#: lib/modules/storage/web/renditions_component.ex:1125
+#: lib/modules/storage/web/renditions_component.ex:1130
 #, elixir-autogen, elixir-format
 msgid "Images use 1-100 scale (compression quality)"
 msgstr "图片使用 1-100 刻度（压缩质量）"
@@ -3116,7 +3116,7 @@ msgstr "键："
 msgid "Label"
 msgstr "标签"
 
-#: lib/modules/storage/web/renditions_component.ex:1129
+#: lib/modules/storage/web/renditions_component.ex:1134
 #, elixir-autogen, elixir-format
 msgid "Leave empty to preserve original format, or specify jpg/png/webp/mp4"
 msgstr "留空以保留原始格式，或指定 jpg/png/webp/mp4"
@@ -3127,7 +3127,7 @@ msgstr "留空以保留原始格式，或指定 jpg/png/webp/mp4"
 msgid "Legal"
 msgstr "法律"
 
-#: lib/modules/storage/web/bucket_form.ex:628
+#: lib/modules/storage/web/bucket_form.ex:635
 #: lib/modules/storage/web/bucket_form.html.heex:64
 #, elixir-autogen, elixir-format
 msgid "Local Filesystem"
@@ -3168,9 +3168,9 @@ msgstr "管理用户注册、默认值和自定义字段"
 #: lib/modules/storage/web/libraries_component.ex:545
 #: lib/modules/storage/web/library_page.html.heex:83
 #: lib/modules/storage/web/profiles_component.ex:683
-#: lib/modules/storage/web/renditions_component.ex:432
-#: lib/modules/storage/web/renditions_component.ex:746
-#: lib/modules/storage/web/renditions_component.ex:957
+#: lib/modules/storage/web/renditions_component.ex:437
+#: lib/modules/storage/web/renditions_component.ex:751
+#: lib/modules/storage/web/renditions_component.ex:962
 #: lib/modules/storage/web/settings.html.heex:145
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:147
 #: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:18
@@ -3268,11 +3268,11 @@ msgstr "OAuth 提供商"
 msgid "OAuth Setup Instructions"
 msgstr "OAuth 设置说明"
 
-#: lib/modules/storage/web/renditions_component.ex:728
-#: lib/modules/storage/web/renditions_component.ex:790
-#: lib/modules/storage/web/renditions_component.ex:945
-#: lib/modules/storage/web/renditions_component.ex:1005
-#: lib/phoenix_kit_web/live/users/media_storage.ex:571
+#: lib/modules/storage/web/renditions_component.ex:733
+#: lib/modules/storage/web/renditions_component.ex:795
+#: lib/modules/storage/web/renditions_component.ex:950
+#: lib/modules/storage/web/renditions_component.ex:1010
+#: lib/phoenix_kit_web/live/users/media_storage.ex:585
 #, elixir-autogen, elixir-format
 msgid "Original"
 msgstr "原始"
@@ -3298,20 +3298,20 @@ msgid "Project Title"
 msgstr "项目标题"
 
 #: lib/modules/storage/web/dimension_form.html.heex:299
-#: lib/modules/storage/web/renditions_component.ex:724
-#: lib/modules/storage/web/renditions_component.ex:749
+#: lib/modules/storage/web/renditions_component.ex:729
+#: lib/modules/storage/web/renditions_component.ex:754
 #, elixir-autogen, elixir-format
 msgid "Quality"
 msgstr "质量"
 
 #: lib/modules/storage/web/dimension_form.html.heex:297
-#: lib/modules/storage/web/renditions_component.ex:942
-#: lib/modules/storage/web/renditions_component.ex:963
+#: lib/modules/storage/web/renditions_component.ex:947
+#: lib/modules/storage/web/renditions_component.ex:968
 #, elixir-autogen, elixir-format
 msgid "Quality (CRF)"
 msgstr "质量（CRF）"
 
-#: lib/modules/storage/web/renditions_component.ex:1124
+#: lib/modules/storage/web/renditions_component.ex:1129
 #, elixir-autogen, elixir-format
 msgid "Quality Settings:"
 msgstr "质量设置："
@@ -3339,13 +3339,13 @@ msgstr "必填字段"
 msgid "Reset"
 msgstr "重置"
 
-#: lib/modules/storage/web/renditions_component.ex:658
+#: lib/modules/storage/web/renditions_component.ex:663
 #, elixir-autogen, elixir-format
 msgid "Reset to Defaults"
 msgstr "重置为默认值"
 
-#: lib/modules/storage/web/renditions_component.ex:931
-#: lib/modules/storage/web/renditions_component.ex:959
+#: lib/modules/storage/web/renditions_component.ex:936
+#: lib/modules/storage/web/renditions_component.ex:964
 #, elixir-autogen, elixir-format
 msgid "Resolution"
 msgstr "分辨率"
@@ -3564,12 +3564,12 @@ msgstr "用户可以编辑此字段"
 msgid "Services asked, in this order, until one answers: %{services}. Defaults to OFF for privacy."
 msgstr "按此顺序依次查询以下服务，直到其中一个返回结果：%{services}。默认关闭以保护隐私。"
 
-#: lib/modules/storage/web/renditions_component.ex:1126
+#: lib/modules/storage/web/renditions_component.ex:1131
 #, elixir-autogen, elixir-format
 msgid "Video Settings:"
 msgstr "视频设置："
 
-#: lib/modules/storage/web/renditions_component.ex:1127
+#: lib/modules/storage/web/renditions_component.ex:1132
 #, elixir-autogen, elixir-format
 msgid "Videos use CRF 0-51 scale (lower = higher quality)"
 msgstr "视频使用 CRF 0-51 刻度（数值越低，质量越高）"
@@ -4388,7 +4388,7 @@ msgstr "授予对 Google Docs 和 Google Drive 的访问权限"
 
 #: lib/modules/storage/web/bucket_page.html.heex:318
 #: lib/modules/storage/web/health_component.ex:138
-#: lib/modules/storage/web/settings.ex:166
+#: lib/modules/storage/web/settings.ex:164
 #, elixir-autogen, elixir-format
 msgid "Health"
 msgstr "健康状态"
@@ -4690,7 +4690,7 @@ msgstr "成员"
 
 #: lib/modules/storage/web/settings.html.heex:940
 #: lib/phoenix_kit_web/components/core/integration_picker.ex:186
-#: lib/phoenix_kit_web/live/users/media_storage.ex:564
+#: lib/phoenix_kit_web/live/users/media_storage.ex:578
 #, elixir-autogen, elixir-format
 msgid "Missing"
 msgstr "缺失"
@@ -5703,7 +5703,7 @@ msgstr "需要"
 #: lib/modules/storage/web/bucket_page.html.heex:9
 #: lib/modules/storage/web/dimension_form.html.heex:11
 #: lib/modules/storage/web/library_page.html.heex:9
-#: lib/modules/storage/web/settings.ex:83
+#: lib/modules/storage/web/settings.ex:81
 #: lib/modules/storage/web/settings.html.heex:5
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:267
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:536
@@ -5719,7 +5719,7 @@ msgstr "需要"
 #: lib/phoenix_kit_web/live/users/media_detail.ex:97
 #: lib/phoenix_kit_web/live/users/media_detail.ex:100
 #: lib/phoenix_kit_web/live/users/media_detail.ex:103
-#: lib/phoenix_kit_web/live/users/media_storage.ex:123
+#: lib/phoenix_kit_web/live/users/media_storage.ex:124
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:669
 #, elixir-autogen, elixir-format
 msgid "Media"
@@ -6082,7 +6082,7 @@ msgstr "包含在静态站点地图中"
 
 #: lib/modules/sitemap/web/settings.ex:90
 #: lib/modules/sitemap/web/settings.html.heex:549
-#: lib/modules/storage/web/settings.ex:168
+#: lib/modules/storage/web/settings.ex:166
 #, elixir-autogen
 msgid "Configuration"
 msgstr "配置"
@@ -7734,7 +7734,7 @@ msgid "Date & Time"
 msgstr "日期和时间"
 
 #: lib/modules/storage/web/library_sync.ex:89
-#: lib/modules/storage/web/settings.ex:672
+#: lib/modules/storage/web/settings.ex:670
 #: lib/modules/storage/web/settings.html.heex:249
 #: lib/modules/storage/web/settings.html.heex:289
 #: lib/phoenix_kit_web/components/core/activity_list.ex:39
@@ -8543,8 +8543,8 @@ msgstr "用户/会话"
 msgid "you"
 msgstr "您"
 
-#: lib/modules/storage/web/renditions_component.ex:713
-#: lib/modules/storage/web/renditions_component.ex:747
+#: lib/modules/storage/web/renditions_component.ex:718
+#: lib/modules/storage/web/renditions_component.ex:752
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:72
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:592
 #, elixir-autogen, elixir-format
@@ -9111,7 +9111,7 @@ msgstr "OpenAI 要求账户余额为正数，API 才会返回补全结果，即�
 
 #: lib/phoenix_kit_web/components/core/file_exif_panel.ex:254
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:699
-#: lib/phoenix_kit_web/live/users/media_storage.ex:575
+#: lib/phoenix_kit_web/live/users/media_storage.ex:589
 #, elixir-autogen, elixir-format
 msgid "Other"
 msgstr "其他"
@@ -9639,58 +9639,58 @@ msgid "New User Defaults"
 msgstr "新用户默认值"
 
 #: lib/modules/storage/web/bucket_page.ex:325
-#: lib/modules/storage/web/settings.ex:475
+#: lib/modules/storage/web/settings.ex:471
 #, elixir-autogen, elixir-format
 msgid "Bucket deleted successfully"
 msgstr "存储桶已成功删除"
 
 #: lib/modules/storage/web/bucket_page.ex:307
-#: lib/modules/storage/web/settings.ex:398
+#: lib/modules/storage/web/settings.ex:394
 #, elixir-autogen, elixir-format
 msgid "Bucket disabled successfully"
 msgstr "存储桶已成功停用"
 
 #: lib/modules/storage/web/bucket_page.ex:306
-#: lib/modules/storage/web/settings.ex:397
+#: lib/modules/storage/web/settings.ex:393
 #, elixir-autogen, elixir-format
 msgid "Bucket enabled successfully"
 msgstr "存储桶已成功启用"
 
-#: lib/modules/storage/web/bucket_form.ex:63
+#: lib/modules/storage/web/bucket_form.ex:66
 #: lib/modules/storage/web/bucket_page.ex:98
 #: lib/modules/storage/web/bucket_page.ex:161
 #: lib/modules/storage/web/bucket_page.ex:368
-#: lib/modules/storage/web/settings.ex:388
-#: lib/modules/storage/web/settings.ex:480
+#: lib/modules/storage/web/settings.ex:384
+#: lib/modules/storage/web/settings.ex:476
 #, elixir-autogen, elixir-format
 msgid "Bucket not found"
 msgstr "未找到存储桶"
 
 #: lib/modules/storage/web/bucket_page.ex:338
 #: lib/modules/storage/web/bucket_page.ex:343
-#: lib/modules/storage/web/settings.ex:492
+#: lib/modules/storage/web/settings.ex:488
 #, elixir-autogen, elixir-format
 msgid "Failed to delete bucket"
 msgstr "删除存储桶失败"
 
-#: lib/modules/storage/web/settings.ex:519
+#: lib/modules/storage/web/settings.ex:517
 #, elixir-autogen, elixir-format
 msgid "Failed to repair: %{reason}"
 msgstr "修复失败：%{reason}"
 
-#: lib/modules/storage/web/bucket_form.ex:398
+#: lib/modules/storage/web/bucket_form.ex:405
 #: lib/modules/storage/web/bucket_page.ex:316
-#: lib/modules/storage/web/settings.ex:408
+#: lib/modules/storage/web/settings.ex:404
 #, elixir-autogen, elixir-format
 msgid "Failed to update bucket"
 msgstr "更新存储桶失败"
 
-#: lib/modules/storage/web/settings.ex:509
+#: lib/modules/storage/web/settings.ex:505
 #, elixir-autogen, elixir-format
 msgid "Storage module repaired: %{summary}"
 msgstr "存储模块已修复：%{summary}"
 
-#: lib/modules/storage/web/settings.ex:380
+#: lib/modules/storage/web/settings.ex:376
 #, elixir-autogen, elixir-format
 msgid "Storage settings updated successfully"
 msgstr "存储设置已成功更新"
@@ -10289,7 +10289,7 @@ msgstr "没有符合搜索条件的文件。"
 msgid "Try a different term or clear the search"
 msgstr "请尝试其他关键词或清除搜索"
 
-#: lib/modules/storage/web/bucket_form.ex:580
+#: lib/modules/storage/web/bucket_form.ex:587
 #, elixir-autogen, elixir-format
 msgid "Add Storage Bucket"
 msgstr "添加存储桶"
@@ -10574,10 +10574,10 @@ msgid "Could not rotate the image."
 msgstr "无法旋转图片。"
 
 #: lib/modules/storage/web/library_page.ex:207
-#: lib/modules/storage/web/renditions_component.ex:184
-#: lib/modules/storage/web/renditions_component.ex:209
-#: lib/modules/storage/web/renditions_component.ex:248
-#: lib/modules/storage/web/renditions_component.ex:264
+#: lib/modules/storage/web/renditions_component.ex:189
+#: lib/modules/storage/web/renditions_component.ex:214
+#: lib/modules/storage/web/renditions_component.ex:253
+#: lib/modules/storage/web/renditions_component.ex:269
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:891
 #, elixir-autogen, elixir-format
 msgid "Could not save"
@@ -14193,7 +14193,7 @@ msgstr "个会话"
 #: lib/modules/storage/web/profiles_component.ex:569
 #: lib/modules/storage/web/profiles_component.ex:589
 #: lib/modules/storage/web/profiles_component.ex:801
-#: lib/modules/storage/web/settings.ex:162
+#: lib/modules/storage/web/settings.ex:160
 #, elixir-autogen, elixir-format
 msgid "Buckets"
 msgstr "存储桶"
@@ -15608,7 +15608,7 @@ msgstr "标准字段"
 
 #: lib/modules/storage/web/libraries_component.ex:403
 #: lib/modules/storage/web/profiles_component.ex:561
-#: lib/modules/storage/web/renditions_component.ex:394
+#: lib/modules/storage/web/renditions_component.ex:399
 #, elixir-autogen, elixir-format
 msgid "Create"
 msgstr "创建"
@@ -15667,7 +15667,7 @@ msgstr "未找到库"
 #: lib/modules/storage/web/library_page.html.heex:10
 #: lib/modules/storage/web/profiles_component.ex:570
 #: lib/modules/storage/web/profiles_component.ex:618
-#: lib/modules/storage/web/settings.ex:165
+#: lib/modules/storage/web/settings.ex:163
 #: lib/modules/storage/web/settings.html.heex:452
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:281
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1284
@@ -15983,7 +15983,7 @@ msgid_plural "%{count} stored objects have no recorded location yet. They are be
 msgstr[0] "%{count} 个已存储对象尚无记录的位置。系统正在后台查找，在此期间仍会正常提供。"
 
 #: lib/modules/storage/web/bucket_page.ex:335
-#: lib/modules/storage/web/settings.ex:489
+#: lib/modules/storage/web/settings.ex:485
 #, elixir-autogen, elixir-format
 msgid "This bucket still holds files, so it cannot be deleted. Disable it to stop storing new files there."
 msgstr "此存储桶仍有文件，因此无法删除。请将其停用，以停止在其中存储新文件。"
@@ -16061,7 +16061,7 @@ msgstr "存储桶已添加到配置"
 msgid "Bucket taken out of the profile. Its files are copied to the profile's other buckets, then removed from it."
 msgstr "存储桶已从配置中移除。其文件会被复制到配置中的其他存储桶，然后从该存储桶中删除。"
 
-#: lib/modules/storage/web/renditions_component.ex:457
+#: lib/modules/storage/web/renditions_component.ex:462
 #, elixir-autogen, elixir-format
 msgid "Check every file"
 msgstr "检查每个文件"
@@ -16132,9 +16132,9 @@ msgstr "显示前 %{count} 条，共 %{total} 条。"
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:821
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:396
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2597
-#: lib/phoenix_kit_web/live/users/media_storage.ex:66
-#: lib/phoenix_kit_web/live/users/media_storage.ex:122
-#: lib/phoenix_kit_web/live/users/media_storage.ex:148
+#: lib/phoenix_kit_web/live/users/media_storage.ex:67
+#: lib/phoenix_kit_web/live/users/media_storage.ex:123
+#: lib/phoenix_kit_web/live/users/media_storage.ex:149
 #, elixir-autogen, elixir-format
 msgid "Storage"
 msgstr "存储"
@@ -16166,7 +16166,7 @@ msgstr "存储配置已保存"
 
 #: lib/modules/storage/web/profiles_component.ex:524
 #: lib/modules/storage/web/profiles_component.ex:647
-#: lib/modules/storage/web/settings.ex:163
+#: lib/modules/storage/web/settings.ex:161
 #: lib/modules/storage/web/settings.html.heex:432
 #, elixir-autogen, elixir-format
 msgid "Storage profiles"
@@ -16193,13 +16193,13 @@ msgid "Up to date"
 msgstr "已是最新"
 
 #: lib/modules/storage/web/profiles_component.ex:653
-#: lib/modules/storage/web/renditions_component.ex:460
+#: lib/modules/storage/web/renditions_component.ex:465
 #, elixir-autogen, elixir-format
 msgid "Used by %{count} library."
 msgid_plural "Used by %{count} libraries."
 msgstr[0] "被 %{count} 个库使用。"
 
-#: lib/modules/storage/web/renditions_component.ex:441
+#: lib/modules/storage/web/renditions_component.ex:446
 #, elixir-autogen, elixir-format
 msgid "Users may choose it for their own libraries"
 msgstr "用户可以为自己的库选择它"
@@ -16218,8 +16218,8 @@ msgstr "等待中"
 msgid "Waiting for"
 msgstr "正在等待"
 
-#: lib/modules/storage/web/renditions_component.ex:764
-#: lib/modules/storage/web/renditions_component.ex:979
+#: lib/modules/storage/web/renditions_component.ex:769
+#: lib/modules/storage/web/renditions_component.ex:984
 #, elixir-autogen, elixir-format
 msgid "standard"
 msgstr "标准"
@@ -16265,27 +16265,27 @@ msgstr "紧凑视图"
 msgid "Check again"
 msgstr "重新检查"
 
-#: lib/modules/storage/web/settings.ex:173
+#: lib/modules/storage/web/settings.ex:171
 #, elixir-autogen, elixir-format
 msgid "External libraries"
 msgstr "外部库"
 
-#: lib/modules/storage/web/settings.ex:692
+#: lib/modules/storage/web/settings.ex:690
 #, elixir-autogen, elixir-format
 msgid "Image variants, resizing and conversion"
 msgstr "图片变体、缩放和转换"
 
-#: lib/modules/storage/web/settings.ex:666
+#: lib/modules/storage/web/settings.ex:664
 #, elixir-autogen, elixir-format
 msgid "Not found on this server: %{tools}."
 msgstr "此服务器上未找到：%{tools}。"
 
-#: lib/modules/storage/web/settings.ex:704
+#: lib/modules/storage/web/settings.ex:702
 #, elixir-autogen, elixir-format
 msgid "PDF page count and metadata"
 msgstr "PDF 页数和元数据"
 
-#: lib/modules/storage/web/settings.ex:703
+#: lib/modules/storage/web/settings.ex:701
 #, elixir-autogen, elixir-format
 msgid "PDF preview images"
 msgstr "PDF 预览图片"
@@ -16310,7 +16310,7 @@ msgstr "这将重置默认尺寸并修复缺失的存储桶设置。存储桶、
 msgid "Tool"
 msgstr "工具"
 
-#: lib/modules/storage/web/settings.ex:169
+#: lib/modules/storage/web/settings.ex:167
 #: lib/phoenix_kit/api/public_discovery/guide.ex:152
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:362
 #, elixir-autogen, elixir-format
@@ -16322,38 +16322,38 @@ msgstr "工具"
 msgid "Used for"
 msgstr "用途"
 
-#: lib/modules/storage/web/settings.ex:702
+#: lib/modules/storage/web/settings.ex:700
 #, elixir-autogen, elixir-format
 msgid "Video dimensions, duration and capture date"
 msgstr "视频尺寸、时长和拍摄日期"
 
-#: lib/modules/storage/web/settings.ex:701
+#: lib/modules/storage/web/settings.ex:699
 #, elixir-autogen, elixir-format
 msgid "Video variants and thumbnails"
 msgstr "视频变体和缩略图"
 
-#: lib/modules/storage/web/settings.ex:693
+#: lib/modules/storage/web/settings.ex:691
 #, elixir-autogen, elixir-format
 msgid "Zoomable tiles for large images"
 msgstr "大图片的可缩放切片"
 
-#: lib/modules/storage/web/settings.ex:638
+#: lib/modules/storage/web/settings.ex:636
 #, elixir-autogen, elixir-format
 msgid "added %{count} bucket to the Default profile"
 msgid_plural "added %{count} buckets to the Default profile"
 msgstr[0] "已向默认配置添加 %{count} 个存储桶"
 
-#: lib/modules/storage/web/settings.ex:652
+#: lib/modules/storage/web/settings.ex:650
 #, elixir-autogen, elixir-format
 msgid "cleared the missing default bucket"
 msgstr "已清除缺失的默认存储桶"
 
-#: lib/modules/storage/web/settings.ex:635
+#: lib/modules/storage/web/settings.ex:633
 #, elixir-autogen, elixir-format
 msgid "created bucket '%{name}'"
 msgstr "已创建存储桶“%{name}”"
 
-#: lib/modules/storage/web/settings.ex:645
+#: lib/modules/storage/web/settings.ex:643
 #, elixir-autogen, elixir-format
 msgid "lowered the Default profile to %{count} copy"
 msgid_plural "lowered the Default profile to %{count} copies"
@@ -16432,23 +16432,23 @@ msgstr "将所有此类存储桶的密钥移到集成中？"
 msgid "Move this bucket's keys into an integration? The bucket keeps working."
 msgstr "将此存储桶的密钥移到集成中？存储桶仍可正常工作。"
 
-#: lib/modules/storage/web/settings.ex:440
+#: lib/modules/storage/web/settings.ex:436
 #, elixir-autogen, elixir-format
 msgid "Moved %{moved} bucket(s); %{failed} could not be moved and were left as they were."
 msgstr "已移动 %{moved} 个存储桶；%{failed} 个无法移动，保持原样。"
 
-#: lib/modules/storage/web/settings.ex:430
+#: lib/modules/storage/web/settings.ex:426
 #, elixir-autogen, elixir-format
 msgid "Moved the keys of %{count} bucket into an integration."
 msgid_plural "Moved the keys of %{count} buckets into an integration."
 msgstr[0] "已将 %{count} 个存储桶的密钥移到集成中。"
 
-#: lib/modules/storage/web/bucket_form.ex:158
+#: lib/modules/storage/web/bucket_form.ex:161
 #, elixir-autogen, elixir-format
 msgid "Moving keys creates an integration, which needs access to Integrations."
 msgstr "移动密钥会创建一个集成，这需要有访问集成的权限。"
 
-#: lib/modules/storage/web/settings.ex:453
+#: lib/modules/storage/web/settings.ex:449
 #, elixir-autogen, elixir-format
 msgid "Moving keys creates integrations, which needs access to Integrations."
 msgstr "移动密钥会创建多个集成，这需要有访问集成的权限。"
@@ -16505,17 +16505,17 @@ msgstr "端点不得是本地、私有或元数据地址"
 msgid "The endpoint must use https"
 msgstr "端点必须使用 https"
 
-#: lib/modules/storage/web/bucket_form.ex:285
+#: lib/modules/storage/web/bucket_form.ex:292
 #, elixir-autogen, elixir-format
 msgid "The keys could not be moved. Nothing was changed."
 msgstr "无法移动密钥，未做任何更改。"
 
-#: lib/modules/storage/web/bucket_form.ex:271
+#: lib/modules/storage/web/bucket_form.ex:278
 #, elixir-autogen, elixir-format
 msgid "The keys now live in an integration."
 msgstr "密钥现已存放在集成中。"
 
-#: lib/modules/storage/web/bucket_form.ex:278
+#: lib/modules/storage/web/bucket_form.ex:285
 #, elixir-autogen, elixir-format
 msgid "The saved keys could not be read, so they were not moved. Pick a connection with working keys instead."
 msgstr "无法读取已保存的密钥，因此未移动。请改为选择一个密钥可用的连接。"
@@ -17040,7 +17040,7 @@ msgstr "显示在每封邮件的页眉中。"
 msgid "Source"
 msgstr "来源"
 
-#: lib/modules/storage/web/renditions_component.ex:523
+#: lib/modules/storage/web/renditions_component.ex:528
 #: lib/phoenix_kit_web/live/settings/email_preview.html.heex:101
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:503
 #, elixir-autogen, elixir-format
@@ -17342,8 +17342,8 @@ msgstr "每个文件保存多少份副本，以及保存在哪里："
 msgid "Library setting saved"
 msgstr "库设置已保存"
 
-#: lib/modules/storage/web/bucket_form.ex:522
-#: lib/modules/storage/web/bucket_form.ex:530
+#: lib/modules/storage/web/bucket_form.ex:529
+#: lib/modules/storage/web/bucket_form.ex:537
 #, elixir-autogen, elixir-format
 msgid "Bucket created successfully"
 msgstr "存储桶创建成功"
@@ -17433,7 +17433,7 @@ msgstr "耗时"
 #: lib/phoenix_kit_web/live/components/library_activity.ex:285
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:299
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:355
-#: lib/phoenix_kit_web/live/users/media_storage.ex:567
+#: lib/phoenix_kit_web/live/users/media_storage.ex:581
 #, elixir-autogen, elixir-format
 msgid "Failed"
 msgstr "失败"
@@ -17446,7 +17446,7 @@ msgstr "已完成"
 #: lib/modules/storage/web/bucket_page.html.heex:583
 #: lib/modules/storage/web/history_component.ex:198
 #: lib/modules/storage/web/library_page.html.heex:367
-#: lib/modules/storage/web/settings.ex:170
+#: lib/modules/storage/web/settings.ex:168
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:250
 #, elixir-autogen, elixir-format
 msgid "History"
@@ -17919,7 +17919,7 @@ msgstr "副本"
 msgid "the \"%{profile}\" profile (%{use})"
 msgstr "“%{profile}”配置（%{use}）"
 
-#: lib/modules/storage/web/bucket_form.ex:573
+#: lib/modules/storage/web/bucket_form.ex:580
 #, elixir-autogen, elixir-format
 msgid "%{name} (Default)"
 msgstr "%{name}（默认）"
@@ -17939,7 +17939,7 @@ msgstr "存储桶仅被添加到系统中：在某个存储配置列出它之前
 msgid "The bucket joins this profile as a primary (written and served), and the profile's files are placed again. Change its role there."
 msgstr "存储桶将作为主要存储桶加入此配置（写入并提供服务），并重新放置该配置的文件。请在那里更改其角色。"
 
-#: lib/modules/storage/web/bucket_form.ex:524
+#: lib/modules/storage/web/bucket_form.ex:531
 #, elixir-autogen, elixir-format
 msgid "It is in no storage profile yet, so nothing is written to it: add it to one on the Storage profiles tab."
 msgstr "它尚未加入任何存储配置，因此不会写入任何内容：请在“存储配置”标签页中将其加入某个配置。"
@@ -18020,7 +18020,7 @@ msgid "By library"
 msgstr "按库"
 
 #: lib/modules/storage/web/bucket_page.html.heex:111
-#: lib/modules/storage/web/settings.ex:167
+#: lib/modules/storage/web/settings.ex:165
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:267
 #, elixir-autogen, elixir-format
 msgid "CDN"
@@ -18401,7 +18401,7 @@ msgstr "欢迎来到 {{site_name}}"
 msgid "No confirmation email on record — use Resend below."
 msgstr "没有确认邮件记录——请使用下方的重新发送。"
 
-#: lib/modules/storage/web/bucket_form.ex:301
+#: lib/modules/storage/web/bucket_form.ex:308
 #, elixir-autogen, elixir-format
 msgid "%{path} is a file, not a folder."
 msgstr "%{path} 是文件，不是文件夹。"
@@ -18416,7 +18416,7 @@ msgstr "文件存储在"
 msgid "The application cannot write to"
 msgstr "应用程序无法写入"
 
-#: lib/modules/storage/web/bucket_form.ex:308
+#: lib/modules/storage/web/bucket_form.ex:315
 #, elixir-autogen, elixir-format
 msgid "The application cannot write to %{path}."
 msgstr "应用程序无法写入 %{path}。"
@@ -18495,7 +18495,7 @@ msgstr "向此配置添加云存储桶，以在云端保存副本。"
 msgid "Cloud copies"
 msgstr "云端副本"
 
-#: lib/modules/storage/web/bucket_form.ex:544
+#: lib/modules/storage/web/bucket_form.ex:551
 #, elixir-autogen, elixir-format
 msgid "Each file is stored on %{copies} of the %{count} primary buckets of its kind, so files are spread across them, not mirrored. Change the copies on the Storage profiles tab."
 msgstr "每个文件存储在同类 %{count} 个主要存储桶中的 %{copies} 个上，因此文件分散在它们之间，而非镜像。请在“存储配置”标签页中更改副本数。"
@@ -18522,12 +18522,12 @@ msgstr "本地副本"
 msgid "The cloud buckets hold nothing at 0 cloud copies. Set Cloud copies to keep a copy off this server."
 msgstr "云端副本数为 0 时，云存储桶中不保存任何内容。请设置“云端副本”以在此服务器之外保留副本。"
 
-#: lib/modules/storage/web/bucket_form.ex:565
+#: lib/modules/storage/web/bucket_form.ex:572
 #, elixir-autogen, elixir-format
 msgid "The profile keeps no cloud copies, so nothing is written to this bucket yet: set Cloud copies on the Storage profiles tab."
 msgstr "该配置不保存云端副本，因此尚未向此存储桶写入任何内容：请在“存储配置”标签页中设置“云端副本”。"
 
-#: lib/modules/storage/web/bucket_form.ex:559
+#: lib/modules/storage/web/bucket_form.ex:566
 #, elixir-autogen, elixir-format
 msgid "The profile keeps no local copies, so nothing is written to this bucket yet: set Local copies on the Storage profiles tab."
 msgstr "该配置不保存本地副本，因此尚未向此存储桶写入任何内容：请在“存储配置”标签页中设置“本地副本”。"
@@ -18682,7 +18682,7 @@ msgstr "谁创建、重命名或更改了此库。这些条目会永久保留。
 msgid "Without trash"
 msgstr "无回收站"
 
-#: lib/modules/storage/web/renditions_component.ex:369
+#: lib/modules/storage/web/renditions_component.ex:374
 #, elixir-autogen, elixir-format
 msgid "A new install starts with 8 standard renditions: 4 image sizes (thumbnail, small, medium, large) and 4 video ones (360p, 720p, 1080p, video thumbnail)."
 msgstr "新安装会带有 8 个标准派生版本：4 个图片尺寸（缩略图、小、中、大）和 4 个视频尺寸（360p、720p、1080p、视频缩略图）。"
@@ -18692,14 +18692,14 @@ msgstr "新安装会带有 8 个标准派生版本：4 个图片尺寸（缩略�
 msgid "A unique name for this rendition"
 msgstr "此派生版本的唯一名称"
 
-#: lib/modules/storage/web/renditions_component.ex:669
+#: lib/modules/storage/web/renditions_component.ex:674
 #, elixir-autogen, elixir-format
 msgid "Add a rendition to start making smaller copies of uploads."
 msgstr "添加派生版本，开始为上传的文件生成较小的副本。"
 
 #: lib/modules/storage/web/dimension_form.ex:191
-#: lib/modules/storage/web/renditions_component.ex:676
-#: lib/modules/storage/web/renditions_component.ex:695
+#: lib/modules/storage/web/renditions_component.ex:681
+#: lib/modules/storage/web/renditions_component.ex:700
 #, elixir-autogen, elixir-format
 msgid "Add image rendition"
 msgstr "添加图片派生版本"
@@ -18710,21 +18710,21 @@ msgid "Add rendition"
 msgstr "添加派生版本"
 
 #: lib/modules/storage/web/dimension_form.ex:192
-#: lib/modules/storage/web/renditions_component.ex:682
-#: lib/modules/storage/web/renditions_component.ex:913
+#: lib/modules/storage/web/renditions_component.ex:687
+#: lib/modules/storage/web/renditions_component.ex:918
 #, elixir-autogen, elixir-format
 msgid "Add video rendition"
 msgstr "添加视频派生版本"
 
-#: lib/modules/storage/web/renditions_component.ex:841
-#: lib/modules/storage/web/renditions_component.ex:878
-#: lib/modules/storage/web/renditions_component.ex:1056
-#: lib/modules/storage/web/renditions_component.ex:1093
+#: lib/modules/storage/web/renditions_component.ex:846
+#: lib/modules/storage/web/renditions_component.ex:883
+#: lib/modules/storage/web/renditions_component.ex:1061
+#: lib/modules/storage/web/renditions_component.ex:1098
 #, elixir-autogen, elixir-format
 msgid "Are you sure you want to delete this rendition?"
 msgstr "确定要删除此派生版本吗？"
 
-#: lib/modules/storage/web/renditions_component.ex:652
+#: lib/modules/storage/web/renditions_component.ex:657
 #, elixir-autogen, elixir-format
 msgid "Are you sure? This will delete all current renditions and restore the 8 standard ones. This action cannot be undone."
 msgstr "确定吗？这将删除所有当前的派生版本并恢复 8 个标准版本。此操作无法撤销。"
@@ -18739,22 +18739,22 @@ msgstr "副本和派生版本"
 msgid "Copies, renditions and deep zoom are set per library"
 msgstr "副本、派生版本和深度缩放按库设置"
 
-#: lib/modules/storage/web/renditions_component.ex:124
+#: lib/modules/storage/web/renditions_component.ex:127
 #, elixir-autogen, elixir-format
 msgid "Could not delete the rendition"
 msgstr "无法删除派生版本"
 
-#: lib/modules/storage/web/renditions_component.ex:153
+#: lib/modules/storage/web/renditions_component.ex:158
 #, elixir-autogen, elixir-format
 msgid "Could not reset renditions: %{reason}"
 msgstr "无法重置派生版本：%{reason}"
 
-#: lib/modules/storage/web/renditions_component.ex:138
+#: lib/modules/storage/web/renditions_component.ex:141
 #, elixir-autogen, elixir-format
 msgid "Could not update the rendition"
 msgstr "无法更新派生版本"
 
-#: lib/modules/storage/web/renditions_component.ex:436
+#: lib/modules/storage/web/renditions_component.ex:441
 #, elixir-autogen, elixir-format
 msgid "Create renditions automatically after an upload"
 msgstr "上传后自动创建派生版本"
@@ -18765,7 +18765,7 @@ msgstr "上传后自动创建派生版本"
 msgid "Deep zoom"
 msgstr "深度缩放"
 
-#: lib/modules/storage/web/renditions_component.ex:689
+#: lib/modules/storage/web/renditions_component.ex:694
 #, elixir-autogen, elixir-format
 msgid "Image renditions"
 msgstr "图片派生版本"
@@ -18775,18 +18775,18 @@ msgstr "图片派生版本"
 msgid "Lets large images be zoomed in to full detail in the viewer, from tiles cut the first time someone zooms. Turning it off stops serving tiles; the ones already made stay stored and are used again if you turn it on. Needs ImageMagick."
 msgstr "允许在查看器中将大图放大到完整细节，使用首次有人缩放时切出的图块。关闭后将停止提供图块；已生成的图块仍会保留，重新开启后会再次使用。需要 ImageMagick。"
 
-#: lib/modules/storage/web/renditions_component.ex:668
+#: lib/modules/storage/web/renditions_component.ex:673
 #, elixir-autogen, elixir-format
 msgid "No renditions yet"
 msgstr "暂无派生版本"
 
-#: lib/modules/storage/web/renditions_component.ex:1122
+#: lib/modules/storage/web/renditions_component.ex:1127
 #, elixir-autogen, elixir-format
 msgid "Quality and format"
 msgstr "质量和格式"
 
-#: lib/modules/storage/web/renditions_component.ex:814
-#: lib/modules/storage/web/renditions_component.ex:1029
+#: lib/modules/storage/web/renditions_component.ex:819
+#: lib/modules/storage/web/renditions_component.ex:1034
 #, elixir-autogen, elixir-format
 msgid "Rendition actions"
 msgstr "派生版本操作"
@@ -18796,7 +18796,7 @@ msgstr "派生版本操作"
 msgid "Rendition created"
 msgstr "派生版本已创建"
 
-#: lib/modules/storage/web/renditions_component.ex:110
+#: lib/modules/storage/web/renditions_component.ex:113
 #, elixir-autogen, elixir-format
 msgid "Rendition deleted"
 msgstr "派生版本已删除"
@@ -18807,7 +18807,7 @@ msgid "Rendition name"
 msgstr "派生版本名称"
 
 #: lib/modules/storage/web/dimension_form.ex:116
-#: lib/modules/storage/web/renditions_component.ex:135
+#: lib/modules/storage/web/renditions_component.ex:138
 #, elixir-autogen, elixir-format
 msgid "Rendition updated"
 msgstr "派生版本已更新"
@@ -18826,7 +18826,7 @@ msgstr "派生版本"
 msgid "Renditions changed. Existing files are updated in the background."
 msgstr "派生版本已更改。现有文件将在后台更新。"
 
-#: lib/modules/storage/web/renditions_component.ex:146
+#: lib/modules/storage/web/renditions_component.ex:149
 #, elixir-autogen, elixir-format
 msgid "Renditions reset to the standard ones"
 msgstr "派生版本已重置为标准版本"
@@ -18846,7 +18846,7 @@ msgstr "按其库的要求存储，并带有其派生版本"
 msgid "Update rendition"
 msgstr "更新派生版本"
 
-#: lib/modules/storage/web/renditions_component.ex:905
+#: lib/modules/storage/web/renditions_component.ex:910
 #, elixir-autogen, elixir-format
 msgid "Video renditions"
 msgstr "视频派生版本"
@@ -18866,7 +18866,7 @@ msgstr "自动生成哪些派生版本："
 msgid "Which renditions its uploads get: smaller copies such as thumbnails and video resolutions. Chosen now; it does not change afterwards."
 msgstr "其上传的文件会得到哪些派生版本：缩略图和视频分辨率等较小的副本。现在选定，之后不会更改。"
 
-#: lib/modules/storage/web/settings.ex:655
+#: lib/modules/storage/web/settings.ex:653
 #, elixir-autogen, elixir-format
 msgid "reset %{count} renditions"
 msgstr "已重置 %{count} 个派生版本"
@@ -18886,22 +18886,22 @@ msgstr "查看器打开时绘图工具已开启，您可以立即编辑和移动
 msgid "Personal-library files are counted but not listed here."
 msgstr "个人库的文件会被计数，但不在此处列出。"
 
-#: lib/modules/storage/web/renditions_component.ex:117
+#: lib/modules/storage/web/renditions_component.ex:120
 #, elixir-autogen, elixir-format
 msgid "%{name} is a standard rendition every rendition profile has; it cannot be deleted"
 msgstr "%{name} 是每个派生版本配置都有的标准派生版本；无法删除"
 
-#: lib/modules/storage/web/renditions_component.ex:226
+#: lib/modules/storage/web/renditions_component.ex:231
 #, elixir-autogen, elixir-format
 msgid "A library uses this rendition profile; it cannot be deleted"
 msgstr "有库正在使用此派生版本配置；无法删除"
 
-#: lib/modules/storage/web/renditions_component.ex:366
+#: lib/modules/storage/web/renditions_component.ex:371
 #, elixir-autogen, elixir-format
 msgid "A rendition is a smaller or re-encoded copy of an upload, such as a thumbnail or a 720p video, made for faster loading. A rendition profile lists the renditions a library's uploads get; a library picks its profile when it is created."
 msgstr "派生版本是上传文件的较小或重新编码的副本，例如缩略图或 720p 视频，用于加快加载。派生版本配置列出库中上传的文件会得到的派生版本；库在创建时选择其配置。"
 
-#: lib/modules/storage/web/renditions_component.ex:451
+#: lib/modules/storage/web/renditions_component.ex:456
 #, elixir-autogen, elixir-format
 msgid "Check every file of this rendition profile now? Renditions a file is missing are made in the background."
 msgstr "现在检查此派生版本配置的每个文件吗？缺失的派生版本将在后台生成。"
@@ -18911,12 +18911,12 @@ msgstr "现在检查此派生版本配置的每个文件吗？缺失的派生版
 msgid "Chosen when the library was created and not changed afterwards: moving a library's files is a bulk job. To move where files live, change the storage profile's buckets."
 msgstr "在创建库时选定，之后不会更改：移动库的文件是批量任务。要更改文件的存放位置，请更改存储配置的存储桶。"
 
-#: lib/modules/storage/web/renditions_component.ex:478
+#: lib/modules/storage/web/renditions_component.ex:483
 #, elixir-autogen, elixir-format
 msgid "Delete profile"
 msgstr "删除配置"
 
-#: lib/modules/storage/web/renditions_component.ex:475
+#: lib/modules/storage/web/renditions_component.ex:480
 #, elixir-autogen, elixir-format
 msgid "Delete this rendition profile and its renditions?"
 msgstr "删除此派生版本配置及其派生版本？"
@@ -18926,17 +18926,17 @@ msgstr "删除此派生版本配置及其派生版本？"
 msgid "Every file is stored where its library's storage profile wants it, with the renditions of its rendition profile."
 msgstr "每个文件都按其库的存储配置要求存放，并带有其派生版本配置的派生版本。"
 
-#: lib/modules/storage/web/renditions_component.ex:242
+#: lib/modules/storage/web/renditions_component.ex:247
 #, elixir-autogen, elixir-format
 msgid "Every file of this rendition profile will be checked, and missing renditions made."
 msgstr "将检查此派生版本配置的每个文件，并生成缺失的派生版本。"
 
-#: lib/modules/storage/web/renditions_component.ex:466
+#: lib/modules/storage/web/renditions_component.ex:471
 #, elixir-autogen, elixir-format
 msgid "Every library without its own profile uses this one."
 msgstr "每个没有专属配置的库都使用此配置。"
 
-#: lib/modules/storage/web/renditions_component.ex:362
+#: lib/modules/storage/web/renditions_component.ex:367
 #, elixir-autogen, elixir-format
 msgid "New rendition profile"
 msgstr "新建派生版本配置"
@@ -18950,29 +18950,29 @@ msgstr "新建派生版本配置"
 msgid "Rendition profile"
 msgstr "派生版本配置"
 
-#: lib/modules/storage/web/renditions_component.ex:167
+#: lib/modules/storage/web/renditions_component.ex:172
 #, elixir-autogen, elixir-format
 msgid "Rendition profile created"
 msgstr "派生版本配置已创建"
 
-#: lib/modules/storage/web/renditions_component.ex:218
+#: lib/modules/storage/web/renditions_component.ex:223
 #, elixir-autogen, elixir-format
 msgid "Rendition profile deleted"
 msgstr "派生版本配置已删除"
 
-#: lib/modules/storage/web/renditions_component.ex:386
+#: lib/modules/storage/web/renditions_component.ex:391
 #, elixir-autogen, elixir-format
 msgid "Rendition profile name"
 msgstr "派生版本配置名称"
 
-#: lib/modules/storage/web/renditions_component.ex:178
+#: lib/modules/storage/web/renditions_component.ex:183
 #, elixir-autogen, elixir-format
 msgid "Rendition profile saved"
 msgstr "派生版本配置已保存"
 
 #: lib/modules/storage/web/dimension_form.html.heex:13
-#: lib/modules/storage/web/renditions_component.ex:351
-#: lib/modules/storage/web/settings.ex:164
+#: lib/modules/storage/web/renditions_component.ex:356
+#: lib/modules/storage/web/settings.ex:162
 #: lib/modules/storage/web/settings.html.heex:441
 #, elixir-autogen, elixir-format
 msgid "Rendition profiles"
@@ -18983,12 +18983,12 @@ msgstr "派生版本配置"
 msgid "The reconciler copies files to the buckets their library's storage profile uses, removes copies it no longer uses, and makes the renditions its rendition profile lists. It runs by itself; a file stays here while something could not be done yet, and is tried again."
 msgstr "协调器会将文件复制到其库的存储配置所用的存储桶，移除不再使用的副本，并生成其派生版本配置所列的派生版本。它会自行运行；某项暂时无法完成时，文件会留在此处并稍后重试。"
 
-#: lib/modules/storage/web/renditions_component.ex:419
+#: lib/modules/storage/web/renditions_component.ex:424
 #, elixir-autogen, elixir-format
 msgid "This profile is missing standard renditions: %{names}. Until they are added, those are served as the nearest smaller rendition or a placeholder."
 msgstr "此配置缺少标准派生版本：%{names}。在添加之前，这些将以最接近的较小派生版本或占位图提供。"
 
-#: lib/modules/storage/web/renditions_component.ex:230
+#: lib/modules/storage/web/renditions_component.ex:235
 #, elixir-autogen, elixir-format
 msgid "This rendition profile cannot be deleted"
 msgstr "无法删除此派生版本配置"
@@ -19003,88 +19003,88 @@ msgstr "每个文件是否都按其存储配置和派生版本配置的要求存
 msgid "Which storage profile and rendition profile a library uses, and its deep zoom:"
 msgstr "库使用哪个存储配置和派生版本配置，以及其深度缩放："
 
-#: lib/modules/storage/web/renditions_component.ex:296
+#: lib/modules/storage/web/renditions_component.ex:301
 #, elixir-autogen, elixir-format
 msgid "%{width} px wide"
 msgstr "宽 %{width} px"
 
-#: lib/modules/storage/web/renditions_component.ex:305
+#: lib/modules/storage/web/renditions_component.ex:310
 #, elixir-autogen, elixir-format
 msgid "%{width} × %{height} px"
 msgstr "%{width} × %{height} px"
 
-#: lib/modules/storage/web/renditions_component.ex:895
+#: lib/modules/storage/web/renditions_component.ex:900
 #, elixir-autogen, elixir-format
 msgid "A rendition never enlarges an image: one smaller than the size stays as it is."
 msgstr "派生版本从不放大图片：小于该尺寸的图片保持原样。"
 
-#: lib/modules/storage/web/renditions_component.ex:313
+#: lib/modules/storage/web/renditions_component.ex:318
 #: lib/phoenix_kit_web/live/components/library_activity.ex:618
 #, elixir-autogen, elixir-format
 msgid "Automatic"
 msgstr "自动"
 
-#: lib/modules/storage/web/renditions_component.ex:721
-#: lib/modules/storage/web/renditions_component.ex:779
-#: lib/modules/storage/web/renditions_component.ex:891
-#: lib/modules/storage/web/renditions_component.ex:939
-#: lib/modules/storage/web/renditions_component.ex:994
-#: lib/modules/storage/web/renditions_component.ex:1104
+#: lib/modules/storage/web/renditions_component.ex:726
+#: lib/modules/storage/web/renditions_component.ex:784
+#: lib/modules/storage/web/renditions_component.ex:896
+#: lib/modules/storage/web/renditions_component.ex:944
+#: lib/modules/storage/web/renditions_component.ex:999
+#: lib/modules/storage/web/renditions_component.ex:1109
 #, elixir-autogen, elixir-format
 msgid "Fixed size"
 msgstr "固定尺寸"
 
-#: lib/modules/storage/web/renditions_component.ex:720
-#: lib/modules/storage/web/renditions_component.ex:775
-#: lib/modules/storage/web/renditions_component.ex:887
-#: lib/modules/storage/web/renditions_component.ex:938
-#: lib/modules/storage/web/renditions_component.ex:990
-#: lib/modules/storage/web/renditions_component.ex:1102
+#: lib/modules/storage/web/renditions_component.ex:725
+#: lib/modules/storage/web/renditions_component.ex:780
+#: lib/modules/storage/web/renditions_component.ex:892
+#: lib/modules/storage/web/renditions_component.ex:943
+#: lib/modules/storage/web/renditions_component.ex:995
+#: lib/modules/storage/web/renditions_component.ex:1107
 #, elixir-autogen, elixir-format
 msgid "Keeps proportions"
 msgstr "保持比例"
 
-#: lib/modules/storage/web/renditions_component.ex:309
+#: lib/modules/storage/web/renditions_component.ex:314
 #, elixir-autogen, elixir-format
 msgid "cropped to fit"
 msgstr "裁剪以适应"
 
-#: lib/modules/storage/web/renditions_component.ex:298
+#: lib/modules/storage/web/renditions_component.ex:303
 #, elixir-autogen, elixir-format
 msgid "height follows the image"
 msgstr "高度随图片而定"
 
-#: lib/modules/storage/web/renditions_component.ex:1108
+#: lib/modules/storage/web/renditions_component.ex:1113
 #, elixir-autogen, elixir-format
 msgid "A rendition never enlarges a video: one smaller than the size stays as it is."
 msgstr "派生版本从不放大视频：小于该尺寸的视频保持原样。"
 
-#: lib/modules/storage/web/renditions_component.ex:1111
+#: lib/modules/storage/web/renditions_component.ex:1116
 #, elixir-autogen, elixir-format
 msgid "Quality is the CRF number: lower means better quality and a bigger file."
 msgstr "质量即 CRF 数值：越低表示质量越好，文件越大。"
 
-#: lib/modules/storage/web/renditions_component.ex:307
+#: lib/modules/storage/web/renditions_component.ex:312
 #, elixir-autogen, elixir-format
 msgid "fits inside, shape kept"
 msgstr "适应框内，保持形状"
 
-#: lib/modules/storage/web/renditions_component.ex:299
+#: lib/modules/storage/web/renditions_component.ex:304
 #, elixir-autogen, elixir-format
 msgid "height follows the video"
 msgstr "高度随视频而定"
 
-#: lib/modules/storage/web/renditions_component.ex:1105
+#: lib/modules/storage/web/renditions_component.ex:1110
 #, elixir-autogen, elixir-format
 msgid "the video is scaled to fit inside the box, keeping its shape: nothing is cropped or stretched."
 msgstr "视频按比例缩放以适应框内，保持其形状：不裁剪也不拉伸。"
 
-#: lib/modules/storage/web/renditions_component.ex:1103
+#: lib/modules/storage/web/renditions_component.ex:1108
 #, elixir-autogen, elixir-format
 msgid "the width is set and the height follows each video."
 msgstr "宽度固定，高度随每个视频而定。"
 
-#: lib/modules/storage/web/renditions_component.ex:288
+#: lib/modules/storage/web/renditions_component.ex:293
 #, elixir-autogen, elixir-format
 msgid "%{height} px tall"
 msgstr "高 %{height} px"
@@ -19129,22 +19129,22 @@ msgstr "宽度适合照片列，也适合需要多长就多长的竖向全景图
 msgid "Width: the height follows each photo"
 msgstr "宽度：高度随每张照片而定"
 
-#: lib/modules/storage/web/renditions_component.ex:308
+#: lib/modules/storage/web/renditions_component.ex:313
 #, elixir-autogen, elixir-format
 msgid "cropped around the subject"
 msgstr "围绕主体裁剪"
 
-#: lib/modules/storage/web/renditions_component.ex:892
+#: lib/modules/storage/web/renditions_component.ex:897
 #, elixir-autogen, elixir-format
 msgid "the image is scaled to fill the box and the excess is cropped, around the middle or, when set, around the subject."
 msgstr "图片会被缩放以填满框，多余部分被裁剪，围绕中心，或在已设置时围绕主体。"
 
-#: lib/modules/storage/web/renditions_component.ex:888
+#: lib/modules/storage/web/renditions_component.ex:893
 #, elixir-autogen, elixir-format
 msgid "the width or the height is set, as chosen, and the other side follows each image."
 msgstr "按所选设置宽度或高度，另一边随每张图片而定。"
 
-#: lib/modules/storage/web/renditions_component.ex:288
+#: lib/modules/storage/web/renditions_component.ex:293
 #, elixir-autogen, elixir-format
 msgid "width follows the image"
 msgstr "宽度随图片而定"
@@ -19154,7 +19154,7 @@ msgstr "宽度随图片而定"
 msgid "A square thumbnail cut from the middle can chop off what the photo is about. libvips looks at a small copy of each photo, finds where the eye goes (edges, colour, skin tone), and the crop is made around that spot."
 msgstr "从中心裁出的方形缩略图可能会切掉照片所表现的内容。libvips 会查看每张照片的小型副本，找出视线所向之处（边缘、颜色、肤色），并围绕该点裁剪。"
 
-#: lib/modules/storage/web/settings.ex:699
+#: lib/modules/storage/web/settings.ex:697
 #, elixir-autogen, elixir-format
 msgid "Finds the subject of a photo, so a rendition can crop around it"
 msgstr "识别照片的主体，使派生版本可以围绕它裁剪"
@@ -19202,7 +19202,7 @@ msgstr "HEIC 照片会被存储，但无法为其生成任何派生版本（缩�
 msgid "Install ImageMagick with HEIC support for this server's operating system (libheif with an HEVC decoder such as libde265), then check again."
 msgstr "请为此服务器的操作系统安装支持 HEIC 的 ImageMagick（带有 HEVC 解码器的 libheif，例如 libde265），然后重新检查。"
 
-#: lib/modules/storage/web/settings.ex:696
+#: lib/modules/storage/web/settings.ex:694
 #, elixir-autogen, elixir-format
 msgid "Reads HEIC photos (iPhone and many Android phones) to make renditions of them"
 msgstr "读取 HEIC 照片（iPhone 和许多 Android 手机）以生成其派生版本"
@@ -19403,12 +19403,12 @@ msgstr "仅限高图（1:2 或更高）"
 msgid "Wide pictures only (panoramas, 2:1 or wider)"
 msgstr "仅限宽图（全景图，2:1 或更宽）"
 
-#: lib/modules/storage/web/renditions_component.ex:328
+#: lib/modules/storage/web/renditions_component.ex:333
 #, elixir-autogen, elixir-format
 msgid "tall pictures only"
 msgstr "仅限高图"
 
-#: lib/modules/storage/web/renditions_component.ex:327
+#: lib/modules/storage/web/renditions_component.ex:332
 #, elixir-autogen, elixir-format
 msgid "wide pictures only"
 msgstr "仅限宽图"
@@ -19636,7 +19636,7 @@ msgid "Permanently delete this file? This cannot be undone."
 msgstr "永久删除此文件？此操作无法撤销。"
 
 #: lib/phoenix_kit_web/components/media_canvas_viewer.ex:1036
-#: lib/phoenix_kit_web/live/users/media_storage.ex:566
+#: lib/phoenix_kit_web/live/users/media_storage.ex:580
 #, elixir-autogen, elixir-format
 msgid "Processing"
 msgstr "处理中"
@@ -19662,22 +19662,22 @@ msgstr[0] "有 %{count} 个派生版本缺失、已过期或未存储在任何�
 msgid "%{ok} of %{total} copies match the checksum they were stored with."
 msgstr "%{total} 份副本中有 %{ok} 份与存储时的校验和一致。"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:549
+#: lib/phoenix_kit_web/live/users/media_storage.ex:563
 #, elixir-autogen, elixir-format
 msgid "%{px} px tall"
 msgstr "高 %{px} px"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:555
+#: lib/phoenix_kit_web/live/users/media_storage.ex:569
 #, elixir-autogen, elixir-format
 msgid "%{px} px wide"
 msgstr "宽 %{px} px"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:414
+#: lib/phoenix_kit_web/live/users/media_storage.ex:415
 #, elixir-autogen, elixir-format
 msgid "An edit is being applied. Try again shortly."
 msgstr "正在应用编辑。请稍后再试。"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:705
+#: lib/phoenix_kit_web/live/users/media_storage.ex:719
 #, elixir-autogen, elixir-format
 msgid "Another pass is working on this file."
 msgstr "另一个处理程序正在处理此文件。"
@@ -19702,7 +19702,7 @@ msgstr "校验和（SHA-256）"
 msgid "Checksum of the original (SHA-256)"
 msgstr "原始文件的校验和（SHA-256）"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:583
+#: lib/phoenix_kit_web/live/users/media_storage.ex:597
 #, elixir-autogen, elixir-format
 msgid "Could not read"
 msgstr "无法读取"
@@ -19717,7 +19717,7 @@ msgstr "删除未编辑的原始文件"
 msgid "Delete the unedited original? The edit becomes permanent and this cannot be undone."
 msgstr "删除未编辑的原始文件？编辑将变为永久，且无法撤销。"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:579
+#: lib/phoenix_kit_web/live/users/media_storage.ex:593
 #, elixir-autogen, elixir-format
 msgid "Differs"
 msgstr "不一致"
@@ -19753,23 +19753,23 @@ msgstr "生成"
 msgid "Make every rendition again from the original? This can take a while."
 msgstr "从原始文件重新生成每个派生版本？这可能需要一些时间。"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:578
+#: lib/phoenix_kit_web/live/users/media_storage.ex:592
 #, elixir-autogen, elixir-format
 msgid "Matches"
 msgstr "一致"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:582
+#: lib/phoenix_kit_web/live/users/media_storage.ex:596
 #, elixir-autogen, elixir-format
 msgid "No checksum recorded"
 msgstr "未记录校验和"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:568
-#: lib/phoenix_kit_web/live/users/media_storage.ex:581
+#: lib/phoenix_kit_web/live/users/media_storage.ex:582
+#: lib/phoenix_kit_web/live/users/media_storage.ex:595
 #, elixir-autogen, elixir-format
 msgid "No copy"
 msgstr "无副本"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:580
+#: lib/phoenix_kit_web/live/users/media_storage.ex:594
 #, elixir-autogen, elixir-format
 msgid "Not in bucket"
 msgstr "不在存储桶中"
@@ -19784,12 +19784,12 @@ msgstr "对象"
 msgid "Open in media view"
 msgstr "在媒体视图中打开"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:573
+#: lib/phoenix_kit_web/live/users/media_storage.ex:587
 #, elixir-autogen, elixir-format
 msgid "Other format"
 msgstr "其他格式"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:565
+#: lib/phoenix_kit_web/live/users/media_storage.ex:579
 #, elixir-autogen, elixir-format
 msgid "Out of date"
 msgstr "已过期"
@@ -19804,7 +19804,7 @@ msgstr "已记录"
 msgid "Regenerate all"
 msgstr "全部重新生成"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:477
+#: lib/phoenix_kit_web/live/users/media_storage.ex:480
 #, elixir-autogen, elixir-format
 msgid "Regenerated %{count} rendition."
 msgid_plural "Regenerated %{count} renditions."
@@ -19822,7 +19822,7 @@ msgstr "正在重新生成…"
 msgid "Rendition"
 msgstr "派生版本"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:465
+#: lib/phoenix_kit_web/live/users/media_storage.ex:468
 #, elixir-autogen, elixir-format
 msgid "Rendition made."
 msgstr "派生版本已生成。"
@@ -19837,24 +19837,24 @@ msgstr "恢复原始文件"
 msgid "Restore the unedited original? The edit is removed."
 msgstr "恢复未编辑的原始文件？编辑将被移除。"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:319
-#: lib/phoenix_kit_web/live/users/media_storage.ex:415
+#: lib/phoenix_kit_web/live/users/media_storage.ex:320
+#: lib/phoenix_kit_web/live/users/media_storage.ex:416
 #, elixir-autogen, elixir-format
 msgid "Something is already running."
 msgstr "已有任务正在运行。"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:563
+#: lib/phoenix_kit_web/live/users/media_storage.ex:577
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:309
 #, elixir-autogen, elixir-format
 msgid "Stored"
 msgstr "已存储"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:496
+#: lib/phoenix_kit_web/live/users/media_storage.ex:499
 #, elixir-autogen, elixir-format
 msgid "That did not finish. Try again."
 msgstr "未能完成。请重试。"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:420
+#: lib/phoenix_kit_web/live/users/media_storage.ex:421
 #, elixir-autogen, elixir-format
 msgid "The change could not be made."
 msgstr "无法进行此更改。"
@@ -19869,12 +19869,12 @@ msgstr "您要查找的文件不存在或已被删除。"
 msgid "The last edit could not be applied."
 msgstr "无法应用最近一次编辑。"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:466
+#: lib/phoenix_kit_web/live/users/media_storage.ex:469
 #, elixir-autogen, elixir-format
 msgid "The rendition could not be made."
 msgstr "无法生成该派生版本。"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:484
+#: lib/phoenix_kit_web/live/users/media_storage.ex:487
 #, elixir-autogen, elixir-format
 msgid "The renditions could not be regenerated."
 msgstr "无法重新生成派生版本。"
@@ -19884,12 +19884,12 @@ msgstr "无法重新生成派生版本。"
 msgid "There was nothing to check: no copy is recorded for this file."
 msgstr "没有可检查的内容：此文件没有记录任何副本。"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:418
+#: lib/phoenix_kit_web/live/users/media_storage.ex:419
 #, elixir-autogen, elixir-format
 msgid "This image has annotations; restoring would move them."
 msgstr "此图片有标注；恢复会使标注移位。"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:413
+#: lib/phoenix_kit_web/live/users/media_storage.ex:414
 #, elixir-autogen, elixir-format
 msgid "This image has not been edited."
 msgstr "此图片尚未被编辑。"
@@ -19899,7 +19899,7 @@ msgstr "此图片尚未被编辑。"
 msgid "This image was edited. Its unedited original is kept, and can be downloaded or restored."
 msgstr "此图片已被编辑。其未编辑的原始文件已保留，可下载或恢复。"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:158
+#: lib/phoenix_kit_web/live/users/media_storage.ex:159
 #, elixir-autogen, elixir-format
 msgid "Unnamed file"
 msgstr "未命名文件"
@@ -19920,18 +19920,18 @@ msgstr "上传者"
 msgid "Verifying…"
 msgstr "正在验证…"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:574
+#: lib/phoenix_kit_web/live/users/media_storage.ex:588
 #, elixir-autogen, elixir-format
 msgid "With annotations"
 msgstr "含标注"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:315
-#: lib/phoenix_kit_web/live/users/media_storage.ex:328
+#: lib/phoenix_kit_web/live/users/media_storage.ex:316
+#: lib/phoenix_kit_web/live/users/media_storage.ex:329
 #, elixir-autogen, elixir-format
 msgid "You may not change storage."
 msgstr "您无权更改存储。"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:412
+#: lib/phoenix_kit_web/live/users/media_storage.ex:413
 #, elixir-autogen, elixir-format
 msgid "You may not change this image."
 msgstr "您无权更改此图片。"
@@ -20069,37 +20069,37 @@ msgstr "列出和备份缓慢"
 msgid "Too many"
 msgstr "过多"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:442
+#: lib/phoenix_kit_web/live/users/media_storage.ex:445
 #, elixir-autogen, elixir-format
 msgid "%{count} problem is left. See the report."
 msgid_plural "%{count} problems are left. See the report."
 msgstr[0] "还剩 %{count} 个问题。请查看报告。"
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:195
-#: lib/phoenix_kit_web/live/users/media_storage.ex:673
+#: lib/phoenix_kit_web/live/users/media_storage.ex:687
 #, elixir-autogen, elixir-format
 msgid "Copied back into %{bucket} from %{from}."
 msgstr "已从 %{from} 复制回 %{bucket}。"
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:218
-#: lib/phoenix_kit_web/live/users/media_storage.ex:697
+#: lib/phoenix_kit_web/live/users/media_storage.ex:711
 #, elixir-autogen, elixir-format
 msgid "Could not be fixed in %{bucket}."
 msgstr "无法在 %{bucket} 中修复。"
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:220
-#: lib/phoenix_kit_web/live/users/media_storage.ex:699
+#: lib/phoenix_kit_web/live/users/media_storage.ex:713
 #, elixir-autogen, elixir-format
 msgid "Could not be made again."
 msgstr "无法重新生成。"
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:213
-#: lib/phoenix_kit_web/live/users/media_storage.ex:691
+#: lib/phoenix_kit_web/live/users/media_storage.ex:705
 #, elixir-autogen, elixir-format
 msgid "Could not be read from %{bucket}; left as it is."
 msgstr "无法从 %{bucket} 读取；保持原样。"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:439
+#: lib/phoenix_kit_web/live/users/media_storage.ex:442
 #, elixir-autogen, elixir-format
 msgid "Everything is intact now."
 msgstr "现在一切完好。"
@@ -20115,30 +20115,30 @@ msgid "Fixing…"
 msgstr "正在修复…"
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:207
-#: lib/phoenix_kit_web/live/users/media_storage.ex:685
+#: lib/phoenix_kit_web/live/users/media_storage.ex:699
 #, elixir-autogen, elixir-format
 msgid "Found in %{bucket} and recorded."
 msgstr "在 %{bucket} 中找到并已记录。"
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:197
-#: lib/phoenix_kit_web/live/users/media_storage.ex:675
+#: lib/phoenix_kit_web/live/users/media_storage.ex:689
 #, elixir-autogen, elixir-format
 msgid "Made again from the original."
 msgstr "已从原始文件重新生成。"
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:210
-#: lib/phoenix_kit_web/live/users/media_storage.ex:688
+#: lib/phoenix_kit_web/live/users/media_storage.ex:702
 #, elixir-autogen, elixir-format
 msgid "No good copy exists anywhere, and it cannot be made again."
 msgstr "任何位置都没有完好的副本，也无法重新生成。"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:708
+#: lib/phoenix_kit_web/live/users/media_storage.ex:722
 #, elixir-autogen, elixir-format
 msgid "Not everything the profiles ask for could be made."
 msgstr "配置所要求的内容并未全部生成。"
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:215
-#: lib/phoenix_kit_web/live/users/media_storage.ex:694
+#: lib/phoenix_kit_web/live/users/media_storage.ex:708
 #, elixir-autogen, elixir-format
 msgid "Not made again: the original is damaged."
 msgstr "未重新生成：原始文件已损坏。"
@@ -20153,7 +20153,7 @@ msgstr "读回每一份副本，用完好的副本或重新生成来替换缺失
 msgid "Repair report"
 msgstr "修复报告"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:702
+#: lib/phoenix_kit_web/live/users/media_storage.ex:716
 #, elixir-autogen, elixir-format
 msgid "Sizes and copies match the library's profiles."
 msgstr "尺寸和副本与库的配置一致。"
@@ -20278,19 +20278,19 @@ msgid "Storage log"
 msgstr "存储日志"
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:201
-#: lib/phoenix_kit_web/live/users/media_storage.ex:679
+#: lib/phoenix_kit_web/live/users/media_storage.ex:693
 #, elixir-autogen, elixir-format
 msgid "Copied into %{bucket}."
 msgstr "已复制到 %{bucket}。"
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:198
-#: lib/phoenix_kit_web/live/users/media_storage.ex:676
+#: lib/phoenix_kit_web/live/users/media_storage.ex:690
 #, elixir-autogen, elixir-format
 msgid "Made from the original."
 msgstr "已从原始文件生成。"
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:204
-#: lib/phoenix_kit_web/live/users/media_storage.ex:682
+#: lib/phoenix_kit_web/live/users/media_storage.ex:696
 #, elixir-autogen, elixir-format
 msgid "Removed from %{bucket}, which the profile no longer uses."
 msgstr "已从 %{bucket} 移除，配置不再使用它。"
@@ -20340,7 +20340,7 @@ msgstr "HDR 照片"
 msgid "Keep the HDR (gain map)"
 msgstr "保留 HDR（增益图）"
 
-#: lib/modules/storage/web/renditions_component.ex:322
+#: lib/modules/storage/web/renditions_component.ex:327
 #, elixir-autogen, elixir-format
 msgid "keeps HDR"
 msgstr "保留 HDR"
@@ -20360,7 +20360,7 @@ msgstr "相机元数据"
 msgid "Remove the camera's metadata"
 msgstr "移除相机的元数据"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:538
+#: lib/phoenix_kit_web/live/users/media_storage.ex:552
 #, elixir-autogen, elixir-format
 msgid "%{count} frame"
 msgid_plural "%{count} frames"
@@ -25091,7 +25091,7 @@ msgstr "基本"
 msgid "Browse Media"
 msgstr "浏览媒体"
 
-#: lib/modules/storage/web/bucket_form.ex:385
+#: lib/modules/storage/web/bucket_form.ex:392
 #, elixir-autogen, elixir-format
 msgid "Bucket updated successfully"
 msgstr "存储桶更新成功"
@@ -25335,7 +25335,7 @@ msgstr "执行中"
 msgid "Expires:"
 msgstr "过期时间："
 
-#: lib/modules/storage/web/bucket_form.ex:372
+#: lib/modules/storage/web/bucket_form.ex:379
 #, elixir-autogen, elixir-format
 msgid "Failed to create bucket"
 msgstr "创建存储桶失败"
@@ -25528,7 +25528,7 @@ msgstr "流水线名称无效 — 只能使用字母、数字和下划线，未�
 msgid "Invalid regex pattern(s), not saved: %{patterns}"
 msgstr "正则表达式无效，未保存：%{patterns}"
 
-#: lib/modules/storage/web/bucket_form.ex:319
+#: lib/modules/storage/web/bucket_form.ex:326
 #, elixir-autogen, elixir-format
 msgid "Invalid storage path format. Please check the path and try again."
 msgstr "存储路径格式无效。请检查路径后重试。"
@@ -25965,12 +25965,70 @@ msgstr "垃圾邮件投诉"
 msgid "Static routes updated"
 msgstr "静态路由已更新"
 
-#: lib/modules/storage/web/bucket_form.ex:191
+#: lib/modules/storage/web/bucket_form.ex:198
 #, elixir-autogen, elixir-format
 msgid "Storage path could not be created: %{reason}. Please create it manually."
 msgstr "无法创建存储路径：%{reason}。请手动创建。"
 
-#: lib/modules/storage/web/bucket_form.ex:172
+#: lib/modules/storage/web/error_text.ex:36
+#: lib/modules/storage/web/error_text.ex:96
+#, elixir-autogen, elixir-format
+msgid "permission denied"
+msgstr "权限被拒绝"
+
+#: lib/modules/storage/web/error_text.ex:37
+#: lib/modules/storage/web/error_text.ex:101
+#, elixir-autogen, elixir-format
+msgid "the disk is read-only"
+msgstr "磁盘为只读"
+
+#: lib/modules/storage/web/error_text.ex:38
+#: lib/modules/storage/web/error_text.ex:99
+#, elixir-autogen, elixir-format
+msgid "no space left on the disk"
+msgstr "磁盘空间不足"
+
+#: lib/modules/storage/web/error_text.ex:41
+#, elixir-autogen, elixir-format
+msgid "part of the path is a file, not a folder"
+msgstr "路径中的某一部分是文件，而不是文件夹"
+
+#: lib/modules/storage/web/error_text.ex:43
+#, elixir-autogen, elixir-format
+msgid "the path is too long"
+msgstr "路径过长"
+
+#: lib/modules/storage/web/error_text.ex:48
+#, elixir-autogen, elixir-format
+msgid "see the server log for details"
+msgstr "详情请查看服务器日志"
+
+#: lib/modules/storage/web/error_text.ex:85
+#, elixir-autogen, elixir-format
+msgid "the bucket does not exist"
+msgstr "存储桶不存在"
+
+#: lib/modules/storage/web/error_text.ex:88
+#, elixir-autogen, elixir-format
+msgid "the file was not found"
+msgstr "未找到文件"
+
+#: lib/modules/storage/web/error_text.ex:91
+#, elixir-autogen, elixir-format
+msgid "the storage refused access, check the keys and their permissions"
+msgstr "存储服务拒绝访问，请检查密钥及其权限"
+
+#: lib/modules/storage/web/error_text.ex:94
+#, elixir-autogen, elixir-format
+msgid "the storage could not be reached"
+msgstr "无法连接到存储服务"
+
+#: lib/modules/storage/web/error_text.ex:102
+#, elixir-autogen, elixir-format
+msgid "the storage reported an error"
+msgstr "存储服务报告了错误"
+
+#: lib/modules/storage/web/bucket_form.ex:175
 #, elixir-autogen, elixir-format
 msgid "Storage path created: %{path}"
 msgstr "已创建存储路径：%{path}"
@@ -29379,132 +29437,132 @@ msgstr "上传"
 msgid "Restore your unsaved draft?"
 msgstr "恢复未保存的草稿？"
 
-#: lib/modules/storage/web/renditions_component.ex:489
+#: lib/modules/storage/web/renditions_component.ex:494
 #, elixir-autogen, elixir-format
 msgid "Watermark"
 msgstr "水印"
 
-#: lib/modules/storage/web/renditions_component.ex:492
+#: lib/modules/storage/web/renditions_component.ex:497
 #, elixir-autogen, elixir-format
 msgid "Drawn on the image renditions you choose when they are made. The original upload is never watermarked, and renditions left unticked stay clean. Saving remakes the affected renditions in the background."
 msgstr "在生成时绘制到您选择的图片派生版本上。上传的原图永远不会加水印，未勾选的派生版本保持原样。保存后会在后台重新生成受影响的派生版本。"
 
-#: lib/modules/storage/web/renditions_component.ex:510
+#: lib/modules/storage/web/renditions_component.ex:515
 #, elixir-autogen, elixir-format
 msgid "Watermark this profile's renditions"
 msgstr "为此配置的派生版本添加水印"
 
-#: lib/modules/storage/web/renditions_component.ex:515
+#: lib/modules/storage/web/renditions_component.ex:520
 #, elixir-autogen, elixir-format
 msgid "Style"
 msgstr "样式"
 
-#: lib/modules/storage/web/renditions_component.ex:517
+#: lib/modules/storage/web/renditions_component.ex:522
 #, elixir-autogen, elixir-format
 msgid "Strip along the bottom"
 msgstr "底部横条"
 
-#: lib/modules/storage/web/renditions_component.ex:518
+#: lib/modules/storage/web/renditions_component.ex:523
 #, elixir-autogen, elixir-format
 msgid "Mark in a corner"
 msgstr "角落标记"
 
-#: lib/modules/storage/web/renditions_component.ex:529
+#: lib/modules/storage/web/renditions_component.ex:534
 #, elixir-autogen, elixir-format
 msgid "Logo (a stored image's file ID, optional)"
 msgstr "徽标（已存储图片的文件 ID，可选）"
 
-#: lib/modules/storage/web/renditions_component.ex:533
+#: lib/modules/storage/web/renditions_component.ex:538
 #, elixir-autogen, elixir-format
 msgid "In the text, {site_url} becomes the site's address and {site_name} its name. Leave the text blank for a logo alone."
 msgstr "文本中的 {site_url} 会替换为网站地址，{site_name} 会替换为网站名称。若只用徽标，请将文本留空。"
 
-#: lib/modules/storage/web/renditions_component.ex:541
+#: lib/modules/storage/web/renditions_component.ex:546
 #, elixir-autogen, elixir-format
 msgid "Corner"
 msgstr "角落"
 
-#: lib/modules/storage/web/renditions_component.ex:543
+#: lib/modules/storage/web/renditions_component.ex:548
 #, elixir-autogen, elixir-format
 msgid "Bottom right"
 msgstr "右下"
 
-#: lib/modules/storage/web/renditions_component.ex:544
+#: lib/modules/storage/web/renditions_component.ex:549
 #, elixir-autogen, elixir-format
 msgid "Bottom left"
 msgstr "左下"
 
-#: lib/modules/storage/web/renditions_component.ex:545
+#: lib/modules/storage/web/renditions_component.ex:550
 #, elixir-autogen, elixir-format
 msgid "Top right"
 msgstr "右上"
 
-#: lib/modules/storage/web/renditions_component.ex:546
+#: lib/modules/storage/web/renditions_component.ex:551
 #, elixir-autogen, elixir-format
 msgid "Top left"
 msgstr "左上"
 
-#: lib/modules/storage/web/renditions_component.ex:552
+#: lib/modules/storage/web/renditions_component.ex:557
 #, elixir-autogen, elixir-format
 msgid "Width (% of the picture)"
 msgstr "宽度（图片的 %）"
 
-#: lib/modules/storage/web/renditions_component.ex:559
+#: lib/modules/storage/web/renditions_component.ex:564
 #, elixir-autogen, elixir-format
 msgid "Opacity (%)"
 msgstr "不透明度（%）"
 
-#: lib/modules/storage/web/renditions_component.ex:566
+#: lib/modules/storage/web/renditions_component.ex:571
 #, elixir-autogen, elixir-format
 msgid "Margin (% of the width)"
 msgstr "边距（宽度的 %）"
 
-#: lib/modules/storage/web/renditions_component.ex:573
+#: lib/modules/storage/web/renditions_component.ex:578
 #, elixir-autogen, elixir-format
 msgid "Position"
 msgstr "位置"
 
-#: lib/modules/storage/web/renditions_component.ex:575
+#: lib/modules/storage/web/renditions_component.ex:580
 #, elixir-autogen, elixir-format
 msgid "Below the picture (the rendition gets taller)"
 msgstr "图片下方（派生版本会变高）"
 
-#: lib/modules/storage/web/renditions_component.ex:576
+#: lib/modules/storage/web/renditions_component.ex:581
 #, elixir-autogen, elixir-format
 msgid "Over the bottom of the picture"
 msgstr "覆盖在图片底部"
 
-#: lib/modules/storage/web/renditions_component.ex:582
+#: lib/modules/storage/web/renditions_component.ex:587
 #, elixir-autogen, elixir-format
 msgid "Height (% of the width)"
 msgstr "高度（宽度的 %）"
 
-#: lib/modules/storage/web/renditions_component.ex:588
+#: lib/modules/storage/web/renditions_component.ex:593
 #, elixir-autogen, elixir-format
 msgid "Background colour"
 msgstr "背景颜色"
 
-#: lib/modules/storage/web/renditions_component.ex:594
+#: lib/modules/storage/web/renditions_component.ex:599
 #, elixir-autogen, elixir-format
 msgid "Background opacity (%, over the picture only)"
 msgstr "背景不透明度（%，仅覆盖在图片上时）"
 
-#: lib/modules/storage/web/renditions_component.ex:601
+#: lib/modules/storage/web/renditions_component.ex:606
 #, elixir-autogen, elixir-format
 msgid "Text colour"
 msgstr "文字颜色"
 
-#: lib/modules/storage/web/renditions_component.ex:607
+#: lib/modules/storage/web/renditions_component.ex:612
 #, elixir-autogen, elixir-format
 msgid "Renditions that get the watermark"
 msgstr "添加水印的派生版本"
 
-#: lib/modules/storage/web/renditions_component.ex:637
+#: lib/modules/storage/web/renditions_component.ex:642
 #, elixir-autogen, elixir-format
 msgid "Save watermark"
 msgstr "保存水印"
 
-#: lib/modules/storage/web/renditions_component.ex:198
+#: lib/modules/storage/web/renditions_component.ex:203
 #, elixir-autogen, elixir-format
 msgid "Watermark saved"
 msgstr "水印已保存"
@@ -31280,7 +31338,7 @@ msgstr "已删除；%{buckets} 上的副本将在该存储桶响应后移除。"
 msgid "Failed to save tax settings"
 msgstr "无法保存税务设置"
 
-#: lib/modules/storage/web/renditions_component.ex:495
+#: lib/modules/storage/web/renditions_component.ex:500
 #, elixir-autogen, elixir-format
 msgid "Galleries and image sets leave the original out, but a link to the original itself still shows it without the watermark."
 msgstr "图库和图片集不包含原图，但直接指向原图的链接仍会显示不带水印的原图。"
