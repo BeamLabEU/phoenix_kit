@@ -89,6 +89,13 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorTextTest do
       end
     end
 
+    # Only a 403 needs its code to mean something: a 401 and a 404 say
+    # enough by themselves.
+    test "an unlisted code under a 401 or a 404" do
+      assert ErrorText.read_copy(s3(404, "NotFound")) == "the file was not found"
+      assert ErrorText.read_copy(s3(401, "TokenRefreshRequired")) == @refused
+    end
+
     test "a missing bucket or object" do
       assert ErrorText.read_copy(s3(404, "NoSuchBucket")) == "the bucket does not exist"
       assert ErrorText.read_copy(s3(404, "NoSuchKey")) == "the file was not found"

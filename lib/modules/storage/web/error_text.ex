@@ -9,7 +9,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorText do
   alias PhoenixKit.Modules.Storage.BucketLog
 
   @refused ~w(AccessDenied InvalidAccessKeyId SignatureDoesNotMatch ExpiredToken) ++
-             ["Unauthorized", "HTTP 401", "HTTP 403", "Access denied", "denied"]
+             ["HTTP 401", "HTTP 403", "Access denied", "denied"]
 
   @unreachable [
     "timeout",
@@ -24,6 +24,9 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorText do
   ]
 
   @code ~r/\b(?:AccessDenied|InvalidAccessKeyId|SignatureDoesNotMatch|ExpiredToken|NoSuchBucket|NoSuchKey)\b/
+
+  # The codes with a phrase of their own.
+  @coded ~w(AccessDenied InvalidAccessKeyId SignatureDoesNotMatch ExpiredToken NoSuchBucket NoSuchKey)
 
   # The code of an S3 reply, whatever it is: a 403 is not always about the keys.
   @reply_code ~r/<Code>([A-Za-z0-9.]{1,64})<\/Code>/
@@ -98,7 +101,17 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorText do
 
   defp found(_pattern, _reason), do: nil
 
-  defp phrase("HTTP " <> <<_status::binary-size(3), " ", code::binary>>), do: phrase(code)
+  # An expired token answers 400, a missing bucket 404: the code says more
+  # than the status. An unlisted code leaves a 401 or a 404 to its status; a
+  # 403 is left general, as not every one is about the keys.
+  defp phrase("HTTP " <> <<status::binary-size(3), " ", code::binary>>) do
+    cond do
+      code in @coded -> phrase(code)
+      status == "403" -> phrase(code)
+      true -> phrase("HTTP " <> status)
+    end
+  end
+
   defp phrase("NoSuchBucket"), do: gettext("the bucket does not exist")
 
   defp phrase(class) when class in ["HTTP 404", "NoSuchKey", ":enoent"],
