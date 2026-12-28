@@ -479,13 +479,19 @@
               >
                 {group.bucket.provider}
               </span>
-              <span class={[
-                "badge badge-sm whitespace-nowrap",
-                group.state == :ok && "badge-success",
-                group.state == :problem && "badge-error",
-                group.state == :empty && "badge-ghost"
-              ]}>
+              <span
+                class={[
+                  "badge badge-sm whitespace-nowrap",
+                  group.state == :ok && "badge-success",
+                  group.state == :problem && "badge-error",
+                  group.state == :unchecked && "badge-warning",
+                  group.state == :empty && "badge-ghost"
+                ]}
+                data-role="group-state"
+              >
                 <%= case group.state do %>
+                  <% :unchecked -> %>
+                    {gettext("Could not check")}
                   <% :ok -> %>
                     {gettext("All intact")}
                   <% :problem -> %>
@@ -498,6 +504,15 @@
                 {gettext("Intact: %{ok} of %{total}", ok: group.ok, total: group.total)}
               </span>
             </div>
+
+            <%!-- Visible: a phone and a keyboard never see the badges' hover text. --%>
+            <p
+              :for={reason <- unchecked_reasons(group.rows)}
+              class="text-xs text-base-content/70 whitespace-normal break-words"
+              data-role="unchecked-reason"
+            >
+              {gettext("Could not check")}: {reason}
+            </p>
 
             <div :if={group.rows != []} class="overflow-x-auto">
               <table class="table table-xs">
@@ -523,6 +538,9 @@
 
                             {:unrecorded, actual} ->
                               "#{gettext("Read")}: #{actual}"
+
+                            {:error, {:unchecked, reason}} ->
+                              ErrorText.unchecked(reason)
 
                             {:error, reason} ->
                               ErrorText.read_copy(reason)

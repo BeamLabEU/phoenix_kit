@@ -50,6 +50,8 @@ defmodule PhoenixKit.Integration.Storage.RestoreMissingFileTest do
         "HEAD" ->
           cond do
             Agent.get(store, &Map.get(&1, :deny_head, false)) -> send_resp(conn, 403, "")
+            # The bucket itself: it is there.
+            key == "" -> send_resp(conn, 200, "")
             body = Agent.get(store, &Map.get(&1, key)) -> head(conn, body)
             true -> send_resp(conn, 404, "")
           end
@@ -397,6 +399,23 @@ defmodule PhoenixKit.Integration.Storage.RestoreMissingFileTest do
       end
     end
 
+    test "the sum the caller gives is enough, whatever it is a sum of", ctx do
+      source = Path.join(ctx.tmp, "own.mp4")
+      File.write!(source, "own sum #{ctx.n}")
+      sum = md5("the caller's own #{ctx.n}")
+      owner = ctx.owner.uuid
+
+      upload = fn ->
+        Storage.store_file_in_buckets(source, "video", owner, sum, "mp4", "own.mp4")
+      end
+
+      {:ok, file} = upload.()
+      key = Storage.get_file_instance_by_name(file.uuid, "original").file_name
+      File.rm!(Path.join(ctx.root, key))
+
+      assert {:ok, _, :duplicate} = upload.()
+    end
+
     test "of other bytes is not written over", ctx do
       stored = stored!(ctx)
       record_sum!(stored.file, "original", md5("other bytes"))
@@ -434,6 +453,19 @@ defmodule PhoenixKit.Integration.Storage.RestoreMissingFileTest do
 
       assert {:ok, _, :duplicate} = stored.upload.()
       assert Locations.bucket_uuids(stored.key) == [to_string(ctx.bucket.uuid)]
+    end
+
+    # It did not take the write, but nothing says it lost the object.
+    test "keeps its record when it cannot say what it holds", ctx do
+      {other, other_root} = another_local_bucket!(ctx, "other")
+      placement!(%{copies_local: 2})
+      stored = stored!(ctx)
+      File.rm!(Path.join(ctx.root, stored.key))
+      unplug!(other_root)
+
+      assert {:ok, _, :duplicate} = stored.upload.()
+      assert to_string(other.uuid) in Locations.bucket_uuids(stored.key)
+      assert to_string(ctx.bucket.uuid) in Locations.bucket_uuids(stored.key)
     end
   end
 

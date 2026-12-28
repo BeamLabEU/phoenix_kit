@@ -249,16 +249,17 @@ defmodule PhoenixKit.Modules.Storage.Locations do
   end
 
   @doc false
-  # Drops the location rows of `key` on every bucket not in `bucket_uuids`:
-  # what a write that replaces a lost object knows. Answers the files that
-  # lost a row (several can name one key).
-  @spec keep_only(String.t(), [term()]) :: [String.t()]
-  def keep_only(key, bucket_uuids) when is_binary(key) and is_list(bucket_uuids) do
+  # Drops the location rows of `key` on `bucket_uuids`, the buckets known not
+  # to hold it. Answers the files that lost a row (several can name one key).
+  @spec forget(String.t(), [term()]) :: [String.t()]
+  def forget(_key, []), do: []
+
+  def forget(key, bucket_uuids) when is_binary(key) and is_list(bucket_uuids) do
     {_count, files} =
       from(l in FileLocation,
         join: i in FileInstance,
         on: i.uuid == l.file_instance_uuid,
-        where: i.file_name == ^key and l.bucket_uuid not in ^bucket_uuids,
+        where: i.file_name == ^key and l.bucket_uuid in ^bucket_uuids,
         select: i.file_uuid
       )
       |> repo().delete_all()
@@ -315,6 +316,13 @@ defmodule PhoenixKit.Modules.Storage.Locations do
   end
 
   def known_missing?(_key), do: false
+
+  @doc false
+  # Whether any record says `bucket_uuid` holds an object.
+  def used?(nil), do: false
+
+  def used?(bucket_uuid),
+    do: repo().exists?(from(l in FileLocation, where: l.bucket_uuid == ^bucket_uuid))
 
   defp instance_uuids(key) do
     from(i in FileInstance, where: i.file_name == ^key, select: i.uuid) |> repo().all()

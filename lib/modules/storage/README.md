@@ -690,7 +690,12 @@ the object key (`path`). `Storage.Locations` is the lookup.
   `LocationBackfillJob` walks the unchecked ones (queued after boot and by
   the daily prune, 50 every 5 s), records every copy, and remembers a miss so
   a missing object is not probed on every request. Health shows how many
-  are left. A read's fallback record is not a check.
+  are left. A read's fallback record is not a check. A miss is not remembered
+  while a bucket cannot answer; a local folder that is missing or empty counts
+  as that only when records say the bucket holds files (one without records
+  was never written to). The risk left: a disk that holds only objects stored
+  before location records, unmounted during the walk, reads as not having
+  them.
 - **A bucket that still holds files cannot be deleted** (the location FK is
   `RESTRICT`); disable it instead. Bucket edits apply at once (the manager's
   bucket cache is cleared on every change).
@@ -951,13 +956,32 @@ is `/admin/media/:file_uuid/storage` (`Live.Users.MediaStorage`, `media.manage`)
 the renditions its variant set wants and which are there, the checksum of each,
 the buckets holding each copy, and the actions that put it right — "Verify
 copies" (`FileReport.verify/1` reads every copy back from its own bucket and
-compares its SHA-256), "Make what is missing" (`Reconciler.reconcile_file/1`),
+compares its SHA-256, or its MD5 where that is what an old row records),
+"Make what is missing" (`Reconciler.reconcile_file/1`),
 and restoring or dropping the unedited original. `/admin/media/:file_uuid`
 redirects to the media view, keeping `?annotation=`.
 
 This is deliberately not the `PhoenixKit.Utils.Multilang` structure (diffs
 against an embedded primary): for three fields it buys nothing and ties the
 stored text to a setting that can change.
+
+A copy is reported **missing** only when its bucket answered that the object
+is not there (`Manager.object_status/2`). A bucket that was refused,
+unreachable or failed gives **Could not check**: a repair writes nothing over
+such a copy and gives no object up as lost while such a bucket may hold it.
+A size is still made again from an intact original: it takes a new key.
+
+- **S3 keys need the right to list the bucket.** Without it S3 refuses a
+  missing object (403) the same way it refuses any other, so a lost file in
+  that bucket is never reported as missing, only as "Could not check".
+- **A local bucket** cannot say when its folder cannot be read, or is missing
+  or empty while records say it holds files: that is how a disk that is not
+  mounted looks. After replacing a disk with a new, empty one, put any file in
+  the folder (create the folder first if it is not there; the upload of a new
+  file does both), then run "Fix all issues" on each file: the copies are
+  written back from the other buckets. It repairs one file; nothing repairs a
+  whole library at once. The extra file is never listed, counted or removed:
+  the library works from its records, not from what is in the folder.
 
 A file saved before V199 has its title and description in `metadata`; while
 its `data` is empty that text is read as the primary language's, and the

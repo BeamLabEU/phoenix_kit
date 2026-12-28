@@ -20,7 +20,9 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorText do
     ":nxdomain",
     ":closed",
     ":ehostunreach",
-    ":enetunreach"
+    ":enetunreach",
+    ":ehostdown",
+    ":econnreset"
   ]
 
   @code ~r/\b(?:AccessDenied|InvalidAccessKeyId|SignatureDoesNotMatch|ExpiredToken|NoSuchBucket|NoSuchKey)\b/
@@ -60,12 +62,48 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorText do
   def read_copy(reason), do: reason |> diagnosis() |> phrase()
 
   @doc """
+  Why a bucket could not say whether it has an object (the reason of
+  `Manager.object_status/2`).
+  """
+  @spec unchecked(term()) :: String.t()
+  def unchecked(:empty_folder),
+    do:
+      gettext(
+        "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder, then run \"Fix all issues\" on each file"
+      )
+
+  def unchecked(:no_folder),
+    do: gettext("the folder is not there, check that the disk is connected")
+
+  def unchecked(:not_a_folder), do: gettext("the folder's path is a file, not a folder")
+
+  def unchecked(:no_bucket), do: phrase("NoSuchBucket")
+  def unchecked(reason) when is_atom(reason), do: phrase(inspect(reason))
+
+  def unchecked(reason) do
+    case diagnosis(reason) do
+      "HTTP 40" <> <<digit, _::binary>> when digit in ~c"13" ->
+        gettext(
+          "the storage refused access; unless the keys may list the bucket, a refusal cannot be told from a missing file"
+        )
+
+      class ->
+        phrase(class)
+    end
+  end
+
+  @doc """
   The class of a provider's failure, safe to log: the provider's reply can carry
   the key id and the signed request, so none of its text is kept
   (`BucketLog.safe_message/1`), only an HTTP status, the reply's error code or a
   network or file system error.
   """
   @spec diagnosis(term()) :: String.t()
+  def diagnosis(reason) when reason in [:empty_folder, :no_folder, :not_a_folder, :no_bucket],
+    do: Atom.to_string(reason)
+
+  def diagnosis(reason) when is_atom(reason), do: diagnosis(inspect(reason))
+
   def diagnosis(reason) do
     case BucketLog.safe_message(reason) do
       # The code says more than the status: an expired token answers 400.

@@ -30,6 +30,7 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   alias PhoenixKit.Modules.Storage.Profiles
   alias PhoenixKit.Modules.Storage.ProviderRegistry
   alias PhoenixKit.Modules.Storage.Providers.Local
+  alias PhoenixKit.Modules.Storage.Providers.S3
   alias PhoenixKit.Modules.Storage.TempFiles
   alias PhoenixKit.Utils.Date, as: UtilsDate
 
@@ -268,16 +269,10 @@ defmodule PhoenixKit.Modules.Storage.Manager do
 
       for {buckets, _want} <- groups,
           bucket <- buckets,
-          without?(bucket, key),
+          object_status(bucket, key) == :absent,
           into: MapSet.new(),
           do: to_string(bucket.uuid)
     end
-  end
-
-  defp without?(bucket, key) do
-    get_provider_for_bucket(bucket).file_exists?(bucket, key) == false
-  rescue
-    _ -> false
   end
 
   # Capacity (G9): a bucket with a `max_size_mb` is full when what its
@@ -537,35 +532,170 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   def holds?(bucket, key), do: bucket_holds?(bucket, key)
 
   @doc """
+  Whether `bucket` has the object at `key`, or that it cannot say: what a
+  check or a repair needs, where `holds?/2` reads "cannot say" as no.
+
+  `:absent` only when the bucket answered that the object is not there.
+  `{:unknown, reason}` when it was refused, unreachable or failed, when the
+  bucket itself is not there, and for a local folder that cannot be read, or
+  that is missing or empty though records say it holds files (a disk that is
+  not mounted).
+  `reason` can carry the provider's reply: keep it out of logs and screens
+  (`PhoenixKitWeb.Live.Modules.Storage.ErrorText` turns it into words).
+
+  A cloud key that may not list its bucket is refused a missing object the
+  way it is refused any other: `{:unknown, _}`.
+  """
+  @spec object_status(Bucket.t(), String.t()) :: :present | :absent | {:unknown, term()}
+  def object_status(%Bucket{} = bucket, key) when is_binary(key) do
+    case down(bucket) do
+      nil -> ask(bucket, key)
+      reason -> {:unknown, reason}
+    end
+  end
+
+  defp ask(bucket, key) do
+    case answer(get_provider_for_bucket(bucket), bucket, key) do
+      {:unknown, reason} -> unknown(bucket, key, reason)
+      answer -> answer
+    end
+  rescue
+    error ->
+      report(bucket, "read", error)
+      reason = Exception.message(error)
+      remember_down(bucket, reason)
+      unknown(bucket, key, reason)
+  end
+
+  # A provider's error for a bucket that gave no reply at all. One that replied
+  # (`:http_error`) is reachable, whatever its reply says.
+  @no_reply ~r/(?<![a-z0-9_]):(?:timeout|connect_timeout|etimedout|econnrefused|econnreset|closed|nxdomain|ehostunreach|enetunreach|ehostdown)\b|\btimeout\b|Timed out/
+
+  @bucket_answers {__MODULE__, :bucket_answers}
+
+  # Kept for the pass (`with_bucket_answers/1`), so a dead cloud is waited for
+  # once, not for every object. A refusal is not kept: keys may be refused one
+  # object and allowed the next.
+  defp down(bucket), do: Map.get(Process.get(@bucket_answers) || %{}, {:down, place(bucket)})
+
+  defp remember_down(bucket, reason) do
+    answers = Process.get(@bucket_answers)
+
+    if answers && reason =~ @no_reply && not (reason =~ ":http_error") do
+      Process.put(@bucket_answers, Map.put(answers, {:down, place(bucket)}, reason))
+    end
+  end
+
+  defp place(bucket), do: {bucket.endpoint, bucket.bucket_name, bucket.uuid}
+
+  defp unknown(bucket, key, reason) do
+    Logger.warning(
+      "Storage: bucket #{bucket.name} cannot say whether it has #{inspect(key)}: " <>
+        said(reason)
+    )
+
+    {:unknown, reason}
+  end
+
+  # Our own atoms and the file system's name themselves; a provider's reply is
+  # classified, never copied.
+  defp said(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp said(reason), do: BucketLog.safe_message(reason)
+
+  defp answer(Local, bucket, key) do
+    case Local.status(bucket, key) do
+      :absent -> if emptied?(bucket), do: {:unknown, :empty_folder}, else: :absent
+      {:unknown, :no_folder} -> if used?(bucket), do: {:unknown, :no_folder}, else: :absent
+      other -> other
+    end
+  end
+
+  defp answer(provider, bucket, key) do
+    cond do
+      provider.file_exists?(bucket, key) -> :present
+      provider == S3 and not bucket_there?(bucket) -> {:unknown, :no_bucket}
+      true -> :absent
+    end
+  end
+
+  # An empty folder is how a mount point looks with no disk on it, and a
+  # missing one how removable media does. A new bucket looks the same (its
+  # folder is made by the first write) and holds nothing to lose.
+  defp emptied?(bucket), do: Elixir.File.ls(Local.root(bucket)) == {:ok, []} and used?(bucket)
+
+  defp used?(bucket), do: Locations.used?(bucket.uuid)
+
+  @doc false
+  # Keeps, while `fun` runs, whether each cloud bucket is there and which ones
+  # gave no reply, so a pass over many objects asks once.
+  def with_bucket_answers(fun) do
+    if Process.get(@bucket_answers) do
+      fun.()
+    else
+      Process.put(@bucket_answers, %{})
+
+      try do
+        fun.()
+      after
+        Process.delete(@bucket_answers)
+      end
+    end
+  end
+
+  defp bucket_there?(bucket) do
+    place = place(bucket)
+
+    case Process.get(@bucket_answers) do
+      %{^place => there?} ->
+        there?
+
+      answers ->
+        there? = S3.bucket_there?(bucket)
+        if answers, do: Process.put(@bucket_answers, Map.put(answers, place, there?))
+        there?
+    end
+  end
+
+  @doc """
   The SHA-256 (lower-case hex) and size of the object at `key` in `bucket`
   alone, read from that bucket and from no other: what "verify this copy"
   needs, since `retrieve_file/2` would fail over to a bucket that has it.
 
-  `{:error, :not_found}` when the bucket does not hold it, `{:error, reason}`
-  when it could not be read. The object is streamed through the hash and the
-  temporary copy is removed.
+  `{:error, :not_found}` when the bucket does not hold it,
+  `{:error, {:unchecked, reason}}` when it could not say (`object_status/2`),
+  `{:error, reason}` when it has the object and it could not be read. The
+  object is streamed through the hash and the temporary copy is removed.
+  `md5: true` adds the MD5 (`md5:`) of the same bytes.
   """
-  @spec checksum_in(Bucket.t(), String.t()) ::
-          {:ok, %{checksum: String.t(), size: non_neg_integer()}} | {:error, term()}
-  def checksum_in(%Bucket{} = bucket, key) when is_binary(key) do
-    provider = get_provider_for_bucket(bucket)
-
-    if bucket_holds?(bucket, key) do
-      destination = generate_temp_path() <> temp_extension(key)
-
-      try do
-        case safe_retrieve(provider, bucket, key, destination) do
-          :ok -> {:ok, hash_file(destination)}
-          {:error, reason} -> {:error, reason}
-        end
-      after
-        File.rm(destination)
-      end
-    else
-      {:error, :not_found}
+  @spec checksum_in(Bucket.t(), String.t(), keyword()) ::
+          {:ok,
+           %{
+             required(:checksum) => String.t(),
+             required(:size) => non_neg_integer(),
+             optional(:md5) => String.t()
+           }}
+          | {:error, term()}
+  def checksum_in(%Bucket{} = bucket, key, opts \\ []) when is_binary(key) do
+    case object_status(bucket, key) do
+      :present -> read_checksum(bucket, key, opts)
+      :absent -> {:error, :not_found}
+      {:unknown, reason} -> {:error, {:unchecked, reason}}
     end
   rescue
     error -> {:error, Exception.message(error)}
+  end
+
+  defp read_checksum(bucket, key, opts) do
+    destination = generate_temp_path() <> temp_extension(key)
+
+    try do
+      case safe_retrieve(get_provider_for_bucket(bucket), bucket, key, destination) do
+        :ok -> {:ok, hash_file(destination, opts)}
+        {:error, reason} -> {:error, reason}
+      end
+    after
+      File.rm(destination)
+    end
   end
 
   @doc """
@@ -597,16 +727,24 @@ defmodule PhoenixKit.Modules.Storage.Manager do
     error -> {:error, Exception.message(error)}
   end
 
-  defp hash_file(path) do
-    {hash, size} =
+  # SHA-256, and MD5 in the same pass when `md5:` asks: rows from before
+  # SHA-256 record one.
+  defp hash_file(path, opts) do
+    md5 = if opts[:md5], do: :crypto.hash_init(:md5)
+
+    {sha, md5, size} =
       path
       |> File.stream!(65_536)
-      |> Enum.reduce({:crypto.hash_init(:sha256), 0}, fn chunk, {state, size} ->
-        {:crypto.hash_update(state, chunk), size + byte_size(chunk)}
+      |> Enum.reduce({:crypto.hash_init(:sha256), md5, 0}, fn chunk, {sha, md5, size} ->
+        {:crypto.hash_update(sha, chunk), md5 && :crypto.hash_update(md5, chunk),
+         size + byte_size(chunk)}
       end)
 
-    %{checksum: hash |> :crypto.hash_final() |> Base.encode16(case: :lower), size: size}
+    read = %{checksum: hex(sha), size: size}
+    if md5, do: Map.put(read, :md5, hex(md5)), else: read
   end
+
+  defp hex(state), do: state |> :crypto.hash_final() |> Base.encode16(case: :lower)
 
   @doc """
   Deletes the object at `key` from `bucket` only, never from any other
@@ -614,7 +752,8 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   that bucket needs it (G11).
   """
   def delete_from_bucket(bucket, key) do
-    result = get_provider_for_bucket(bucket).delete_file(bucket, key)
+    provider = get_provider_for_bucket(bucket)
+    result = confirmed(provider.delete_file(bucket, key), provider, bucket, key)
     unless result == :ok, do: report(bucket, "delete", result)
     result
   rescue
@@ -622,6 +761,17 @@ defmodule PhoenixKit.Modules.Storage.Manager do
       report(bucket, "delete", error)
       {:error, Exception.message(error)}
   end
+
+  # Removing a missing path succeeds on a disk that is not mounted too. The
+  # object is still on it, so the delete is not done and is tried again.
+  defp confirmed(:ok, Local, bucket, key) do
+    case answer(Local, bucket, key) do
+      {:unknown, reason} -> {:error, "the bucket cannot say the object is gone: #{reason}"}
+      _ -> :ok
+    end
+  end
+
+  defp confirmed(result, _provider, _bucket, _key), do: result
 
   # Private functions
 

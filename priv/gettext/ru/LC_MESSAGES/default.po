@@ -19773,6 +19773,11 @@ msgstr "Контрольная сумма оригинала (SHA-256)"
 msgid "Could not read"
 msgstr "Не удалось прочитать"
 
+#: lib/phoenix_kit_web/live/users/media_storage.ex:601
+#, elixir-autogen, elixir-format
+msgid "Could not check"
+msgstr "Не удалось проверить"
+
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:647
 #, elixir-autogen, elixir-format
 msgid "Delete the unedited original"
@@ -26134,6 +26139,26 @@ msgstr "служба хранения отказала в доступе, про
 #, elixir-autogen, elixir-format
 msgid "the storage could not be reached"
 msgstr "не удалось связаться со службой хранения"
+
+#: lib/modules/storage/web/error_text.ex:71
+#, elixir-autogen, elixir-format
+msgid "the folder is not there, check that the disk is connected"
+msgstr "папки нет, проверьте, подключён ли диск"
+
+#: lib/modules/storage/web/error_text.ex:71
+#, elixir-autogen, elixir-format
+msgid "the folder's path is a file, not a folder"
+msgstr "по пути папки находится файл, а не папка"
+
+#: lib/modules/storage/web/error_text.ex:68
+#, elixir-autogen, elixir-format
+msgid "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder, then run \"Fix all issues\" on each file"
+msgstr "папка пуста, проверьте, подключён ли диск; если это новый пустой диск, положите в папку любой файл, затем запустите «Исправить все проблемы» для каждого файла"
+
+#: lib/modules/storage/web/error_text.ex:80
+#, elixir-autogen, elixir-format
+msgid "the storage refused access; unless the keys may list the bucket, a refusal cannot be told from a missing file"
+msgstr "хранилище отказало в доступе; без права на список объектов бакета отказ нельзя отличить от отсутствующего файла"
 
 #: lib/modules/storage/web/error_text.ex:132
 #, elixir-autogen, elixir-format

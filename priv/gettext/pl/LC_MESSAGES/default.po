@@ -19760,6 +19760,11 @@ msgstr "Suma kontrolna oryginału (SHA-256)"
 msgid "Could not read"
 msgstr "Nie udało się odczytać"
 
+#: lib/phoenix_kit_web/live/users/media_storage.ex:601
+#, elixir-autogen, elixir-format
+msgid "Could not check"
+msgstr "Nie udało się sprawdzić"
+
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:647
 #, elixir-autogen, elixir-format
 msgid "Delete the unedited original"
@@ -26120,6 +26125,26 @@ msgstr "magazyn odmówił dostępu, sprawdź klucze i ich uprawnienia"
 #, elixir-autogen, elixir-format
 msgid "the storage could not be reached"
 msgstr "nie można połączyć się z magazynem"
+
+#: lib/modules/storage/web/error_text.ex:71
+#, elixir-autogen, elixir-format
+msgid "the folder is not there, check that the disk is connected"
+msgstr "folderu nie ma, sprawdź, czy dysk jest podłączony"
+
+#: lib/modules/storage/web/error_text.ex:71
+#, elixir-autogen, elixir-format
+msgid "the folder's path is a file, not a folder"
+msgstr "ścieżka folderu prowadzi do pliku, a nie do folderu"
+
+#: lib/modules/storage/web/error_text.ex:68
+#, elixir-autogen, elixir-format
+msgid "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder, then run \"Fix all issues\" on each file"
+msgstr "folder jest pusty, sprawdź, czy dysk jest podłączony; jeśli to nowy, pusty dysk, umieść w folderze dowolny plik, a potem uruchom „Napraw wszystkie problemy” dla każdego pliku"
+
+#: lib/modules/storage/web/error_text.ex:80
+#, elixir-autogen, elixir-format
+msgid "the storage refused access; unless the keys may list the bucket, a refusal cannot be told from a missing file"
+msgstr "magazyn odmówił dostępu; jeśli klucze nie mogą listować zasobnika, odmowy nie da się odróżnić od brakującego pliku"
 
 #: lib/modules/storage/web/error_text.ex:132
 #, elixir-autogen, elixir-format

@@ -8862,10 +8862,8 @@ defmodule PhoenixKit.Modules.Storage do
       # and the buckets need not be asked what they held.
       with {:ok, info} <- store_original_again(file, key, source_path, false),
            :ok <- still_wanted(file, key) do
-        # A bucket that did not take the write does not hold the object: left
-        # recorded, the reconciler would count a copy that is not there. Before
-        # the writer's own rows go in, so two restores at once leave some.
-        stale = Locations.keep_only(key, info.bucket_ids)
+        # Before the writer's own rows go in, so two restores at once leave some.
+        stale = forget_lost_copies(key, info.bucket_ids)
         finished = finish_restore(file, key, info, user_uuid, original_filename)
         # After the writer's own placement is recorded, which would undo this.
         Enum.each(stale, &mark_placement_stale/1)
@@ -8885,16 +8883,16 @@ defmodule PhoenixKit.Modules.Storage do
       else: FileReport.recorded_checksum(file, original)
   end
 
-  # Whether a row's sum is of the uploaded bytes. A row from before SHA-256
-  # holds their MD5 (32 hex; the checksum backfill moved only the file's own
-  # sum); it is compared with, not rewritten.
+  # Whether a row's sum is of the uploaded bytes: the caller's own, or the MD5
+  # a row from before SHA-256 holds (32 hex; the checksum backfill moved only
+  # the file's own sum). That one is compared with, not rewritten.
   defp same_bytes?(nil, _checksum, _source_path), do: false
 
   defp same_bytes?(recorded, checksum, source_path) do
-    expected =
-      if byte_size(recorded) == 32, do: FileHash.md5!(source_path), else: checksum
+    recorded = String.downcase(recorded)
 
-    String.downcase(recorded) == String.downcase(expected)
+    recorded == String.downcase(checksum) or
+      (byte_size(recorded) == 32 and recorded == FileHash.md5!(source_path))
   end
 
   # The file's row is there and its original row is not: the same, with the
@@ -8932,6 +8930,22 @@ defmodule PhoenixKit.Modules.Storage do
 
         {:error, reason}
     end
+  end
+
+  # A bucket that did not take the write and answers that it has nothing at
+  # `key` does not hold the object: left recorded, the reconciler would count a
+  # copy that is not there. One that cannot say keeps its record.
+  defp forget_lost_copies(key, written) do
+    written = Enum.map(written, &to_string/1)
+
+    lost =
+      for uuid <- Locations.bucket_uuids(key),
+          uuid not in written,
+          %Bucket{} = bucket <- [get_bucket(uuid)],
+          Manager.object_status(bucket, key) == :absent,
+          do: uuid
+
+    Locations.forget(key, lost)
   end
 
   # A file deleted, or given another original (an image edit), while its

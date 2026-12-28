@@ -19705,6 +19705,11 @@ msgstr "Prüfsumme des Originals (SHA-256)"
 msgid "Could not read"
 msgstr "Konnte nicht gelesen werden"
 
+#: lib/phoenix_kit_web/live/users/media_storage.ex:601
+#, elixir-autogen, elixir-format
+msgid "Could not check"
+msgstr "Konnte nicht geprüft werden"
+
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:647
 #, elixir-autogen, elixir-format
 msgid "Delete the unedited original"
@@ -26038,6 +26043,26 @@ msgstr "der Speicher hat den Zugriff verweigert, prüfen Sie die Schlüssel und 
 #, elixir-autogen, elixir-format
 msgid "the storage could not be reached"
 msgstr "der Speicher ist nicht erreichbar"
+
+#: lib/modules/storage/web/error_text.ex:71
+#, elixir-autogen, elixir-format
+msgid "the folder is not there, check that the disk is connected"
+msgstr "der Ordner ist nicht vorhanden, prüfen Sie, ob der Datenträger angeschlossen ist"
+
+#: lib/modules/storage/web/error_text.ex:71
+#, elixir-autogen, elixir-format
+msgid "the folder's path is a file, not a folder"
+msgstr "der Ordnerpfad ist eine Datei, kein Ordner"
+
+#: lib/modules/storage/web/error_text.ex:68
+#, elixir-autogen, elixir-format
+msgid "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder, then run \"Fix all issues\" on each file"
+msgstr "der Ordner ist leer, prüfen Sie, ob der Datenträger angeschlossen ist; ist es ein neuer, leerer Datenträger, legen Sie eine beliebige Datei in den Ordner und führen Sie dann bei jeder Datei „Alle Probleme beheben“ aus"
+
+#: lib/modules/storage/web/error_text.ex:80
+#, elixir-autogen, elixir-format
+msgid "the storage refused access; unless the keys may list the bucket, a refusal cannot be told from a missing file"
+msgstr "der Speicher hat den Zugriff verweigert; ohne das Recht, den Bucket aufzulisten, lässt sich eine Ablehnung nicht von einer fehlenden Datei unterscheiden"
 
 #: lib/modules/storage/web/error_text.ex:132
 #, elixir-autogen, elixir-format

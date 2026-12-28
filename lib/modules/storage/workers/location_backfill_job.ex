@@ -11,6 +11,13 @@ defmodule PhoenixKit.Modules.Storage.Workers.LocationBackfillJob do
   checked with how many held it (`Locations.mark_checked/2`) — a miss too,
   so it is not work again and the Health count reaches zero.
 
+  A miss is not remembered while a bucket cannot answer. A local folder that
+  is missing or empty counts as that only when records say the bucket holds
+  files (a disk that is not mounted looks so); one without records is a bucket
+  never written to. The risk left: a disk that holds only objects stored
+  before location records, unmounted during the walk, reads as not having
+  them.
+
   "Unchecked", not "has no location row": a read that finds a key in a
   bucket records that one bucket, which must not retire the instance from
   this walk while its other copies are unrecorded.
@@ -42,6 +49,7 @@ defmodule PhoenixKit.Modules.Storage.Workers.LocationBackfillJob do
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.Jobs.LocationBackfill
   alias PhoenixKit.Modules.Storage.{Locations, ProviderRegistry}
+  alias PhoenixKit.Modules.Storage.Providers.Local
 
   @batch_size 50
 
@@ -114,6 +122,12 @@ defmodule PhoenixKit.Modules.Storage.Workers.LocationBackfillJob do
   @doc false
   def run_batch(cursor, totals) do
     buckets = Storage.list_enabled_buckets()
+    # Asked once a batch, not for every object.
+    holding =
+      for %{provider: "local", uuid: uuid} <- buckets,
+          Locations.used?(uuid),
+          into: MapSet.new(),
+          do: uuid
 
     batch =
       cursor
@@ -124,7 +138,7 @@ defmodule PhoenixKit.Modules.Storage.Workers.LocationBackfillJob do
     totals =
       Enum.reduce(batch, totals, fn {uuid, key}, acc ->
         outcome =
-          case locate(key, buckets) do
+          case locate(key, buckets, holding) do
             # A bucket could not answer: nothing is concluded, and the
             # instance stays unchecked for the next pass. Marking it would
             # turn a broken connection into "found nowhere", which reads
@@ -152,11 +166,11 @@ defmodule PhoenixKit.Modules.Storage.Workers.LocationBackfillJob do
   # Checks every enabled bucket for `key` once and records each that holds
   # it: `{:ok, count}`, or `{:unsure, count}` when a bucket could not
   # answer (the ones that did are still recorded).
-  defp locate(key, buckets) when is_binary(key) do
+  defp locate(key, buckets, holding) when is_binary(key) do
     answers =
       Enum.map(buckets, fn bucket ->
         case ProviderRegistry.get_provider(bucket.provider) do
-          {:ok, provider} -> {bucket, safe_exists?(provider, bucket, key)}
+          {:ok, provider} -> {bucket, safe_exists?(provider, bucket, key, holding)}
           _ -> {bucket, :error}
         end
       end)
@@ -167,14 +181,30 @@ defmodule PhoenixKit.Modules.Storage.Workers.LocationBackfillJob do
         bucket
       end
 
-    if Enum.any?(answers, &match?({_, :error}, &1)),
+    # A blank folder stands in the way of one conclusion only: found nowhere.
+    unsure = if found == [], do: [:error, :blank], else: [:error]
+
+    if Enum.any?(answers, fn {_bucket, answer} -> answer in unsure end),
       do: {:unsure, length(found)},
       else: {:ok, length(found)}
   end
 
-  defp locate(_key, _buckets), do: {:ok, 0}
+  defp locate(_key, _buckets, _holding), do: {:ok, 0}
 
-  defp safe_exists?(provider, bucket, key) do
+  # A local bucket never raises: a folder that is missing or empty may be a disk
+  # that is not mounted, and these instances have no location row to say
+  # better. `:blank` when other records say the bucket holds files (`holding`),
+  # the same rule `Manager.object_status/2` follows.
+  defp safe_exists?(Local, bucket, key, holding) do
+    case Local.status(bucket, key) do
+      :present -> true
+      :absent -> local_miss(bucket, holding)
+      {:unknown, :no_folder} -> blank(bucket, holding)
+      {:unknown, _} -> :error
+    end
+  end
+
+  defp safe_exists?(provider, bucket, key, _holding) do
     provider.file_exists?(bucket, key)
   rescue
     error ->
@@ -184,6 +214,15 @@ defmodule PhoenixKit.Modules.Storage.Workers.LocationBackfillJob do
 
       :error
   end
+
+  defp local_miss(bucket, holding) do
+    if Elixir.File.ls(Local.root(bucket)) == {:ok, []},
+      do: blank(bucket, holding),
+      else: false
+  end
+
+  defp blank(bucket, holding),
+    do: if(MapSet.member?(holding, bucket.uuid), do: :blank, else: false)
 
   defp missing_query(nil), do: Locations.unchecked_query()
 
