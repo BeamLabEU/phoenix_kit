@@ -193,9 +193,9 @@ defmodule PhoenixKit.Utils.CountryData do
   - `:readable?` - false when the stored rate is not a percentage from 0 to 100
 
   The values are the `billing_default_tax_rate` and `billing_tax_enabled`
-  settings, the ones documents are taxed by. The `"tax_rate"` and
-  `"tax_enabled"` keys of the `company_info` setting stand in only where the
-  billing setting has no row.
+  settings, the ones documents are taxed by. A setting with no value means no
+  tax ("0", off), as billing reads it: the tax keys `company_info` may still
+  hold are never applied.
 
   Pass `cached: false` to read the database: a page that writes back what it
   showed must not show a value another node has since changed.
@@ -212,17 +212,8 @@ defmodule PhoenixKit.Utils.CountryData do
         do: &Settings.get_setting_cached(&1, nil),
         else: &Settings.get_setting/1
 
-    enabled =
-      case read.("billing_tax_enabled") do
-        nil -> get_company_info()["tax_enabled"] in [true, "true"]
-        value -> value == "true"
-      end
-
-    stored =
-      case read.("billing_default_tax_rate") do
-        nil -> to_string(get_company_info()["tax_rate"] || "0")
-        value -> value
-      end
+    enabled = read.("billing_tax_enabled") == "true"
+    stored = read.("billing_default_tax_rate") || "0"
 
     case parse_tax_percent(stored) do
       {:ok, percent} ->

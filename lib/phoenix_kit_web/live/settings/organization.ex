@@ -197,27 +197,30 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
     |> assign(:suggested_tax_rate, suggested_rate(socket.assigns.company_country, config.rate))
   end
 
-  # The tax this page once kept in `company_info`, where it differs from the
-  # billing setting that replaced it. Named to the person, never applied.
+  # The tax this page once kept in `company_info`, where it differs from what
+  # the billing settings now say. Named to the person, never applied.
   defp leftover_tax(info, config) do
-    rate = info["tax_rate"]
-    enabled = info["tax_enabled"]
-
-    rate? =
-      rate != nil and Settings.get_setting("billing_default_tax_rate") != nil and
-        not same_rate?(to_string(rate), config.rate)
-
-    enabled? =
-      enabled != nil and Settings.get_setting("billing_tax_enabled") != nil and
-        enabled in [true, "true"] != config.enabled
+    rate = leftover_rate(info["tax_rate"])
+    enabled = leftover_enabled(info["tax_enabled"])
+    rate? = rate != nil and not same_rate?(rate, config.rate)
+    enabled? = enabled != nil and enabled != config.enabled
 
     if rate? or enabled? do
       %{
-        rate: to_string(rate || config.rate),
-        enabled: if(enabled == nil, do: config.enabled, else: enabled in [true, "true"])
+        rate: rate || config.rate,
+        enabled: if(enabled == nil, do: config.enabled, else: enabled)
       }
     end
   end
+
+  # `company_info` is JSON: anything can be in it.
+  defp leftover_rate(rate) when is_binary(rate), do: rate
+  defp leftover_rate(rate) when is_number(rate), do: to_string(rate)
+  defp leftover_rate(_rate), do: nil
+
+  defp leftover_enabled(enabled) when enabled in [true, "true"], do: true
+  defp leftover_enabled(enabled) when enabled in [false, "false"], do: false
+  defp leftover_enabled(_enabled), do: nil
 
   defp suggested_rate("", _current), do: nil
 
@@ -343,21 +346,22 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
         "save_tax",
         %{"tax_shown_rate" => shown_rate, "tax_shown_enabled" => shown_enabled} = params,
         socket
-      ) do
+      )
+      when is_binary(shown_rate) and is_binary(shown_enabled) do
     enabled = to_string(params["tax_enabled"] == "true")
-    typed = params["tax_rate"] || shown_rate
 
-    rate_change =
-      if same_rate?(typed, shown_rate), do: :unchanged, else: normalize_tax_rate(typed)
-
-    case rate_change do
+    case rate_change(Map.get(params, "tax_rate", shown_rate), shown_rate) do
       :error ->
         {:noreply,
-         put_flash(socket, :error, gettext("Tax rate must be a number between 0 and 100"))}
+         put_flash(
+           socket,
+           :error,
+           gettext("Tax rate must be a number from 0 to 100, with at most two decimal places")
+         )}
 
-      change ->
+      rate_change ->
         enabled_change = if enabled == shown_enabled, do: :unchanged, else: {:ok, enabled}
-        save_tax(socket, enabled_change, change)
+        save_tax(socket, tax_writes(enabled_change, rate_change))
     end
   end
 
@@ -367,12 +371,15 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
      socket |> load_settings() |> put_flash(:error, gettext("Failed to save tax settings"))}
   end
 
-  def handle_event("tax_rate_changed", %{"tax_rate" => tax_rate}, socket) do
+  def handle_event("tax_rate_changed", %{"tax_rate" => tax_rate}, socket)
+      when is_binary(tax_rate) do
     {:noreply,
      socket
      |> assign(:tax_rate, tax_rate)
      |> assign(:suggested_tax_rate, suggested_rate(socket.assigns.company_country, tax_rate))}
   end
+
+  def handle_event("tax_rate_changed", _params, socket), do: {:noreply, socket}
 
   def handle_event("apply_suggested_tax", _params, socket) do
     case socket.assigns.suggested_tax_rate do
@@ -816,22 +823,40 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
 
   def normalize_tax_rate(_rate), do: :error
 
-  # Every write is checked: the page used to announce a save whatever happened.
-  # The `shop_` keys are written beside their billing ones, as before.
-  defp save_tax(socket, enabled_change, rate_change) do
+  defp rate_change(typed, shown) when is_binary(typed) do
+    if same_rate?(typed, shown), do: :unchanged, else: normalize_tax_rate(typed)
+  end
+
+  defp rate_change(_typed, _shown), do: :error
+
+  # The settings to write for what was changed. The `shop_` keys are written
+  # beside their billing ones, as before.
+  defp tax_writes(enabled_change, rate_change) do
+    for {change, keys} <- [
+          {enabled_change, ["billing_tax_enabled", "shop_tax_enabled"]},
+          {rate_change, ["billing_default_tax_rate", "shop_tax_rate"]}
+        ],
+        {:ok, value} <- [change],
+        key <- keys,
+        into: %{},
+        do: {key, value}
+  end
+
+  # Nothing was changed on the form: nothing is written, and it shows what holds.
+  defp save_tax(socket, writes) when map_size(writes) == 0 do
+    message = gettext("No changes to the tax settings. The current values are shown.")
+
+    {:noreply, socket |> load_settings() |> put_flash(:info, message)}
+  end
+
+  # All of the settings or none. A batch cannot carry the `company_info` JSON,
+  # so its old tax keys go only after the batch has succeeded.
+  defp save_tax(socket, writes) do
     opts = actor_opts(socket)
 
-    writes =
-      for {change, keys} <- [
-            {enabled_change, ["billing_tax_enabled", "shop_tax_enabled"]},
-            {rate_change, ["billing_default_tax_rate", "shop_tax_rate"]}
-          ],
-          {:ok, value} <- [change],
-          key <- keys,
-          do: Settings.update_setting(key, value, opts)
-
-    saved? = Enum.all?(writes, &match?({:ok, _}, &1))
-    saved? = saved? and drop_leftover_tax(opts) != :error
+    saved? =
+      match?({:ok, _}, Settings.update_settings_batch(writes, opts)) and
+        drop_leftover_tax(opts) == :ok
 
     broadcast_settings_change(:tax_settings_updated)
     socket = load_settings(socket)
@@ -843,15 +868,13 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
     end
   end
 
-  # The person has saved the tax: what `company_info` still says about it goes,
-  # once billing has both settings to speak for itself. Its other keys stay.
+  # The person has saved a tax of their own: what `company_info` still says
+  # about it goes. Its other keys stay.
   defp drop_leftover_tax(opts) do
     stored = Settings.get_json_setting("company_info", nil)
 
     with true <- is_map(stored),
          true <- Map.has_key?(stored, "tax_rate") or Map.has_key?(stored, "tax_enabled"),
-         true <- Settings.get_setting("billing_default_tax_rate") != nil,
-         true <- Settings.get_setting("billing_tax_enabled") != nil,
          info = Map.drop(stored, ["tax_rate", "tax_enabled"]),
          {:error, _reason} <- Settings.update_json_setting("company_info", info, opts) do
       :error

@@ -31494,8 +31494,8 @@ msgstr "Этого пользователя уже изменил кто-то д
 
 #: lib/phoenix_kit_web/live/settings/organization.ex:315
 #, elixir-autogen, elixir-format
-msgid "Tax rate must be a number between 0 and 100"
-msgstr "Налоговая ставка должна быть числом от 0 до 100"
+msgid "Tax rate must be a number from 0 to 100, with at most two decimal places"
+msgstr "Ставка налога — число от 0 до 100, не более двух знаков после запятой"
 
 #: lib/phoenix_kit_web/components/media_browser.ex:8531
 #, elixir-autogen, elixir-format
@@ -31796,3 +31796,8 @@ msgstr "Счета используют показанные здесь наст
 #, elixir-autogen, elixir-format
 msgid "The stored tax rate cannot be read: %{value}. Enter a rate and save to replace it."
 msgstr "Сохранённую ставку налога не удаётся прочитать: %{value}. Введите ставку и сохраните, чтобы заменить её."
+
+#: lib/phoenix_kit_web/live/settings/organization.ex
+#, elixir-autogen, elixir-format
+msgid "No changes to the tax settings. The current values are shown."
+msgstr "В настройках налога ничего не изменено. Показаны действующие значения."

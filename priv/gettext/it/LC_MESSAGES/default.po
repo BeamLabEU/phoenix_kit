@@ -31387,8 +31387,8 @@ msgstr "Qualcun altro ha già modificato questo utente. Non è stato modificato 
 
 #: lib/phoenix_kit_web/live/settings/organization.ex:315
 #, elixir-autogen, elixir-format
-msgid "Tax rate must be a number between 0 and 100"
-msgstr "L'aliquota deve essere un numero compreso tra 0 e 100"
+msgid "Tax rate must be a number from 0 to 100, with at most two decimal places"
+msgstr "L’aliquota deve essere un numero da 0 a 100 con al massimo due decimali"
 
 #: lib/phoenix_kit_web/components/media_browser.ex:8531
 #, elixir-autogen, elixir-format
@@ -31689,3 +31689,8 @@ msgstr "Le fatture usano le impostazioni di fatturazione mostrate qui. Per usare
 #, elixir-autogen, elixir-format
 msgid "The stored tax rate cannot be read: %{value}. Enter a rate and save to replace it."
 msgstr "Impossibile leggere l’aliquota salvata: %{value}. Inserisci un’aliquota e salva per sostituirla."
+
+#: lib/phoenix_kit_web/live/settings/organization.ex
+#, elixir-autogen, elixir-format
+msgid "No changes to the tax settings. The current values are shown."
+msgstr "Nessuna modifica alle impostazioni fiscali. Sono mostrati i valori attuali."
