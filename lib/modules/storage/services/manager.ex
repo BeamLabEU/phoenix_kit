@@ -571,6 +571,8 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   # (`:http_error`) is reachable, whatever its reply says.
   @no_reply ~r/(?<![a-z0-9_]):(?:timeout|connect_timeout|etimedout|econnrefused|econnreset|closed|nxdomain|ehostunreach|enetunreach|ehostdown)\b|\btimeout\b|Timed out/
 
+  @bucket_answers {__MODULE__, :bucket_answers}
+
   # Kept for the pass (`with_bucket_answers/1`), so a dead cloud is waited for
   # once, not for every object. A refusal is not kept: keys may be refused one
   # object and allowed the next.
@@ -622,8 +624,6 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   defp emptied?(bucket), do: Elixir.File.ls(Local.root(bucket)) == {:ok, []} and used?(bucket)
 
   defp used?(bucket), do: Locations.used?(bucket.uuid)
-
-  @bucket_answers {__MODULE__, :bucket_answers}
 
   @doc false
   # Keeps, while `fun` runs, whether each cloud bucket is there and which ones
