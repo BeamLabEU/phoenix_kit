@@ -123,6 +123,12 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorTextTest do
     end
   end
 
+  test "a reset or a host that is down reads as not reached" do
+    for reason <- [:econnreset, :ehostdown] do
+      assert ErrorText.read_copy(transport(reason)) == @unreachable_words
+    end
+  end
+
   describe "unchecked/1, why a copy could not be checked" do
     test "a refusal says what else it can mean" do
       for status <- [401, 403] do

@@ -20,7 +20,9 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorText do
     ":nxdomain",
     ":closed",
     ":ehostunreach",
-    ":enetunreach"
+    ":enetunreach",
+    ":ehostdown",
+    ":econnreset"
   ]
 
   @code ~r/\b(?:AccessDenied|InvalidAccessKeyId|SignatureDoesNotMatch|ExpiredToken|NoSuchBucket|NoSuchKey)\b/
