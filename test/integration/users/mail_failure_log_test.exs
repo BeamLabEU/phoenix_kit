@@ -50,6 +50,13 @@ defmodule PhoenixKit.Integration.Users.MailFailureLogTest do
       do: {:error, {:delivery_exception, {:request, [{"api-key", "zz-opaque-4b7e2d\n"}]}}}
   end
 
+  # A host whose endpoint dies when asked for its address, which the welcome
+  # email does while it is being built.
+  defmodule ExitingHostWeb.Endpoint do
+    @moduledoc false
+    def url, do: exit({:request, [{"api-key", "zz-opaque-4b7e2d\n"}]})
+  end
+
   # The test repo, except that storing a confirmation token exits the way a call
   # that dies mid-request does: with its arguments in the reason.
   defmodule ExitingRepo do
@@ -104,6 +111,12 @@ defmodule PhoenixKit.Integration.Users.MailFailureLogTest do
     assert text =~ "[FILTERED]"
   end
 
+  # The address is masked in the line, which still names the account.
+  defp assert_account_named(log, user) do
+    refute log =~ user.email
+    assert log =~ user.uuid
+  end
+
   test "registration", %{conn: conn} do
     {:ok, view, _html} = live(conn, Routes.path("/users/register"))
 
@@ -154,13 +167,15 @@ defmodule PhoenixKit.Integration.Users.MailFailureLogTest do
   end
 
   test "a new OAuth account with an unproven address" do
+    email = unique_email()
+
     log =
       capture_log(fn ->
         assert {:ok, _user} =
                  OAuth.handle_oauth_callback(%Ueberauth.Auth{
                    provider: :google,
                    uid: "uid_#{System.unique_integer([:positive])}",
-                   info: %Ueberauth.Auth.Info{email: unique_email(), first_name: "Test"},
+                   info: %Ueberauth.Auth.Info{email: email, first_name: "Test"},
                    credentials: %Ueberauth.Auth.Credentials{token: "at"},
                    extra: %Ueberauth.Auth.Extra{raw_info: %{token: "tok", user: %{}}}
                  })
@@ -168,6 +183,7 @@ defmodule PhoenixKit.Integration.Users.MailFailureLogTest do
 
     assert log =~ "could not send OAuth confirmation mail"
     assert_hidden(log)
+    assert_account_named(log, Auth.get_user_by_email(email))
   end
 
   test "a resend from the confirmation page", %{conn: conn} do
@@ -180,8 +196,9 @@ defmodule PhoenixKit.Integration.Users.MailFailureLogTest do
         view |> form("#resend_confirmation_form") |> render_submit()
       end)
 
-    assert log =~ "Confirmation resend to"
+    assert log =~ "Confirmation resend to user"
     assert_hidden(log)
+    assert_account_named(log, user)
   end
 
   describe "a mail job" do
@@ -205,6 +222,47 @@ defmodule PhoenixKit.Integration.Users.MailFailureLogTest do
     defp enqueue_welcome do
       {:ok, _} = Settings.update_setting(WelcomeEmail.setting_key(), "true")
       assert :enqueued = WelcomeEmail.after_confirmation(confirmed!())
+    end
+
+    # A parent module that is not a module fails the endpoint lookup inside the
+    # build, and the exception's message quotes the value.
+    test "a welcome email whose build raises keeps the key out of the log and the job" do
+      put_env(:parent_module, {:password, "zz-opaque-4b7e2d\n"})
+      enqueue_welcome()
+
+      log = run_jobs()
+
+      assert log =~ "String.Chars"
+      assert log =~ "(will retry)"
+      assert_hidden(log)
+      assert_hidden(job_errors(WelcomeEmailWorker))
+    end
+
+    test "a welcome email whose build exits keeps the key out of the log and the job" do
+      put_env(
+        :parent_module,
+        Module.concat(PhoenixKit.Integration.Users.MailFailureLogTest, ExitingHost)
+      )
+
+      enqueue_welcome()
+
+      log = run_jobs()
+
+      assert log =~ ":request"
+      assert log =~ "(will retry)"
+      assert_hidden(log)
+      assert_hidden(job_errors(WelcomeEmailWorker))
+    end
+
+    test "a refused welcome email is retried, with the key out of the log and the job" do
+      put_env(PhoenixKit.Mailer, adapter: RefusingAdapter)
+      enqueue_welcome()
+
+      log = run_jobs()
+
+      assert log =~ "(will retry)"
+      assert_hidden(log)
+      assert_hidden(job_errors(WelcomeEmailWorker))
     end
 
     test "a welcome email that may have gone out keeps the key out of the log and the job" do

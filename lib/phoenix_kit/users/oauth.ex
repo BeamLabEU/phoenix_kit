@@ -511,7 +511,8 @@ if Code.ensure_loaded?(Ueberauth) do
 
         {:error, reason} ->
           Logger.warning(
-            "PhoenixKit: could not send OAuth confirmation mail to #{user.email}: #{Mailer.describe_delivery_error(reason)}"
+            "PhoenixKit: could not send OAuth confirmation mail to user #{user.uuid} " <>
+              "(#{Mailer.mask_address(user.email)}): #{Mailer.describe_delivery_error(reason)}"
           )
 
           :ok

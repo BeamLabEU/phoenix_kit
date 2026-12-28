@@ -29,10 +29,24 @@ defmodule PhoenixKitWeb.Live.Settings.SendErrorMessage do
   @unreachable [:nxdomain, :econnrefused, :ehostunreach, :enetunreach]
   @network @unreachable ++ [:timeout, :closed, :econnreset]
 
+  # `Finch.TransportError` and `Finch.HTTPError` are matched by name: the
+  # oldest Finch the kit allows has neither struct.
   @transport_errors [Mint.TransportError, Finch.TransportError, Req.TransportError]
 
-  # An HTTP/2 request lost or given up on after it was sent.
-  @dropped_http2 [:connection_closed, :request_timeout]
+  # A request Finch lost or gave up on once it may have left (`:read_only` can
+  # cut a body that is still streaming), and one it never took.
+  @finch_dropped [
+    :connection_closed,
+    :request_timeout,
+    :timeout,
+    :connection_process_went_down,
+    :read_only
+  ]
+  @finch_refused [:could_not_connect, :disconnected, :connection_not_ready]
+
+  # SES v1 answers that say the service failed, not that it refused: the status
+  # is not in them, and an unreadable body leaves no code at all.
+  @ses_failure_codes ["", nil, "InternalFailure", "ServiceUnavailable"]
 
   # SES error codes whose message can quote the signed request.
   @ses_credential_codes ~w(
@@ -76,6 +90,22 @@ defmodule PhoenixKitWeb.Live.Settings.SendErrorMessage do
 
   defp message({:blocked, _}), do: gettext("Sending to this recipient is blocked.")
 
+  # Refused by the SMTP client before it connects
+  defp message(:no_ca_store),
+    do:
+      gettext(
+        "No certificate store was found on this server, so the mail server cannot be verified and nothing was sent."
+      )
+
+  defp message(:no_credentials),
+    do:
+      gettext(
+        "The mail server requires authentication, but the send integration has no user name or password, so nothing was sent."
+      )
+
+  defp message(:no_relay),
+    do: gettext("The send integration has no mail server address, so nothing was sent.")
+
   # Failures inside the application
   defp message({:not_sent, _}),
     do:
@@ -97,13 +127,24 @@ defmodule PhoenixKitWeb.Live.Settings.SendErrorMessage do
   defp message(%{reason: {:invalid_header_value, _, _}}), do: bad_value()
   defp message(%{reason: {kind, _}}) when kind in @bad_request_values, do: bad_value()
 
+  # Finch says when a connection never opened; without that mark the request
+  # may have left, whatever the network reason reads like.
+  defp message(%{__struct__: Finch.TransportError, phase: :connect, reason: {:tls_alert, _}}),
+    do: tls_failed()
+
+  defp message(%{__struct__: Finch.TransportError, phase: :connect}), do: cannot_connect()
+  defp message(%{__struct__: Finch.TransportError, phase: nil}), do: no_confirmation()
+
   defp message(%module{reason: reason}) when module in @transport_errors, do: transport(reason)
 
+  defp message(%Finch.Error{reason: reason}) when reason in @finch_refused,
+    do: cannot_connect()
+
   # The request had left; what came back could not be read.
-  defp message(%Finch.Error{reason: reason}) when reason in @dropped_http2,
+  defp message(%Finch.Error{reason: reason}) when reason in @finch_dropped,
     do: no_confirmation()
 
-  defp message(%Finch.HTTPError{}), do: no_confirmation()
+  defp message(%{__struct__: Finch.HTTPError}), do: no_confirmation()
   defp message(%Mint.HTTPError{}), do: no_confirmation()
   defp message(%_{}), do: unknown()
 
@@ -114,11 +155,20 @@ defmodule PhoenixKitWeb.Live.Settings.SendErrorMessage do
        when type in [:retries_exceeded, :no_more_hosts, :send],
        do: smtp(type, kind, detail)
 
-  # Amazon SES
+  # Amazon SES. v2 answers 200 with a body it cannot vouch for, or a status
+  # with the code and the words; v1 answers the code and the words alone.
+  defp message({:acceptance_unknown, _, _}), do: no_confirmation()
+
   defp message(%{code: code, message: _}) when code in @ses_credential_codes,
     do: rejected_credentials(code)
 
+  defp message(%{code: code, message: _}) when code in @ses_failure_codes, do: no_confirmation()
+
   defp message(%{code: code, message: text}), do: refused(join(code, text))
+
+  defp message({status, %{code: code}})
+       when is_integer(status) and code in @ses_credential_codes,
+       do: rejected_credentials(code)
 
   # HTTP API providers
   defp message({status, _body}) when status in [401, 403],
@@ -225,7 +275,10 @@ defmodule PhoenixKitWeb.Live.Settings.SendErrorMessage do
     [quoted(code), quoted(text)] |> Enum.reject(&(&1 == "")) |> Enum.join(" – ")
   end
 
-  # Brevo and Mailgun say "message", Postmark "Message", SendGrid "errors".
+  # Brevo and Mailgun say "message", Postmark "Message", SendGrid "errors",
+  # SES v2 comes with atom keys, and a body that is not JSON stays a string.
+  defp body_text(text) when is_binary(text), do: text
+  defp body_text(%{code: code, message: text}), do: join(code, text)
   defp body_text(%{"message" => text}), do: text
   defp body_text(%{"Message" => text}), do: text
 

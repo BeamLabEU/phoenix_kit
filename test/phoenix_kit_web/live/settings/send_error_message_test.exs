@@ -17,7 +17,20 @@ defmodule PhoenixKitWeb.Live.Settings.SendErrorMessageTest do
     %Mint.HTTPError{reason: :invalid_chunk_size, module: Mint.HTTP1},
     {502, "<html>bad gateway</html>"},
     {:send, {:network_failure, "smtp.test", {:error, :closed}}},
-    {:send, {:unexpected_response, "smtp.test", ["???"]}}
+    {:send, {:unexpected_response, "smtp.test", ["???"]}},
+    # Amazon SES: a 200 that cannot be read, and the failures of v1 that keep no status.
+    {:acceptance_unknown, 200, "<html>"},
+    %{code: "InternalFailure", message: "An internal error."},
+    %{code: "ServiceUnavailable", message: "Try again."},
+    %{code: "", message: ""},
+    %{code: nil, message: nil},
+    {503, %{code: "ServiceUnavailableException", message: "Try again."}},
+    %Finch.Error{reason: :timeout},
+    %Finch.Error{reason: :connection_process_went_down},
+    %Finch.Error{reason: :read_only},
+    # Not marked as a failure to connect, so the request may have left.
+    %Finch.TransportError{reason: :ehostunreach},
+    %Finch.TransportError{reason: :nxdomain}
   ]
 
   @never_left [
@@ -29,7 +42,16 @@ defmodule PhoenixKitWeb.Live.Settings.SendErrorMessageTest do
     :nxdomain,
     %Mint.TransportError{reason: :econnrefused},
     {:retries_exceeded, {:network_failure, "smtp.test", {:error, :econnrefused}}},
-    {:retries_exceeded, {:network_failure, "smtp.test", {:error, :timeout}}}
+    {:retries_exceeded, {:network_failure, "smtp.test", {:error, :timeout}}},
+    %Finch.TransportError{reason: :timeout, phase: :connect},
+    %Finch.TransportError{reason: :econnrefused, phase: :connect},
+    %Finch.TransportError{reason: :closed, phase: :connect},
+    %Finch.Error{reason: :could_not_connect},
+    %Finch.Error{reason: :disconnected},
+    %Finch.Error{reason: :connection_not_ready},
+    :no_ca_store,
+    :no_credentials,
+    :no_relay
   ]
 
   @named [
@@ -59,7 +81,26 @@ defmodule PhoenixKitWeb.Live.Settings.SendErrorMessageTest do
     {%{code: "MessageRejected", message: "Email address is not verified."},
      "MessageRejected – Email address is not verified."},
     {{422, %{"errors" => [%{"message" => "Bad sender"}]}}, "refused the message: Bad sender"},
-    {{429, "<html>slow down</html>"}, "refused the message."}
+    {{429, "<html>slow down</html>"}, "refused the message: <html>slow down</html>"},
+    {{400, "Bad request from boss@example.com"}, "Bad request from b***@example.com"},
+    {{429, ""}, "refused the message."},
+    {{403, %{}}, "denied access (HTTP 403)"},
+    {{422, %{"Message" => "Sender signature not found"}},
+     "refused the message: Sender signature not found"},
+    {{400, %{code: "MessageRejected", message: "Email address is not verified."}},
+     "MessageRejected – Email address is not verified."},
+    {{429, %{code: "TooManyRequestsException", message: "Maximum sending rate exceeded."}},
+     "TooManyRequestsException – Maximum sending rate exceeded."},
+    {{400, %{code: "InvalidSignatureException", message: "canonical string ..."}},
+     "denied access (InvalidSignatureException)"},
+    {%Finch.TransportError{reason: {:tls_alert, {:unknown_ca, ~c"alert"}}, phase: :connect},
+     "TLS connection"},
+    {{:retries_exceeded,
+      {:network_failure, "smtp.test", {:error, {:tls_alert, {:unknown_ca, ~c"alert"}}}}},
+     "TLS connection"},
+    {:no_ca_store, "certificate store"},
+    {:no_credentials, "user name or password"},
+    {:no_relay, "no mail server address"}
   ]
 
   @unknown [
@@ -132,7 +173,9 @@ defmodule PhoenixKitWeb.Live.Settings.SendErrorMessageTest do
           SendErrorMessage.flash(reason)
         end)
 
-      refute translated == english, "#{locale}: #{english}"
+      # The sentence after the shared opening, which is translated on its own.
+      sentence = String.replace_prefix(english, "Could not send test email: ", "")
+      refute translated =~ sentence, "#{locale}: #{english}"
       refute translated =~ "%{", "#{locale}: #{translated}"
     end
   end

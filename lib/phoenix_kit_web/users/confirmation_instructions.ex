@@ -349,8 +349,10 @@ defmodule PhoenixKitWeb.Users.ConfirmationInstructions do
   end
 
   defp flash_parked_result(socket, other, email) do
+    # Only a parked visitor gets here, so the account is the signed-in one.
     Logger.error(
-      "Confirmation resend to #{email} failed: #{Mailer.describe_delivery_error(other)}"
+      "Confirmation resend to user #{socket.assigns.phoenix_kit_current_user.uuid} " <>
+        "(#{Mailer.mask_address(email)}) failed: #{Mailer.describe_delivery_error(other)}"
     )
 
     put_flash(

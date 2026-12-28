@@ -152,6 +152,7 @@ defmodule PhoenixKit.MailerTest do
 
   alias PhoenixKit.Integrations
   alias PhoenixKit.Mailer
+  alias PhoenixKit.Mailer.Redaction
   alias PhoenixKit.MailerTest.FakeBrevoApiClient
   alias PhoenixKit.MailerTest.TrackingProvider
   alias PhoenixKit.Settings
@@ -164,7 +165,7 @@ defmodule PhoenixKit.MailerTest do
     end
 
     test "still reads a binary that is not UTF-8" do
-      assert is_binary(Mailer.describe_delivery_error(<<"550 ", 0xFF, " a@b.cc">>))
+      assert Redaction.term(<<"550 ", 0xFF, " a@b.cc">>) == <<"550 ", 0xFF, " a***@b.cc">>
     end
   end
 
@@ -225,7 +226,9 @@ defmodule PhoenixKit.MailerTest do
     test "names that only mention a credential keep their value" do
       for {reason, kept} <- [
             {{:incomplete_credentials, ["api_key", "password"]}, "api_key"},
-            {{:invalid_auth, "perhaps"}, "perhaps"},
+            {{:invalid_auth, "the mechanism is not offered"}, "the mechanism is not offered"},
+            {{:missing_api_key, "set it in the integration"}, "set it in the integration"},
+            {{:bad_token, "it was revoked"}, "it was revoked"},
             {%{token_count: 12}, "12"},
             {{:invalid_token, :expired}, ":expired"},
             {%{secret: nil}, "nil"}
@@ -296,24 +299,179 @@ defmodule PhoenixKit.MailerTest do
       end
     end
 
-    test "does not raise on any shape" do
+    test "ordinary shapes come back as they are, not as the withheld marker" do
+      pid = self()
+      ref = make_ref()
+
       for reason <- [
             nil,
             42,
-            self(),
-            make_ref(),
+            pid,
+            ref,
             &String.length/1,
             <<255, 254>>,
-            <<"password=", 0xFF, " x">>,
             ["a" | "b"],
-            [{:password, "a"} | :tail],
-            %{self() => "x", {1, 2} => "y", password: self()},
             {},
             [],
-            {:invalid_header_value, "a", <<255>>},
-            %{__struct__: :not_a_module, password: "x"}
+            %{__struct__: :not_a_module, port: 587},
+            [?a | "b"]
           ] do
-        assert is_binary(Mailer.describe_delivery_error(reason))
+        assert Redaction.term(reason) === reason
+      end
+
+      assert Redaction.term([{:password, "a"} | :tail]) == [{:password, "[FILTERED]"} | :tail]
+      assert Redaction.term(<<"password=", 0xFF, " x">>) == "password=[FILTERED] x"
+
+      assert Redaction.term(%{self() => "x", {1, 2} => "y", password: self()}) ==
+               %{self() => "x", {1, 2} => "y", password: "[FILTERED]"}
+
+      assert Redaction.term({:invalid_header_value, "a", <<255>>}) ==
+               {:invalid_header_value, "a", "[FILTERED]"}
+    end
+
+    test "a value written as a charlist or a binary literal goes whole" do
+      for text <- [
+            ~S|api_key: ~c"zz-opaque 9f3c1a"|,
+            ~S|secret: <<"zz-opaque>9f3c1a">>|,
+            ~S|password = <<122, 122, 45, 111, 112, 97, 113, 117, 101, 10>>|,
+            ~S|%{"token" => [122, 122, 45, 111, 112, 97, 113, 117, 101]}|,
+            "api_key:\n  <<122, 122, 45, 111,\n  112, 97, 113, 117, 101, ...>>"
+          ] do
+        line = Redaction.text(text <> " then more")
+        refute line =~ "opaque", line
+        refute line =~ "112", line
+        assert line =~ "then more", line
+      end
+    end
+
+    test "a pair or a refused header written out in a text" do
+      for text <- [
+            ~S|{"api-key", "zz-opaque-9f3c1a"}|,
+            ~S|[{:secret, "zz-opaque-9f3c1a"}]|,
+            ~S|{<<"x-api-key">>, <<"zz-opaque-9f3c1a">>}|,
+            ~S|{:invalid_header_value, "x-custom", "zz-opaque-9f3c1a\n"}|,
+            ~S|{:invalid_header_value, "api-key", <<122, 122, 45, 111, 112, 97, 113>>}|,
+            ~S|body: "{\\\"api_key\\\":\\\"zz-opaque\\\\n9f3c1a\\\"}"|,
+            "AUTH PLAIN AHp6LW9wYXF1ZQB6ei1vcGFxdWU="
+          ] do
+        line = Redaction.text(text)
+        refute line =~ "opaque", line
+        refute line =~ "9f3c1a", line
+        refute line =~ "112", line
+        refute line =~ "AHp6", line
+        assert line =~ "[FILTERED]", line
+      end
+
+      assert Redaction.text(~S|{"content-type", "application/json"}|) ==
+               ~S|{"content-type", "application/json"}|
+    end
+
+    test "names the activity log counts as secrets, and the ones only this module knows" do
+      for name <- ~w(passphrase client_credential cookie session_id otp pin private_key
+                     smtp_pass pass db_pwd bearer userinfo) do
+        assert Redaction.term({name, "zzopaque"}) == {name, "[FILTERED]"}, name
+      end
+
+      # A charlist name counts too; it is read as text on the way.
+      assert Redaction.term({~c"api-key", "zzopaque"}) == {"api-key", "[FILTERED]"}
+
+      assert Redaction.term([{<<"password", 0xFF>>, "zzopaque"}, {:relay, "smtp.test"}]) ==
+               [{<<"password", 0xFF>>, "[FILTERED]"}, {:relay, "smtp.test"}]
+    end
+
+    test "names written in a text that the activity log counts as secrets" do
+      for name <- ~w(passphrase cookie session_id smtp_pass pwd client_credential) do
+        assert Redaction.text("#{name}=zzopaque, retry") == "#{name}=[FILTERED], retry"
+      end
+    end
+
+    test "a charlist is read as the text it is" do
+      assert Redaction.term(~c"535 boss@example.com password=zzopaque") ==
+               "535 b***@example.com password=[FILTERED]"
+    end
+
+    test "the value after a name and a scheme word" do
+      assert Redaction.text("authorization: Bearer opaquevaluehere, retry") ==
+               "authorization: [FILTERED], retry"
+    end
+
+    test "the login of a URI struct, its authority included" do
+      uri = %URI{
+        scheme: "smtp",
+        userinfo: "mailer:zzopaque",
+        authority: "mailer:zzopaque@relay.test:587",
+        host: "relay.test",
+        port: 587
+      }
+
+      assert {:error, %URI{userinfo: "[FILTERED]", authority: nil, host: "relay.test"}} =
+               Redaction.term({:error, uri})
+    end
+
+    test "no value is not hidden, and the bracket after it stays" do
+      for text <- [
+            "%{api_key: nil}",
+            "[password: nil, port: 25]",
+            ~S|%{"secret" => nil}|,
+            "api_key => nil",
+            ~S|{"token": null}|,
+            "{:secret, nil}"
+          ] do
+        assert Redaction.text(text) == text
+      end
+
+      assert Redaction.text("password: nilsson-zz1, x") == "password: [FILTERED], x"
+    end
+
+    test "a text too long is cut before the replacements, never through a secret" do
+      # 10 000 bytes is the limit; the filler ends just short of it.
+      for {filler, tail} <- [
+            {String.duplicate("a ", 4_995), "password=zzopaque-4b7e2d rest"},
+            {String.duplicate("a ", 4_998), "boss@example.com rest"},
+            {String.duplicate("a ", 4_994), ~S|api_key: "zz opaque 4b7e2d" rest|}
+          ] do
+        line = Redaction.text(filler <> tail)
+        refute line =~ "zzopaque", line
+        refute line =~ "boss", line
+        refute line =~ "opaque", line
+        assert byte_size(line) <= 10_100
+        assert String.ends_with?(line, "(cut)")
+      end
+    end
+
+    test "a text cut inside a many-byte character stays valid UTF-8" do
+      line = Redaction.text("josé@example.com " <> String.duplicate("я я", 4_000))
+
+      assert String.valid?(line)
+      assert line =~ "j***@example.com"
+      assert String.ends_with?(line, "(cut)")
+    end
+
+    test "a long text that is one unbroken piece is withheld whole" do
+      for text <- [String.duplicate("z", 20_000), String.duplicate("я", 20_000)] do
+        assert Redaction.text(text) == "(withheld: too long to redact)"
+      end
+
+      line = Redaction.text(<<0xFF, " boss@example.com ">> <> String.duplicate("a ", 9_000))
+      assert line =~ "b***@example.com"
+    end
+
+    # Inputs that made a pattern try again at every position.
+    test "a megabyte takes no noticeable time" do
+      for text <- [
+            String.duplicate("-eyJ", 250_000),
+            String.duplicate("a", 1_000_000) <> " @",
+            String.duplicate("-eyJ ", 200_000),
+            String.duplicate("a@", 500_000)
+          ] do
+        {micros, _} = :timer.tc(fn -> Redaction.term({:error, text}) end)
+        assert micros < 2_000_000, "#{micros} µs for #{binary_part(text, 0, 8)}…"
+      end
+
+      # Just under the limit, where nothing is cut.
+      for text <- [String.duplicate("-eyJ", 2_400), String.duplicate("a", 9_900) <> " @"] do
+        {micros, _} = :timer.tc(fn -> Redaction.text(text) end)
+        assert micros < 100_000, "#{micros} µs for #{binary_part(text, 0, 8)}…"
       end
     end
 

@@ -25,6 +25,7 @@ defmodule PhoenixKit.Mailer do
 
   import Swoosh.Email
 
+  alias PhoenixKit.API.LogSafe
   alias PhoenixKit.Email.Content
   alias PhoenixKit.Email.CoreTemplates
   alias PhoenixKit.Email.Provider
@@ -898,9 +899,11 @@ defmodule PhoenixKit.Mailer do
 
         other ->
           # Outside the callback's contract. Send it — a provider bug must not
-          # eat the message — but do not let the bug stay invisible.
+          # eat the message — but do not let the bug stay invisible. Only the
+          # shape is logged: the value may hold the message, its links and
+          # tokens included.
           Logger.warning(
-            "[PhoenixKit.Mailer] #{inspect(provider)}.maybe_enqueue/2 returned #{inspect(other)}; sending inline"
+            "[PhoenixKit.Mailer] #{inspect(provider)}.maybe_enqueue/2 returned #{LogSafe.shape(other)}; sending inline"
           )
 
           {:continue, tracked_email}
