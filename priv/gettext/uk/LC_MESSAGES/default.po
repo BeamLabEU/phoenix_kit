@@ -26127,8 +26127,8 @@ msgstr "теки немає, перевірте, чи підключено ди�
 
 #: lib/modules/storage/web/error_text.ex:68
 #, elixir-autogen, elixir-format
-msgid "the folder is empty, check that the disk is connected"
-msgstr "тека порожня, перевірте, чи підключено диск"
+msgid "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder and run \"Fix all issues\""
+msgstr "тека порожня, перевірте, чи підключено диск; якщо це новий порожній диск, покладіть у теку будь-який файл і запустіть «Виправити всі проблеми»"
 
 #: lib/modules/storage/web/error_text.ex:80
 #, elixir-autogen, elixir-format

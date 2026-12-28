@@ -26035,8 +26035,8 @@ msgstr "文件夹不存在，请检查磁盘是否已连接"
 
 #: lib/modules/storage/web/error_text.ex:68
 #, elixir-autogen, elixir-format
-msgid "the folder is empty, check that the disk is connected"
-msgstr "文件夹为空，请检查磁盘是否已连接"
+msgid "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder and run \"Fix all issues\""
+msgstr "文件夹为空，请检查磁盘是否已连接；如果这是一块新的空磁盘，请在文件夹中放入任意文件，然后运行“修复所有问题”"
 
 #: lib/modules/storage/web/error_text.ex:80
 #, elixir-autogen, elixir-format

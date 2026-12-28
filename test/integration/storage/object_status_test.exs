@@ -317,6 +317,33 @@ defmodule PhoenixKit.Integration.Storage.ObjectStatusTest do
       refute File.exists?(Local.root(a))
     end
 
+    # The way back after a disk is replaced. The file that makes the folder
+    # not empty is nobody's: not counted, not listed, not touched.
+    test "a new, empty disk with any file in its folder is filled again", ctx do
+      a = bucket!(ctx.tmp, "a")
+      b = bucket!(ctx.tmp, "b")
+      {:ok, _} = Profiles.update_profile(Profiles.default_profile(), %{copies_local: 2})
+      file = upload!(ctx.tmp, ctx.user)
+      File.rm_rf!(Local.root(a))
+      File.mkdir_p!(Local.root(a))
+      assert {:ok, %{actions: actions}} = FileRepair.repair(file)
+      assert {"original", :unreadable} in kinds(actions)
+      assert File.ls!(Local.root(a)) == []
+
+      usage = Storage.calculate_bucket_usage(a.uuid)
+      orphans = Storage.count_orphaned_files()
+      stray = Path.join(Local.root(a), "readme.txt")
+      File.write!(stray, "new disk")
+
+      assert {:ok, %{actions: actions, problems_left: 0}} = FileRepair.repair(file)
+      assert {"original", :restored} in kinds(actions)
+      assert Enum.all?(copies_in(FileReport.verify(file), a), &(&1 == :ok))
+      assert Enum.all?(copies_in(FileReport.verify(file), b), &(&1 == :ok))
+      assert File.read!(stray) == "new disk"
+      assert Storage.calculate_bucket_usage(a.uuid) == usage
+      assert Storage.count_orphaned_files() == orphans
+    end
+
     test "a new, empty bucket does not stop a size being made again", ctx do
       a = bucket!(ctx.tmp, "a")
       file = upload!(ctx.tmp, ctx.user)

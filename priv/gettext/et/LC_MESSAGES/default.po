@@ -26061,8 +26061,8 @@ msgstr "kausta pole, kontrollige, kas ketas on ühendatud"
 
 #: lib/modules/storage/web/error_text.ex:68
 #, elixir-autogen, elixir-format
-msgid "the folder is empty, check that the disk is connected"
-msgstr "kaust on tühi, kontrollige, kas ketas on ühendatud"
+msgid "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder and run \"Fix all issues\""
+msgstr "kaust on tühi, kontrollige, kas ketas on ühendatud; kui see on uus tühi ketas, pange kausta mõni fail ja käivitage „Paranda kõik probleemid“"
 
 #: lib/modules/storage/web/error_text.ex:80
 #, elixir-autogen, elixir-format

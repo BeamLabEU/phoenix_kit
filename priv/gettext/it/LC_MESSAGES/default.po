@@ -26051,8 +26051,8 @@ msgstr "la cartella non c’è, controllare che il disco sia collegato"
 
 #: lib/modules/storage/web/error_text.ex:68
 #, elixir-autogen, elixir-format
-msgid "the folder is empty, check that the disk is connected"
-msgstr "la cartella è vuota, controllare che il disco sia collegato"
+msgid "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder and run \"Fix all issues\""
+msgstr "la cartella è vuota, controllare che il disco sia collegato; se è un disco nuovo e vuoto, mettere un file qualsiasi nella cartella ed eseguire «Correggi tutti i problemi»"
 
 #: lib/modules/storage/web/error_text.ex:80
 #, elixir-autogen, elixir-format

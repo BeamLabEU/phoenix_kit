@@ -139,7 +139,8 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorTextTest do
 
     test "a local folder or a bucket that is not there" do
       assert ErrorText.unchecked(:empty_folder) ==
-               "the folder is empty, check that the disk is connected"
+               "the folder is empty, check that the disk is connected; if it is a new, empty disk, " <>
+                 ~s(put any file in the folder and run "Fix all issues")
 
       assert ErrorText.unchecked(:no_folder) ==
                "the folder is not there, check that the disk is connected"
@@ -176,6 +177,16 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorTextTest do
       for body <- [String.duplicate("A", 65), "SENTINEL KEY"] do
         assert ErrorText.diagnosis("<Code>#{body}</Code>") == "Storage operation failed"
       end
+    end
+  end
+
+  # The advice names a button, by the words the screen shows on it.
+  test "an empty folder names the repair button in every shipped language" do
+    for locale <- ["en" | @locales] do
+      Gettext.with_locale(PhoenixKitWeb.Gettext, locale, fn ->
+        button = Gettext.gettext(PhoenixKitWeb.Gettext, "Fix all issues")
+        assert ErrorText.unchecked(:empty_folder) =~ button, locale
+      end)
     end
   end
 

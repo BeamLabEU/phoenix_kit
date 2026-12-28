@@ -67,7 +67,10 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorText do
   """
   @spec unchecked(term()) :: String.t()
   def unchecked(:empty_folder),
-    do: gettext("the folder is empty, check that the disk is connected")
+    do:
+      gettext(
+        "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder and run \"Fix all issues\""
+      )
 
   def unchecked(reason) when reason in [:no_folder, :not_a_folder],
     do: gettext("the folder is not there, check that the disk is connected")

@@ -26051,8 +26051,8 @@ msgstr "der Ordner ist nicht vorhanden, prüfen Sie, ob der Datenträger angesch
 
 #: lib/modules/storage/web/error_text.ex:68
 #, elixir-autogen, elixir-format
-msgid "the folder is empty, check that the disk is connected"
-msgstr "der Ordner ist leer, prüfen Sie, ob der Datenträger angeschlossen ist"
+msgid "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder and run \"Fix all issues\""
+msgstr "der Ordner ist leer, prüfen Sie, ob der Datenträger angeschlossen ist; ist es ein neuer, leerer Datenträger, legen Sie eine beliebige Datei in den Ordner und führen Sie „Alle Probleme beheben“ aus"
 
 #: lib/modules/storage/web/error_text.ex:80
 #, elixir-autogen, elixir-format
