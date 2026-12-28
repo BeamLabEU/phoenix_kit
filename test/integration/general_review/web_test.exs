@@ -79,7 +79,7 @@ defmodule PhoenixKit.Integration.GeneralReview.WebTest do
       {:ok, lv, _html} = live(admin_conn(), Routes.path("/admin/settings/organization"))
       submit_tax(lv, %{"tax_enabled" => "true", "tax_rate" => "20"})
 
-      html = render_submit(lv, "save_tax", %{"tax_enabled" => "true", "tax_rate" => "abc"})
+      html = submit_tax(lv, %{"tax_enabled" => "true", "tax_rate" => "abc"})
 
       assert html =~ "Tax rate must be a number between 0 and 100"
       assert Settings.get_setting("billing_default_tax_rate") == "20"

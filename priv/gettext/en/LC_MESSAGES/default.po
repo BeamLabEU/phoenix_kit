@@ -31660,3 +31660,23 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "The send integration has no mail server address, so nothing was sent."
 msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "An earlier value saved here: %{rate}%, tax enabled."
+msgstr "An earlier value saved here: %{rate}%, tax enabled."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "An earlier value saved here: %{rate}%, tax disabled."
+msgstr "An earlier value saved here: %{rate}%, tax disabled."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Invoices use the billing settings shown here. To use the earlier value, enter it and save the tax settings."
+msgstr "Invoices use the billing settings shown here. To use the earlier value, enter it and save the tax settings."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "The stored tax rate cannot be read: %{value}. Enter a rate and save to replace it."
+msgstr "The stored tax rate cannot be read: %{value}. Enter a rate and save to replace it."

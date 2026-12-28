@@ -32,7 +32,10 @@ defmodule PhoenixKit.Utils.CountryData do
   """
 
   alias PhoenixKit.Settings
+  alias PhoenixKit.Utils.Number
   alias PhoenixKitBilling.IbanData
+
+  require Logger
 
   @doc """
   Get all countries sorted by name.
@@ -180,58 +183,76 @@ defmodule PhoenixKit.Utils.CountryData do
   # ============================================================================
 
   @doc """
-  Get the unified tax configuration from Organization settings.
+  Returns the configured tax rate and enabled status.
 
   Returns a map with:
   - `:enabled` - boolean, whether tax is enabled
-  - `:rate` - string percentage (e.g. "20")
-  - `:rate_decimal` - Decimal fraction (e.g. Decimal.new("0.20"))
+  - `:rate` - string percentage (e.g. "20"), the stored text when it cannot be read
+  - `:rate_decimal` - Decimal fraction (e.g. Decimal.new("0.20")), zero when the
+    rate cannot be read
+  - `:readable?` - false when the stored rate is not a percentage from 0 to 100
 
-  Tax rate is stored in the `company_info` JSON setting under `"tax_rate"` and
-  `"tax_enabled"` keys. Falls back to `billing_default_tax_rate` / `billing_tax_enabled`
-  for backward compatibility.
+  The values are the `billing_default_tax_rate` and `billing_tax_enabled`
+  settings, the ones documents are taxed by. The `"tax_rate"` and
+  `"tax_enabled"` keys of the `company_info` setting stand in only where the
+  billing setting has no row.
+
+  Pass `cached: false` to read the database: a page that writes back what it
+  showed must not show a value another node has since changed.
   """
-  def get_tax_config do
-    company_info = get_company_info()
+  @spec get_tax_config(keyword()) :: %{
+          enabled: boolean(),
+          rate: String.t(),
+          rate_decimal: Decimal.t(),
+          readable?: boolean()
+        }
+  def get_tax_config(opts \\ []) do
+    read =
+      if Keyword.get(opts, :cached, true),
+        do: &Settings.get_setting_cached(&1, nil),
+        else: &Settings.get_setting/1
 
-    tax_enabled = get_tax_enabled(company_info)
-    tax_rate = get_tax_rate_percent(company_info)
-
-    rate_decimal =
-      case Float.parse(tax_rate) do
-        {value, _} -> Decimal.div(Decimal.new("#{value}"), 100)
-        :error -> Decimal.new("0")
+    enabled =
+      case read.("billing_tax_enabled") do
+        nil -> get_company_info()["tax_enabled"] in [true, "true"]
+        value -> value == "true"
       end
 
-    %{enabled: tax_enabled, rate: tax_rate, rate_decimal: rate_decimal}
-  end
+    stored =
+      case read.("billing_default_tax_rate") do
+        nil -> to_string(get_company_info()["tax_rate"] || "0")
+        value -> value
+      end
 
-  defp get_tax_enabled(company_info) do
-    case company_info["tax_enabled"] do
-      nil ->
-        Settings.get_setting_cached("billing_tax_enabled", "false") == "true"
+    case parse_tax_percent(stored) do
+      {:ok, percent} ->
+        %{
+          enabled: enabled,
+          rate: Number.format_decimal(percent),
+          rate_decimal: Decimal.div(percent, 100),
+          readable?: true
+        }
 
-      value when is_boolean(value) ->
-        value
-
-      "true" ->
-        true
-
-      _ ->
-        false
+      :error ->
+        Logger.warning("Tax rate setting #{inspect(stored)} cannot be read as a percentage")
+        %{enabled: enabled, rate: stored, rate_decimal: Decimal.new(0), readable?: false}
     end
   end
 
-  defp get_tax_rate_percent(company_info) do
-    case company_info["tax_rate"] do
-      nil ->
-        Settings.get_setting_cached("billing_default_tax_rate", "0")
+  @doc false
+  # A percentage as typed or stored: 0 to 100, with a dot or a comma, and an
+  # optional percent sign. Blank is zero.
+  @spec parse_tax_percent(term()) :: {:ok, Decimal.t()} | :error
+  def parse_tax_percent(value) do
+    case value |> to_string() |> String.trim() do
+      "" ->
+        {:ok, Decimal.new(0)}
 
-      rate when is_binary(rate) ->
-        rate
-
-      rate when is_number(rate) ->
-        to_string(rate)
+      text ->
+        case text |> String.replace_suffix("%", "") |> Number.parse_decimal(min: 0, max: 100) do
+          {:ok, percent} -> {:ok, percent}
+          {:error, _reason} -> :error
+        end
     end
   end
 

@@ -31776,3 +31776,23 @@ msgstr "Почтовый сервер требует входа, но в инт�
 #, elixir-autogen, elixir-format
 msgid "The send integration has no mail server address, so nothing was sent."
 msgstr "В интеграции отправки не указан адрес почтового сервера, поэтому ничего не отправлено."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "An earlier value saved here: %{rate}%, tax enabled."
+msgstr "Ранее здесь было сохранено: %{rate}%, налог включён."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "An earlier value saved here: %{rate}%, tax disabled."
+msgstr "Ранее здесь было сохранено: %{rate}%, налог выключен."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Invoices use the billing settings shown here. To use the earlier value, enter it and save the tax settings."
+msgstr "Счета используют показанные здесь настройки биллинга. Чтобы вернуть прежнее значение, введите его и сохраните настройки налога."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "The stored tax rate cannot be read: %{value}. Enter a rate and save to replace it."
+msgstr "Сохранённую ставку налога не удаётся прочитать: %{value}. Введите ставку и сохраните, чтобы заменить её."

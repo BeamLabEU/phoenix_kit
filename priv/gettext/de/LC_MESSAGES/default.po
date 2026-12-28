@@ -31669,3 +31669,23 @@ msgstr "Der Mailserver verlangt eine Anmeldung, aber die Versandintegration hat 
 #, elixir-autogen, elixir-format
 msgid "The send integration has no mail server address, so nothing was sent."
 msgstr "Die Versandintegration hat keine Mailserver-Adresse, daher wurde nichts gesendet."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "An earlier value saved here: %{rate}%, tax enabled."
+msgstr "Ein früher hier gespeicherter Wert: %{rate}%, Steuer aktiviert."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "An earlier value saved here: %{rate}%, tax disabled."
+msgstr "Ein früher hier gespeicherter Wert: %{rate}%, Steuer deaktiviert."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Invoices use the billing settings shown here. To use the earlier value, enter it and save the tax settings."
+msgstr "Rechnungen verwenden die hier angezeigten Abrechnungseinstellungen. Um den früheren Wert zu verwenden, geben Sie ihn ein und speichern Sie die Steuereinstellungen."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "The stored tax rate cannot be read: %{value}. Enter a rate and save to replace it."
+msgstr "Der gespeicherte Steuersatz kann nicht gelesen werden: %{value}. Geben Sie einen Satz ein und speichern Sie, um ihn zu ersetzen."

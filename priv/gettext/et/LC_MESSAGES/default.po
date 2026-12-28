@@ -31679,3 +31679,23 @@ msgstr "Meiliserver nõuab autentimist, kuid saatmisintegratsioonil puudub kasut
 #, elixir-autogen, elixir-format
 msgid "The send integration has no mail server address, so nothing was sent."
 msgstr "Saatmisintegratsioonil puudub meiliserveri aadress, seega midagi ei saadetud."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "An earlier value saved here: %{rate}%, tax enabled."
+msgstr "Varem siin salvestatud väärtus: %{rate}%, maks sisse lülitatud."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "An earlier value saved here: %{rate}%, tax disabled."
+msgstr "Varem siin salvestatud väärtus: %{rate}%, maks välja lülitatud."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Invoices use the billing settings shown here. To use the earlier value, enter it and save the tax settings."
+msgstr "Arvetel kasutatakse siin näidatud arveldusseadeid. Varasema väärtuse kasutamiseks sisestage see ja salvestage maksuseaded."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "The stored tax rate cannot be read: %{value}. Enter a rate and save to replace it."
+msgstr "Salvestatud maksumäära ei saa lugeda: %{value}. Sisestage määr ja salvestage, et see asendada."

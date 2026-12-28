@@ -161,6 +161,37 @@ defmodule PhoenixKit.Integration.Settings.OrganizationTaxSourceTest do
     end
   end
 
+  test "saving the company information leaves the tax keys and billing alone", %{conn: conn} do
+    leftover!(true, "24")
+    set!(@rate, "10")
+    lv = open(conn)
+
+    render_submit(lv, "save_company", %{
+      "company_name" => "Acme Two",
+      "company_country" => "EE",
+      "company_address_line1" => "Harbour 1",
+      "company_city" => "Tallinn",
+      "company_postal_code" => "10111"
+    })
+
+    info = CountryData.get_company_info()
+    assert info["name"] == "Acme Two"
+    assert info["tax_rate"] == "24"
+    assert Settings.get_setting(@rate) == "10"
+  end
+
+  test "an unreadable rate is named, and not written back", %{conn: conn} do
+    set!(@rate, "about 20")
+    lv = open(conn)
+
+    assert render(lv) =~ "The stored tax rate cannot be read: about 20."
+
+    save(lv, %{"tax_enabled" => "true"})
+
+    assert Settings.get_setting(@rate) == "about 20"
+    assert Settings.get_setting(@enabled) == "true"
+  end
+
   describe "the rate as typed" do
     test "takes a comma and a percent sign, and is stored with a dot", %{conn: conn} do
       lv = open(conn)

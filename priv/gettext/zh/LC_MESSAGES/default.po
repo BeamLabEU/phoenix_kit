@@ -31671,3 +31671,23 @@ msgstr "邮件服务器要求身份验证，但发送集成缺少用户名或密
 #, elixir-autogen, elixir-format
 msgid "The send integration has no mail server address, so nothing was sent."
 msgstr "发送集成未填写邮件服务器地址，因此未发送任何内容。"
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "An earlier value saved here: %{rate}%, tax enabled."
+msgstr "此处之前保存的值：%{rate}%，已启用税费。"
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "An earlier value saved here: %{rate}%, tax disabled."
+msgstr "此处之前保存的值：%{rate}%，已停用税费。"
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Invoices use the billing settings shown here. To use the earlier value, enter it and save the tax settings."
+msgstr "发票使用此处显示的账单设置。要使用之前的值，请输入该值并保存税务设置。"
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "The stored tax rate cannot be read: %{value}. Enter a rate and save to replace it."
+msgstr "无法读取已保存的税率：%{value}。请输入税率并保存以替换它。"

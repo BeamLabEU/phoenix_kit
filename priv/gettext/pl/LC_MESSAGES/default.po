@@ -31762,3 +31762,23 @@ msgstr "Serwer pocztowy wymaga uwierzytelnienia, ale integracja wysyłki nie ma 
 #, elixir-autogen, elixir-format
 msgid "The send integration has no mail server address, so nothing was sent."
 msgstr "Integracja wysyłki nie ma adresu serwera pocztowego, więc nic nie zostało wysłane."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "An earlier value saved here: %{rate}%, tax enabled."
+msgstr "Wcześniej zapisana tutaj wartość: %{rate}%, podatek włączony."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "An earlier value saved here: %{rate}%, tax disabled."
+msgstr "Wcześniej zapisana tutaj wartość: %{rate}%, podatek wyłączony."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Invoices use the billing settings shown here. To use the earlier value, enter it and save the tax settings."
+msgstr "Faktury korzystają z pokazanych tutaj ustawień rozliczeń. Aby użyć wcześniejszej wartości, wpisz ją i zapisz ustawienia podatkowe."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "The stored tax rate cannot be read: %{value}. Enter a rate and save to replace it."
+msgstr "Nie można odczytać zapisanej stawki podatku: %{value}. Wpisz stawkę i zapisz, aby ją zastąpić."
