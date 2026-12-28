@@ -229,6 +229,24 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
       assert offer(audio, "song.flac", "audio/flac") == []
     end
 
+    # A browser calls these images too; the dialog does not offer them.
+    test "an image picker refuses TIFF and PSD", %{conn: conn, scope: scope} do
+      {:ok, view, _html} = open(conn, scope, lock: true)
+
+      assert offer(view, "scan.tiff", "image/tiff") == [:not_accepted]
+      assert offer(view, "art.psd", "image/vnd.adobe.photoshop") == [:not_accepted]
+    end
+
+    test "an offered image is taken by its extension or by its type",
+         %{conn: conn, scope: scope} do
+      {:ok, view, _html} = open(conn, scope, lock: true)
+
+      assert offer(view, "photo.jfif", "image/jpeg") == []
+      assert offer(view, "photo", "image/webp") == []
+      assert offer(view, "PHOTO.HEIC", "") == []
+      assert offer(view, "logo.svg", "image/svg+xml") == []
+    end
+
     test "a file of another family is refused", %{conn: conn, scope: scope} do
       {:ok, view, _html} = open(conn, scope, filter: :video, lock: true)
 

@@ -484,10 +484,22 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
 
   # Authoritative server-side type gate for uploads: the file dialog's `accept`
   # hint does not bind a dropped file, nor anything a browser sends.
-  defp upload_type_allowed?(:image, entry), do: entry_file_type(entry) == "image"
+  defp upload_type_allowed?(:image, entry),
+    do: entry_file_type(entry) == "image" and offered_image?(entry)
+
   defp upload_type_allowed?(:video, entry), do: entry_file_type(entry) == "video"
   defp upload_type_allowed?(:audio, entry), do: entry_file_type(entry) == "audio"
   defp upload_type_allowed?(_all, _entry), do: true
+
+  # A browser calls TIFF and PSD images too, and neither can be counted on to
+  # show in the picker (a PSD gets no sizes at all). So an image must also be
+  # one the file dialog offers, by extension or by type, as LiveView matches it.
+  defp offered_image?(entry) do
+    extensions = accept_for(:image)
+
+    String.downcase(Path.extname(entry.client_name), :ascii) in extensions or
+      Enum.any?(extensions, &(MIME.type(String.trim_leading(&1, ".")) == entry.client_type))
+  end
 
   # The filename is passed as well as the mime type: browsers report `.m4a`
   # and `.flac` as `application/octet-stream` (or as nothing at all), and a
