@@ -26,6 +26,8 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
          mode: String.to_existing_atom(session["mode"] || "single"),
          lock: session["lock"] || false,
          filter: String.to_existing_atom(session["filter"] || "image"),
+         show: Map.get(session, "show", true),
+         user: session["user"] && PhoenixKit.Users.Auth.get_user(session["user"]),
          browse: Map.get(session, "browse", true)
        )}
     end
@@ -35,14 +37,14 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
       <.live_component
         module={MediaSelectorModal}
         id="picker"
-        show={true}
+        show={@show}
         mode={@mode}
         selected_uuids={[]}
         scope_folder_id={@scope}
         file_type_filter={@filter}
         lock_file_type={@lock}
         browse={@browse}
-        phoenix_kit_current_user={nil}
+        phoenix_kit_current_user={@user}
       />
       """
     end
@@ -51,6 +53,10 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
       send(socket.assigns.test_pid, {:picked, uuids})
       {:noreply, socket}
     end
+
+    # What a host does to open or close the picker, or to open it for another
+    # field.
+    def handle_info({:set, changes}, socket), do: {:noreply, assign(socket, changes)}
 
     def handle_info(_message, socket), do: {:noreply, socket}
   end
@@ -86,6 +92,8 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
         "mode" => to_string(Keyword.get(opts, :mode, :single)),
         "lock" => Keyword.get(opts, :lock, false),
         "filter" => to_string(Keyword.get(opts, :filter, :image)),
+        "show" => Keyword.get(opts, :show, true),
+        "user" => opts[:user],
         "browse" => Keyword.get(opts, :browse, true)
       }
     )
@@ -215,6 +223,78 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
       {:ok, view, _html} = open(conn, scope, filter: :video, lock: true)
 
       assert offer(view, "photo.png", "image/png") == [:not_accepted]
+    end
+
+    defp set(view, changes) do
+      send(view.pid, {:set, changes})
+      render(view)
+    end
+
+    # The list is replaced once the finished file has left the upload, which
+    # happens after the callback that took it.
+    defp eventually(check, attempts \\ 100) do
+      cond do
+        check.() -> true
+        attempts == 0 -> false
+        true -> Process.sleep(20) && eventually(check, attempts - 1)
+      end
+    end
+
+    test "a reopened picker takes its own filter's files again", %{conn: conn, scope: scope} do
+      {:ok, view, _html} = open(conn, scope)
+
+      choose(view, "video")
+      set(view, show: false)
+      set(view, show: true)
+
+      assert offer(view, "photo.png", "image/png") == []
+      assert offer(view, "clip.mp4", "video/mp4") == [:not_accepted]
+    end
+
+    test "a picker opened for another type takes that type", %{conn: conn, scope: scope} do
+      {:ok, view, _html} = open(conn, scope, show: false)
+
+      set(view, filter: :audio, lock: true, show: true)
+
+      assert offer(view, "song.mp3", "audio/mpeg") == []
+    end
+
+    test "a refused file does not hold the list of the previous filter",
+         %{conn: conn, scope: scope} do
+      {:ok, view, _html} = open(conn, scope, filter: :video)
+      assert offer(view, "photo.png", "image/png") == [:not_accepted]
+
+      choose(view, "all")
+
+      assert accept(view) == []
+      assert offer(view, "photo.png", "image/png") == []
+    end
+
+    test "a filter chosen while a file is on its way does not cut it off", %{
+      conn: conn,
+      scope: scope
+    } do
+      start_supervised!(
+        {Oban, name: Oban, repo: PhoenixKit.Test.Repo, testing: :manual, queues: [], plugins: []}
+      )
+
+      {:ok, view, _html} = open(conn, scope, user: Process.get(:owner_uuid))
+
+      input =
+        file_input(view, "#picker-upload-form", :media_files, [
+          %{name: "slow.png", content: "fake png bytes", type: "image/png"}
+        ])
+
+      render_upload(input, "slow.png", 50)
+      choose(view, "video")
+      # Still the list the file was taken under.
+      assert ".png" in accept(view)
+
+      render_upload(input, "slow.png", 50)
+
+      assert eventually(fn -> "video/*" in accept(view) end)
+      assert Repo.get_by(StorageFile, original_file_name: "slow.png")
+      refute render(view) =~ "Only video files can be added here."
     end
   end
 

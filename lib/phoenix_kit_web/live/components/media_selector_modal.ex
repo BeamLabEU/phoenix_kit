@@ -143,6 +143,14 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
 
   @per_page 30
 
+  # A finished file leaves the upload shortly after the callback that took it,
+  # so a pending `accept` list is looked at again a few times.
+  @upload_resync_ms 50
+  @upload_resync_attempts 20
+
+  def update(%{resync_upload: attempts}, socket),
+    do: {:ok, settle_upload_accept(socket, attempts)}
+
   def update(assigns, socket) do
     # Check if any enabled buckets exist (a user's own counts: V206)
     has_buckets = Storage.buckets_available?()
@@ -206,6 +214,9 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
       |> assign_new(:total_count, fn -> 0 end)
       |> assign_new(:total_pages, fn -> 0 end)
       |> maybe_allow_upload(has_buckets)
+      # A caller may open the picker with another filter than the one the upload
+      # was allowed for, or give a reopened one its own back.
+      |> settle_upload_accept()
 
     # Handle selected_uuids - only reset when modal is opening, otherwise
     # preserve selection. Selection is an ORDERED list (not a MapSet): the
@@ -262,11 +273,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
         socket
 
       has_buckets ->
-        UploadManager.allow_upload(
-          socket,
-          :media_files,
-          upload_options(accept_for(socket.assigns[:file_type_filter]))
-        )
+        allow_media_upload(socket, socket.assigns[:file_type_filter])
 
       true ->
         # No buckets - don't allow upload
@@ -284,23 +291,56 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
     ]
   end
 
-  # The upload `accept` list is fixed at allow_upload time, so the OS file
-  # dialog wouldn't follow the in-modal type dropdown. Re-allow with the new
-  # accept whenever the dropdown changes and nothing is in flight
-  # (disallow_upload raises on active entries); the server-side type gate in
-  # handle_progress still backstops the in-flight case.
-  defp refresh_upload_accept(socket, filter) do
-    uploads = socket.assigns[:uploads]
-    config = uploads && uploads[:media_files]
+  # The `accept` list is fixed at allow_upload time, so `:upload_filter` keeps
+  # the filter the current one was built for.
+  defp allow_media_upload(socket, filter) do
+    socket
+    |> UploadManager.allow_upload(:media_files, upload_options(accept_for(filter)))
+    |> assign(:upload_filter, filter)
+  end
 
-    if socket.assigns.has_buckets && config && config.entries == [] do
-      socket
+  # Replaces the list when the picker's filter is no longer the one it was built
+  # for. Not while a file is on its way (`disallow_upload` raises on entries, and
+  # the file would be lost). Refused files do not hold it: they are dropped.
+  defp sync_upload_accept(socket) do
+    config = socket.assigns[:uploads][:media_files]
+
+    if stale_accept?(socket) and not Enum.any?(config.entries, & &1.valid?) do
+      config.entries
+      |> Enum.reduce(socket, &cancel_upload(&2, :media_files, &1.ref))
       |> disallow_upload(:media_files)
-      |> UploadManager.allow_upload(:media_files, upload_options(accept_for(filter)))
+      |> allow_media_upload(socket.assigns.file_type_filter)
     else
       socket
     end
   end
+
+  defp stale_accept?(socket) do
+    socket.assigns[:uploads][:media_files] != nil and socket.assigns.has_buckets and
+      socket.assigns[:upload_filter] != socket.assigns.file_type_filter
+  end
+
+  # `sync_upload_accept/1`, and another look later when all that holds it are
+  # files which are already on their way out of the upload.
+  defp settle_upload_accept(socket, attempts \\ @upload_resync_attempts) do
+    socket = sync_upload_accept(socket)
+
+    if attempts > 0 and stale_accept?(socket) and
+         Enum.all?(socket.assigns.uploads.media_files.entries, &(&1.done? or &1.cancelled?)) do
+      send_update_after(socket.assigns.myself, [resync_upload: attempts - 1], @upload_resync_ms)
+    end
+
+    socket
+  end
+
+  # The type an arriving file must be: the locked one, or else the one its
+  # `accept` list was built for, so that choosing another filter while a file is
+  # on its way does not refuse it.
+  defp upload_gate_filter(%{assigns: %{lock_file_type: true} = assigns}),
+    do: assigns.file_type_filter
+
+  defp upload_gate_filter(socket),
+    do: socket.assigns[:upload_filter] || socket.assigns.file_type_filter
 
   # Constrain the upload picker to the filtered type. The browse list is already
   # scoped by `scope_files_by_type/2`; without this the upload accepted any file
@@ -504,7 +544,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
       socket
       |> assign(:file_type_filter, parsed_filter)
       |> assign(:current_page, 1)
-      |> refresh_upload_accept(parsed_filter)
+      |> settle_upload_accept()
 
     {files, total_count} = load_files(socket, 1)
     total_pages = Pagination.total_pages(total_count, socket.assigns.per_page)
@@ -541,7 +581,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
   end
 
   def handle_event("cancel_upload", %{"ref" => ref}, socket) do
-    {:noreply, cancel_upload(socket, :media_files, ref)}
+    {:noreply, socket |> cancel_upload(:media_files, ref) |> settle_upload_accept()}
   end
 
   def handle_event("validate", _params, socket) do
@@ -769,15 +809,18 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
   end
 
   defp handle_progress(:media_files, entry, socket) do
+    gate = upload_gate_filter(socket)
+
     cond do
-      entry.done? and not upload_type_allowed?(socket.assigns.file_type_filter, entry) ->
-        # The in-modal type filter can change after the upload was allowed (the
-        # `accept` constraint is fixed at allow_upload time), so re-check the
-        # type here and reject an off-type file rather than storing it.
+      entry.done? and not upload_type_allowed?(gate, entry) ->
+        # The `accept` list is matched by the browser's type or the extension,
+        # and a caller can lock another type after the list was built, so the
+        # type is checked again here: an off-type file is not stored.
         {:noreply,
          socket
          |> cancel_upload(:media_files, entry.ref)
-         |> put_flash(:error, off_type_upload_error(socket.assigns.file_type_filter))}
+         |> put_flash(:error, off_type_upload_error(gate))
+         |> settle_upload_accept()}
 
       entry.done? ->
         # Consume the uploaded entry and capture the file ID
@@ -826,7 +869,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
               )
           end
 
-        {:noreply, socket}
+        {:noreply, settle_upload_accept(socket)}
 
       true ->
         {:noreply, socket}
