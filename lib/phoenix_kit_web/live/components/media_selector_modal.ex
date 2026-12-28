@@ -148,6 +148,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
     has_buckets = Storage.buckets_available?()
 
     # Save previous state BEFORE assigning new values
+    previous_filter = socket.assigns[:file_type_filter]
     was_shown = socket.assigns[:show] || false
     previous_selected_uuids = socket.assigns[:selected_uuids]
 
@@ -209,6 +210,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
       |> assign_new(:total_pages, fn -> 0 end)
       |> put_upload_rule()
       |> maybe_allow_upload(has_buckets)
+      |> drop_refused_entries(previous_filter)
 
     # Handle selected_uuids - only reset when modal is opening, otherwise
     # preserve selection. Selection is an ORDERED list (not a MapSet): the
@@ -307,7 +309,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
   # The validator is given to `allow_upload/3` once and only gets the entry, so
   # the filter and the lock of the moment are kept in the LiveView's process,
   # where it runs.
-  defp upload_rule_key(socket), do: {__MODULE__, :upload_rule, socket.assigns.id}
+  defp upload_rule_key(socket), do: {__MODULE__, :upload_rule, socket.assigns[:myself]}
 
   defp put_upload_rule(socket) do
     Process.put(
@@ -321,17 +323,19 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
   defp upload_validator(rule_key) do
     fn entry ->
       {locked?, current} = Process.get(rule_key, {false, :all})
-      filter = judging_filter(locked?, current, tagged_filter(entry))
 
-      if upload_type_allowed?(filter, entry), do: :ok, else: {:error, :not_accepted}
+      if file_taken?(entry, locked?, current, tagged_filter(entry)),
+        do: :ok,
+        else: {:error, :not_accepted}
     end
   end
 
-  # A locked type is the caller's constraint and holds for every file. An
-  # unlocked one is the user's own choice, so a file is judged by what was
-  # chosen when it was picked, whatever is chosen afterwards.
-  defp judging_filter(locked?, current, chosen) do
-    if locked?, do: current, else: chosen || current
+  # A locked type is the caller's constraint and holds for every file. In an
+  # unlocked picker the type is the user's own choice, so a file is taken if it
+  # fits what is chosen now or what was chosen when it was picked.
+  defp file_taken?(entry, locked?, current, chosen) do
+    upload_type_allowed?(current, entry) or
+      (!locked? and chosen != nil and upload_type_allowed?(chosen, entry))
   end
 
   # The upload manager tags a file when it is picked: it may hand the file over
@@ -365,6 +369,20 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
 
   defp forget_chosen_filter(socket, ref),
     do: assign(socket, :chosen_filters, Map.delete(socket.assigns.chosen_filters, ref))
+
+  # A refused file stays listed in the upload. After the type changes it could be
+  # tried again, and its old entry would still say "Not accepted" for it.
+  defp drop_refused_entries(socket, previous_filter) do
+    config = socket.assigns[:uploads][:media_files]
+
+    if config && previous_filter && previous_filter != socket.assigns.file_type_filter do
+      config.entries
+      |> Enum.reject(& &1.valid?)
+      |> Enum.reduce(socket, &drop_upload_entry(&2, &1.ref))
+    else
+      socket
+    end
+  end
 
   # The entry may be gone already (saved, refused or cancelled a moment ago), or
   # its channel just ending; `cancel_upload/3` raises or exits on those, which
@@ -574,6 +592,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
       |> keep_chosen_filters()
       |> assign(:file_type_filter, parsed_filter)
       |> put_upload_rule()
+      |> drop_refused_entries(socket.assigns.file_type_filter)
       |> assign(:current_page, 1)
 
     {files, total_count} = load_files(socket, 1)
@@ -839,26 +858,24 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
   end
 
   defp handle_progress(:media_files, entry, socket) do
-    filter =
-      judging_filter(
-        socket.assigns.lock_file_type,
-        socket.assigns.file_type_filter,
-        Map.get(socket.assigns.chosen_filters, entry.ref) || tagged_filter(entry)
-      )
+    %{lock_file_type: locked?, file_type_filter: current, chosen_filters: records} =
+      socket.assigns
+
+    chosen = Map.get(records, entry.ref) || tagged_filter(entry)
 
     cond do
       # Already cancelled: its last progress report was still on the way.
       entry.cancelled? ->
         {:noreply, socket}
 
-      not upload_type_allowed?(filter, entry) ->
+      not file_taken?(entry, locked?, current, chosen) ->
         # The validator has refused most of these already. What is left: a type
         # the caller locked after the file was chosen, and any off-type file on
         # a LiveView without the option. Neither is stored.
         {:noreply,
          socket
          |> drop_upload_entry(entry.ref)
-         |> put_flash(:error, off_type_upload_error(filter))}
+         |> put_flash(:error, off_type_upload_error(current))}
 
       entry.done? ->
         # Consume the uploaded entry and capture the file ID

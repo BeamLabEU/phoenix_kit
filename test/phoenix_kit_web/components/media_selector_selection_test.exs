@@ -173,16 +173,25 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
       do:
         view |> element("form#picker-type-filter select") |> render_change(%{"filter" => filter})
 
-    defp input(view, name, type, content, attrs \\ %{}) do
+    defp input(view, name, type, content) do
       file_input(view, "#picker-upload-form", :media_files, [
-        Map.merge(%{name: name, content: content, type: type}, attrs)
+        %{name: name, content: content, type: type}
       ])
+    end
+
+    # What the upload manager adds. The test client has no option for it, so it
+    # is put on the entries the preflight sends.
+    defp tag(input, nil), do: input
+
+    defp tag(input, type) do
+      meta = %{"pk_type" => type}
+      %{input | entries: Enum.map(input.entries, &Map.put(&1, "meta", meta))}
     end
 
     # The preflight is where the server checks a file. The upload starts by
     # itself, so a refusal comes back inside an `:ok` reply.
-    defp offer(view, name, type, attrs \\ %{}) do
-      {:ok, reply} = view |> input(name, type, "x", attrs) |> preflight_upload()
+    defp offer(view, name, type, picked_under \\ nil) do
+      {:ok, reply} = view |> input(name, type, "x") |> tag(picked_under) |> preflight_upload()
 
       reply.errors |> Map.values() |> List.flatten()
     end
@@ -266,29 +275,36 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
     end
 
     # The upload manager hands a queued file over after the filter has changed.
-    test "a queued file is judged by the type chosen when it was picked",
+    # The upload manager hands a queued file over after the filter has changed.
+    test "a queued file is taken if it fits the type chosen now or when it was picked",
          %{conn: conn, scope: scope} do
       {:ok, view, _html} = open(conn, scope)
       choose(view, "video")
 
       for name <- ~w(one.png two.png three.png) do
-        assert offer(view, name, "image/png", %{meta: %{"pk_type" => "image"}}) == []
+        assert offer(view, name, "image/png", "image") == []
       end
 
+      assert offer(view, "clip.mp4", "video/mp4", "image") == []
       assert offer(view, "photo.png", "image/png") == [:not_accepted]
-
-      assert offer(view, "clip.mp4", "video/mp4", %{meta: %{"pk_type" => "image"}}) ==
-               [:not_accepted]
+      assert offer(view, "song.mp3", "audio/mpeg", "image") == [:not_accepted]
     end
 
     test "a locked type holds whatever a file is tagged with", %{conn: conn, scope: scope} do
       {:ok, view, _html} = open(conn, scope, filter: :audio, lock: true)
 
-      assert offer(view, "photo.png", "image/png", %{meta: %{"pk_type" => "image"}}) ==
-               [:not_accepted]
+      assert offer(view, "photo.png", "image/png", "image") == [:not_accepted]
+      assert offer(view, "photo2.png", "image/png", "all") == [:not_accepted]
+    end
 
-      assert offer(view, "photo2.png", "image/png", %{meta: %{"pk_type" => "all"}}) ==
-               [:not_accepted]
+    test "a refused file leaves the upload when the type changes", %{conn: conn, scope: scope} do
+      {:ok, view, _html} = open(conn, scope, filter: :video)
+      assert offer(view, "photo.png", "image/png") == [:not_accepted]
+      assert render(view) =~ "data-pk-upload-entry"
+
+      choose(view, "all")
+
+      refute render(view) =~ "data-pk-upload-entry"
     end
 
     test "cancelling a file that is already gone leaves the page running",
