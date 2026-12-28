@@ -41,6 +41,7 @@ defmodule PhoenixKitWeb.Users.ConfirmationInstructions do
   require Logger
 
   alias PhoenixKit.Admin.Events
+  alias PhoenixKit.Mailer
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.RateLimiter
   alias PhoenixKit.Utils.IpAddress
@@ -348,7 +349,9 @@ defmodule PhoenixKitWeb.Users.ConfirmationInstructions do
   end
 
   defp flash_parked_result(socket, other, email) do
-    Logger.error("Confirmation resend to #{email} failed: #{inspect(other)}")
+    Logger.error(
+      "Confirmation resend to #{email} failed: #{Mailer.describe_delivery_error(other)}"
+    )
 
     put_flash(
       socket,

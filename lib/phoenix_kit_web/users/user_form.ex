@@ -11,6 +11,7 @@ defmodule PhoenixKitWeb.Users.UserForm do
   require Logger
 
   alias PhoenixKit.Admin.Events
+  alias PhoenixKit.Mailer
   alias PhoenixKit.Settings
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.Scope
@@ -636,7 +637,7 @@ defmodule PhoenixKitWeb.Users.UserForm do
 
       {:error, reason} ->
         Logger.warning(
-          "PhoenixKit: admin-created user #{user.uuid} got no confirmation email: #{inspect(reason)}"
+          "PhoenixKit: admin-created user #{user.uuid} got no confirmation email: #{Mailer.describe_delivery_error(reason)}"
         )
 
         :failed
@@ -652,7 +653,7 @@ defmodule PhoenixKitWeb.Users.UserForm do
   catch
     :exit, reason ->
       Logger.error(
-        "PhoenixKit: confirmation email for admin-created user #{user.uuid} exited: #{inspect(reason)}"
+        "PhoenixKit: confirmation email for admin-created user #{user.uuid} exited: #{Mailer.describe_delivery_error(reason)}"
       )
 
       :failed

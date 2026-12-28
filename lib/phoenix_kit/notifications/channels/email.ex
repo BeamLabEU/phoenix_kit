@@ -31,6 +31,7 @@ defmodule PhoenixKit.Notifications.Channels.Email do
   alias PhoenixKit.Email.Content
   alias PhoenixKit.Email.CoreTemplates
   alias PhoenixKit.Mailer
+  alias PhoenixKit.Mailer.Redaction
   alias PhoenixKit.Notifications.Messages
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.User
@@ -128,7 +129,8 @@ defmodule PhoenixKit.Notifications.Channels.Email do
       # the message: a retry could send it twice. At most once, like the
       # welcome email (`{:not_sent, _}` is a certain non-send and is retried).
       {:error, {:delivery_exception, _} = reason} -> {:error, {:dropped, reason}}
-      {:error, reason} -> {:error, {:transient, reason}}
+      # Returned by the delivery job, so Oban writes it into the job's errors.
+      {:error, reason} -> {:error, {:transient, Redaction.term(reason)}}
     end
   end
 
