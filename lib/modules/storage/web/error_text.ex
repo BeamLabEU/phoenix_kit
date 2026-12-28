@@ -9,7 +9,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorText do
   alias PhoenixKit.Modules.Storage.BucketLog
 
   @refused ~w(AccessDenied InvalidAccessKeyId SignatureDoesNotMatch ExpiredToken) ++
-             ["HTTP 401", "HTTP 403", "Access denied", "denied"]
+             ["Unauthorized", "HTTP 401", "HTTP 403", "Access denied", "denied"]
 
   @unreachable [
     "timeout",
@@ -25,8 +25,11 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorText do
 
   @code ~r/\b(?:AccessDenied|InvalidAccessKeyId|SignatureDoesNotMatch|ExpiredToken|NoSuchBucket|NoSuchKey)\b/
 
-  # Network failures the bucket log does not tell apart.
-  @network ~r/(?<![a-z0-9_]):(?:nxdomain|timeout|closed|ehostunreach|enetunreach)\b/
+  # The code of an S3 reply, whatever it is: a 403 is not always about the keys.
+  @reply_code ~r/<Code>([A-Za-z0-9.]{1,64})<\/Code>/
+
+  # Network and file system failures the bucket log does not tell apart.
+  @posix ~r/(?<![a-z0-9_]):(?:nxdomain|timeout|closed|e2big|eacces|eaddrinuse|eaddrnotavail|eagain|ebadf|ebusy|econnaborted|econnreset|edquot|eexist|efault|efbig|ehostdown|ehostunreach|eintr|einval|eio|eisdir|eloop|emfile|emlink|enametoolong|enetdown|enetunreach|enfile|enodev|enomem|enosys|enotblk|enotconn|enotdir|enotsup|enxio|eopnotsupp|eoverflow|epipe|erange|espipe|esrch|estale|etxtbsy|exdev)\b/
 
   @doc """
   Why the folder of a local bucket could not be made (a `File.mkdir_p/1`
@@ -56,18 +59,32 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorText do
   @doc """
   The class of a provider's failure, safe to log: the provider's reply can carry
   the key id and the signed request, so none of its text is kept
-  (`BucketLog.safe_message/1`), only an HTTP status, a known error code or a
-  network error.
+  (`BucketLog.safe_message/1`), only an HTTP status, the reply's error code or a
+  network or file system error.
   """
   @spec diagnosis(term()) :: String.t()
   def diagnosis(reason) do
     case BucketLog.safe_message(reason) do
       # The code says more than the status: an expired token answers 400.
-      "HTTP " <> _ = status -> with_code(status, found(@code, reason))
-      "Storage operation failed" = general -> found(@network, reason) || general
-      known -> known
+      "HTTP " <> _ = status ->
+        with_code(status, error_code(reason))
+
+      "Storage operation failed" = general ->
+        error_code(reason) || found(@posix, reason) || general
+
+      known ->
+        known
     end
   end
+
+  defp error_code(reason) when is_binary(reason) do
+    case Regex.run(@reply_code, reason) do
+      [_, code] -> code
+      nil -> found(@code, reason)
+    end
+  end
+
+  defp error_code(_reason), do: nil
 
   defp with_code(status, nil), do: status
   defp with_code(status, code), do: status <> " " <> code

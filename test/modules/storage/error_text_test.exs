@@ -67,6 +67,28 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorTextTest do
       end
     end
 
+    # The bare words `BucketLog.safe_message/1` passes through.
+    test "a failure that arrives as words alone" do
+      for {reason, phrase} <- [
+            {"HTTP 401", @refused},
+            {"HTTP 403", @refused},
+            {"HTTP 404", "the file was not found"},
+            {"Access denied", @refused},
+            {"denied", @refused},
+            {"Timed out", @unreachable},
+            {"Failed to copy file: :etimedout", @unreachable},
+            {"Disk full", "no space left on the disk"}
+          ] do
+        assert ErrorText.read_copy(reason) == phrase, reason
+      end
+    end
+
+    test "a 403 that is not about the keys" do
+      for code <- ~w(InvalidObjectState RequestTimeTooSkewed) do
+        assert ErrorText.read_copy(s3(403, code)) == @general, code
+      end
+    end
+
     test "a missing bucket or object" do
       assert ErrorText.read_copy(s3(404, "NoSuchBucket")) == "the bucket does not exist"
       assert ErrorText.read_copy(s3(404, "NoSuchKey")) == "the file was not found"
@@ -97,10 +119,23 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorTextTest do
       assert ErrorText.diagnosis(s3(403, "SignatureDoesNotMatch")) ==
                "HTTP 403 SignatureDoesNotMatch"
 
-      assert ErrorText.diagnosis(s3(500, "InternalError")) == "HTTP 500"
+      assert ErrorText.diagnosis(s3(500, "InternalError")) == "HTTP 500 InternalError"
       assert ErrorText.diagnosis(transport(:nxdomain)) == ":nxdomain"
       assert ErrorText.diagnosis("Failed to copy file: :eisdir") == ":eisdir"
       refute ErrorText.diagnosis("SENTINEL-KEY-ID went wrong") =~ "SENTINEL"
+    end
+
+    test "keeps a code or a file system error it has no phrase for" do
+      assert ErrorText.diagnosis(s3(403, "RequestTimeTooSkewed")) ==
+               "HTTP 403 RequestTimeTooSkewed"
+
+      assert ErrorText.diagnosis("reply <Code>Some.Code1</Code> SENTINEL") == "Some.Code1"
+      assert ErrorText.diagnosis("Failed to copy file: :emfile") == ":emfile"
+
+      # Not a code: too long, or holding what a code cannot.
+      for body <- [String.duplicate("A", 65), "SENTINEL KEY"] do
+        assert ErrorText.diagnosis("<Code>#{body}</Code>") == "Storage operation failed"
+      end
     end
   end
 

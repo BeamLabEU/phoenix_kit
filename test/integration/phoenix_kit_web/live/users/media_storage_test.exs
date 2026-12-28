@@ -163,7 +163,9 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorageTest do
       root = Path.join(System.tmp_dir!(), "pk_unreadable_#{System.unique_integer([:positive])}")
       on_exit(fn -> File.rm_rf(root) end)
       # A folder where the object should be: it exists, and cannot be copied.
-      File.mkdir_p!(Path.join(root, "k/original.jpeg"))
+      # The extension is the uploader's, so a key can hold a line break.
+      key = "k/original.jp\neg"
+      File.mkdir_p!(Path.join(root, key))
 
       {:ok, bucket} =
         Storage.create_bucket(%{
@@ -177,7 +179,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorageTest do
       instance = Repo.get_by!(Storage.FileInstance, file_uuid: file.uuid)
 
       Repo.insert!(%Storage.FileLocation{
-        path: "k/original.jpeg",
+        path: key,
         status: "active",
         priority: 0,
         file_instance_uuid: instance.uuid,
@@ -198,6 +200,8 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorageTest do
 
       assert log =~ "could not be read"
       assert log =~ ":eisdir"
+      assert log =~ inspect(key)
+      refute log =~ key
     end
   end
 

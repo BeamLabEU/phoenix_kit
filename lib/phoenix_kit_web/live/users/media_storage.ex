@@ -505,7 +505,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorage do
     for %{result: {:error, reason}, path: path} <- results do
       Logger.warning(
         "MediaStorage: a copy of file #{file.uuid} could not be read " <>
-          "(#{path}): #{ErrorText.diagnosis(reason)}"
+          "(#{inspect(path)}): #{ErrorText.diagnosis(reason)}"
       )
     end
   end
