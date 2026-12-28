@@ -8,7 +8,7 @@ defmodule PhoenixKit.Modules.Storage.LocationBackfillTest do
   use PhoenixKit.DataCase, async: false
 
   alias PhoenixKit.Modules.Storage
-  alias PhoenixKit.Modules.Storage.{Bucket, FileLocation, LocationCheck, Manager}
+  alias PhoenixKit.Modules.Storage.{Bucket, FileLocation, LocationCheck, Locations, Manager}
   alias PhoenixKit.Modules.Storage.Workers.LocationBackfillJob
   alias PhoenixKit.Test.Repo
   alias PhoenixKit.Users.Auth
@@ -77,6 +77,26 @@ defmodule PhoenixKit.Modules.Storage.LocationBackfillTest do
     instance
   end
 
+  defp record_a_file_in!(bucket) do
+    key = "backfill/#{System.unique_integer([:positive])}/recorded.txt"
+    instance!(key)
+    Locations.record_all(key, [bucket.uuid])
+  end
+
+  defp blank_bucket!(endpoint) do
+    {:ok, blank} =
+      Storage.create_bucket(%{
+        name: "backfill-blank-#{System.unique_integer([:positive])}",
+        provider: "local",
+        endpoint: endpoint,
+        enabled: true,
+        priority: 1
+      })
+
+    :persistent_term.erase(@cache)
+    blank
+  end
+
   defp locations(instance),
     do: Repo.all(from(l in FileLocation, where: l.file_instance_uuid == ^instance.uuid))
 
@@ -104,7 +124,8 @@ defmodule PhoenixKit.Modules.Storage.LocationBackfillTest do
 
   # A local bucket does not raise: a disk that is not mounted answers like one
   # without the object, and these instances have no location row to say better.
-  test "a folder that is missing concludes nothing" do
+  test "a folder that is missing concludes nothing", %{bucket: bucket} do
+    record_a_file_in!(bucket)
     lost = instance!("backfill/#{System.unique_integer([:positive])}/away.txt")
 
     assert LocationBackfillJob.run_pass()[:unsure] >= 1
@@ -113,28 +134,35 @@ defmodule PhoenixKit.Modules.Storage.LocationBackfillTest do
 
   test "a folder that is empty concludes nothing", %{bucket: bucket} do
     File.mkdir_p!(bucket.endpoint)
+    record_a_file_in!(bucket)
     lost = instance!("backfill/#{System.unique_integer([:positive])}/away.txt")
 
     assert LocationBackfillJob.run_pass()[:unsure] >= 1
     assert Repo.get_by(LocationCheck, file_instance_uuid: lost.uuid) == nil
   end
 
-  # A local bucket nothing was ever written to must not keep the rest of the
-  # library unchecked, and so unplaced, for ever.
-  test "an empty local bucket does not hold back what another bucket has", %{bucket: bucket} do
-    blank = bucket.endpoint <> "_never_written"
-    on_exit(fn -> File.rm_rf(blank) end)
+  # A local bucket nothing was ever stored in (the seeded one of a site that
+  # keeps everything in the cloud) must not keep a lost object unchecked, and
+  # probed by every read, for ever.
+  for {state, create?} <- [{"missing", false}, {"there and empty", true}] do
+    test "a bucket without records whose folder is #{state} does not hold a miss back", ctx do
+      blank = ctx.bucket.endpoint <> "_never_written"
+      on_exit(fn -> File.rm_rf(blank) end)
+      if unquote(create?), do: File.mkdir_p!(blank)
+      blank_bucket!(blank)
+      File.mkdir_p!(ctx.bucket.endpoint)
+      File.write!(Path.join(ctx.bucket.endpoint, "another.txt"), "x")
+      lost = instance!("backfill/#{System.unique_integer([:positive])}/gone.txt")
 
-    {:ok, _} =
-      Storage.create_bucket(%{
-        name: "backfill-blank-#{System.unique_integer([:positive])}",
-        provider: "local",
-        endpoint: blank,
-        enabled: true,
-        priority: 1
-      })
+      LocationBackfillJob.run_pass()
 
-    :persistent_term.erase(@cache)
+      assert Repo.get_by(LocationCheck, file_instance_uuid: lost.uuid)
+    end
+  end
+
+  test "a blank folder does not hold back what another bucket has", %{bucket: bucket} do
+    blank = bucket.endpoint <> "_unmounted"
+    record_a_file_in!(blank_bucket!(blank))
     key = "backfill/#{System.unique_integer([:positive])}/here.txt"
     source = bucket.endpoint <> "_source"
     File.write!(source, "stored")

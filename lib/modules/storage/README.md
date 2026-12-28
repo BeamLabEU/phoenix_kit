@@ -690,7 +690,12 @@ the object key (`path`). `Storage.Locations` is the lookup.
   `LocationBackfillJob` walks the unchecked ones (queued after boot and by
   the daily prune, 50 every 5 s), records every copy, and remembers a miss so
   a missing object is not probed on every request. Health shows how many
-  are left. A read's fallback record is not a check.
+  are left. A read's fallback record is not a check. A miss is not remembered
+  while a bucket cannot answer; a local folder that is missing or empty counts
+  as that only when records say the bucket holds files (one without records
+  was never written to). The risk left: a disk that holds only objects stored
+  before location records, unmounted during the walk, reads as not having
+  them.
 - **A bucket that still holds files cannot be deleted** (the location FK is
   `RESTRICT`); disable it instead. Bucket edits apply at once (the manager's
   bucket cache is cleared on every change).
