@@ -161,7 +161,7 @@ defmodule PhoenixKit.Integration.Storage.LostSizeRequeueTest do
     end
 
     test "queues nothing for a trashed file", ctx do
-      {:ok, _} = Roles.assign_role(ctx.user, "Owner")
+      {:ok, _} = Roles.assign_role(ctx.user, "Admin")
       {:ok, _} = Storage.trash_file(ctx.photo)
       user = Auth.get_user!(ctx.user.uuid)
       lose!(ctx, "thumbnail")
