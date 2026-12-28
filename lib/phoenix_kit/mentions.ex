@@ -345,14 +345,19 @@ defmodule PhoenixKit.Mentions do
   The scope of the person a visibility check is about (`opts[:user_uuid]`,
   what `visible/3` and the notify path pass a handler's
   `visible_resource_uuids/2`), read fresh from the database: `{:ok, scope}`,
-  or `:error` for no person or an unknown one. For handlers, so a check
-  never trusts a scope carried in from elsewhere.
+  or `:error` for no person, an unknown one or a deactivated account. For
+  handlers, so a check never trusts a scope carried in from elsewhere.
+
+  It holds every role of the person (`narrow: false`), not the one a session
+  acts as: a ping goes to the person and there is no session to ask. With the
+  role switcher on, a scope of their default role alone would leave out
+  someone who may open the record after switching.
   """
   @spec viewer_scope(keyword()) :: {:ok, Auth.Scope.t()} | :error
   def viewer_scope(opts) when is_list(opts) do
     with uuid when is_binary(uuid) <- Keyword.get(opts, :user_uuid),
-         %User{} = user <- Auth.get_user(uuid) do
-      {:ok, Auth.Scope.for_user(user)}
+         %User{is_active: true} = user <- Auth.get_user(uuid) do
+      {:ok, Auth.Scope.for_user(user, narrow: false)}
     else
       _ -> :error
     end
@@ -940,8 +945,7 @@ defmodule PhoenixKit.Mentions do
   #
   # Three-valued on purpose. `:yes` is an affirmative answer from the
   # source type's own handler. `:unknown` means nothing can answer — the
-  # type has no handler, or its handler declares no visibility check —
-  # which is every source type except projects today.
+  # type has no handler, or its handler declares no visibility check.
   #
   # `:unknown` still delivers, because failing closed here would silently
   # drop every ping in every module that hasn't adopted the contract, and

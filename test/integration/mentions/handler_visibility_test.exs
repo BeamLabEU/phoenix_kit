@@ -18,6 +18,7 @@ defmodule PhoenixKit.Integration.Mentions.HandlerVisibilityTest do
   alias PhoenixKit.Integrations.ResourceLinks, as: IntegrationLinks
   alias PhoenixKit.Mentions
   alias PhoenixKit.Modules.Storage.File, as: StorageFile
+  alias PhoenixKit.Settings
   alias PhoenixKit.Users.{Auth, CommentResources, Permissions, Roles}
 
   defp user_with(keys) do
@@ -35,6 +36,8 @@ defmodule PhoenixKit.Integration.Mentions.HandlerVisibilityTest do
 
     user
   end
+
+  defp grant!(role, key), do: {:ok, _} = Permissions.grant_permission(role.uuid, key)
 
   defp file!(owner, attrs \\ %{}) do
     n = System.unique_integer([:positive])
@@ -104,6 +107,31 @@ defmodule PhoenixKit.Integration.Mentions.HandlerVisibilityTest do
       assert mod.visible_resource_uuids([file.uuid], []) == []
       assert mod.visible_resource_uuids([file.uuid], user_uuid: Ecto.UUID.generate()) == []
     end
+  end
+
+  test "a person is judged on every role they hold, not on their default one" do
+    {:ok, _} = Settings.update_boolean_setting("role_switcher_enabled", true)
+    file = file!(user_with([]))
+
+    # Either order of the two roles: only one of them is the default.
+    for keys <- [["media", "media.view_all"], ["users"]] do
+      viewer = user_with(keys)
+      {:ok, other} = Roles.create_role(%{name: "Vis #{System.unique_integer([:positive])}"})
+      for key <- ["media", "media.view_all", "users"] -- keys, do: grant!(other, key)
+      {:ok, _} = Roles.assign_role(viewer, other.name)
+
+      assert seen(Annotations, [file.uuid], viewer) == [file.uuid]
+      assert seen(CommentResources, [viewer.uuid], viewer) == [viewer.uuid]
+    end
+  end
+
+  test "a deactivated account sees nothing" do
+    viewer = user_with(["media", "media.view_all"])
+    file = file!(viewer)
+    assert seen(Annotations, [file.uuid], viewer) == [file.uuid]
+
+    viewer |> Ecto.Changeset.change(is_active: false) |> Repo.update!()
+    assert seen(Annotations, [file.uuid], viewer) == []
   end
 
   describe "a mention in a comment on a file" do
