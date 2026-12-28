@@ -112,6 +112,21 @@ defmodule PhoenixKit.Modules.Storage.FileRepairTest do
       assert File.stat!(path, time: :posix) == before
     end
 
+    test "matches when the sum is written in capitals", ctx do
+      bucket = bucket!(ctx.tmp, "solo")
+      file = upload!(ctx.tmp, ctx.user)
+      sum = record_md5!(file, File.read!(object(bucket, file, "original")))
+
+      Repo.update_all(
+        from(i in FileInstance, where: i.file_uuid == ^file.uuid and i.variant_name == "original"),
+        set: [checksum: String.upcase(sum)]
+      )
+
+      assert original_results(file) == [:ok]
+      assert {:ok, %{actions: actions}} = FileRepair.repair(file)
+      assert kinds(actions) == []
+    end
+
     test "tells a tampered copy from a good one, and copies the good one back", ctx do
       a = bucket!(ctx.tmp, "a")
       b = bucket!(ctx.tmp, "b")

@@ -183,11 +183,12 @@ defmodule PhoenixKit.Modules.Storage.FileReport do
   @doc false
   # The checksum an instance was stored with. The original's falls back to the
   # file's own, for rows written before instances carried one.
+  # In lower case, as the sum of bytes read is.
   def recorded_checksum(file, %{variant_name: "original", checksum: sum}) when sum in [nil, ""],
-    do: file.file_checksum
+    do: file.file_checksum && String.downcase(file.file_checksum)
 
   def recorded_checksum(_file, %{checksum: sum}) when sum in [nil, ""], do: nil
-  def recorded_checksum(_file, %{checksum: sum}), do: sum
+  def recorded_checksum(_file, %{checksum: sum}), do: String.downcase(sum)
 
   @doc false
   # The sum of the bytes read (`Manager.checksum_in/2`) that answers to
