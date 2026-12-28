@@ -10588,12 +10588,12 @@ msgstr "无法保存"
 msgid "Could not save sender identity"
 msgstr "无法保存发件人身份"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:375
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:77
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: %{reason}"
 msgstr "无法发送测试邮件：%{reason}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:364
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:71
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: the send integration is missing required field(s): %{fields}"
 msgstr "无法发送测试邮件：发送集成缺少必填字段：%{fields}"
@@ -31342,7 +31342,7 @@ msgstr "设置后，系统发出的所有邮件（身份验证、通知）都通
 msgid "Check your email for a secure login link. The link will expire in %{minutes} minutes."
 msgstr "请查收邮件，获取安全登录链接。该链接将在 %{minutes} 分钟后过期。"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:354
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:65
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: Swoosh has no HTTP client. Your config sets config :swoosh, :api_client, false (phx.new puts it in config/dev.exs); set it to Swoosh.ApiClient.Finch and restart."
 msgstr "无法发送测试邮件：Swoosh 没有 HTTP 客户端。您的配置中有 config :swoosh, :api_client, false（phx.new 会把它写进 config/dev.exs）；请改为 Swoosh.ApiClient.Finch 并重启。"
@@ -31496,3 +31496,93 @@ msgstr "站点地图已迁移到 phoenix_kit_seo。安装后才能开启或关�
 #, elixir-autogen, elixir-format
 msgid "The sitemap is switched off, so there is nothing to regenerate."
 msgstr "站点地图已关闭，因此无需重新生成。"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:82
+#, elixir-autogen, elixir-format
+msgid "The send integration is not set up or no longer exists. Check the email sending settings."
+msgstr "发送集成未设置或已不存在。请检查邮件发送设置。"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:236
+#, elixir-autogen, elixir-format
+msgid "The send integration has an invalid setting. Check the connection."
+msgstr "发送集成中有无效设置。请检查连接。"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:95
+#, elixir-autogen, elixir-format
+msgid "Sending to this recipient is blocked."
+msgstr "向该收件人发送邮件已被阻止。"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:116
+#, elixir-autogen, elixir-format
+msgid "An internal error occurred and the message was not sent. Details are in the server log."
+msgstr "发生内部错误，邮件未发送。详情见服务器日志。"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:124
+#, elixir-autogen, elixir-format
+msgid "The mail adapter failed. The message may or may not have been sent; check before trying again."
+msgstr "邮件适配器出错。邮件可能已发送，也可能未发送；请先核实再重试。"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:240
+#, elixir-autogen, elixir-format
+msgid "A key or another value in the send integration contains a line break or an invisible character, so nothing was sent. Enter the value again."
+msgstr "发送集成中的密钥或其他值包含换行符或不可见字符，因此未发送任何内容。请重新输入该值。"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:244
+#, elixir-autogen, elixir-format
+msgid "The TLS connection to the mail server failed."
+msgstr "与邮件服务器的 TLS 连接失败。"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:247
+#, elixir-autogen, elixir-format
+msgid "Could not connect to the mail server, so nothing was sent. Check its address."
+msgstr "无法连接到邮件服务器，因此未发送任何内容。请检查其地址。"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:251
+#, elixir-autogen, elixir-format
+msgid "The mail server did not confirm the message. It may have been sent; check before trying again."
+msgstr "邮件服务器未确认该邮件。邮件可能已发送；请先核实再重试。"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:220
+#, elixir-autogen, elixir-format
+msgid "The mail server does not offer the required encryption or authentication."
+msgstr "邮件服务器不提供所需的加密或身份验证。"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:212
+#, elixir-autogen, elixir-format
+msgid "The mail provider rejected the credentials."
+msgstr "邮件服务商拒绝了凭据。"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:259
+#, elixir-autogen, elixir-format
+msgid "The mail provider rejected the credentials or denied access (%{code}). Details are in the server log."
+msgstr "邮件服务商拒绝了凭据或拒绝访问（%{code}）。详情见服务器日志。"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:269
+#, elixir-autogen, elixir-format
+msgid "The mail provider refused the message."
+msgstr "邮件服务商拒绝了该邮件。"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:270
+#, elixir-autogen, elixir-format
+msgid "The mail provider refused the message: %{reply}"
+msgstr "邮件服务商拒绝了该邮件：%{reply}"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:264
+#, elixir-autogen, elixir-format
+msgid "Unknown error. Details are in the server log."
+msgstr "未知错误。详情见服务器日志。"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:100
+#, elixir-autogen, elixir-format
+msgid "No certificate store was found on this server, so the mail server cannot be verified and nothing was sent."
+msgstr "此服务器上未找到证书存储，无法验证邮件服务器，因此未发送任何内容。"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:106
+#, elixir-autogen, elixir-format
+msgid "The mail server requires authentication, but the send integration has no user name or password, so nothing was sent."
+msgstr "邮件服务器要求身份验证，但发送集成缺少用户名或密码，因此未发送任何内容。"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:111
+#, elixir-autogen, elixir-format
+msgid "The send integration has no mail server address, so nothing was sent."
+msgstr "发送集成未填写邮件服务器地址，因此未发送任何内容。"

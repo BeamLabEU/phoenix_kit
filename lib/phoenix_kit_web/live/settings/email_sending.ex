@@ -46,6 +46,8 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
 
   import PhoenixKitWeb.Components.Core.IntegrationsUI, only: [validation_note_style: 1]
 
+  require Logger
+
   alias PhoenixKit.Config
   alias PhoenixKit.Email.Branding
   alias PhoenixKit.Integrations
@@ -57,6 +59,7 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
   alias PhoenixKit.Users.WelcomeEmail
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Actor
+  alias PhoenixKitWeb.Live.Settings.SendErrorMessage
   alias PhoenixKitWeb.Live.Settings.UrlTabs
 
   @default_integration_setting "default_email_integration_uuid"
@@ -346,36 +349,12 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
            gettext("Test email sent to %{recipient}", recipient: recipient)
          )}
 
-      {:error, :swoosh_api_client_disabled} ->
-        {:noreply,
-         put_flash(
-           socket,
-           :error,
-           gettext(
-             "Could not send test email: Swoosh has no HTTP client. Your config sets config :swoosh, :api_client, false (phx.new puts it in config/dev.exs); set it to Swoosh.ApiClient.Finch and restart."
-           )
-         )}
-
-      {:error, {:incomplete_credentials, missing_fields}} ->
-        {:noreply,
-         put_flash(
-           socket,
-           :error,
-           gettext(
-             "Could not send test email: the send integration is missing required field(s): %{fields}",
-             fields: Enum.map_join(missing_fields, ", ", &to_string/1)
-           )
-         )}
-
       {:error, reason} ->
-        {:noreply,
-         put_flash(
-           socket,
-           :error,
-           gettext("Could not send test email: %{reason}",
-             reason: Mailer.describe_delivery_error(reason)
-           )
-         )}
+        Logger.warning(
+          "[PhoenixKit] test email failed: #{Mailer.describe_delivery_error(reason)}"
+        )
+
+        {:noreply, put_flash(socket, :error, SendErrorMessage.flash(reason))}
     end
   end
 

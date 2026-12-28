@@ -137,6 +137,32 @@ defmodule PhoenixKit.MailerFailureModesTest.RaisingEnqueueProvider do
   def adapter_to_provider_name(_adapter, default), do: default
 end
 
+defmodule PhoenixKit.MailerFailureModesTest.OddEnqueueProvider do
+  @moduledoc false
+  # A queue that answers outside its contract, with the message it was offered
+  # in the answer.
+  @behaviour PhoenixKit.Email.Provider
+
+  @impl true
+  def intercept_before_send(email, _opts), do: email
+  @impl true
+  def maybe_enqueue(email, _opts), do: {:error, %{rejected: email.text_body}}
+  @impl true
+  def handle_after_send(_email, _result), do: :ok
+  @impl true
+  def get_aws_region, do: ""
+  @impl true
+  def get_aws_access_key, do: ""
+  @impl true
+  def get_aws_secret_key, do: ""
+  @impl true
+  def aws_configured?, do: false
+  @impl true
+  def send_test_tracking_email(_recipient_email, _user_uuid), do: {:error, :not_supported}
+  @impl true
+  def adapter_to_provider_name(_adapter, default), do: default
+end
+
 defmodule PhoenixKit.MailerFailureModesTest.RecordingProvider do
   @moduledoc false
   # Tracking that reports the opts it was handed.
@@ -184,6 +210,7 @@ defmodule PhoenixKit.MailerFailureModesTest do
   alias PhoenixKit.MailerFailureModesTest.ExitingApiClient
   alias PhoenixKit.MailerFailureModesTest.ExitingInterceptProvider
   alias PhoenixKit.MailerFailureModesTest.NilCallingApiClient
+  alias PhoenixKit.MailerFailureModesTest.OddEnqueueProvider
   alias PhoenixKit.MailerFailureModesTest.OkApiClient
   alias PhoenixKit.MailerFailureModesTest.RaisingAfterSendProvider
   alias PhoenixKit.MailerFailureModesTest.RaisingApiClient
@@ -418,6 +445,16 @@ defmodule PhoenixKit.MailerFailureModesTest do
     capture_log(fn ->
       assert {:error, {:delivery_exception, RuntimeError}} = Mailer.deliver_email(message())
     end)
+  end
+
+  test "an answer outside the queue's contract is logged by its shape, not its value" do
+    put_env(:phoenix_kit, :email_provider, OddEnqueueProvider)
+    email = text_body(message(), "https://site.test/users/reset-password/zz-reset-token")
+
+    log = capture_log(fn -> Mailer.deliver_email(email) end)
+
+    assert log =~ "maybe_enqueue/2 returned a tuple of size 2 tagged :error; sending inline"
+    refute log =~ "zz-reset-token"
   end
 
   test "an adapter or an interceptor that exits is an error, not an exit" do

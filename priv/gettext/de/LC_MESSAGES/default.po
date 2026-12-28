@@ -10620,12 +10620,12 @@ msgstr "Speichern nicht möglich"
 msgid "Could not save sender identity"
 msgstr "Absenderidentität konnte nicht gespeichert werden"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:375
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:77
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: %{reason}"
 msgstr "Test-E-Mail konnte nicht gesendet werden: %{reason}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:364
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:71
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: the send integration is missing required field(s): %{fields}"
 msgstr "Test-E-Mail konnte nicht gesendet werden: in der Sendeintegration fehlen erforderliche Felder: %{fields}"
@@ -31351,7 +31351,7 @@ msgstr "Die gesamte ausgehende Systempost – Authentifizierung, Benachrichtigun
 msgid "Check your email for a secure login link. The link will expire in %{minutes} minutes."
 msgstr "Prüfen Sie Ihre E-Mails auf einen sicheren Anmeldelink. Der Link läuft in %{minutes} Minuten ab."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:354
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:65
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: Swoosh has no HTTP client. Your config sets config :swoosh, :api_client, false (phx.new puts it in config/dev.exs); set it to Swoosh.ApiClient.Finch and restart."
 msgstr "Test-E-Mail konnte nicht gesendet werden: Swoosh hat keinen HTTP-Client. Ihre Konfiguration setzt config :swoosh, :api_client, false (phx.new schreibt das in config/dev.exs); setzen Sie es auf Swoosh.ApiClient.Finch und starten Sie neu."
@@ -31494,3 +31494,93 @@ msgstr "Die Sitemap ist nach phoenix_kit_seo umgezogen. Installieren Sie es, um 
 #, elixir-autogen, elixir-format
 msgid "The sitemap is switched off, so there is nothing to regenerate."
 msgstr "Die Sitemap ist ausgeschaltet, daher gibt es nichts neu zu erzeugen."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:82
+#, elixir-autogen, elixir-format
+msgid "The send integration is not set up or no longer exists. Check the email sending settings."
+msgstr "Die Versandintegration ist nicht eingerichtet oder existiert nicht mehr. Prüfen Sie die Einstellungen für den E-Mail-Versand."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:236
+#, elixir-autogen, elixir-format
+msgid "The send integration has an invalid setting. Check the connection."
+msgstr "Die Versandintegration hat eine ungültige Einstellung. Prüfen Sie die Verbindung."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:95
+#, elixir-autogen, elixir-format
+msgid "Sending to this recipient is blocked."
+msgstr "Der Versand an diesen Empfänger ist gesperrt."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:116
+#, elixir-autogen, elixir-format
+msgid "An internal error occurred and the message was not sent. Details are in the server log."
+msgstr "Ein interner Fehler ist aufgetreten und die Nachricht wurde nicht gesendet. Details stehen im Serverprotokoll."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:124
+#, elixir-autogen, elixir-format
+msgid "The mail adapter failed. The message may or may not have been sent; check before trying again."
+msgstr "Der Mail-Adapter ist fehlgeschlagen. Die Nachricht wurde möglicherweise gesendet; prüfen Sie das, bevor Sie es erneut versuchen."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:240
+#, elixir-autogen, elixir-format
+msgid "A key or another value in the send integration contains a line break or an invisible character, so nothing was sent. Enter the value again."
+msgstr "Ein Schlüssel oder ein anderer Wert der Versandintegration enthält einen Zeilenumbruch oder ein unsichtbares Zeichen, daher wurde nichts gesendet. Geben Sie den Wert erneut ein."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:244
+#, elixir-autogen, elixir-format
+msgid "The TLS connection to the mail server failed."
+msgstr "Die TLS-Verbindung zum Mailserver ist fehlgeschlagen."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:247
+#, elixir-autogen, elixir-format
+msgid "Could not connect to the mail server, so nothing was sent. Check its address."
+msgstr "Keine Verbindung zum Mailserver, daher wurde nichts gesendet. Prüfen Sie seine Adresse."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:251
+#, elixir-autogen, elixir-format
+msgid "The mail server did not confirm the message. It may have been sent; check before trying again."
+msgstr "Der Mailserver hat die Nachricht nicht bestätigt. Sie wurde möglicherweise gesendet; prüfen Sie das, bevor Sie es erneut versuchen."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:220
+#, elixir-autogen, elixir-format
+msgid "The mail server does not offer the required encryption or authentication."
+msgstr "Der Mailserver bietet die erforderliche Verschlüsselung oder Authentifizierung nicht an."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:212
+#, elixir-autogen, elixir-format
+msgid "The mail provider rejected the credentials."
+msgstr "Der Mail-Anbieter hat die Zugangsdaten abgelehnt."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:259
+#, elixir-autogen, elixir-format
+msgid "The mail provider rejected the credentials or denied access (%{code}). Details are in the server log."
+msgstr "Der Mail-Anbieter hat die Zugangsdaten abgelehnt oder den Zugriff verweigert (%{code}). Details stehen im Serverprotokoll."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:269
+#, elixir-autogen, elixir-format
+msgid "The mail provider refused the message."
+msgstr "Der Mail-Anbieter hat die Nachricht abgelehnt."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:270
+#, elixir-autogen, elixir-format
+msgid "The mail provider refused the message: %{reply}"
+msgstr "Der Mail-Anbieter hat die Nachricht abgelehnt: %{reply}"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:264
+#, elixir-autogen, elixir-format
+msgid "Unknown error. Details are in the server log."
+msgstr "Unbekannter Fehler. Details stehen im Serverprotokoll."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:100
+#, elixir-autogen, elixir-format
+msgid "No certificate store was found on this server, so the mail server cannot be verified and nothing was sent."
+msgstr "Auf diesem Server wurde kein Zertifikatsspeicher gefunden, daher kann der Mailserver nicht überprüft werden und es wurde nichts gesendet."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:106
+#, elixir-autogen, elixir-format
+msgid "The mail server requires authentication, but the send integration has no user name or password, so nothing was sent."
+msgstr "Der Mailserver verlangt eine Anmeldung, aber die Versandintegration hat keinen Benutzernamen oder kein Passwort, daher wurde nichts gesendet."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:111
+#, elixir-autogen, elixir-format
+msgid "The send integration has no mail server address, so nothing was sent."
+msgstr "Die Versandintegration hat keine Mailserver-Adresse, daher wurde nichts gesendet."

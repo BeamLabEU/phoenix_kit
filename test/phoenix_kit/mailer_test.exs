@@ -152,6 +152,7 @@ defmodule PhoenixKit.MailerTest do
 
   alias PhoenixKit.Integrations
   alias PhoenixKit.Mailer
+  alias PhoenixKit.Mailer.Redaction
   alias PhoenixKit.MailerTest.FakeBrevoApiClient
   alias PhoenixKit.MailerTest.TrackingProvider
   alias PhoenixKit.Settings
@@ -164,7 +165,405 @@ defmodule PhoenixKit.MailerTest do
     end
 
     test "still reads a binary that is not UTF-8" do
-      assert is_binary(Mailer.describe_delivery_error(<<"550 ", 0xFF, " a@b.cc">>))
+      assert Redaction.term(<<"550 ", 0xFF, " a@b.cc">>) == <<"550 ", 0xFF, " a***@b.cc">>
+    end
+  end
+
+  describe "describe_delivery_error/1 hides credentials" do
+    # No known prefix, so only the shape of the term can give it away.
+    @secret "zz-opaque-9f3c1a\n"
+    @visible "zz-opaque-9f3c1a"
+
+    defp mint_header_error do
+      %Mint.HTTPError{
+        reason: {:invalid_header_value, "api-key", @secret},
+        module: Mint.HTTP1
+      }
+    end
+
+    test "the value of a header the HTTP client refused" do
+      for reason <- [
+            mint_header_error(),
+            Finch.HTTPError.from_mint(mint_header_error()),
+            {:invalid_header_value, "x-custom", @secret}
+          ] do
+        line = Mailer.describe_delivery_error(reason)
+
+        refute line =~ @visible
+        assert line =~ "invalid_header_value"
+        assert line =~ "[FILTERED]"
+      end
+    end
+
+    test "the value under a credential name, in a pair, a keyword list or a map" do
+      names = ~w(password passwd secret secret_key access_key api_key api-key apikey token
+                 session_token authorization signature client_secret private_key cookie)
+
+      for name <- names ++ ["X-Postmark-Server-Token", "X-Api-Key", "Proxy-Authorization"] do
+        for reason <- [
+              {name, @visible},
+              [{name, @visible}],
+              %{name => @visible},
+              {:adapter_config, %{"nested" => [%{name => @visible}]}}
+            ] do
+          line = Mailer.describe_delivery_error(reason)
+          refute line =~ @visible, "#{name}: #{line}"
+        end
+      end
+
+      for reason <- [
+            [adapter: Swoosh.Adapters.Brevo, api_key: @visible],
+            %{secret_key: @visible},
+            %{password: String.to_charlist(@visible)},
+            {:authorization, ["Token ", @visible]},
+            %{token: %{value: @visible}},
+            %KeyError{key: :relay, term: [password: @visible]}
+          ] do
+        refute Mailer.describe_delivery_error(reason) =~ @visible, inspect(reason)
+      end
+    end
+
+    test "the header a Req error refused, in the term and in its message" do
+      error = %Req.HTTPError{
+        protocol: :http1,
+        reason: {:invalid_header_value, "x-custom", "zz-opaque-9f3c1a\n"}
+      }
+
+      for reason <- [error, {:error, error}, Exception.message(error)] do
+        refute Mailer.describe_delivery_error(reason) =~ "zz-opaque", inspect(reason)
+      end
+    end
+
+    test "an error tag written out keeps its phrase, never bytes" do
+      text = ~S|{:invalid_token, "token has expired"}|
+      assert Redaction.text(text) == text
+
+      for text <- [
+            "{:invalid_token, <<122, 122, 45, 111>>}",
+            "{:invalid_token, [122, 122, 45, 111]}",
+            ~S|{:bad_password, "zz-opaque"}|
+          ] do
+        assert Redaction.text(text) =~ ~r/, \[FILTERED\]\}\z/, text
+      end
+    end
+
+    test "a pair whose name is a bare atom, as Erlang writes it" do
+      for text <- [
+            ~S|{password,<<"zz-opaque-9f3c1a">>}|,
+            ~S|{password,"zz-opaque-9f3c1a"}|
+          ] do
+        assert Redaction.text(text) == "{password,[FILTERED]}"
+      end
+    end
+
+    test "a list under a secret name, whatever it holds" do
+      for {text, redacted} <- [
+            {~S|{"password", ["zz-opaque-9f3c1a"]}|, ~S|{"password", [FILTERED]}|},
+            {~S|[api_key: ["zz-opaque-9f3c1a"]]|, "[api_key: [FILTERED]]"},
+            {~S|password: [<<"zz-opaque">>, 'x'], retry|, "password: [FILTERED], retry"}
+          ] do
+        assert Redaction.text(text) == redacted
+      end
+
+      assert Redaction.text("password: [FILTERED], x") == "password: [FILTERED], x"
+    end
+
+    test "one word under an error tag in a term is hidden" do
+      for tag <- [:invalid_token, :bad_password, :missing_api_key] do
+        assert Redaction.term({:error, {tag, @visible}}) == {:error, {tag, "[FILTERED]"}}
+      end
+    end
+
+    test "the refused sign-in mode is shown, being a setting and no credential" do
+      assert Redaction.term({:invalid_auth, "ntlm"}) == {:invalid_auth, "ntlm"}
+      assert Redaction.text(~S|{:invalid_auth, "ntlm"}|) == ~S|{:invalid_auth, "ntlm"}|
+      assert Redaction.term(%{auth: @visible}) == %{auth: "[FILTERED]"}
+    end
+
+    test "names that only mention a credential keep their value" do
+      for {reason, kept} <- [
+            {{:incomplete_credentials, ["api_key", "password"]}, "api_key"},
+            {{:invalid_auth, "perhaps"}, "perhaps"},
+            {{:missing_api_key, "set it in the integration"}, "set it in the integration"},
+            {{:bad_token, "it was revoked"}, "it was revoked"},
+            {%{token_count: 12}, "12"},
+            {{:invalid_token, :expired}, ":expired"},
+            {%{secret: nil}, "nil"}
+          ] do
+        assert Mailer.describe_delivery_error(reason) =~ kept
+      end
+    end
+
+    test "known kinds of key written inside a text" do
+      for secret <- [
+            "AKIAABCDEFGHIJKLMNOP",
+            "ASIAABCDEFGHIJKLMNOP",
+            "xkeysib-0123456789abcdef-QrStUv",
+            "xsmtpsib-0123456789abcdef-QrStUv",
+            "SG.abcdefgh12345678.ijklmnop90123456",
+            "key-" <> String.duplicate("0123456789abcdef", 2),
+            "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig_nature-part"
+          ] do
+        line = Mailer.describe_delivery_error(%{"message" => "key #{secret} is not valid"})
+        refute line =~ secret, line
+        assert line =~ "is not valid"
+      end
+    end
+
+    test "a written-out credential: header scheme, name and value" do
+      for text <- [
+            "sent Bearer zz-opaque-9f3c1a",
+            "sent Basic dXNlcjp6ei1vcGFxdWU=",
+            "bad password=zz-opaque-9f3c1a, retry",
+            ~s(expected [:api_key] to be set, got: [api_key: "zz-opaque-9f3c1a"]),
+            ~s({"secret_key": "zz-opaque-9f3c1a"}),
+            ~s(%{"client_secret" => "zz-opaque-9f3c1a"}),
+            ~s|invalid value for header "api-key": "zz-opaque-9f3c1a\\n"|,
+            "GET /send?api_key=zz-opaque-9f3c1a&x=1"
+          ] do
+        line = Mailer.describe_delivery_error(text)
+        refute line =~ "zz-opaque", line
+        refute line =~ "dXNlcjp6", line
+      end
+    end
+
+    test "an unquoted value goes whole, brackets and all" do
+      line = Mailer.describe_delivery_error("password=zz[op]aq{ue}<9f>)3c, retry")
+
+      assert line == inspect("password=[FILTERED], retry")
+    end
+
+    test "login and password in a URL, whole, before addresses are masked" do
+      for url <- [
+            "smtp://mailer:zz-opaque-9f3c1a@relay.example.com:587",
+            "https://user%40corp:zz-opaque-9f3c1a@relay.example.com/send"
+          ] do
+        line = Mailer.describe_delivery_error("could not reach #{url}")
+        refute line =~ "zz-opaque"
+        refute line =~ "z***"
+        refute line =~ "mailer:"
+        assert line =~ "relay.example.com"
+      end
+    end
+
+    test "ordinary provider replies are left alone" do
+      for text <- [
+            "535 5.7.8 Basic Authentication is disabled",
+            "Invalid password, please check your settings",
+            "Bearer token missing"
+          ] do
+        assert Mailer.describe_delivery_error(text) == inspect(text)
+      end
+    end
+
+    test "ordinary shapes come back as they are, not as the withheld marker" do
+      pid = self()
+      ref = make_ref()
+
+      for reason <- [
+            nil,
+            42,
+            pid,
+            ref,
+            &String.length/1,
+            <<255, 254>>,
+            ["a" | "b"],
+            {},
+            [],
+            %{__struct__: :not_a_module, port: 587},
+            [?a | "b"]
+          ] do
+        assert Redaction.term(reason) === reason
+      end
+
+      assert Redaction.term([{:password, "a"} | :tail]) == [{:password, "[FILTERED]"} | :tail]
+      assert Redaction.term(<<"password=", 0xFF, " x">>) == "password=[FILTERED] x"
+
+      assert Redaction.term(%{self() => "x", {1, 2} => "y", password: self()}) ==
+               %{self() => "x", {1, 2} => "y", password: "[FILTERED]"}
+
+      assert Redaction.term({:invalid_header_value, "a", <<255>>}) ==
+               {:invalid_header_value, "a", "[FILTERED]"}
+    end
+
+    test "a value written as a charlist or a binary literal goes whole" do
+      for text <- [
+            ~S|api_key: ~c"zz-opaque 9f3c1a"|,
+            ~S|secret: <<"zz-opaque>9f3c1a">>|,
+            ~S|password = <<122, 122, 45, 111, 112, 97, 113, 117, 101, 10>>|,
+            ~S|%{"token" => [122, 122, 45, 111, 112, 97, 113, 117, 101]}|,
+            "api_key:\n  <<122, 122, 45, 111,\n  112, 97, 113, 117, 101, ...>>"
+          ] do
+        line = Redaction.text(text <> " then more")
+        refute line =~ "opaque", line
+        refute line =~ "112", line
+        assert line =~ "then more", line
+      end
+    end
+
+    test "a pair or a refused header written out in a text" do
+      for text <- [
+            ~S|{"api-key", "zz-opaque-9f3c1a"}|,
+            ~S|[{:secret, "zz-opaque-9f3c1a"}]|,
+            ~S|{<<"x-api-key">>, <<"zz-opaque-9f3c1a">>}|,
+            ~S|{:invalid_header_value, "x-custom", "zz-opaque-9f3c1a\n"}|,
+            ~S|{:invalid_header_value, "api-key", <<122, 122, 45, 111, 112, 97, 113>>}|,
+            ~S|body: "{\\\"api_key\\\":\\\"zz-opaque\\\\n9f3c1a\\\"}"|,
+            "AUTH PLAIN AHp6LW9wYXF1ZQB6ei1vcGFxdWU="
+          ] do
+        line = Redaction.text(text)
+        refute line =~ "opaque", line
+        refute line =~ "9f3c1a", line
+        refute line =~ "112", line
+        refute line =~ "AHp6", line
+        assert line =~ "[FILTERED]", line
+      end
+
+      assert Redaction.text(~S|{"content-type", "application/json"}|) ==
+               ~S|{"content-type", "application/json"}|
+    end
+
+    test "names the activity log counts as secrets, and the ones only this module knows" do
+      for name <- ~w(passphrase client_credential cookie session_id otp pin private_key
+                     smtp_pass pass db_pwd bearer userinfo) do
+        assert Redaction.term({name, "zzopaque"}) == {name, "[FILTERED]"}, name
+      end
+
+      # A charlist name counts too; it is read as text on the way.
+      assert Redaction.term({~c"api-key", "zzopaque"}) == {"api-key", "[FILTERED]"}
+
+      assert Redaction.term([{<<"password", 0xFF>>, "zzopaque"}, {:relay, "smtp.test"}]) ==
+               [{<<"password", 0xFF>>, "[FILTERED]"}, {:relay, "smtp.test"}]
+    end
+
+    test "names written in a text that the activity log counts as secrets" do
+      for name <- ~w(passphrase cookie session_id smtp_pass pwd client_credential salt totp
+                     otp pin signing_key client_key hmac_key) do
+        assert Redaction.text("#{name}=zzopaque, retry") == "#{name}=[FILTERED], retry"
+      end
+    end
+
+    test "a charlist is read as the text it is" do
+      assert Redaction.term(~c"535 boss@example.com password=zzopaque") ==
+               "535 b***@example.com password=[FILTERED]"
+    end
+
+    test "the value after a name and a scheme word" do
+      assert Redaction.text("authorization: Bearer opaquevaluehere, retry") ==
+               "authorization: [FILTERED], retry"
+    end
+
+    test "the login of a URI struct, its authority included" do
+      uri = %URI{
+        scheme: "smtp",
+        userinfo: "mailer:zzopaque",
+        authority: "mailer:zzopaque@relay.test:587",
+        host: "relay.test",
+        port: 587
+      }
+
+      assert {:error, %URI{userinfo: "[FILTERED]", authority: nil, host: "relay.test"}} =
+               Redaction.term({:error, uri})
+    end
+
+    test "no value is not hidden, and the bracket after it stays" do
+      for text <- [
+            "%{api_key: nil}",
+            "[password: nil, port: 25]",
+            ~S|%{"secret" => nil}|,
+            "api_key => nil",
+            ~S|{"token": null}|,
+            "{:secret, nil}"
+          ] do
+        assert Redaction.text(text) == text
+      end
+
+      assert Redaction.text("password: nilsson-zz1, x") == "password: [FILTERED], x"
+    end
+
+    test "a text too long is cut before the replacements, never through a secret" do
+      # 10 000 bytes is the limit; the filler ends just short of it.
+      for {filler, tail} <- [
+            {String.duplicate("a ", 4_995), "password=zzopaque-4b7e2d rest"},
+            {String.duplicate("a ", 4_998), "boss@example.com rest"},
+            {String.duplicate("a ", 4_989), ~S|api_key: "zz opaque 4b7e2d" rest|}
+          ] do
+        line = Redaction.text(filler <> tail)
+        refute line =~ "zzopaque", line
+        refute line =~ "boss", line
+        refute line =~ "opaque", line
+        assert byte_size(line) <= 10_100
+        assert String.ends_with?(line, "(cut)")
+      end
+    end
+
+    test "a text cut inside a many-byte character stays valid UTF-8" do
+      input = "josé@example.com  " <> String.duplicate("я я", 4_000)
+      # The limit falls inside a character.
+      refute String.valid?(binary_part(input, 0, 10_000))
+
+      line = Redaction.text(input)
+
+      assert String.valid?(line)
+      assert line =~ "j***@example.com"
+      assert String.ends_with?(line, "(cut)")
+    end
+
+    test "a long text that is one unbroken piece is withheld whole" do
+      for text <- [String.duplicate("z", 20_000), String.duplicate("я", 20_000)] do
+        assert Redaction.text(text) == "(withheld: too long to redact)"
+      end
+
+      line = Redaction.text(<<0xFF, " boss@example.com ">> <> String.duplicate("a ", 9_000))
+      assert line =~ "b***@example.com"
+    end
+
+    # Inputs that made a pattern try again at every position.
+    test "a megabyte takes no noticeable time" do
+      for text <- [
+            String.duplicate("-eyJ", 250_000),
+            String.duplicate("a", 1_000_000) <> " @",
+            String.duplicate("-eyJ ", 200_000),
+            String.duplicate("a@", 500_000)
+          ] do
+        {micros, _} = :timer.tc(fn -> Redaction.term({:error, text}) end)
+        assert micros < 2_000_000, "#{micros} µs for #{binary_part(text, 0, 8)}…"
+      end
+
+      # Just under the limit, where nothing is cut.
+      # Twenty times over, so that a quadratic pattern stands out of the noise.
+      for text <- [String.duplicate("-eyJ", 2_400), String.duplicate("a", 9_900) <> " @"] do
+        {micros, _} = :timer.tc(fn -> for _ <- 1..20, do: Redaction.text(text) end)
+        # A quadratic fallback takes 13-20 s; a loaded machine can take 1 s.
+        assert micros < 4_000_000, "#{micros} µs for #{binary_part(text, 0, 8)}…"
+      end
+    end
+
+    test "the delivery log line hides them too" do
+      original = Application.get_env(:swoosh, :api_client)
+      Application.put_env(:swoosh, :api_client, FakeBrevoApiClient)
+      on_exit(fn -> Application.put_env(:swoosh, :api_client, original) end)
+
+      {:ok, %{uuid: uuid}} = Integrations.add_connection("brevo_api", "secret-log")
+      {:ok, _} = Integrations.save_setup(uuid, %{"api_key" => @visible})
+
+      reason = Finch.HTTPError.from_mint(mint_header_error())
+      Process.put(:fake_brevo_response, {:error, reason})
+
+      email =
+        new()
+        |> to("someone@example.com")
+        |> Swoosh.Email.from("from@example.com")
+        |> subject("Secret in the error")
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert {:error, ^reason} = Mailer.deliver_via_integration(email, uuid)
+        end)
+
+      assert log =~ "[PhoenixKit.Mailer] FAILED"
+      assert log =~ "invalid_header_value"
+      refute log =~ @visible
     end
   end
 
