@@ -53,6 +53,46 @@ defmodule PhoenixKit.Integration.Settings.OrganizationTaxSourceTest do
       })
   end
 
+  # Rolled back with the test's transaction, like everything else it writes.
+  defp refuse_writes!(key) do
+    PhoenixKit.Test.Repo.query!("""
+    CREATE FUNCTION pk_test_refuse() RETURNS trigger LANGUAGE plpgsql AS
+    $$ BEGIN RAISE EXCEPTION 'refused by the test'; END $$
+    """)
+
+    PhoenixKit.Test.Repo.query!("""
+    CREATE TRIGGER pk_test_refuse BEFORE INSERT OR UPDATE ON phoenix_kit_settings
+    FOR EACH ROW WHEN (NEW.key = '#{key}') EXECUTE FUNCTION pk_test_refuse()
+    """)
+  end
+
+  defp capture_and_return(fun) do
+    {result, _log} = with_log(fun)
+    result
+  end
+
+  # Stands in for a second window: it renames the company right after the page
+  # reads the document without holding its row. A read that locks the row
+  # (`FOR UPDATE`) is one that window would have to wait for.
+  defp another_window_saves_after_the_next_unlocked_read do
+    id = {__MODULE__, make_ref()}
+    :telemetry.attach(id, [:phoenix_kit, :test, :repo, :query], &__MODULE__.on_query/4, id)
+    on_exit(fn -> :telemetry.detach(id) end)
+  end
+
+  @doc false
+  def on_query(_event, _measurements, %{query: query, params: ["company_info"]}, id) do
+    if query =~ "value_json" and not (query =~ "FOR UPDATE") do
+      :telemetry.detach(id)
+      info = Settings.get_json_setting("company_info")
+
+      {:ok, _} =
+        Settings.update_json_setting("company_info", Map.put(info, "name", "Acme Two"))
+    end
+  end
+
+  def on_query(_event, _measurements, _metadata, _id), do: :ok
+
   describe "a value changed in billing" do
     test "is what the page shows, and saving it as shown keeps it", %{conn: conn} do
       saved_here!(conn, "true", "24")
@@ -223,6 +263,31 @@ defmodule PhoenixKit.Integration.Settings.OrganizationTaxSourceTest do
       refute Map.has_key?(info, "tax_enabled")
     end
 
+    test "is removed without losing what another window saved meanwhile", %{conn: conn} do
+      leftover!(true, "24")
+      lv = open(conn)
+      another_window_saves_after_the_next_unlocked_read()
+
+      lv |> element(~s(button[phx-click="keep_current_tax"])) |> render_click()
+
+      info = CountryData.get_company_info()
+      assert info["name"] == "Acme Two"
+      refute Map.has_key?(info, "tax_rate")
+    end
+
+    test "that could not be removed does not undo a saved tax", %{conn: conn} do
+      leftover!(true, "24")
+      lv = open(conn)
+      refuse_writes!("company_info")
+
+      html = capture_and_return(fn -> save(lv, %{"tax_rate" => "30"}) end)
+
+      assert Settings.get_setting(@rate) == "30"
+      assert html =~ "Tax settings saved"
+      refute html =~ "Failed to save tax settings"
+      assert html =~ "An earlier value saved here: 24%"
+    end
+
     test "that is not a number or text does not break the page", %{conn: conn} do
       leftover!(%{"a" => 1}, %{"a" => 1})
 
@@ -292,16 +357,7 @@ defmodule PhoenixKit.Integration.Settings.OrganizationTaxSourceTest do
     set!(@rate, "24")
     set!("shop_tax_rate", "24")
 
-    # Rolled back with the test's transaction, like everything else it writes.
-    PhoenixKit.Test.Repo.query!("""
-    CREATE FUNCTION pk_test_refuse() RETURNS trigger LANGUAGE plpgsql AS
-    $$ BEGIN RAISE EXCEPTION 'refused by the test'; END $$
-    """)
-
-    PhoenixKit.Test.Repo.query!("""
-    CREATE TRIGGER pk_test_refuse BEFORE INSERT OR UPDATE ON phoenix_kit_settings
-    FOR EACH ROW WHEN (NEW.key = 'shop_tax_rate') EXECUTE FUNCTION pk_test_refuse()
-    """)
+    refuse_writes!("shop_tax_rate")
 
     Process.flag(:trap_exit, true)
     lv = open(conn)

@@ -17,6 +17,8 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
   alias PhoenixKitWeb.Actor
   alias PhoenixKitWeb.Live.Settings.UrlTabs
 
+  require Logger
+
   @default_company_info %{
     "name" => "",
     "address_line1" => "",
@@ -863,13 +865,20 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
   end
 
   # All of the settings or none. A batch cannot carry the `company_info` JSON,
-  # so its old tax keys go only after the batch has succeeded.
+  # so its old tax keys go only after the batch has succeeded. The tax holds by
+  # then: keys that could not be removed only leave the notice where it was.
   defp save_tax(socket, writes) do
     opts = actor_opts(socket)
 
     saved? =
-      match?({:ok, _}, Settings.update_settings_batch(writes, opts)) and
-        drop_leftover_tax(opts) == :ok
+      case Settings.update_settings_batch(writes, opts) do
+        {:ok, _} ->
+          _ = drop_leftover_tax(opts)
+          true
+
+        _error ->
+          false
+      end
 
     broadcast_settings_change(:tax_settings_updated)
     socket = load_settings(socket)
@@ -882,18 +891,27 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
   end
 
   # The person has saved a tax of their own, or chosen to keep what holds: what
-  # `company_info` still says about it goes. Its other keys stay.
+  # `company_info` still says about it goes. Its other keys stay. Changed under
+  # the row's lock, so a company saved from another window is not lost.
   defp drop_leftover_tax(opts) do
-    stored = Settings.get_json_setting("company_info", nil)
+    drop = fn
+      info when is_map_key(info, "tax_rate") or is_map_key(info, "tax_enabled") ->
+        Map.drop(info, ["tax_rate", "tax_enabled"])
 
-    with true <- is_map(stored),
-         true <- Map.has_key?(stored, "tax_rate") or Map.has_key?(stored, "tax_enabled"),
-         info = Map.drop(stored, ["tax_rate", "tax_enabled"]),
-         {:error, _reason} <- Settings.update_json_setting("company_info", info, opts) do
-      :error
-    else
-      _ -> :ok
+      _nothing_to_drop ->
+        :unchanged
     end
+
+    case Settings.modify_json_setting_with_module("company_info", "settings", drop, opts) do
+      {:ok, _} -> :ok
+      {:error, _reason} -> :error
+    end
+  rescue
+    error ->
+      Logger.warning("The old tax keys stayed in company_info: #{inspect(error.__struct__)}")
+      :error
+  catch
+    :exit, _reason -> :error
   end
 
   defp get_current_path(locale) do
