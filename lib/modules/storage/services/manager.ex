@@ -65,6 +65,9 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   - `:profile` / `:kind` - see above
   - `:force_bucket_ids` - exactly these buckets (every one that is enabled,
     in the order given), whatever any profile says
+  - `:keep_existing` - `:path_prefix` may already hold the object: a write
+    that made too few copies is then taken back only from the buckets that
+    answered, before it, that they had nothing there
   - `:redundancy_copies` / `:priority_buckets` - the pre-profile selection
     (the enabled buckets by priority, up to the count), kept for callers
     that ask for it

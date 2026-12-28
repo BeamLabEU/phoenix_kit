@@ -8827,11 +8827,11 @@ defmodule PhoenixKit.Modules.Storage do
     if same_bytes?(original_checksum(file, original), checksum, source_path) do
       with {:ok, info} <- store_original_again(file, key, source_path),
            :ok <- still_there(file, key) do
-        finished = finish_restore(file, key, info, user_uuid, original_filename)
         # A bucket that did not take the write does not hold the object: left
-        # recorded, the reconciler would count a copy that is not there.
+        # recorded, the reconciler would count a copy that is not there. Before
+        # the writer's own rows go in, so two restores at once leave some.
         Locations.keep_only(key, info.bucket_ids)
-        finished
+        finish_restore(file, key, info, user_uuid, original_filename)
       end
     else
       refuse_other_bytes(file, key)
