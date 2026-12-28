@@ -10201,13 +10201,19 @@
       if (item.progressAt == null) item.progressAt = now;
 
       if (row) {
+        // LiveView only ever raises an entry's progress. One back at 0% under
+        // the same ref is a new entry: a form change that still listed the file
+        // reached the server after the host had consumed it. The form's lock
+        // can hide the row ever being gone, so this is all there is to see.
+        var reentered = item.ref === row.ref && item.bytes > 0 && !(row.progress > 0);
         item.seen = true;
         item.ref = row.ref;
         if (row.error) {
           item.state = "failed";
           item.error = row.error;
           cancel.push(row.ref);
-        } else if (row.done) {
+        } else if (row.done || (reentered && !this.offline)) {
+          // The new entry is cancelled below, with the other ghosts.
           this._finish(item);
         } else {
           var bytes = Math.min(item.size, Math.round(item.size * (row.progress || 0) / 100));

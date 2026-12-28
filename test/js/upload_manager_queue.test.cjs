@@ -171,6 +171,34 @@ test("a file that moved and then stopped is a stall too", () => {
   assert.strictEqual(a.state, "queued");
 });
 
+// A form change that still lists a file the host has just consumed makes
+// LiveView register it again, under the same ref, at 0%. LiveView only ever
+// raises an entry's progress, so the drop to 0 says the file was taken.
+for (const resumable of [false, true]) {
+  test(`an entry back at 0% under its ref was consumed (resumable: ${resumable})`, () => {
+    const q = new UploadQueue({ cap: 5, resumable });
+    const [a] = q.add(files(1));
+    const row = (progress) => ({ ref: "r1", key: a.key, size: a.size, progress, done: false, error: "" });
+    q.next(0);
+    q.observe([row(91)], 1000);
+    assert.deepStrictEqual(q.observe([row(0)], 1100), ["r1"], "the entry put back is cancelled");
+    assert.strictEqual(a.state, "done");
+    q.observe([row(0)], 30000);
+    assert.deepStrictEqual(q.next(30000), [], "and the file is not sent again");
+  });
+}
+
+test("an entry back at 0% with the connection down is not taken for consumed", () => {
+  const q = new UploadQueue({ cap: 5 });
+  const [a] = q.add(files(1));
+  const row = (progress) => ({ ref: "r1", key: a.key, size: a.size, progress, done: false, error: "" });
+  q.next(0);
+  q.observe([row(91)], 1000);
+  q.offline = true;
+  q.observe([row(0)], 1100);
+  assert.strictEqual(a.state, "uploading");
+});
+
 test("a file sent in full and waiting for the host is not stalled", () => {
   const q = new UploadQueue({ cap: 5 });
   const [a] = q.add(files(1));
