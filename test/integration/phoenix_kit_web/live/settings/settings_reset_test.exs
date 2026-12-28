@@ -75,9 +75,63 @@ defmodule PhoenixKitWeb.Live.SettingsResetTest do
       |> MapSet.new()
       |> MapSet.difference(MapSet.new(users_keys))
 
-    resettable = MapSet.new(Map.keys(Settings.get_defaults()))
+    assert form_keys == MapSet.new(PhoenixKitWeb.Live.Settings.reset_keys())
+  end
 
-    assert MapSet.intersection(form_keys, resettable) ==
-             MapSet.intersection(MapSet.new(PhoenixKitWeb.Live.Settings.reset_keys()), resettable)
+  # `notification_default_link` has no entry in `get_defaults/0` (an empty value
+  # means "not clickable" and must not be written back as a default), so the page
+  # has to read and reset it by itself.
+  test "a saved notification link is shown on opening the page and survives an unrelated save",
+       %{conn: conn} do
+    on_exit(fn -> Settings.update_setting("notification_default_link", "/admin") end)
+    {admin, _token} = create_admin_user()
+    conn = log_in_user(conn, admin)
+
+    for link <- ["/admin/activity", ""] do
+      {:ok, _} = Settings.update_setting("notification_default_link", link)
+      {:ok, lv, _html} = live(conn, Routes.path("/admin/settings/general"))
+
+      lv
+      |> form("form[phx-submit=save_settings]", %{"settings" => %{"time_format" => "h:i A"}})
+      |> render_submit()
+
+      assert Settings.get_setting("notification_default_link", "/admin") == link
+    end
+  end
+
+  test "clearing the notification link on a site that never saved one is kept", %{conn: conn} do
+    {admin, _token} = create_admin_user()
+    {:ok, lv, _html} = live(log_in_user(conn, admin), Routes.path("/admin/settings/general"))
+
+    lv
+    |> form("form[phx-submit=save_settings]", %{
+      "settings" => %{"notification_default_link" => ""}
+    })
+    |> render_submit()
+
+    assert Settings.get_setting("notification_default_link", "/admin") == ""
+  end
+
+  test "reset puts the notification link back to /admin", %{conn: conn} do
+    on_exit(fn -> Settings.update_setting("notification_default_link", "/admin") end)
+    {:ok, _} = Settings.update_setting("notification_default_link", "/admin/activity")
+    {admin, _token} = create_admin_user()
+    {:ok, lv, _html} = live(log_in_user(conn, admin), Routes.path("/admin/settings/general"))
+
+    lv |> element("button[phx-click=reset_to_defaults]") |> render_click()
+
+    assert Settings.get_setting("notification_default_link") == "/admin"
+  end
+
+  test "reset keeps a Users page setting changed after this page was opened", %{conn: conn} do
+    on_exit(fn -> Settings.update_setting("allow_registration", "true") end)
+    {:ok, _} = Settings.update_setting("allow_registration", "true")
+    {admin, _token} = create_admin_user()
+    {:ok, lv, _html} = live(log_in_user(conn, admin), Routes.path("/admin/settings/general"))
+
+    {:ok, _} = Settings.update_setting("allow_registration", "false")
+    lv |> element("button[phx-click=reset_to_defaults]") |> render_click()
+
+    assert Settings.get_setting("allow_registration") == "false"
   end
 end

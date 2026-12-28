@@ -6,7 +6,7 @@ defmodule PhoenixKitWeb.Live.Settings.Cleanup do
   pages, which the tab links to.
 
   A form of its own, not part of the General form: that one posts every key on
-  each save, and its "Reset" covers all of them. Only what the person changed is
+  each save, and its "Reset" leaves this tab alone. Only what the person changed is
   written, so an unset `notifications_retention_days` keeps following
   `activity_retention_days`.
   """

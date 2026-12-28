@@ -436,7 +436,6 @@ defmodule PhoenixKitWeb.Live.Modules do
     end
   end
 
-  # Special cases with inter-module dependencies
   # Core's frozen Sitemap has no switch (its card shows none); with
   # phoenix_kit_seo installed the key is that module's, toggled like any other.
   defp dispatch_toggle(socket, "sitemap") do
@@ -454,6 +453,7 @@ defmodule PhoenixKitWeb.Live.Modules do
     end
   end
 
+  # Special cases with inter-module dependencies
   defp dispatch_toggle(socket, "legal"), do: toggle_legal(socket)
   defp dispatch_toggle(socket, "newsletters"), do: toggle_newsletters(socket)
   defp dispatch_toggle(socket, key), do: generic_toggle(socket, key)

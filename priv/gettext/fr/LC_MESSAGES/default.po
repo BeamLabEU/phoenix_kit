@@ -2056,7 +2056,7 @@ msgstr "Sélectionnez les sections et modules auxquels ce rôle peut accéder. V
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1456
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1554
 #: lib/phoenix_kit_web/live/modules/languages.ex:55
-#: lib/phoenix_kit_web/live/settings.ex:67
+#: lib/phoenix_kit_web/live/settings.ex:68
 #: lib/phoenix_kit_web/live/settings/api.ex:173
 #: lib/phoenix_kit_web/live/settings/authorization.ex:69
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:696
@@ -2879,7 +2879,7 @@ msgstr "Codec"
 msgid "Codec Override"
 msgstr "Remplacement du codec"
 
-#: lib/phoenix_kit_web/live/settings.ex:66
+#: lib/phoenix_kit_web/live/settings.ex:67
 #, elixir-autogen, elixir-format
 msgid "Configure system preferences and options"
 msgstr "Configurez les préférences et options du système"
@@ -7757,7 +7757,7 @@ msgid "Clear filters"
 msgstr "Effacer les filtres"
 
 #: lib/phoenix_kit_web/live/activity/show.html.heex:37
-#: lib/phoenix_kit_web/live/settings.ex:176
+#: lib/phoenix_kit_web/live/settings.ex:202
 #, elixir-autogen, elixir-format
 msgid "Date & Time"
 msgstr "Date et heure"
@@ -8088,7 +8088,7 @@ msgstr "Module Connexions utilisateur pour PhoenixKit — abonnements, connexion
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:425
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:67
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:245
-#: lib/phoenix_kit_web/live/settings.ex:65
+#: lib/phoenix_kit_web/live/settings.ex:66
 #, elixir-autogen, elixir-format
 msgid "General"
 msgstr "Général"
@@ -9533,7 +9533,7 @@ msgstr "URL personnalisées"
 msgid "Example:"
 msgstr "Exemple :"
 
-#: lib/phoenix_kit_web/live/settings.ex:174
+#: lib/phoenix_kit_web/live/settings.ex:200
 #, elixir-autogen, elixir-format
 msgid "Features"
 msgstr "Fonctionnalités"
@@ -9619,12 +9619,12 @@ msgstr "Choisir l'icône du site"
 msgid "Shown when a page doesn't set its own title. Leave empty to use the project title."
 msgstr "Affiché lorsqu'une page ne définit pas son propre titre. Laissez vide pour utiliser le titre du projet."
 
-#: lib/phoenix_kit_web/live/settings.ex:173
+#: lib/phoenix_kit_web/live/settings.ex:199
 #, elixir-autogen, elixir-format
 msgid "Site Address"
 msgstr "Adresse du site"
 
-#: lib/phoenix_kit_web/live/settings.ex:172
+#: lib/phoenix_kit_web/live/settings.ex:198
 #, elixir-autogen, elixir-format
 msgid "Site Identity"
 msgstr "Identité du site"
@@ -10561,7 +10561,7 @@ msgstr "Connecté en tant que @%{username}"
 msgid "Connection works"
 msgstr "La connexion fonctionne"
 
-#: lib/phoenix_kit_web/live/settings.ex:175
+#: lib/phoenix_kit_web/live/settings.ex:201
 #, elixir-autogen, elixir-format
 msgid "Content Editor"
 msgstr "Éditeur de contenu"
@@ -25930,12 +25930,12 @@ msgstr "Définir un nouveau mot de passe pour cet utilisateur (privilège d'admi
 msgid "Setting updated"
 msgstr "Paramètre mis à jour"
 
-#: lib/phoenix_kit_web/live/settings.ex:251
+#: lib/phoenix_kit_web/live/settings.ex:275
 #, elixir-autogen, elixir-format
 msgid "Settings reset to defaults successfully"
 msgstr "Paramètres réinitialisés aux valeurs par défaut avec succès"
 
-#: lib/phoenix_kit_web/live/settings.ex:352
+#: lib/phoenix_kit_web/live/settings.ex:376
 #: lib/phoenix_kit_web/live/settings/cleanup.ex:70
 #, elixir-autogen, elixir-format
 msgid "Settings updated successfully"
@@ -31219,7 +31219,7 @@ msgstr "Utilisé seulement tant que la corbeille est vidée automatiquement. D�
 msgid "Approvals that are still waiting are always kept."
 msgstr "Les approbations encore en attente sont toujours conservées."
 
-#: lib/phoenix_kit_web/live/settings.ex:178
+#: lib/phoenix_kit_web/live/settings.ex:204
 #, elixir-autogen, elixir-format
 msgid "Automatic cleanup"
 msgstr "Nettoyage automatique"
@@ -31484,7 +31484,7 @@ msgstr "Réinitialiser les réglages de cette page à leurs valeurs par défaut 
 msgid "Used once the switch is on."
 msgstr "Utilisé une fois l’interrupteur activé."
 
-#: lib/phoenix_kit_web/live/modules.ex:450
+#: lib/phoenix_kit_web/live/modules.ex:449
 #: lib/phoenix_kit_web/live/modules.html.heex:242
 #, elixir-autogen, elixir-format
 msgid "The sitemap has moved to phoenix_kit_seo. Install it to switch the sitemap on or off."

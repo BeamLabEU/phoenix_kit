@@ -78,6 +78,8 @@ defmodule PhoenixKit.Settings.Setting do
     # Empty = core falls back to its own `/users/log-in`, which exists in every
     # install and every locale (see `Routes.main_page_path/0`).
     "main_page_path",
+    # Empty = a notification without a link of its own is not clickable
+    "notification_default_link",
     # Post-login redirects (empty = default behavior)
     "after_registration_path",
     # Empty = core's own /profile/settings (see `Routes.user_settings_path/1`).

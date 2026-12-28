@@ -2050,7 +2050,7 @@ msgstr "选择此角色可以访问的板块和模块。您只能授予您自己
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1456
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1554
 #: lib/phoenix_kit_web/live/modules/languages.ex:55
-#: lib/phoenix_kit_web/live/settings.ex:67
+#: lib/phoenix_kit_web/live/settings.ex:68
 #: lib/phoenix_kit_web/live/settings/api.ex:173
 #: lib/phoenix_kit_web/live/settings/authorization.ex:69
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:696
@@ -2873,7 +2873,7 @@ msgstr "编解码器"
 msgid "Codec Override"
 msgstr "编解码器覆盖"
 
-#: lib/phoenix_kit_web/live/settings.ex:66
+#: lib/phoenix_kit_web/live/settings.ex:67
 #, elixir-autogen, elixir-format
 msgid "Configure system preferences and options"
 msgstr "配置系统偏好和选项"
@@ -7728,7 +7728,7 @@ msgid "Clear filters"
 msgstr "清除筛选"
 
 #: lib/phoenix_kit_web/live/activity/show.html.heex:37
-#: lib/phoenix_kit_web/live/settings.ex:176
+#: lib/phoenix_kit_web/live/settings.ex:202
 #, elixir-autogen, elixir-format
 msgid "Date & Time"
 msgstr "日期和时间"
@@ -8059,7 +8059,7 @@ msgstr "PhoenixKit 的用户关系模块——关注、互相关注和屏蔽"
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:425
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:67
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:245
-#: lib/phoenix_kit_web/live/settings.ex:65
+#: lib/phoenix_kit_web/live/settings.ex:66
 #, elixir-autogen, elixir-format
 msgid "General"
 msgstr "常规"
@@ -9502,7 +9502,7 @@ msgstr "自定义 URL"
 msgid "Example:"
 msgstr "示例："
 
-#: lib/phoenix_kit_web/live/settings.ex:174
+#: lib/phoenix_kit_web/live/settings.ex:200
 #, elixir-autogen, elixir-format
 msgid "Features"
 msgstr "功能"
@@ -9588,12 +9588,12 @@ msgstr "选择站点图标"
 msgid "Shown when a page doesn't set its own title. Leave empty to use the project title."
 msgstr "当页面未设置自己的标题时显示。留空则使用项目标题。"
 
-#: lib/phoenix_kit_web/live/settings.ex:173
+#: lib/phoenix_kit_web/live/settings.ex:199
 #, elixir-autogen, elixir-format
 msgid "Site Address"
 msgstr "站点地址"
 
-#: lib/phoenix_kit_web/live/settings.ex:172
+#: lib/phoenix_kit_web/live/settings.ex:198
 #, elixir-autogen, elixir-format
 msgid "Site Identity"
 msgstr "站点标识"
@@ -10529,7 +10529,7 @@ msgstr "已连接为 @%{username}"
 msgid "Connection works"
 msgstr "连接正常"
 
-#: lib/phoenix_kit_web/live/settings.ex:175
+#: lib/phoenix_kit_web/live/settings.ex:201
 #, elixir-autogen, elixir-format
 msgid "Content Editor"
 msgstr "内容编辑器"
@@ -25914,12 +25914,12 @@ msgstr "为该用户设置新密码（需要管理员权限）"
 msgid "Setting updated"
 msgstr "设置已更新"
 
-#: lib/phoenix_kit_web/live/settings.ex:251
+#: lib/phoenix_kit_web/live/settings.ex:275
 #, elixir-autogen, elixir-format
 msgid "Settings reset to defaults successfully"
 msgstr "设置已成功重置为默认值"
 
-#: lib/phoenix_kit_web/live/settings.ex:352
+#: lib/phoenix_kit_web/live/settings.ex:376
 #: lib/phoenix_kit_web/live/settings/cleanup.ex:70
 #, elixir-autogen, elixir-format
 msgid "Settings updated successfully"
@@ -31210,7 +31210,7 @@ msgstr "仅在自动清空回收站时使用。在此之前，回收站中的文
 msgid "Approvals that are still waiting are always kept."
 msgstr "仍在等待的审批始终保留。"
 
-#: lib/phoenix_kit_web/live/settings.ex:178
+#: lib/phoenix_kit_web/live/settings.ex:204
 #, elixir-autogen, elixir-format
 msgid "Automatic cleanup"
 msgstr "自动清理"
@@ -31486,7 +31486,7 @@ msgstr "将此页面的设置恢复为默认值？标题、徽标、地址、格
 msgid "Used once the switch is on."
 msgstr "开关打开后才会使用。"
 
-#: lib/phoenix_kit_web/live/modules.ex:450
+#: lib/phoenix_kit_web/live/modules.ex:449
 #: lib/phoenix_kit_web/live/modules.html.heex:242
 #, elixir-autogen, elixir-format
 msgid "The sitemap has moved to phoenix_kit_seo. Install it to switch the sitemap on or off."

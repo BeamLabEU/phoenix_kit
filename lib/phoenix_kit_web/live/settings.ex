@@ -49,6 +49,7 @@ defmodule PhoenixKitWeb.Live.Settings do
       Map.merge(defaults, current_settings)
       |> Map.take(Settings.public_setting_keys())
       |> TimeZone.coerce_site_zone()
+      |> put_notification_link()
 
     setting_options =
       Map.put(
@@ -85,6 +86,21 @@ defmodule PhoenixKitWeb.Live.Settings do
       )
 
     {:ok, socket}
+  end
+
+  # `notification_default_link` is not in `Settings.get_defaults/0`: a cleared
+  # field means "not clickable", and an empty value of a key with a default is
+  # written back as that default. So it is read here, or the form would show
+  # "/admin" over the saved link and the next save would overwrite it.
+  @notification_link "notification_default_link"
+  @default_notification_link "/admin"
+
+  defp put_notification_link(settings) do
+    Map.put(
+      settings,
+      @notification_link,
+      Settings.get_setting(@notification_link, @default_notification_link)
+    )
   end
 
   defp primary_language_name do
@@ -148,6 +164,7 @@ defmodule PhoenixKitWeb.Live.Settings do
     site_url
     main_page_path
     notifications_enabled
+    notification_default_link
     mentions_enabled
     mentions_redact_titles
     offline_mode_enabled
@@ -166,6 +183,15 @@ defmodule PhoenixKitWeb.Live.Settings do
   # The Users page's keys the form carries as hidden fields.
   @carried_keys ~w(allow_registration new_user_default_role new_user_default_status
                    track_registration_geolocation)
+
+  # The settings form requires these, so a reset writes them back. Read from the
+  # database now: the copy from mount may be older than a change made on the
+  # Users page since.
+  defp stored_carried_settings do
+    Settings.get_defaults()
+    |> Map.merge(Settings.list_public_settings())
+    |> Map.take(@carried_keys)
+  end
 
   defp tabs do
     [
@@ -221,11 +247,9 @@ defmodule PhoenixKitWeb.Live.Settings do
     # hidden fields and the confirm dialog does not speak of.
     defaults =
       Settings.get_defaults()
-      |> Map.take(Settings.public_setting_keys())
+      |> Map.put(@notification_link, @default_notification_link)
       |> Map.take(@reset_keys)
-      # The Users page's keys go back as they are stored, as on Save: the
-      # settings form requires them.
-      |> Map.merge(Map.take(socket.assigns.saved_settings, @carried_keys))
+      |> Map.merge(stored_carried_settings())
 
     # Update public settings to defaults in database
     case Settings.update_settings(defaults, history_opts(socket)) do

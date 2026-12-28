@@ -2059,7 +2059,7 @@ msgstr "Vali, millistele lõikudele ja moodulitele see roll pääseb juurde. Sa 
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1456
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1554
 #: lib/phoenix_kit_web/live/modules/languages.ex:55
-#: lib/phoenix_kit_web/live/settings.ex:67
+#: lib/phoenix_kit_web/live/settings.ex:68
 #: lib/phoenix_kit_web/live/settings/api.ex:173
 #: lib/phoenix_kit_web/live/settings/authorization.ex:69
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:696
@@ -2883,7 +2883,7 @@ msgstr "Kodek"
 msgid "Codec Override"
 msgstr "Kodeki alistamine"
 
-#: lib/phoenix_kit_web/live/settings.ex:66
+#: lib/phoenix_kit_web/live/settings.ex:67
 #, elixir-autogen, elixir-format
 msgid "Configure system preferences and options"
 msgstr "Seadista süsteemi eelistused ja valikud"
@@ -7762,7 +7762,7 @@ msgid "Clear filters"
 msgstr "Tühjenda filtrid"
 
 #: lib/phoenix_kit_web/live/activity/show.html.heex:37
-#: lib/phoenix_kit_web/live/settings.ex:176
+#: lib/phoenix_kit_web/live/settings.ex:202
 #, elixir-autogen, elixir-format
 msgid "Date & Time"
 msgstr "Kuupäev ja kellaaeg"
@@ -8093,7 +8093,7 @@ msgstr "Kasutaja seoste moodul PhoenixKitile — jälgimised, vastastikused seos
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:425
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:67
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:245
-#: lib/phoenix_kit_web/live/settings.ex:65
+#: lib/phoenix_kit_web/live/settings.ex:66
 #, elixir-autogen, elixir-format
 msgid "General"
 msgstr "Üldine"
@@ -9540,7 +9540,7 @@ msgstr "Kohandatud URL-id"
 msgid "Example:"
 msgstr "Näide:"
 
-#: lib/phoenix_kit_web/live/settings.ex:174
+#: lib/phoenix_kit_web/live/settings.ex:200
 #, elixir-autogen, elixir-format
 msgid "Features"
 msgstr "Funktsioonid"
@@ -9626,12 +9626,12 @@ msgstr "Vali saidi ikoon"
 msgid "Shown when a page doesn't set its own title. Leave empty to use the project title."
 msgstr "Kuvatakse, kui leht ei määra oma pealkirja. Jäta tühjaks, et kasutada projekti pealkirja."
 
-#: lib/phoenix_kit_web/live/settings.ex:173
+#: lib/phoenix_kit_web/live/settings.ex:199
 #, elixir-autogen, elixir-format
 msgid "Site Address"
 msgstr "Saidi aadress"
 
-#: lib/phoenix_kit_web/live/settings.ex:172
+#: lib/phoenix_kit_web/live/settings.ex:198
 #, elixir-autogen, elixir-format
 msgid "Site Identity"
 msgstr "Saidi identiteet"
@@ -10570,7 +10570,7 @@ msgstr "Ühendatud kasutajana @%{username}"
 msgid "Connection works"
 msgstr "Ühendus töötab"
 
-#: lib/phoenix_kit_web/live/settings.ex:175
+#: lib/phoenix_kit_web/live/settings.ex:201
 #, elixir-autogen, elixir-format
 msgid "Content Editor"
 msgstr "Sisuredaktor"
@@ -25940,12 +25940,12 @@ msgstr "Määra sellele kasutajale uus parool (nõutav on administraatori õigus
 msgid "Setting updated"
 msgstr "Seade uuendatud"
 
-#: lib/phoenix_kit_web/live/settings.ex:251
+#: lib/phoenix_kit_web/live/settings.ex:275
 #, elixir-autogen, elixir-format
 msgid "Settings reset to defaults successfully"
 msgstr "Seaded lähtestati edukalt vaikeväärtustele"
 
-#: lib/phoenix_kit_web/live/settings.ex:352
+#: lib/phoenix_kit_web/live/settings.ex:376
 #: lib/phoenix_kit_web/live/settings/cleanup.ex:70
 #, elixir-autogen, elixir-format
 msgid "Settings updated successfully"
@@ -31229,7 +31229,7 @@ msgstr "Kasutatakse ainult siis, kui prügikasti tühjendatakse automaatselt. Se
 msgid "Approvals that are still waiting are always kept."
 msgstr "Ootel heakskiidud säilitatakse alati."
 
-#: lib/phoenix_kit_web/live/settings.ex:178
+#: lib/phoenix_kit_web/live/settings.ex:204
 #, elixir-autogen, elixir-format
 msgid "Automatic cleanup"
 msgstr "Automaatne puhastus"
@@ -31494,7 +31494,7 @@ msgstr "Kas lähtestada selle lehe seaded vaikeväärtustele? Pealkiri, logo, aa
 msgid "Used once the switch is on."
 msgstr "Kasutatakse siis, kui lüliti on sees."
 
-#: lib/phoenix_kit_web/live/modules.ex:450
+#: lib/phoenix_kit_web/live/modules.ex:449
 #: lib/phoenix_kit_web/live/modules.html.heex:242
 #, elixir-autogen, elixir-format
 msgid "The sitemap has moved to phoenix_kit_seo. Install it to switch the sitemap on or off."
