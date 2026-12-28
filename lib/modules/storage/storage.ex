@@ -7629,59 +7629,69 @@ defmodule PhoenixKit.Modules.Storage do
         # Store in buckets with redundancy - use MD5 hash for organized structure
         original_path = "#{file_path}/#{md5_hash}_original.#{ext}"
 
-        case store_by_profile(source_path, library_uuid, :original,
-               path_prefix: original_path,
-               file_uuid: file.uuid
-             ) do
-          {:ok, storage_info} ->
-            record_placement(file.uuid, storage_info)
-
-            # Create file instance for original
-            original_instance_attrs = %{
-              variant_name: "original",
-              file_name: original_path,
-              mime_type: file.mime_type,
-              ext: ext,
-              checksum: file_checksum,
-              size: get_file_size(source_path),
-              processing_status: "completed",
-              file_uuid: file.uuid
-            }
-
-            case create_file_instance(original_instance_attrs) do
-              {:ok, instance} ->
-                # Create file location records for each bucket where the file was stored
-                _ = create_file_locations(instance.uuid, storage_info.bucket_ids, original_path)
-
-                # Queue background job for variant processing
-                _ = queue_variant_generation(file, user_uuid, orig_filename)
-
-                {:ok, file}
-
-              {:error, changeset} ->
-                case drop_unfinished_upload(file) do
-                  :taken ->
-                    Locations.record_all(original_path, storage_info.bucket_ids)
-                    {:ok, file}
-
-                  :dropped ->
-                    # The row went first (it would hold its own key), then
-                    # the object, only if nothing else names or is writing
-                    # the key (content-addressed).
-                    delete_stored_objects([original_path])
-                    {:error, changeset}
-                end
-            end
-
-          {:error, reason} ->
-            case drop_unfinished_upload(file) do
-              :taken -> {:ok, file}
-              :dropped -> {:error, reason}
-            end
+        with {:ok, file} <-
+               store_first_original(file, library_uuid, source_path, original_path, file_checksum) do
+          # Queue background job for variant processing
+          _ = queue_variant_generation(file, user_uuid, orig_filename)
+          {:ok, file}
         end
 
       {:error, changeset} ->
         {:error, changeset}
+    end
+  end
+
+  # Writes and records the original of a row just inserted. When it cannot, the
+  # row is removed, unless another upload of the same bytes recorded the
+  # original meanwhile: the file is then answered with.
+  defp store_first_original(file, library_uuid, source_path, key, checksum) do
+    case store_by_profile(source_path, library_uuid, :original,
+           path_prefix: key,
+           file_uuid: file.uuid
+         ) do
+      {:ok, storage_info} ->
+        record_placement(file.uuid, storage_info)
+        record_first_original(file, source_path, key, checksum, storage_info)
+
+      {:error, reason} ->
+        case drop_unfinished_upload(file) do
+          :taken -> {:ok, file}
+          :dropped -> {:error, reason}
+        end
+    end
+  end
+
+  defp record_first_original(file, source_path, key, checksum, storage_info) do
+    attrs = %{
+      variant_name: "original",
+      file_name: key,
+      mime_type: file.mime_type,
+      ext: file.ext,
+      checksum: checksum,
+      size: get_file_size(source_path),
+      processing_status: "completed",
+      file_uuid: file.uuid
+    }
+
+    case create_file_instance(attrs) do
+      {:ok, instance} ->
+        # Create file location records for each bucket where the file was stored
+        _ = create_file_locations(instance.uuid, storage_info.bucket_ids, key)
+        {:ok, file}
+
+      {:error, changeset} ->
+        case drop_unfinished_upload(file) do
+          :taken ->
+            Locations.record_all(key, storage_info.bucket_ids)
+            {:ok, file}
+
+          :dropped ->
+            # The row went first (it would hold its own key), then the
+            # object, only if nothing else names or is writing the key
+            # (content-addressed).
+            delete_stored_objects([key])
+            {:error, changeset}
+        end
     end
   end
 
