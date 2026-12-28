@@ -695,7 +695,8 @@ the object key (`path`). `Storage.Locations` is the lookup.
   as that only when records say the bucket holds files (one without records
   was never written to). The risk left: a disk that holds only objects stored
   before location records, unmounted during the walk, reads as not having
-  them.
+  them. That miss stays recorded after the disk is back, so such an object is
+  not served until "Fix all issues" on its file finds it.
 - **A bucket that still holds files cannot be deleted** (the location FK is
   `RESTRICT`); disable it instead. Bucket edits apply at once (the manager's
   bucket cache is cleared on every change).

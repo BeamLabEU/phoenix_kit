@@ -160,8 +160,16 @@ defmodule PhoenixKit.Modules.Storage.LocationBackfillTest do
     end
   end
 
-  test "a blank folder does not hold back what another bucket has", %{bucket: bucket} do
+  for {state, create?} <- [{"missing", false}, {"there and empty", true}] do
+    test "a recorded bucket whose folder is #{state} does not hold back another", ctx do
+      assert_not_held_back(ctx.bucket, unquote(create?))
+    end
+  end
+
+  defp assert_not_held_back(bucket, create?) do
     blank = bucket.endpoint <> "_unmounted"
+    on_exit(fn -> File.rm_rf(blank) end)
+    if create?, do: File.mkdir_p!(blank)
     record_a_file_in!(blank_bucket!(blank))
     key = "backfill/#{System.unique_integer([:positive])}/here.txt"
     source = bucket.endpoint <> "_source"
