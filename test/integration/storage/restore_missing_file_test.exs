@@ -297,6 +297,18 @@ defmodule PhoenixKit.Integration.Storage.RestoreMissingFileTest do
   end
 
   describe "a write that works" do
+    test "asks a bucket nothing the row already answers", ctx do
+      store = to_s3!(ctx)
+      placement!(%{copies_local: 0, copies_cloud: 1})
+      stored = stored!(ctx)
+      Agent.update(store, &Map.delete(&1, stored.key))
+      flush_requests()
+
+      assert {:ok, _, :duplicate} = stored.upload.()
+      assert_received {:s3, "HEAD", _}
+      refute_received {:s3, "HEAD", _}
+    end
+
     test "puts the bytes back under the same records", ctx do
       stored = stored!(ctx)
       before = records(stored.file)
@@ -374,6 +386,17 @@ defmodule PhoenixKit.Integration.Storage.RestoreMissingFileTest do
       assert {:ok, _, :duplicate} = stored.upload.()
       assert File.read!(Path.join(ctx.root, stored.key)) == stored.bytes
       assert records(stored.file) == before
+    end
+
+    test "written in capitals is the same sum", ctx do
+      stored = stored!(ctx)
+
+      for sum <- [md5(stored.bytes), stored.checksum] do
+        record_sum!(stored.file, "original", String.upcase(sum))
+        File.rm!(Path.join(ctx.root, stored.key))
+
+        assert {:ok, _, :duplicate} = stored.upload.()
+      end
     end
 
     test "of other bytes is not written over", ctx do
@@ -537,6 +560,119 @@ defmodule PhoenixKit.Integration.Storage.RestoreMissingFileTest do
       assert {:error, _} = stored.upload.()
       refute Storage.get_file(stored.file.uuid)
       assert Agent.get(store, &Map.get(&1, stored.key)) == nil
+    end
+  end
+
+  # An image edit swaps the original to another key and removes the old one.
+  # Bytes written there afterwards would stay at a served key no row names.
+  describe "the file is edited while it is being written again" do
+    test "the old key is not left holding the bytes", ctx do
+      store = to_s3!(ctx)
+      placement!(%{copies_local: 0, copies_cloud: 1})
+      stored = stored!(ctx)
+      Agent.update(store, &Map.delete(&1, stored.key))
+      edited = stored.key <> ".edited"
+
+      Agent.update(
+        store,
+        &Map.put(&1, :on_put, fn ->
+          Repo.update_all(
+            from(i in FileInstance,
+              where: i.file_uuid == ^stored.file.uuid and i.variant_name == "original"
+            ),
+            set: [file_name: edited]
+          )
+        end)
+      )
+
+      assert {:error, reason} = stored.upload.()
+      assert reason =~ "edited"
+      assert Agent.get(store, &Map.get(&1, stored.key)) == nil
+      assert Locations.bucket_uuids(edited) == []
+    end
+  end
+
+  # Rows go by key, so another file's go with this one's.
+  describe "another file on the key loses its record too" do
+    test "it is marked for the reconciler", ctx do
+      {other_bucket, other_root} = another_local_bucket!(ctx, "other")
+      placement!(%{copies_local: 2})
+      stored = stored!(ctx)
+
+      {:ok, neighbour} =
+        Storage.store_file_in_buckets(
+          Path.join(ctx.tmp, "neighbour.mp4") |> tap(&File.write!(&1, "neighbour")),
+          "video",
+          ctx.owner.uuid,
+          sha256("neighbour"),
+          "mp4",
+          "neighbour.mp4"
+        )
+
+      Repo.update_all(from(i in FileInstance, where: i.file_uuid == ^neighbour.uuid),
+        set: [file_name: stored.key]
+      )
+
+      Repo.update_all(
+        from(l in FileLocation,
+          join: i in FileInstance,
+          on: i.uuid == l.file_instance_uuid,
+          where: i.file_uuid == ^neighbour.uuid
+        ),
+        set: [path: stored.key]
+      )
+
+      Repo.update_all(from(f in Storage.File, where: f.uuid == ^neighbour.uuid),
+        set: [placed_revision: 1]
+      )
+
+      assert other_bucket.uuid in Locations.bucket_uuids(stored.key)
+      File.rm!(Path.join(ctx.root, stored.key))
+      lose_and_block!(other_root, stored.key)
+
+      assert {:ok, _, :duplicate} = stored.upload.()
+      assert Repo.get(Storage.File, neighbour.uuid).placed_revision == 0
+      assert Repo.get(Storage.File, stored.file.uuid).placed_revision == 0
+    end
+  end
+
+  describe "the file is deleted during its first upload" do
+    setup ctx do
+      store = to_s3!(ctx)
+      placement!(%{copies_local: 0, copies_cloud: 1})
+      source = Path.join(ctx.tmp, "first.mp4")
+      bytes = "first #{ctx.n}"
+      File.write!(source, bytes)
+      owner = ctx.owner.uuid
+
+      upload = fn ->
+        Storage.store_file_in_buckets(source, "video", owner, sha256(bytes), "mp4", "first.mp4")
+      end
+
+      deleted = fn answer ->
+        Agent.update(
+          store,
+          &Map.put(&1, :on_put, fn ->
+            [uuid] =
+              Repo.all(from(f in Storage.File, where: f.user_uuid == ^owner, select: f.uuid))
+
+            {:ok, _} = Storage.delete_file_completely(uuid)
+            answer
+          end)
+        )
+      end
+
+      %{store: store, upload: upload, deleted: deleted}
+    end
+
+    for {name, answer} <- [{"a write that works", :accept}, {"a write that fails", :refuse}] do
+      test "#{name} is answered with an error and leaves nothing", ctx do
+        ctx.deleted.(unquote(answer))
+
+        assert {:error, _} = ctx.upload.()
+        assert Repo.all(from(f in Storage.File, where: f.user_uuid == ^ctx.owner.uuid)) == []
+        assert Agent.get(ctx.store, &Map.drop(&1, [:on_put, :deny_head])) == %{}
+      end
     end
   end
 

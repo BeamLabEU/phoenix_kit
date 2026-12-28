@@ -250,19 +250,25 @@ defmodule PhoenixKit.Modules.Storage.Locations do
 
   @doc false
   # Drops the location rows of `key` on `bucket_uuids`, the buckets known not
-  # to hold it.
-  @spec forget(String.t(), [term()]) :: :ok
-  def forget(_key, []), do: :ok
+  # to hold it. Answers the files that lost a row (several can name one key).
+  @spec forget(String.t(), [term()]) :: [String.t()]
+  def forget(_key, []), do: []
 
   def forget(key, bucket_uuids) when is_binary(key) and is_list(bucket_uuids) do
-    instances = from(i in FileInstance, where: i.file_name == ^key, select: i.uuid)
+    dropped =
+      from(l in FileLocation,
+        join: i in FileInstance,
+        on: i.uuid == l.file_instance_uuid,
+        where: i.file_name == ^key and l.bucket_uuid in ^bucket_uuids
+      )
 
-    from(l in FileLocation,
-      where: l.file_instance_uuid in subquery(instances) and l.bucket_uuid in ^bucket_uuids
-    )
-    |> repo().delete_all()
+    files = from([_l, i] in dropped, distinct: true, select: i.file_uuid) |> repo().all()
 
-    :ok
+    if files != [] do
+      from([l, _i] in dropped) |> repo().delete_all()
+    end
+
+    files
   end
 
   @doc """
