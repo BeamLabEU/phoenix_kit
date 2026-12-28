@@ -30,6 +30,15 @@ defmodule PhoenixKitWeb.Live.Settings.SendErrorMessageTest do
     %Finch.Error{reason: :read_only},
     # Not marked as a failure to connect, so the request may have left.
     %Finch.TransportError{reason: :ehostunreach},
+    # Req, Swoosh's client in a new Phoenix project, wraps Finch and Mint, and
+    # drops the mark that the connection never opened.
+    %Req.HTTPError{protocol: :http2, reason: :connection_closed},
+    %Req.HTTPError{protocol: :http2, reason: :read_only},
+    %Req.HTTPError{protocol: :http2, reason: :request_timeout},
+    %Req.HTTPError{protocol: :http1, reason: :invalid_status_line},
+    %Req.TransportError{reason: :closed},
+    %Req.TransportError{reason: :ehostunreach},
+    %Req.TransportError{reason: :enetunreach},
     %Finch.TransportError{reason: :nxdomain}
   ]
 
@@ -47,6 +56,11 @@ defmodule PhoenixKitWeb.Live.Settings.SendErrorMessageTest do
     %Finch.TransportError{reason: :econnrefused, phase: :connect},
     %Finch.TransportError{reason: :closed, phase: :connect},
     %Finch.Error{reason: :could_not_connect},
+    %Req.HTTPError{protocol: :http2, reason: :could_not_connect},
+    %Req.HTTPError{protocol: :http2, reason: :disconnected},
+    %Req.HTTPError{protocol: :http2, reason: :connection_not_ready},
+    %Req.TransportError{reason: :econnrefused},
+    %Req.TransportError{reason: :nxdomain},
     %Finch.Error{reason: :disconnected},
     %Finch.Error{reason: :connection_not_ready},
     :no_ca_store,
@@ -98,6 +112,9 @@ defmodule PhoenixKitWeb.Live.Settings.SendErrorMessageTest do
     {{:retries_exceeded,
       {:network_failure, "smtp.test", {:error, {:tls_alert, {:unknown_ca, ~c"alert"}}}}},
      "TLS connection"},
+    {%Req.HTTPError{protocol: :http1, reason: {:invalid_header_value, "api-key", "zz\n"}},
+     "line break"},
+    {%Req.TransportError{reason: {:tls_alert, {:unknown_ca, ~c"alert"}}}, "TLS connection"},
     {:no_ca_store, "certificate store"},
     {:no_credentials, "user name or password"},
     {:no_relay, "no mail server address"}

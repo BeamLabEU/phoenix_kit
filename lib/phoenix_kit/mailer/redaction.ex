@@ -52,7 +52,7 @@ defmodule PhoenixKit.Mailer.Redaction do
   # `name: value`, `name=value`, `"name" => value`. `nil` is not hidden.
   @named_value Regex.compile!(
                  ~S"""
-                 ((?:password|passwd|passphrase|(?<![a-z])pass|(?<![a-z])pwd|secret(?:[-_]?(?:access[-_]?)?key)?|api[-_]?key|access[-_]?key|private[-_]?key|authorization|signature|cookie|session[-_]?id|credentials?|token)(?:\\*+["'])?(?:>>)?[ \t]*+(?>=>|:|=)[ \t\r\n]*+)(?:(?i:bearer|basic|token)[ \t]+)?
+                 ((?:password|passwd|passphrase|(?<![a-z])pass|(?<![a-z])pwd|secret(?:[-_]?(?:access[-_]?)?key)?|api[-_]?key|access[-_]?key|private[-_]?key|authorization|signature|cookie|session[-_]?id|credentials?|salt|totp|(?<![a-z])otp|(?<![a-z])pin|(?:signing|master|license|ssh|hmac|client|auth|session)[-_]?key|token)(?:\\*+["'])?(?:>>)?[ \t]*+(?>=>|:|=)[ \t\r\n]*+)(?:(?i:bearer|basic|token)[ \t]+)?
                  """
                  |> String.trim_trailing("\n")
                  |> Kernel.<>(
@@ -74,6 +74,15 @@ defmodule PhoenixKit.Mailer.Redaction do
           |> String.trim_trailing("\n")
           |> Kernel.<>("(" <> @written <> ")")
         )
+
+  # Mint's refusal of a header in words, as `Exception.message/1` gives it.
+  @refused_message Regex.compile!(
+                     ~S"""
+                     (invalid value for header (?:\([^()\r\n]*+\) )?\\*+"[^"\\]*+\\*+": )
+                     """
+                     |> String.trim_trailing("\n")
+                     |> Kernel.<>("(?:" <> @written <> ")")
+                   )
 
   # Mint's refusal of a header, written out: the third element is its value.
   @refused_header Regex.compile!(
@@ -106,6 +115,7 @@ defmodule PhoenixKit.Mailer.Redaction do
     |> replace(@auth_scheme, "\\1#{@filtered}")
     |> replace(@smtp_auth, "\\1#{@filtered}")
     |> replace(@refused_header, "\\1#{@filtered}")
+    |> replace(@refused_message, "\\1#{@filtered}")
     |> replace_pairs()
     |> replace(@named_value, "\\1#{@filtered}")
     |> replace(@known_keys, @filtered)
@@ -139,11 +149,15 @@ defmodule PhoenixKit.Mailer.Redaction do
     Regex.replace(@pair, value, fn _match, start, name, written ->
       cond do
         not secret_name?(name) -> start <> replace_pairs(written)
-        Regex.match?(@error_tag, name) and written =~ " " -> start <> written
+        Regex.match?(@error_tag, name) and phrase?(written) -> start <> written
         true -> start <> @filtered
       end
     end)
   end
+
+  # A quoted string with a blank in it; a binary literal or a list of bytes
+  # has blanks too, and may be the secret spelled out.
+  defp phrase?(written), do: written =~ ~r/\A(?:~c)?\\*+"/ and written =~ " "
 
   # In Unicode mode when the text is valid UTF-8, so a local part such as
   # `josé` is matched whole; a binary that is not UTF-8 is read byte-wise. The

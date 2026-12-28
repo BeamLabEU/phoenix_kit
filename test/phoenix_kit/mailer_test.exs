@@ -223,6 +223,30 @@ defmodule PhoenixKit.MailerTest do
       end
     end
 
+    test "the header a Req error refused, in the term and in its message" do
+      error = %Req.HTTPError{
+        protocol: :http1,
+        reason: {:invalid_header_value, "x-custom", "zz-opaque-9f3c1a\n"}
+      }
+
+      for reason <- [error, {:error, error}, Exception.message(error)] do
+        refute Mailer.describe_delivery_error(reason) =~ "zz-opaque", inspect(reason)
+      end
+    end
+
+    test "an error tag written out keeps its phrase, never bytes" do
+      text = ~S|{:invalid_token, "token has expired"}|
+      assert Redaction.text(text) == text
+
+      for text <- [
+            "{:invalid_token, <<122, 122, 45, 111>>}",
+            "{:invalid_token, [122, 122, 45, 111]}",
+            ~S|{:bad_password, "zz-opaque"}|
+          ] do
+        assert Redaction.text(text) =~ ~r/, \[FILTERED\]\}\z/, text
+      end
+    end
+
     test "names that only mention a credential keep their value" do
       for {reason, kept} <- [
             {{:incomplete_credentials, ["api_key", "password"]}, "api_key"},
@@ -380,7 +404,8 @@ defmodule PhoenixKit.MailerTest do
     end
 
     test "names written in a text that the activity log counts as secrets" do
-      for name <- ~w(passphrase cookie session_id smtp_pass pwd client_credential) do
+      for name <- ~w(passphrase cookie session_id smtp_pass pwd client_credential salt totp
+                     otp pin signing_key client_key hmac_key) do
         assert Redaction.text("#{name}=zzopaque, retry") == "#{name}=[FILTERED], retry"
       end
     end
@@ -428,7 +453,7 @@ defmodule PhoenixKit.MailerTest do
       for {filler, tail} <- [
             {String.duplicate("a ", 4_995), "password=zzopaque-4b7e2d rest"},
             {String.duplicate("a ", 4_998), "boss@example.com rest"},
-            {String.duplicate("a ", 4_994), ~S|api_key: "zz opaque 4b7e2d" rest|}
+            {String.duplicate("a ", 4_989), ~S|api_key: "zz opaque 4b7e2d" rest|}
           ] do
         line = Redaction.text(filler <> tail)
         refute line =~ "zzopaque", line
@@ -440,7 +465,11 @@ defmodule PhoenixKit.MailerTest do
     end
 
     test "a text cut inside a many-byte character stays valid UTF-8" do
-      line = Redaction.text("josé@example.com " <> String.duplicate("я я", 4_000))
+      input = "josé@example.com  " <> String.duplicate("я я", 4_000)
+      # The limit falls inside a character.
+      refute String.valid?(binary_part(input, 0, 10_000))
+
+      line = Redaction.text(input)
 
       assert String.valid?(line)
       assert line =~ "j***@example.com"
@@ -469,9 +498,10 @@ defmodule PhoenixKit.MailerTest do
       end
 
       # Just under the limit, where nothing is cut.
+      # Twenty times over, so that a quadratic pattern stands out of the noise.
       for text <- [String.duplicate("-eyJ", 2_400), String.duplicate("a", 9_900) <> " @"] do
-        {micros, _} = :timer.tc(fn -> Redaction.text(text) end)
-        assert micros < 100_000, "#{micros} µs for #{binary_part(text, 0, 8)}…"
+        {micros, _} = :timer.tc(fn -> for _ <- 1..20, do: Redaction.text(text) end)
+        assert micros < 400_000, "#{micros} µs for #{binary_part(text, 0, 8)}…"
       end
     end
 

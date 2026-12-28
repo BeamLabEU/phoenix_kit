@@ -33,6 +33,10 @@ defmodule PhoenixKitWeb.Live.Settings.SendErrorMessage do
   # oldest Finch the kit allows has neither struct.
   @transport_errors [Mint.TransportError, Finch.TransportError, Req.TransportError]
 
+  # Req wraps both libraries' errors, and drops the mark that the connection
+  # never opened: these two reasons can then follow a write.
+  @unmarked_unreachable [:ehostunreach, :enetunreach]
+
   # A request Finch lost or gave up on once it may have left (`:read_only` can
   # cut a body that is still streaming), and one it never took.
   @finch_dropped [
@@ -135,7 +139,18 @@ defmodule PhoenixKitWeb.Live.Settings.SendErrorMessage do
   defp message(%{__struct__: Finch.TransportError, phase: :connect}), do: cannot_connect()
   defp message(%{__struct__: Finch.TransportError, phase: nil}), do: no_confirmation()
 
+  # `Req.HTTPError` and `Req.TransportError` are matched by name: Req is not
+  # loaded in every installation.
+  defp message(%{__struct__: Req.TransportError, reason: reason})
+       when reason in @unmarked_unreachable,
+       do: no_confirmation()
+
   defp message(%module{reason: reason}) when module in @transport_errors, do: transport(reason)
+
+  defp message(%{__struct__: Req.HTTPError, reason: reason}) when reason in @finch_refused,
+    do: cannot_connect()
+
+  defp message(%{__struct__: Req.HTTPError}), do: no_confirmation()
 
   defp message(%Finch.Error{reason: reason}) when reason in @finch_refused,
     do: cannot_connect()
