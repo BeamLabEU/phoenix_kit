@@ -9,6 +9,7 @@ defmodule PhoenixKitWeb.Users.Registration do
   use PhoenixKitWeb, :live_view
 
   alias PhoenixKit.Admin.Presence
+  alias PhoenixKit.Mailer
   alias PhoenixKit.Settings
   alias PhoenixKit.SignInOptions
   alias PhoenixKit.Users.Auth
@@ -326,7 +327,12 @@ defmodule PhoenixKitWeb.Users.Registration do
               {:error, error} ->
                 # Log error but don't fail registration
                 require Logger
-                Logger.error("Failed to send confirmation email: #{inspect(error)}")
+
+                Logger.error(
+                  "Failed to send confirmation email: " <>
+                    Mailer.describe_delivery_error(error)
+                )
+
                 :ok
             end
 

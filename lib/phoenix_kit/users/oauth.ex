@@ -10,6 +10,7 @@ if Code.ensure_loaded?(Ueberauth) do
     """
 
     import Ecto.Query, warn: false
+    alias PhoenixKit.Mailer
     alias PhoenixKit.RepoHelper, as: Repo
 
     alias PhoenixKit.Users.Auth
@@ -510,7 +511,8 @@ if Code.ensure_loaded?(Ueberauth) do
 
         {:error, reason} ->
           Logger.warning(
-            "PhoenixKit: could not send OAuth confirmation mail to #{user.email}: #{inspect(reason)}"
+            "PhoenixKit: could not send OAuth confirmation mail to user #{user.uuid} " <>
+              "(#{Mailer.mask_address(user.email)}): #{Mailer.describe_delivery_error(reason)}"
           )
 
           :ok

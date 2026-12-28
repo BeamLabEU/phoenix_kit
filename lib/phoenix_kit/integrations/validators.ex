@@ -33,6 +33,7 @@ defmodule PhoenixKit.Integrations.Validators do
   alias PhoenixKit.AWS.Request
   alias PhoenixKit.Integrations.Probe
   alias PhoenixKit.Integrations.Telegram
+  alias PhoenixKit.Mailer
   alias PhoenixKit.Mailer.SmtpEndpointPolicy
   alias PhoenixKit.Mailer.SmtpTransport
   alias PhoenixKit.Modules.Storage.Endpoint
@@ -225,7 +226,7 @@ defmodule PhoenixKit.Integrations.Validators do
         {:error, gettext("Bedrock error %{status}", status: status)}
 
       {:error, reason} ->
-        Logger.warning("Bedrock connection check failed: #{inspect(reason)}")
+        request_failure("Bedrock", reason)
         {:error, gettext("Could not reach Bedrock in %{region}", region: region)}
     end
   end
@@ -306,7 +307,10 @@ defmodule PhoenixKit.Integrations.Validators do
       # SmtpTransport later would raise CaseClauseError straight out of a
       # LiveView callback. Say something useless-but-safe instead.
       {:error, reason} ->
-        {:error, gettext("Invalid SMTP settings: %{reason}", reason: inspect(reason))}
+        {:error,
+         gettext("Invalid SMTP settings: %{reason}",
+           reason: Mailer.describe_delivery_error(reason)
+         )}
     end
   end
 
@@ -370,15 +374,18 @@ defmodule PhoenixKit.Integrations.Validators do
     # go through the credential gate. It is a wide net, so it leaves a trace: a
     # FunctionClauseError from anywhere else must not vanish as "incomplete".
     error in FunctionClauseError ->
-      Logger.warning("SMTP connection check raised FunctionClauseError: #{inspect(error)}")
+      Logger.warning(
+        "SMTP connection check raised FunctionClauseError: #{Mailer.describe_delivery_error(error)}"
+      )
+
       {:error, gettext("Incomplete SMTP settings")}
 
     error ->
-      Logger.warning("SMTP connection check failed: #{inspect(error)}")
+      Logger.warning("SMTP connection check failed: #{Mailer.describe_delivery_error(error)}")
       {:error, gettext("Could not reach the SMTP server")}
   catch
     :exit, reason ->
-      Logger.warning("SMTP connection check exited: #{inspect(reason)}")
+      Logger.warning("SMTP connection check exited: #{Mailer.describe_delivery_error(reason)}")
       {:error, describe_smtp_failure(reason)}
   end
 
@@ -476,13 +483,13 @@ defmodule PhoenixKit.Integrations.Validators do
     end
   rescue
     error ->
-      Logger.warning("SES connection check failed: #{inspect(error)}")
+      Logger.warning("SES connection check failed: #{Mailer.describe_delivery_error(error)}")
       {:error, gettext("Could not reach AWS SES")}
   catch
     # hackney reaches its connection pool through GenServer.call, which exits
     # rather than raising — `rescue` alone does not see it.
     :exit, reason ->
-      Logger.warning("SES connection check exited: #{inspect(reason)}")
+      Logger.warning("SES connection check exited: #{Mailer.describe_delivery_error(reason)}")
       {:error, gettext("Could not reach AWS SES")}
   end
 
@@ -681,14 +688,20 @@ defmodule PhoenixKit.Integrations.Validators do
     end
   rescue
     error ->
-      Logger.warning("Object storage connection check failed: #{inspect(error)}")
+      Logger.warning(
+        "Object storage connection check failed: #{Mailer.describe_delivery_error(error)}"
+      )
+
       {:error, gettext("Could not reach the storage endpoint")}
   catch
     # hackney reaches its connection pool through GenServer.call, which exits
     # rather than raising — `rescue` alone does not see it (see the SES
     # request above).
     :exit, reason ->
-      Logger.warning("Object storage connection check exited: #{inspect(reason)}")
+      Logger.warning(
+        "Object storage connection check exited: #{Mailer.describe_delivery_error(reason)}"
+      )
+
       {:error, gettext("Could not reach the storage endpoint")}
   end
 
@@ -1008,7 +1021,8 @@ defmodule PhoenixKit.Integrations.Validators do
         {:error, gettext("Telegram error %{status}", status: status)}
 
       {:error, reason} ->
-        Logger.warning("Telegram connection check failed: #{inspect(reason)}")
+        # The token is in the address, which a refused request quotes whole.
+        request_failure("Telegram", reason)
         {:error, gettext("Could not reach Telegram")}
     end
   end

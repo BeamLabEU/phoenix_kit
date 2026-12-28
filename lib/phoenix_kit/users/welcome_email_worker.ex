@@ -43,6 +43,8 @@ defmodule PhoenixKit.Users.WelcomeEmailWorker do
 
   require Logger
 
+  alias PhoenixKit.Mailer
+  alias PhoenixKit.Mailer.Redaction
   alias PhoenixKit.RepoHelper, as: Repo
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.Auth.UserNotifier
@@ -98,9 +100,9 @@ defmodule PhoenixKit.Users.WelcomeEmailWorker do
   defp build(user) do
     {:ok, UserNotifier.build_welcome(user)}
   rescue
-    error -> {:error, Exception.message(error)}
+    error -> {:error, Redaction.text(Exception.message(error))}
   catch
-    kind, reason -> {:error, inspect({kind, reason})}
+    kind, reason -> {:error, Mailer.describe_delivery_error({kind, reason})}
   end
 
   defp send_built(user, email, retry?) do
@@ -111,15 +113,15 @@ defmodule PhoenixKit.Users.WelcomeEmailWorker do
       # The mailer turns a raise or exit inside the adapter into this tuple
       # (PhoenixKit.Mailer): it may have gone out, as with a raise here.
       {:error, {:delivery_exception, _} = reason} ->
-        unknown(user, inspect(reason))
+        unknown(user, Mailer.describe_delivery_error(reason))
 
       {:error, reason} ->
-        not_sent(user, inspect(reason), retry?)
+        not_sent(user, Mailer.describe_delivery_error(reason), retry?)
     end
   rescue
-    error -> unknown(user, Exception.message(error))
+    error -> unknown(user, Redaction.text(Exception.message(error)))
   catch
-    kind, reason -> unknown(user, inspect({kind, reason}))
+    kind, reason -> unknown(user, Mailer.describe_delivery_error({kind, reason}))
   end
 
   # Known not to have gone out: clear the mark so a retry, or a later
