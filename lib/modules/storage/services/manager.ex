@@ -267,16 +267,10 @@ defmodule PhoenixKit.Modules.Storage.Manager do
 
       for {buckets, _want} <- groups,
           bucket <- buckets,
-          without?(bucket, key),
+          object_status(bucket, key) == :absent,
           into: MapSet.new(),
           do: to_string(bucket.uuid)
     end
-  end
-
-  defp without?(bucket, key) do
-    get_provider_for_bucket(bucket).file_exists?(bucket, key) == false
-  rescue
-    _ -> false
   end
 
   # Capacity (G9): a bucket with a `max_size_mb` is full when what its

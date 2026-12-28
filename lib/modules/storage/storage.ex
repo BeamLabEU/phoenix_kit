@@ -8837,10 +8837,8 @@ defmodule PhoenixKit.Modules.Storage do
     if same_bytes?(original_checksum(file, original), checksum, source_path) do
       with {:ok, info} <- store_original_again(file, key, source_path),
            :ok <- still_there(file, key) do
-        # A bucket that did not take the write does not hold the object: left
-        # recorded, the reconciler would count a copy that is not there. Before
-        # the writer's own rows go in, so two restores at once leave some.
-        Locations.keep_only(key, info.bucket_ids)
+        # Before the writer's own rows go in, so two restores at once leave some.
+        forget_lost_copies(key, info.bucket_ids)
         finish_restore(file, key, info, user_uuid, original_filename)
       end
     else
@@ -8899,6 +8897,22 @@ defmodule PhoenixKit.Modules.Storage do
 
         {:error, reason}
     end
+  end
+
+  # A bucket that did not take the write and answers that it has nothing at
+  # `key` does not hold the object: left recorded, the reconciler would count a
+  # copy that is not there. One that cannot say keeps its record.
+  defp forget_lost_copies(key, written) do
+    written = Enum.map(written, &to_string/1)
+
+    lost =
+      for uuid <- Locations.bucket_uuids(key),
+          uuid not in written,
+          %Bucket{} = bucket <- [get_bucket(uuid)],
+          Manager.object_status(bucket, key) == :absent,
+          do: uuid
+
+    Locations.forget(key, lost)
   end
 
   # A file deleted while its original was being written is not answered with,
