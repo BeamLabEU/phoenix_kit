@@ -951,9 +951,14 @@ is `/admin/media/:file_uuid/storage` (`Live.Users.MediaStorage`, `media.manage`)
 the renditions its variant set wants and which are there, the checksum of each,
 the buckets holding each copy, and the actions that put it right — "Verify
 copies" (`FileReport.verify/1` reads every copy back from its own bucket and
-compares its SHA-256), "Make what is missing" (`Reconciler.reconcile_file/1`),
+compares its SHA-256, or its MD5 where that is what an old row records),
+"Make what is missing" (`Reconciler.reconcile_file/1`),
 and restoring or dropping the unedited original. `/admin/media/:file_uuid`
 redirects to the media view, keeping `?annotation=`.
+
+This is deliberately not the `PhoenixKit.Utils.Multilang` structure (diffs
+against an embedded primary): for three fields it buys nothing and ties the
+stored text to a setting that can change.
 
 A copy is reported **missing** only when its bucket answered that the object
 is not there (`Manager.object_status/2`). A bucket that was refused,
@@ -968,10 +973,6 @@ such a copy and gives no object up as lost while such a bucket may hold it.
   mounted looks. After replacing a disk with a new, empty one, put any file in
   the folder (the upload of a new file does too), then run "Fix all issues":
   the copies are written back from the other buckets.
-
-This is deliberately not the `PhoenixKit.Utils.Multilang` structure (diffs
-against an embedded primary): for three fields it buys nothing and ties the
-stored text to a setting that can change.
 
 A file saved before V199 has its title and description in `metadata`; while
 its `data` is empty that text is read as the primary language's, and the
