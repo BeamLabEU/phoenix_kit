@@ -28,6 +28,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
   alias PhoenixKitWeb.Actor
   alias PhoenixKitWeb.Live.Modules.Storage.BucketInfo
   alias PhoenixKitWeb.Live.Modules.Storage.BucketUsage
+  alias PhoenixKitWeb.Live.Modules.Storage.ErrorText
   alias PhoenixKitWeb.Live.Settings.UrlTabs
 
   @sync_refresh_interval 30_000
@@ -46,9 +47,6 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
     # Load what each bucket holds (files, objects, size)
     bucket_totals = get_bucket_totals(buckets)
 
-    # Load storage settings from database (using basic function to avoid cache issues)
-    max_upload_size_mb = Settings.get_setting("storage_max_upload_size_mb", "500")
-
     # What the missing-tools notice needs: whether any library has deep zoom on.
     # Copies are edited on the Storage profiles tab, renditions on the Renditions
     # tab and deep zoom on a library's page, not here.
@@ -65,6 +63,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
 
     # Read through the functions that apply the defaults and the sanity rules,
     # not the raw setting: the form must show the number the system uses.
+    max_upload_size_mb = Storage.max_upload_size_mb()
     max_upload_files = Storage.max_upload_files()
     max_concurrent_uploads = Storage.max_concurrent_uploads()
     resumable_uploads = Storage.resumable_uploads?()
@@ -75,7 +74,6 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
 
     # Store form values for batch updates
     form_annotated_thumbnails_enabled = annotated_thumbnails_enabled == "true"
-    current_max_upload_size_mb = String.to_integer(max_upload_size_mb)
 
     socket =
       socket
@@ -93,8 +91,8 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
       |> assign(:heic_files, heic_files)
       |> assign(:annotated_thumbnails_enabled, annotated_thumbnails_enabled == "true")
       |> assign(:form_annotated_thumbnails_enabled, form_annotated_thumbnails_enabled)
-      |> assign(:max_upload_size_mb, current_max_upload_size_mb)
-      |> assign(:form_max_upload_size_mb, current_max_upload_size_mb)
+      |> assign(:max_upload_size_mb, max_upload_size_mb)
+      |> assign(:form_max_upload_size_mb, max_upload_size_mb)
       |> assign(:image_edit_mode, image_edit_mode)
       |> assign(:form_image_edit_mode, image_edit_mode)
       |> assign(:max_upload_files, max_upload_files)
@@ -355,14 +353,12 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
     saved_annotated_thumbnails =
       Settings.get_setting("storage_annotated_thumbnails_enabled", "false")
 
-    saved_max_upload = Settings.get_setting("storage_max_upload_size_mb", "500")
-
     socket =
       socket
       |> assign(:annotated_thumbnails_enabled, saved_annotated_thumbnails == "true")
       |> assign(:form_annotated_thumbnails_enabled, saved_annotated_thumbnails == "true")
-      |> assign(:max_upload_size_mb, String.to_integer(saved_max_upload))
-      |> assign(:form_max_upload_size_mb, String.to_integer(saved_max_upload))
+      |> assign(:max_upload_size_mb, Storage.max_upload_size_mb())
+      |> assign(:form_max_upload_size_mb, Storage.max_upload_size_mb())
       |> assign(:image_edit_mode, ImageEditing.mode())
       |> assign(:form_image_edit_mode, ImageEditing.mode())
       |> assign(:max_upload_files, Storage.max_upload_files())
@@ -512,11 +508,13 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
         {:noreply, socket}
 
       {:error, reason} ->
+        Logger.error("Storage: module repair failed: #{inspect(reason)}")
+
         socket =
           put_flash(
             socket,
             :error,
-            gettext("Failed to repair: %{reason}", reason: inspect(reason))
+            gettext("Failed to repair: %{reason}", reason: ErrorText.see_log())
           )
 
         {:noreply, socket}
