@@ -168,20 +168,24 @@ defmodule PhoenixKit.Modules.Storage.Workers.LocationBackfillJob do
         bucket
       end
 
-    if Enum.any?(answers, &match?({_, :error}, &1)),
+    # A blank folder stands in the way of one conclusion only: found nowhere.
+    unsure = if found == [], do: [:error, :blank], else: [:error]
+
+    if Enum.any?(answers, fn {_bucket, answer} -> answer in unsure end),
       do: {:unsure, length(found)},
       else: {:ok, length(found)}
   end
 
   defp locate(_key, _buckets), do: {:ok, 0}
 
-  # A local bucket never raises: a folder that is missing or empty may be a disk
-  # that is not mounted, and these instances have no location row to say
-  # better, so nothing is concluded from it.
+  # A local bucket never raises: a folder that is missing or empty (`:blank`)
+  # may be a disk that is not mounted, and these instances have no location row
+  # to say better.
   defp safe_exists?(Local, bucket, key) do
     case Local.status(bucket, key) do
       :present -> true
-      :absent -> if Elixir.File.ls(Local.root(bucket)) == {:ok, []}, do: :error, else: false
+      :absent -> local_miss(Local.root(bucket))
+      {:unknown, :no_folder} -> :blank
       {:unknown, _} -> :error
     end
   end
@@ -196,6 +200,9 @@ defmodule PhoenixKit.Modules.Storage.Workers.LocationBackfillJob do
 
       :error
   end
+
+  defp local_miss(root),
+    do: if(Elixir.File.ls(root) == {:ok, []}, do: :blank, else: false)
 
   defp missing_query(nil), do: Locations.unchecked_query()
 

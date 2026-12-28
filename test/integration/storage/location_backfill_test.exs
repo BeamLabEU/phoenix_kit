@@ -119,6 +119,35 @@ defmodule PhoenixKit.Modules.Storage.LocationBackfillTest do
     assert Repo.get_by(LocationCheck, file_instance_uuid: lost.uuid) == nil
   end
 
+  # A local bucket nothing was ever written to must not keep the rest of the
+  # library unchecked, and so unplaced, for ever.
+  test "an empty local bucket does not hold back what another bucket has", %{bucket: bucket} do
+    blank = bucket.endpoint <> "_never_written"
+    on_exit(fn -> File.rm_rf(blank) end)
+
+    {:ok, _} =
+      Storage.create_bucket(%{
+        name: "backfill-blank-#{System.unique_integer([:positive])}",
+        provider: "local",
+        endpoint: blank,
+        enabled: true,
+        priority: 1
+      })
+
+    :persistent_term.erase(@cache)
+    key = "backfill/#{System.unique_integer([:positive])}/here.txt"
+    source = bucket.endpoint <> "_source"
+    File.write!(source, "stored")
+    on_exit(fn -> File.rm(source) end)
+    {:ok, _} = Manager.store_file(source, path_prefix: key, force_bucket_ids: [bucket.uuid])
+    stored = instance!(key)
+
+    LocationBackfillJob.run_pass()
+
+    assert Repo.get_by(LocationCheck, file_instance_uuid: stored.uuid)
+    assert [_] = locations(stored)
+  end
+
   test "maybe_enqueue/0 says there is nothing to do once every instance has a row" do
     # The shared database may hold other unlocated instances, so only the
     # shape of the answer is fixed here.
