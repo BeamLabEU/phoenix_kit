@@ -1,0 +1,505 @@
+defmodule PhoenixKit.Integration.Storage.RestoreMissingFileTest do
+  @moduledoc """
+  Uploading a file again when storage does not have it (or does not say so):
+  the bytes are written again, and nothing that was recorded is deleted,
+  whether that write works or not.
+  """
+  use PhoenixKit.DataCase, async: false
+
+  import Ecto.Query
+
+  alias PhoenixKit.Modules.Storage
+  alias PhoenixKit.Modules.Storage.{FileInstance, FileLocation, Locations, Manager, Profiles}
+  alias PhoenixKit.Test.Repo
+  alias PhoenixKit.Users.Auth
+
+  @buckets_cache :phoenix_kit_buckets_cache
+
+  # A minimal S3: objects in an Agent, every request told to the test. With
+  # `:deny_head` set it will not say whether it has an object (403).
+  defmodule StubS3 do
+    @moduledoc false
+    import Plug.Conn
+
+    def init(opts), do: opts
+
+    def call(conn, {store, test}) do
+      ["pk" | parts] = conn.path_info
+      key = Enum.join(parts, "/")
+      send(test, {:s3, conn.method, key})
+
+      case conn.method do
+        "PUT" ->
+          {:ok, body, conn} = read_body(conn)
+          Agent.update(store, &Map.put(&1, key, body))
+          conn |> put_resp_header("etag", ~s("etag")) |> send_resp(200, "")
+
+        "DELETE" ->
+          Agent.update(store, &Map.delete(&1, key))
+          send_resp(conn, 204, "")
+
+        "HEAD" ->
+          cond do
+            Agent.get(store, &Map.get(&1, :deny_head, false)) -> send_resp(conn, 403, "")
+            body = Agent.get(store, &Map.get(&1, key)) -> head(conn, body)
+            true -> send_resp(conn, 404, "")
+          end
+
+        _ ->
+          send_resp(conn, 405, "")
+      end
+    end
+
+    defp head(conn, body) do
+      conn
+      |> put_resp_header("content-length", to_string(byte_size(body)))
+      |> send_resp(200, "")
+    end
+  end
+
+  setup do
+    :persistent_term.erase(@buckets_cache)
+    n = System.unique_integer([:positive])
+    tmp = Path.join(System.tmp_dir!(), "pk_restore_#{n}")
+    root = Path.join(tmp, "a")
+    File.mkdir_p!(tmp)
+
+    # The seeded bucket of the Default profile, pointed at this test's folder.
+    [seed] = Storage.list_buckets()
+    {:ok, bucket} = Storage.update_bucket(seed, %{endpoint: root})
+    :persistent_term.erase(@buckets_cache)
+
+    start_supervised!(
+      {Oban, name: Oban, repo: PhoenixKit.Test.Repo, testing: :manual, queues: [], plugins: []}
+    )
+
+    on_exit(fn ->
+      :persistent_term.erase(@buckets_cache)
+      File.rm_rf(tmp)
+    end)
+
+    {:ok, owner} =
+      Auth.register_user(%{
+        "email" => "restore-#{n}@example.com",
+        "password" => "ValidPassword123!"
+      })
+
+    %{tmp: tmp, root: root, bucket: bucket, owner: owner, n: n}
+  end
+
+  # An uploaded file with one size next to its original.
+  defp stored!(ctx) do
+    bytes = "restore bytes #{ctx.n}"
+    source = Path.join(ctx.tmp, "source.mp4")
+    File.write!(source, bytes)
+    checksum = sha256(bytes)
+
+    upload = fn ->
+      Storage.store_file_in_buckets(source, "video", ctx.owner.uuid, checksum, "mp4", "clip.mp4")
+    end
+
+    {:ok, file} = upload.()
+    original = Storage.get_file_instance_by_name(file.uuid, "original")
+    size_key = original.file_name <> ".thumb"
+
+    {:ok, _} =
+      Storage.create_file_instance(%{
+        variant_name: "thumbnail",
+        file_name: size_key,
+        mime_type: "image/jpeg",
+        ext: "jpg",
+        checksum: sha256("thumb"),
+        size: 5,
+        processing_status: "completed",
+        file_uuid: file.uuid
+      })
+
+    Repo.delete_all(Oban.Job)
+
+    %{
+      file: file,
+      bytes: bytes,
+      checksum: checksum,
+      source: source,
+      upload: upload,
+      key: original.file_name,
+      size_key: size_key
+    }
+  end
+
+  defp sha256(bytes), do: :sha256 |> :crypto.hash(bytes) |> Base.encode16(case: :lower)
+
+  # Everything recorded about the file, by identity: a row deleted and made
+  # again is not the same row.
+  defp records(file) do
+    instances =
+      Repo.all(
+        from(i in FileInstance,
+          where: i.file_uuid == ^file.uuid,
+          order_by: i.variant_name,
+          select: {i.uuid, i.variant_name, i.file_name, i.checksum}
+        )
+      )
+
+    uuids = Enum.map(instances, &elem(&1, 0))
+
+    locations =
+      Repo.all(
+        from(l in FileLocation,
+          where: l.file_instance_uuid in ^uuids,
+          order_by: [l.file_instance_uuid, l.bucket_uuid],
+          select: {l.file_instance_uuid, l.bucket_uuid, l.path}
+        )
+      )
+
+    %{instances: instances, locations: locations}
+  end
+
+  defp restore_jobs, do: Repo.all(from(j in Oban.Job, where: like(j.worker, "%ProcessFileJob")))
+
+  # Turns the seeded bucket into a cloud one served by `StubS3`.
+  defp to_s3!(ctx) do
+    store = start_supervised!({Agent, fn -> %{} end})
+
+    server =
+      start_supervised!(
+        {Bandit, plug: {StubS3, {store, self()}}, ip: {127, 0, 0, 1}, port: 0, startup_log: false}
+      )
+
+    {:ok, {_ip, port}} = ThousandIsland.listener_info(server)
+
+    {:ok, _} =
+      Storage.update_bucket(ctx.bucket, %{
+        provider: "s3",
+        bucket_name: "pk",
+        region: "us-east-1",
+        endpoint: "http://127.0.0.1:#{port}",
+        access_key_id: "test-key",
+        secret_access_key: "test-secret"
+      })
+
+    :persistent_term.erase(@buckets_cache)
+    store
+  end
+
+  defp flush_requests do
+    receive do
+      {:s3, _, _} -> flush_requests()
+    after
+      0 -> :ok
+    end
+  end
+
+  # The folder is there no more and a file stands in its place: every read
+  # says "no", every write fails.
+  defp unplug!(root) do
+    File.rename!(root, root <> ".away")
+    File.write!(root, "not a folder")
+  end
+
+  defp plug_back!(root) do
+    File.rm!(root)
+    File.rename!(root <> ".away", root)
+  end
+
+  # The object is gone and its folder cannot be written.
+  defp lose_and_block!(root, key) do
+    dir = Path.dirname(Path.join(root, key))
+    File.rm_rf!(dir)
+    File.write!(dir, "not a folder")
+  end
+
+  defp another_local_bucket!(ctx, name) do
+    root = Path.join(ctx.tmp, name)
+
+    {:ok, bucket} =
+      Storage.create_bucket(%{
+        name: "restore-#{name}-#{ctx.n}",
+        provider: "local",
+        endpoint: root,
+        enabled: true,
+        priority: 0
+      })
+
+    :persistent_term.erase(@buckets_cache)
+    {bucket, root}
+  end
+
+  defp placement!(attrs) do
+    {:ok, _} =
+      Profiles.update_profile(Profiles.get_profile(Profiles.default_uuid()), attrs)
+
+    :persistent_term.erase(@buckets_cache)
+  end
+
+  describe "a write that fails changes nothing that is recorded" do
+    test "the folder of the only bucket is gone", ctx do
+      stored = stored!(ctx)
+      before = records(stored.file)
+      unplug!(ctx.root)
+
+      assert {:error, _} = stored.upload.()
+      assert records(stored.file) == before
+
+      plug_back!(ctx.root)
+      assert File.read!(Path.join(ctx.root, stored.key)) == stored.bytes
+      assert {:ok, _, :duplicate} = stored.upload.()
+      assert records(stored.file) == before
+    end
+
+    test "the object is gone and the write is refused", ctx do
+      stored = stored!(ctx)
+      before = records(stored.file)
+      lose_and_block!(ctx.root, stored.key)
+
+      assert {:error, _} = stored.upload.()
+      assert records(stored.file) == before
+    end
+
+    # The bucket does not answer whether it has the object (403 on HEAD), takes
+    # the write, and the other bucket does not: too few copies, and the manager
+    # takes back what it wrote unless a row still names the key.
+    test "too few copies written: the object that was there stays", ctx do
+      {local, local_root} = another_local_bucket!(ctx, "local")
+      store = to_s3!(ctx)
+      placement!(%{copies_local: 1, copies_cloud: 1, min_copies_on_write: 2})
+      stored = stored!(ctx)
+      before = records(stored.file)
+      assert Enum.any?(before.locations, &(elem(&1, 1) == local.uuid))
+      flush_requests()
+
+      Agent.update(store, &Map.put(&1, :deny_head, true))
+      unplug!(local_root)
+
+      assert {:error, "Stored 1 of the 2 copies required"} = stored.upload.()
+      refute_received {:s3, "DELETE", _}
+      assert Agent.get(store, &Map.get(&1, stored.key)) == stored.bytes
+      assert records(stored.file) == before
+    end
+  end
+
+  describe "a write that works" do
+    test "puts the bytes back under the same records", ctx do
+      stored = stored!(ctx)
+      before = records(stored.file)
+      File.rm!(Path.join(ctx.root, stored.key))
+
+      assert {:ok, file, :duplicate} = stored.upload.()
+      assert file.uuid == stored.file.uuid
+      assert File.read!(Path.join(ctx.root, stored.key)) == stored.bytes
+      assert records(stored.file) == before
+      assert [_] = restore_jobs()
+    end
+
+    test "again, and twice at once, leaves one location a copy", ctx do
+      stored = stored!(ctx)
+      before = records(stored.file)
+      File.rm!(Path.join(ctx.root, stored.key))
+
+      results = 1..2 |> Task.async_stream(fn _ -> stored.upload.() end) |> Enum.to_list()
+      assert [ok: {:ok, _, :duplicate}, ok: {:ok, _, :duplicate}] = results
+      assert {:ok, _, :duplicate} = stored.upload.()
+      assert records(stored.file) == before
+    end
+
+    test "over an object a bucket would not answer for", ctx do
+      store = to_s3!(ctx)
+      placement!(%{copies_local: 0, copies_cloud: 1})
+      stored = stored!(ctx)
+      before = records(stored.file)
+      flush_requests()
+      Agent.update(store, &Map.put(&1, :deny_head, true))
+
+      assert {:ok, _, :duplicate} = stored.upload.()
+      key = stored.key
+      assert_received {:s3, "PUT", ^key}
+      refute_received {:s3, "DELETE", _}
+      assert Agent.get(store, &Map.get(&1, key)) == stored.bytes
+      assert records(stored.file) == before
+    end
+
+    # The first bucket lost the object and cannot take it back; the second
+    # takes it. The first one's location stays until a verify or a repair.
+    test "on one bucket of two is served from that one", ctx do
+      {_, second_root} = another_local_bucket!(ctx, "second")
+      placement!(%{copies_local: 2, copies_cloud: 0, min_copies_on_write: 1})
+      stored = stored!(ctx)
+      before = records(stored.file)
+      lose_and_block!(ctx.root, stored.key)
+      File.rm!(Path.join(second_root, stored.key))
+
+      assert {:ok, _, :duplicate} = stored.upload.()
+      assert records(stored.file) == before
+      assert {:local, path} = Manager.get_file_access(stored.key, file_uuid: stored.file.uuid)
+      assert path == Path.join(second_root, stored.key)
+    end
+  end
+
+  describe "where the bytes are written" do
+    # An edited image: its original row names a key the file's path does not
+    # spell, and the key the path spells can be another file's.
+    test "to the key the original row names", ctx do
+      stored = stored!(ctx)
+      edited_key = "#{stored.file.file_path}/#{String.duplicate("e", 32)}_original.mp4"
+
+      Repo.update_all(
+        from(i in FileInstance,
+          where: i.file_uuid == ^stored.file.uuid and i.variant_name == "original"
+        ),
+        set: [file_name: edited_key]
+      )
+
+      Repo.update_all(from(l in FileLocation, where: l.path == ^stored.key),
+        set: [path: edited_key]
+      )
+
+      File.write!(Path.join(ctx.root, stored.key), "another file's bytes")
+      before = records(stored.file)
+
+      assert {:ok, _, :duplicate} = stored.upload.()
+      assert File.read!(Path.join(ctx.root, edited_key)) == stored.bytes
+      assert File.read!(Path.join(ctx.root, stored.key)) == "another file's bytes"
+      assert records(stored.file) == before
+    end
+
+    test "nowhere when the original row records other bytes", ctx do
+      stored = stored!(ctx)
+      record_on_original!(stored.file, sha256("other bytes"))
+      assert_refused(ctx, stored)
+    end
+
+    # A row from before instances carried a checksum: the file's own stands in.
+    test "over a row with no checksum, when the file records these bytes", ctx do
+      stored = stored!(ctx)
+      record_on_original!(stored.file, "")
+      File.rm!(Path.join(ctx.root, stored.key))
+      before = records(stored.file)
+
+      assert {:ok, _, :duplicate} = stored.upload.()
+      assert File.read!(Path.join(ctx.root, stored.key)) == stored.bytes
+      assert records(stored.file) == before
+    end
+
+    test "nowhere when a row with no checksum has a file of other bytes", ctx do
+      stored = stored!(ctx)
+      record_on_original!(stored.file, "")
+
+      Repo.update_all(from(f in Storage.File, where: f.uuid == ^stored.file.uuid),
+        set: [file_checksum: sha256("other bytes")]
+      )
+
+      assert_refused(ctx, stored)
+    end
+
+    defp record_on_original!(file, checksum) do
+      {1, _} =
+        Repo.update_all(
+          from(i in FileInstance,
+            where: i.file_uuid == ^file.uuid and i.variant_name == "original"
+          ),
+          set: [checksum: checksum]
+        )
+    end
+
+    defp assert_refused(ctx, stored) do
+      File.rm!(Path.join(ctx.root, stored.key))
+      before = records(stored.file)
+
+      assert {:error, reason} = stored.upload.()
+      assert reason =~ "not recorded with these bytes"
+      refute File.exists?(Path.join(ctx.root, stored.key))
+      assert records(stored.file) == before
+    end
+  end
+
+  describe "the original row is missing" do
+    defp drop_original!(file) do
+      Repo.delete_all(
+        from(i in FileInstance, where: i.file_uuid == ^file.uuid and i.variant_name == "original")
+      )
+    end
+
+    test "it is made again and the sizes stay", ctx do
+      stored = stored!(ctx)
+      drop_original!(stored.file)
+      sizes = records(stored.file)
+
+      assert {:ok, _, :duplicate} = stored.upload.()
+
+      assert %FileInstance{file_name: key, checksum: checksum} =
+               Storage.get_file_instance_by_name(stored.file.uuid, "original")
+
+      assert {key, checksum} == {stored.key, stored.checksum}
+      assert length(Locations.bucket_uuids(key)) == 1
+      assert Enum.all?(sizes.instances, &(&1 in records(stored.file).instances))
+    end
+
+    test "two uploads at once make one original row", ctx do
+      stored = stored!(ctx)
+      drop_original!(stored.file)
+
+      results = 1..2 |> Task.async_stream(fn _ -> stored.upload.() end) |> Enum.to_list()
+      assert [ok: {:ok, _, :duplicate}, ok: {:ok, _, :duplicate}] = results
+      assert %FileInstance{} = Storage.get_file_instance_by_name(stored.file.uuid, "original")
+      assert length(Locations.bucket_uuids(stored.key)) == 1
+    end
+
+    test "a write that fails keeps the sizes", ctx do
+      stored = stored!(ctx)
+      drop_original!(stored.file)
+      sizes = records(stored.file)
+      unplug!(ctx.root)
+
+      assert {:error, _} = stored.upload.()
+      assert records(stored.file) == sizes
+    end
+
+    # A row from before checksums, on the same key: its file's sum stands in.
+    test "a key another row of these bytes names, with no checksum, is written", ctx do
+      stored = stored!(ctx)
+      drop_original!(stored.file)
+
+      {:ok, other} =
+        Storage.create_file_instance(%{
+          variant_name: "copy",
+          file_name: stored.key,
+          mime_type: "video/mp4",
+          ext: "mp4",
+          checksum: "x",
+          size: 1,
+          processing_status: "completed",
+          file_uuid: stored.file.uuid
+        })
+
+      Repo.update_all(from(i in FileInstance, where: i.uuid == ^other.uuid), set: [checksum: ""])
+
+      assert {:ok, _, :duplicate} = stored.upload.()
+    end
+
+    test "nothing is written over a key that records other bytes", ctx do
+      stored = stored!(ctx)
+      drop_original!(stored.file)
+
+      # Another file's row on the key the path spells.
+      {:ok, other} =
+        Storage.store_file_in_buckets(
+          stored.source |> Path.dirname() |> Path.join("other.mp4") |> tap(&File.write!(&1, "x")),
+          "video",
+          ctx.owner.uuid,
+          sha256("x"),
+          "mp4",
+          "other.mp4"
+        )
+
+      Repo.update_all(from(i in FileInstance, where: i.file_uuid == ^other.uuid),
+        set: [file_name: stored.key]
+      )
+
+      File.write!(Path.join(ctx.root, stored.key), "x")
+
+      assert {:error, reason} = stored.upload.()
+      assert reason =~ "not recorded with these bytes"
+      assert File.read!(Path.join(ctx.root, stored.key)) == "x"
+    end
+  end
+end
