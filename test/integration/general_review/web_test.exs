@@ -81,7 +81,7 @@ defmodule PhoenixKit.Integration.GeneralReview.WebTest do
 
       html = submit_tax(lv, %{"tax_enabled" => "true", "tax_rate" => "abc"})
 
-      assert html =~ "Tax rate must be a number between 0 and 100"
+      assert html =~ "Tax rate must be a number from 0 to 100"
       assert Settings.get_setting("billing_default_tax_rate") == "20"
     end
 

@@ -6,6 +6,8 @@ defmodule PhoenixKit.Integration.Settings.OrganizationTaxSourceTest do
   """
   use PhoenixKitWeb.ConnCase, async: false
 
+  import ExUnit.CaptureLog
+
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.CountryData
   alias PhoenixKit.Utils.Routes
@@ -83,9 +85,27 @@ defmodule PhoenixKit.Integration.Settings.OrganizationTaxSourceTest do
 
       set!(@rate, "10")
       set!(@enabled, "false")
-      save(lv)
+      assert shows_rate?(lv, "24")
+      html = save(lv)
 
       assert Settings.get_setting(@rate) == "10"
+      assert Settings.get_setting(@enabled) == "false"
+      assert html =~ "No changes to the tax settings"
+      refute html =~ "Tax settings saved"
+      assert shows_rate?(lv, "10")
+      refute ticked?(lv)
+    end
+
+    test "does not write its old tick along with a changed rate", %{conn: conn} do
+      set!(@rate, "24")
+      set!(@enabled, "true")
+      lv = open(conn)
+
+      set!(@enabled, "false")
+      assert ticked?(lv)
+      save(lv, %{"tax_rate" => "30"})
+
+      assert Settings.get_setting(@rate) == "30"
       assert Settings.get_setting(@enabled) == "false"
     end
 
@@ -94,6 +114,7 @@ defmodule PhoenixKit.Integration.Settings.OrganizationTaxSourceTest do
       lv = open(conn)
 
       set!(@rate, "10")
+      assert shows_rate?(lv, "24")
       save(lv, %{"tax_enabled" => "true"})
 
       assert Settings.get_setting(@enabled) == "true"
@@ -126,22 +147,39 @@ defmodule PhoenixKit.Integration.Settings.OrganizationTaxSourceTest do
   end
 
   describe "a value left in company_info" do
-    test "stands in only while there is no billing setting", %{conn: conn} do
+    # Billing and the shop charge nothing here, so the page shows nothing.
+    test "is named, not applied, where billing has no setting", %{conn: conn} do
       Settings.delete_setting(@rate)
       Settings.delete_setting(@enabled)
       leftover!(true, "19")
 
       lv = open(conn)
-      assert shows_rate?(lv, "19")
-      assert ticked?(lv)
+      assert shows_rate?(lv, "0")
+      refute ticked?(lv)
+      assert render(lv) =~ "An earlier value saved here: 19%"
+      assert %{enabled: false, rate: "0"} = CountryData.get_tax_config()
 
       save(lv)
       assert Settings.get_setting(@rate) == nil
       assert CountryData.get_company_info()["tax_rate"] == "19"
     end
 
+    # Billing's settings page leaves the row with no value when the rate is erased.
+    test "does not return when the rate is erased in billing", %{conn: conn} do
+      set!(@rate, "24")
+      set!(@enabled, "true")
+      leftover!(true, "24")
+      set!(@rate, "")
+      assert Settings.get_setting(@rate) in [nil, ""]
+
+      lv = open(conn)
+      assert shows_rate?(lv, "0")
+      assert render(lv) =~ "An earlier value saved here: 24%"
+      assert %{rate: "0"} = CountryData.get_tax_config()
+    end
+
     # The migration seeds "0" and "false", which is what invoices go by.
-    test "is named beside a billing zero, never put back over it", %{conn: conn} do
+    test "stays until a changed tax is saved", %{conn: conn} do
       leftover!(true, "24")
 
       lv = open(conn)
@@ -152,12 +190,23 @@ defmodule PhoenixKit.Integration.Settings.OrganizationTaxSourceTest do
       save(lv)
 
       assert Settings.get_setting(@rate) == "0"
-      assert Settings.get_setting(@enabled) == "false"
+      assert CountryData.get_company_info()["tax_rate"] == "24"
+      assert render(lv) =~ "An earlier value saved here"
+
+      save(lv, %{"tax_rate" => "24"})
+
+      assert Settings.get_setting(@rate) == "24"
       info = CountryData.get_company_info()
       assert info["name"] == "Acme"
       refute Map.has_key?(info, "tax_rate")
       refute Map.has_key?(info, "tax_enabled")
       refute render(lv) =~ "An earlier value saved here"
+    end
+
+    test "that is not a number or text does not break the page", %{conn: conn} do
+      leftover!(%{"a" => 1}, %{"a" => 1})
+
+      assert conn |> open() |> shows_rate?("0")
     end
   end
 
@@ -202,6 +251,54 @@ defmodule PhoenixKit.Integration.Settings.OrganizationTaxSourceTest do
     assert Settings.get_setting(@rate) == "0"
   end
 
+  test "a forged value that is not text is refused without breaking the page", %{conn: conn} do
+    set!(@rate, "24")
+    lv = open(conn)
+    shown = %{"tax_shown_rate" => "24", "tax_shown_enabled" => "false"}
+    forged = %{"a" => "1"}
+
+    assert render_submit(lv, "save_tax", Map.put(shown, "tax_rate", forged)) =~
+             "Tax rate must be a number"
+
+    render_submit(lv, "save_tax", %{shown | "tax_shown_rate" => forged})
+    render_change(lv, "tax_rate_changed", %{"tax_rate" => forged})
+
+    assert has_element?(lv, "form#tax-settings-form")
+    assert Settings.get_setting(@rate) == "24"
+  end
+
+  # One write the database refuses must not leave the others behind.
+  test "is written all or nothing", %{conn: conn} do
+    set!(@rate, "24")
+    set!("shop_tax_rate", "24")
+
+    # Rolled back with the test's transaction, like everything else it writes.
+    PhoenixKit.Test.Repo.query!("""
+    CREATE FUNCTION pk_test_refuse() RETURNS trigger LANGUAGE plpgsql AS
+    $$ BEGIN RAISE EXCEPTION 'refused by the test'; END $$
+    """)
+
+    PhoenixKit.Test.Repo.query!("""
+    CREATE TRIGGER pk_test_refuse BEFORE INSERT OR UPDATE ON phoenix_kit_settings
+    FOR EACH ROW WHEN (NEW.key = 'shop_tax_rate') EXECUTE FUNCTION pk_test_refuse()
+    """)
+
+    Process.flag(:trap_exit, true)
+    lv = open(conn)
+
+    capture_log(fn ->
+      try do
+        save(lv, %{"tax_enabled" => "true", "tax_rate" => "30"})
+      catch
+        :exit, _reason -> :ok
+      end
+    end)
+
+    assert Settings.get_setting(@rate) == "24"
+    assert Settings.get_setting(@enabled) == "false"
+    assert Settings.get_setting("shop_tax_rate") == "24"
+  end
+
   describe "the rate as typed" do
     test "takes a comma and a percent sign, and is stored with a dot", %{conn: conn} do
       lv = open(conn)
@@ -214,7 +311,7 @@ defmodule PhoenixKit.Integration.Settings.OrganizationTaxSourceTest do
     test "is refused with more than two decimals", %{conn: conn} do
       lv = open(conn)
 
-      assert save(lv, %{"tax_rate" => "7.125"}) =~ "Tax rate must be a number between 0 and 100"
+      assert save(lv, %{"tax_rate" => "7.125"}) =~ "with at most two decimal places"
       assert Settings.get_setting(@rate) == "0"
     end
   end
