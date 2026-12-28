@@ -104,5 +104,13 @@ defmodule PhoenixKitWeb.UploadTypesTest do
       {_status, body} = upload(ctx, "image/jpeg", two_mib)
       refute body["error"] == "FILE_TOO_LARGE"
     end
+
+    test "a cap that is not a positive number is the default, as on the settings page", ctx do
+      for value <- ["0", "-5", "lots"] do
+        {:ok, _} = Settings.update_setting("storage_max_upload_size_mb", value)
+        {_status, body} = upload(ctx, "image/jpeg")
+        refute body["error"] == "FILE_TOO_LARGE", "#{value} refused every file"
+      end
+    end
   end
 end

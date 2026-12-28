@@ -25996,60 +25996,60 @@ msgstr "Staatilised marsruudid uuendatud"
 msgid "Storage path could not be created: %{reason}. Please create it manually."
 msgstr "Salvestusasukohta ei saanud luua: %{reason}. Palun loo see käsitsi."
 
-#: lib/modules/storage/web/error_text.ex:36
-#: lib/modules/storage/web/error_text.ex:96
+#: lib/modules/storage/web/error_text.ex:42
+#: lib/modules/storage/web/error_text.ex:126
 #, elixir-autogen, elixir-format
 msgid "permission denied"
 msgstr "juurdepääs keelatud"
 
-#: lib/modules/storage/web/error_text.ex:37
-#: lib/modules/storage/web/error_text.ex:101
+#: lib/modules/storage/web/error_text.ex:43
+#: lib/modules/storage/web/error_text.ex:131
 #, elixir-autogen, elixir-format
 msgid "the disk is read-only"
 msgstr "ketas on kirjutuskaitstud"
 
-#: lib/modules/storage/web/error_text.ex:38
-#: lib/modules/storage/web/error_text.ex:99
+#: lib/modules/storage/web/error_text.ex:44
+#: lib/modules/storage/web/error_text.ex:129
 #, elixir-autogen, elixir-format
 msgid "no space left on the disk"
 msgstr "kettal pole vaba ruumi"
 
-#: lib/modules/storage/web/error_text.ex:41
+#: lib/modules/storage/web/error_text.ex:47
 #, elixir-autogen, elixir-format
 msgid "part of the path is a file, not a folder"
 msgstr "osa teest on fail, mitte kaust"
 
-#: lib/modules/storage/web/error_text.ex:43
+#: lib/modules/storage/web/error_text.ex:49
 #, elixir-autogen, elixir-format
 msgid "the path is too long"
 msgstr "tee on liiga pikk"
 
-#: lib/modules/storage/web/error_text.ex:48
+#: lib/modules/storage/web/error_text.ex:54
 #, elixir-autogen, elixir-format
 msgid "see the server log for details"
 msgstr "üksikasjad leiad serveri logist"
 
-#: lib/modules/storage/web/error_text.ex:85
+#: lib/modules/storage/web/error_text.ex:115
 #, elixir-autogen, elixir-format
 msgid "the bucket does not exist"
 msgstr "salvestuskohta pole olemas"
 
-#: lib/modules/storage/web/error_text.ex:88
+#: lib/modules/storage/web/error_text.ex:118
 #, elixir-autogen, elixir-format
 msgid "the file was not found"
 msgstr "faili ei leitud"
 
-#: lib/modules/storage/web/error_text.ex:91
+#: lib/modules/storage/web/error_text.ex:121
 #, elixir-autogen, elixir-format
 msgid "the storage refused access, check the keys and their permissions"
 msgstr "salvestusteenus keeldus juurdepääsust, kontrolli võtmeid ja nende õigusi"
 
-#: lib/modules/storage/web/error_text.ex:94
+#: lib/modules/storage/web/error_text.ex:124
 #, elixir-autogen, elixir-format
 msgid "the storage could not be reached"
 msgstr "salvestusteenusega ei saadud ühendust"
 
-#: lib/modules/storage/web/error_text.ex:102
+#: lib/modules/storage/web/error_text.ex:132
 #, elixir-autogen, elixir-format
 msgid "the storage reported an error"
 msgstr "salvestusteenus teatas veast"

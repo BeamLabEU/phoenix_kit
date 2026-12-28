@@ -8,7 +8,6 @@ defmodule PhoenixKitWeb.UploadController do
 
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.File, as: StorageFile
-  alias PhoenixKit.Settings
   alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Users.RateLimiter
   alias PhoenixKit.Utils.FileHash
@@ -22,9 +21,7 @@ defmodule PhoenixKitWeb.UploadController do
 
   # The size a file may be is the site's setting (Settings → Media), the same one
   # the media browser's uploads follow, in megabytes.
-  @default_max_mb 500
-  defp max_size,
-    do: Settings.get_integer_setting("storage_max_upload_size_mb", @default_max_mb) * 1_048_576
+  defp max_size, do: Storage.max_upload_size_mb() * 1_048_576
 
   @doc """
   Upload a file via multipart form.

@@ -26082,60 +26082,60 @@ msgstr "Статические маршруты обновлены"
 msgid "Storage path could not be created: %{reason}. Please create it manually."
 msgstr "Не удалось создать путь хранилища: %{reason}. Пожалуйста, создайте его вручную."
 
-#: lib/modules/storage/web/error_text.ex:36
-#: lib/modules/storage/web/error_text.ex:96
+#: lib/modules/storage/web/error_text.ex:42
+#: lib/modules/storage/web/error_text.ex:126
 #, elixir-autogen, elixir-format
 msgid "permission denied"
 msgstr "доступ запрещён"
 
-#: lib/modules/storage/web/error_text.ex:37
-#: lib/modules/storage/web/error_text.ex:101
+#: lib/modules/storage/web/error_text.ex:43
+#: lib/modules/storage/web/error_text.ex:131
 #, elixir-autogen, elixir-format
 msgid "the disk is read-only"
 msgstr "диск доступен только для чтения"
 
-#: lib/modules/storage/web/error_text.ex:38
-#: lib/modules/storage/web/error_text.ex:99
+#: lib/modules/storage/web/error_text.ex:44
+#: lib/modules/storage/web/error_text.ex:129
 #, elixir-autogen, elixir-format
 msgid "no space left on the disk"
 msgstr "на диске нет свободного места"
 
-#: lib/modules/storage/web/error_text.ex:41
+#: lib/modules/storage/web/error_text.ex:47
 #, elixir-autogen, elixir-format
 msgid "part of the path is a file, not a folder"
 msgstr "часть пути является файлом, а не папкой"
 
-#: lib/modules/storage/web/error_text.ex:43
+#: lib/modules/storage/web/error_text.ex:49
 #, elixir-autogen, elixir-format
 msgid "the path is too long"
 msgstr "путь слишком длинный"
 
-#: lib/modules/storage/web/error_text.ex:48
+#: lib/modules/storage/web/error_text.ex:54
 #, elixir-autogen, elixir-format
 msgid "see the server log for details"
 msgstr "подробности в журнале сервера"
 
-#: lib/modules/storage/web/error_text.ex:85
+#: lib/modules/storage/web/error_text.ex:115
 #, elixir-autogen, elixir-format
 msgid "the bucket does not exist"
 msgstr "такого хранилища не существует"
 
-#: lib/modules/storage/web/error_text.ex:88
+#: lib/modules/storage/web/error_text.ex:118
 #, elixir-autogen, elixir-format
 msgid "the file was not found"
 msgstr "файл не найден"
 
-#: lib/modules/storage/web/error_text.ex:91
+#: lib/modules/storage/web/error_text.ex:121
 #, elixir-autogen, elixir-format
 msgid "the storage refused access, check the keys and their permissions"
 msgstr "служба хранения отказала в доступе, проверьте ключи и их права"
 
-#: lib/modules/storage/web/error_text.ex:94
+#: lib/modules/storage/web/error_text.ex:124
 #, elixir-autogen, elixir-format
 msgid "the storage could not be reached"
 msgstr "не удалось связаться со службой хранения"
 
-#: lib/modules/storage/web/error_text.ex:102
+#: lib/modules/storage/web/error_text.ex:132
 #, elixir-autogen, elixir-format
 msgid "the storage reported an error"
 msgstr "служба хранения сообщила об ошибке"
