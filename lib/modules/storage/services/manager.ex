@@ -610,11 +610,12 @@ defmodule PhoenixKit.Modules.Storage.Manager do
     end
   end
 
-  defp answer(provider, bucket, key) do
+  # Every other kind of bucket speaks S3 (`ProviderRegistry`).
+  defp answer(S3, bucket, key) do
     cond do
-      provider.file_exists?(bucket, key) -> :present
-      provider == S3 and not bucket_there?(bucket) -> {:unknown, :no_bucket}
-      true -> :absent
+      S3.file_exists?(bucket, key) -> :present
+      bucket_there?(bucket) -> :absent
+      true -> {:unknown, :no_bucket}
     end
   end
 

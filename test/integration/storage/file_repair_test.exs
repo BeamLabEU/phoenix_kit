@@ -90,7 +90,9 @@ defmodule PhoenixKit.Modules.Storage.FileRepairTest do
       sum = :md5 |> :crypto.hash(bytes) |> Base.encode16(case: :lower)
 
       Repo.update_all(
-        from(i in FileInstance, where: i.file_uuid == ^file.uuid and i.variant_name == "original"),
+        from(i in FileInstance,
+          where: i.file_uuid == ^file.uuid and i.variant_name == "original"
+        ),
         set: [checksum: sum]
       )
 
@@ -131,7 +133,9 @@ defmodule PhoenixKit.Modules.Storage.FileRepairTest do
       sum = record_md5!(file, File.read!(object(bucket, file, "original")))
 
       Repo.update_all(
-        from(i in FileInstance, where: i.file_uuid == ^file.uuid and i.variant_name == "original"),
+        from(i in FileInstance,
+          where: i.file_uuid == ^file.uuid and i.variant_name == "original"
+        ),
         set: [checksum: String.upcase(sum)]
       )
 

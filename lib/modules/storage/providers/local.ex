@@ -217,7 +217,8 @@ defmodule PhoenixKit.Modules.Storage.Providers.Local do
   # `file_exists?/2` with the reason it cannot say kept: a folder that is not
   # there, or that the system will not read, does not say the object is gone.
   # The boolean stays `false` for both, as its callers expect.
-  @spec status(Bucket.t(), String.t()) :: :present | :absent | {:unknown, atom()}
+  @spec status(PhoenixKit.Modules.Storage.Bucket.t(), String.t()) ::
+          :present | :absent | {:unknown, atom()}
   def status(bucket, file_path) do
     root = root(bucket)
 
@@ -228,7 +229,11 @@ defmodule PhoenixKit.Modules.Storage.Providers.Local do
     end
   end
 
-  defp stat(path), do: File.stat(path, [:raw])
+  # Raw, as in `file_exists?/2`. `File.stat/2` takes no such option.
+  defp stat(path) do
+    with {:ok, info} <- :file.read_file_info(path, [:raw, time: :universal]),
+         do: {:ok, File.Stat.from_record(info)}
+  end
 
   # A miss means the object is gone only under a folder that is there.
   defp under(root) do
