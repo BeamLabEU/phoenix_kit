@@ -390,11 +390,7 @@ defmodule PhoenixKitWeb.ResumableUpload do
     case File.ls(dir()) do
       {:ok, names} ->
         for name <- names, limit = mtime_limit(name, now, max_age) do
-          path = Path.join(dir(), name)
-
-          # Asked again under the lock: a chunk may have just landed.
-          if older?(path, limit),
-            do: locked(path, fn -> older?(path, limit) && File.rm(path) end)
+          remove_older(Path.join(dir(), name), limit)
         end
 
         :ok
@@ -402,6 +398,12 @@ defmodule PhoenixKitWeb.ResumableUpload do
       _ ->
         :ok
     end
+  end
+
+  defp remove_older(path, limit) do
+    # Asked again under the lock: a chunk may have just landed.
+    if older?(path, limit),
+      do: locked(path, fn -> older?(path, limit) && File.rm(path) end)
   end
 
   defp older?(path, limit),
