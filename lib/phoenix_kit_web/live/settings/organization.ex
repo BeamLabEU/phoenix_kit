@@ -12,9 +12,12 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.CountryData
   alias PhoenixKit.Utils.Date, as: UtilsDate
+  alias PhoenixKit.Utils.Number
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Actor
   alias PhoenixKitWeb.Live.Settings.UrlTabs
+
+  require Logger
 
   @default_company_info %{
     "name" => "",
@@ -181,22 +184,64 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
     end
   end
 
-  defp assign_tax_settings(socket, _company_info) do
-    tax_config = CountryData.get_tax_config()
-    country = socket.assigns.company_country
-
-    suggested_rate =
-      if country != "" do
-        rate = CountryData.get_standard_vat_percent(country)
-        current = parse_tax_rate(tax_config.rate)
-        if rate != 0 and rate != current, do: rate
-      end
+  # The billing settings, read from the database: the form writes back only
+  # what was changed from what it shows here.
+  defp assign_tax_settings(socket, company_info) do
+    config = CountryData.get_tax_config(cached: false)
 
     socket
-    |> assign(:tax_enabled, tax_config.enabled)
-    |> assign(:tax_rate, tax_config.rate)
-    |> assign(:suggested_tax_rate, suggested_rate)
+    |> assign(:tax_enabled, config.enabled)
+    |> assign(:tax_rate, config.rate)
+    |> assign(:tax_shown_enabled, to_string(config.enabled))
+    |> assign(:tax_shown_rate, config.rate)
+    |> assign(:tax_unreadable, if(config.readable?, do: nil, else: config.rate))
+    |> assign(:tax_leftover, leftover_tax(company_info, config))
+    |> assign(:suggested_tax_rate, suggested_rate(socket.assigns.company_country, config.rate))
   end
+
+  # The tax this page once kept in `company_info`, where it differs from what
+  # the billing settings now say. Named to the person, never applied.
+  defp leftover_tax(info, config) do
+    rate = leftover_rate(info["tax_rate"])
+    enabled = leftover_enabled(info["tax_enabled"])
+    rate? = rate != nil and not same_rate?(rate, config.rate)
+    enabled? = enabled != nil and enabled != config.enabled
+
+    if rate? or enabled? do
+      %{
+        rate: rate || config.rate,
+        enabled: if(enabled == nil, do: config.enabled, else: enabled)
+      }
+    end
+  end
+
+  # `company_info` is JSON: anything can be in it.
+  defp leftover_rate(rate) when is_binary(rate), do: rate
+  defp leftover_rate(rate) when is_number(rate), do: to_string(rate)
+  defp leftover_rate(_rate), do: nil
+
+  defp leftover_enabled(enabled) when enabled in [true, "true"], do: true
+  defp leftover_enabled(enabled) when enabled in [false, "false"], do: false
+  defp leftover_enabled(_enabled), do: nil
+
+  defp suggested_rate("", _current), do: nil
+
+  defp suggested_rate(country, current) do
+    standard = CountryData.get_standard_vat_percent(country)
+    if standard != 0 and not same_rate?(to_string(standard), current), do: standard
+  end
+
+  # "24", "24.0" and "24,0" are one rate; text that is no rate is itself.
+  defp same_rate?(a, b) do
+    case {CountryData.parse_tax_percent(a), CountryData.parse_tax_percent(b)} do
+      {{:ok, x}, {:ok, y}} -> Decimal.equal?(x, y)
+      _ -> String.trim(a) == String.trim(b)
+    end
+  end
+
+  # Part of a DOM id. A focused field keeps its value when the page is redrawn
+  # after a reconnect, so the field is a new one whenever the stored value moved.
+  defp dom_part(value), do: String.replace(value, ~r/[^0-9A-Za-z]+/, "-")
 
   # ===================================
   # EVENT HANDLERS
@@ -204,13 +249,7 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
 
   def handle_event("country_changed", %{"company_country" => country_code}, socket) do
     # Update suggested tax rate when country changes
-    current_rate = parse_tax_rate(socket.assigns.tax_rate)
-
-    suggested_rate =
-      if country_code != "" do
-        rate = CountryData.get_standard_vat_percent(country_code)
-        if rate != 0 and rate != current_rate, do: rate
-      end
+    suggested_rate = suggested_rate(country_code, socket.assigns.tax_rate)
 
     # The main-countries suggestion is derived from the company country too,
     # so it goes stale the same way the tax rate would if left alone: an
@@ -303,34 +342,59 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
     {:noreply, put_main_countries(socket, socket.assigns.main_countries ++ suggested)}
   end
 
-  def handle_event("save_tax", params, socket) do
-    tax_enabled = params["tax_enabled"] == "true"
+  # Only what differs from what the form showed is written: a page left open
+  # must not put back a value billing has since changed.
+  def handle_event(
+        "save_tax",
+        %{"tax_shown_rate" => shown_rate, "tax_shown_enabled" => shown_enabled} = params,
+        socket
+      )
+      when is_binary(shown_rate) and is_binary(shown_enabled) do
+    enabled = to_string(params["tax_enabled"] == "true")
 
-    case normalize_tax_rate(params["tax_rate"]) do
-      {:ok, tax_rate} ->
-        save_tax(socket, tax_enabled, tax_rate)
-
+    case rate_change(Map.get(params, "tax_rate", shown_rate), shown_rate) do
       :error ->
         {:noreply,
-         put_flash(socket, :error, gettext("Tax rate must be a number between 0 and 100"))}
+         put_flash(
+           socket,
+           :error,
+           gettext("Tax rate must be a number from 0 to 100, with at most two decimal places")
+         )}
+
+      rate_change ->
+        enabled_change = if enabled == shown_enabled, do: :unchanged, else: {:ok, enabled}
+        save_tax(socket, tax_writes(enabled_change, rate_change))
     end
   end
 
-  def handle_event("tax_rate_changed", %{"tax_rate" => tax_rate}, socket) do
-    current_rate = parse_tax_rate(tax_rate)
-    country_code = socket.assigns.company_country
+  # A form that does not say what it showed cannot say what was changed.
+  def handle_event("save_tax", _params, socket) do
+    {:noreply,
+     socket |> load_settings() |> put_flash(:error, gettext("Failed to save tax settings"))}
+  end
 
-    suggested_rate =
-      if country_code != "" do
-        rate = CountryData.get_standard_vat_percent(country_code)
-        if rate != 0 and rate != current_rate, do: rate
-      end
+  # Drops the remembered earlier tax, and nothing else: billing is not written.
+  def handle_event("keep_current_tax", _params, socket) do
+    dropped = drop_leftover_tax(actor_opts(socket))
+    broadcast_settings_change(:tax_settings_updated)
+    socket = load_settings(socket)
 
+    if dropped == :ok do
+      {:noreply, socket}
+    else
+      {:noreply, put_flash(socket, :error, gettext("Failed to save tax settings"))}
+    end
+  end
+
+  def handle_event("tax_rate_changed", %{"tax_rate" => tax_rate}, socket)
+      when is_binary(tax_rate) do
     {:noreply,
      socket
      |> assign(:tax_rate, tax_rate)
-     |> assign(:suggested_tax_rate, suggested_rate)}
+     |> assign(:suggested_tax_rate, suggested_rate(socket.assigns.company_country, tax_rate))}
   end
+
+  def handle_event("tax_rate_changed", _params, socket), do: {:noreply, socket}
 
   def handle_event("apply_suggested_tax", _params, socket) do
     case socket.assigns.suggested_tax_rate do
@@ -756,68 +820,99 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
   defp postal_code_placeholder(_country_code), do: "10115"
 
   @doc false
-  # The rate as the string to store: blank means no tax ("0"), anything else
-  # must be a plain number from 0 to 100. Billing and Shop read the stored
-  # value with `Decimal.parse/1`, so nothing else may reach the settings.
+  # The rate as the string to store: blank means no tax ("0"), anything else is
+  # a percentage from 0 to 100 with at most two decimals, a dot or a comma.
+  # Billing and Shop read the stored value with `Decimal.parse/1`, so it is
+  # stored with a dot and nothing else.
   @spec normalize_tax_rate(term()) :: {:ok, String.t()} | :error
   def normalize_tax_rate(nil), do: {:ok, "0"}
 
   def normalize_tax_rate(rate) when is_binary(rate) do
-    case String.trim(rate) do
-      "" -> {:ok, "0"}
-      trimmed -> parse_tax_rate_in_range(trimmed)
-    end
-  end
-
-  def normalize_tax_rate(_rate), do: :error
-
-  defp parse_tax_rate_in_range(rate) do
-    with true <- Regex.match?(~r/\A\d+(\.\d+)?\z/, rate),
-         {%Decimal{} = decimal, ""} <- Decimal.parse(rate),
-         true <- Decimal.compare(decimal, 100) != :gt do
-      {:ok, rate}
+    with {:ok, percent} <- CountryData.parse_tax_percent(rate),
+         true <- Decimal.equal?(percent, Decimal.round(percent, 2)) do
+      {:ok, Number.format_decimal(percent)}
     else
       _ -> :error
     end
   end
 
-  # Every write is checked: the page used to announce a save whatever happened.
-  defp save_tax(socket, tax_enabled, tax_rate) do
+  def normalize_tax_rate(_rate), do: :error
+
+  defp rate_change(typed, shown) when is_binary(typed) do
+    if same_rate?(typed, shown), do: :unchanged, else: normalize_tax_rate(typed)
+  end
+
+  defp rate_change(_typed, _shown), do: :error
+
+  # The settings to write for what was changed. The `shop_` keys are written
+  # beside their billing ones, as before.
+  defp tax_writes(enabled_change, rate_change) do
+    for {change, keys} <- [
+          {enabled_change, ["billing_tax_enabled", "shop_tax_enabled"]},
+          {rate_change, ["billing_default_tax_rate", "shop_tax_rate"]}
+        ],
+        {:ok, value} <- [change],
+        key <- keys,
+        into: %{},
+        do: {key, value}
+  end
+
+  # Nothing was changed on the form: nothing is written, and it shows what holds.
+  defp save_tax(socket, writes) when map_size(writes) == 0 do
+    message = gettext("No changes to the tax settings. The current values are shown.")
+
+    {:noreply, socket |> load_settings() |> put_flash(:info, message)}
+  end
+
+  # All of the settings or none. A batch cannot carry the `company_info` JSON,
+  # so its old tax keys go only after the batch has succeeded. The tax holds by
+  # then: keys that could not be removed only leave the notice where it was.
+  defp save_tax(socket, writes) do
     opts = actor_opts(socket)
-    enabled = if(tax_enabled, do: "true", else: "false")
 
-    updated_info =
-      get_company_info()
-      |> Map.put("tax_enabled", tax_enabled)
-      |> Map.put("tax_rate", tax_rate)
+    saved? =
+      case Settings.update_settings_batch(writes, opts) do
+        {:ok, _} ->
+          _ = drop_leftover_tax(opts)
+          true
 
-    results = [
-      Settings.update_json_setting("company_info", updated_info, opts),
-      # Legacy keys, read by Billing and Shop
-      Settings.update_setting("billing_tax_enabled", enabled, opts),
-      Settings.update_setting("billing_default_tax_rate", tax_rate, opts),
-      Settings.update_setting("shop_tax_enabled", enabled, opts),
-      Settings.update_setting("shop_tax_rate", tax_rate, opts)
-    ]
+        _error ->
+          false
+      end
 
     broadcast_settings_change(:tax_settings_updated)
     socket = load_settings(socket)
 
-    if Enum.all?(results, &match?({:ok, _}, &1)) do
+    if saved? do
       {:noreply, put_flash(socket, :info, gettext("Tax settings saved"))}
     else
       {:noreply, put_flash(socket, :error, gettext("Failed to save tax settings"))}
     end
   end
 
-  defp parse_tax_rate(rate) when is_binary(rate) do
-    case Float.parse(rate) do
-      {value, _} -> if value == trunc(value), do: trunc(value), else: value
-      :error -> 0
-    end
-  end
+  # The person has saved a tax of their own, or chosen to keep what holds: what
+  # `company_info` still says about it goes. Its other keys stay. Changed under
+  # the row's lock, so a company saved from another window is not lost.
+  defp drop_leftover_tax(opts) do
+    drop = fn
+      info when is_map_key(info, "tax_rate") or is_map_key(info, "tax_enabled") ->
+        Map.drop(info, ["tax_rate", "tax_enabled"])
 
-  defp parse_tax_rate(_), do: 0
+      _nothing_to_drop ->
+        :unchanged
+    end
+
+    case Settings.modify_json_setting_with_module("company_info", "settings", drop, opts) do
+      {:ok, _} -> :ok
+      {:error, _reason} -> :error
+    end
+  rescue
+    error ->
+      Logger.warning("The old tax keys stayed in company_info: #{inspect(error.__struct__)}")
+      :error
+  catch
+    :exit, _reason -> :error
+  end
 
   defp get_current_path(locale) do
     Routes.path("/admin/settings/organization", locale: locale)

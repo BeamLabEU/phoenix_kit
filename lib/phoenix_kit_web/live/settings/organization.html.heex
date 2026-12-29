@@ -503,11 +503,48 @@
             {gettext("Default tax rate applied across Billing and Shop modules")}
           </p>
 
-          <form phx-submit="save_tax" class="space-y-4 mt-4">
+          <div :if={@tax_leftover} class="alert alert-warning py-2">
+            <.icon name="hero-exclamation-triangle" class="w-4 h-4" />
+            <span class="text-sm">
+              <%= if @tax_leftover.enabled do %>
+                {gettext("An earlier value saved here: %{rate}%, tax enabled.",
+                  rate: @tax_leftover.rate
+                )}
+              <% else %>
+                {gettext("An earlier value saved here: %{rate}%, tax disabled.",
+                  rate: @tax_leftover.rate
+                )}
+              <% end %>
+              {gettext(
+                "Invoices use the billing settings shown here. To use the earlier value, enter it and save the tax settings."
+              )}
+            </span>
+            <.button type="button" size="sm" variant="outline" phx-click="keep_current_tax">
+              {gettext("Keep the current values")}
+            </.button>
+          </div>
+
+          <div :if={@tax_unreadable} class="alert alert-warning py-2">
+            <.icon name="hero-exclamation-triangle" class="w-4 h-4" />
+            <span class="text-sm">
+              {gettext(
+                "The stored tax rate cannot be read: %{value}. Enter a rate and save to replace it.",
+                value: @tax_unreadable
+              )}
+            </span>
+          </div>
+
+          <form id="tax-settings-form" phx-submit="save_tax" class="space-y-4 mt-4">
+            <input type="hidden" name="tax_shown_rate" value={@tax_shown_rate} />
+            <input type="hidden" name="tax_shown_enabled" value={@tax_shown_enabled} />
             <%!-- Row: Enable Tax + Tax Rate --%>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
               <div class="fieldset">
-                <.checkbox name="tax_enabled" checked={@tax_enabled}>
+                <.checkbox
+                  id={"tax-enabled-#{dom_part(@tax_shown_enabled)}"}
+                  name="tax_enabled"
+                  checked={@tax_enabled}
+                >
                   <span class="font-medium">{gettext("Enable Tax")}</span>
                 </.checkbox>
               </div>
@@ -516,21 +553,15 @@
                 <label class="label">
                   <span class="fieldset-legend">{gettext("Default Tax Rate")}</span>
                 </label>
-                <div class="join">
-                  <.input
-                    type="number"
-                    name="tax_rate"
-                    value={@tax_rate}
-                    min="0"
-                    max="100"
-                    step="0.01"
-                    class="join-item w-24 font-mono"
-                    wrapper_class="contents"
-                    phx-change="tax_rate_changed"
-                    phx-debounce="300"
-                  />
-                  <span class="btn btn-disabled join-item">%</span>
-                </div>
+                <.decimal_input
+                  id={"tax-rate-#{dom_part(@tax_shown_rate)}"}
+                  name="tax_rate"
+                  value={@tax_rate}
+                  unit="%"
+                  class="w-32 font-mono"
+                  phx-change="tax_rate_changed"
+                  phx-debounce="300"
+                />
               </div>
             </div>
 

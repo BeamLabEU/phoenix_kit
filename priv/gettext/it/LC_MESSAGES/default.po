@@ -31396,8 +31396,8 @@ msgstr "Qualcun altro ha già modificato questo utente. Non è stato modificato 
 
 #: lib/phoenix_kit_web/live/settings/organization.ex:315
 #, elixir-autogen, elixir-format
-msgid "Tax rate must be a number between 0 and 100"
-msgstr "L'aliquota deve essere un numero compreso tra 0 e 100"
+msgid "Tax rate must be a number from 0 to 100, with at most two decimal places"
+msgstr "L’aliquota deve essere un numero da 0 a 100 con al massimo due decimali"
 
 #: lib/phoenix_kit_web/components/media_browser.ex:8531
 #, elixir-autogen, elixir-format
@@ -31678,3 +31678,33 @@ msgstr "Il server di posta richiede l'autenticazione, ma l'integrazione di invio
 #, elixir-autogen, elixir-format
 msgid "The send integration has no mail server address, so nothing was sent."
 msgstr "L'integrazione di invio non ha l'indirizzo del server di posta, quindi non è stato inviato nulla."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "An earlier value saved here: %{rate}%, tax enabled."
+msgstr "Un valore salvato qui in precedenza: %{rate}%, imposta attivata."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "An earlier value saved here: %{rate}%, tax disabled."
+msgstr "Un valore salvato qui in precedenza: %{rate}%, imposta disattivata."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Invoices use the billing settings shown here. To use the earlier value, enter it and save the tax settings."
+msgstr "Le fatture usano le impostazioni di fatturazione mostrate qui. Per usare il valore precedente, inseriscilo e salva le impostazioni fiscali."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "The stored tax rate cannot be read: %{value}. Enter a rate and save to replace it."
+msgstr "Impossibile leggere l’aliquota salvata: %{value}. Inserisci un’aliquota e salva per sostituirla."
+
+#: lib/phoenix_kit_web/live/settings/organization.ex
+#, elixir-autogen, elixir-format
+msgid "No changes to the tax settings. The current values are shown."
+msgstr "Nessuna modifica alle impostazioni fiscali. Sono mostrati i valori attuali."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Keep the current values"
+msgstr "Mantieni i valori attuali"

@@ -31387,7 +31387,7 @@ msgstr ""
 
 #: lib/phoenix_kit_web/live/settings/organization.ex:315
 #, elixir-autogen, elixir-format
-msgid "Tax rate must be a number between 0 and 100"
+msgid "Tax rate must be a number from 0 to 100, with at most two decimal places"
 msgstr ""
 
 #: lib/phoenix_kit_web/components/media_browser.ex:8531
@@ -31668,4 +31668,34 @@ msgstr ""
 #: lib/phoenix_kit_web/live/settings/send_error_message.ex:111
 #, elixir-autogen, elixir-format
 msgid "The send integration has no mail server address, so nothing was sent."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "An earlier value saved here: %{rate}%, tax enabled."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "An earlier value saved here: %{rate}%, tax disabled."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Invoices use the billing settings shown here. To use the earlier value, enter it and save the tax settings."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "The stored tax rate cannot be read: %{value}. Enter a rate and save to replace it."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/organization.ex
+#, elixir-autogen, elixir-format
+msgid "No changes to the tax settings. The current values are shown."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Keep the current values"
 msgstr ""

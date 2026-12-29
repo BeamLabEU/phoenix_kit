@@ -31483,8 +31483,8 @@ msgstr "Цього користувача вже змінив хтось інш�
 
 #: lib/phoenix_kit_web/live/settings/organization.ex:315
 #, elixir-autogen, elixir-format
-msgid "Tax rate must be a number between 0 and 100"
-msgstr "Податкова ставка має бути числом від 0 до 100"
+msgid "Tax rate must be a number from 0 to 100, with at most two decimal places"
+msgstr "Ставка податку — число від 0 до 100, не більше двох знаків після коми"
 
 #: lib/phoenix_kit_web/components/media_browser.ex:8531
 #, elixir-autogen, elixir-format
@@ -31765,3 +31765,33 @@ msgstr "Поштовий сервер вимагає входу, але в ін�
 #, elixir-autogen, elixir-format
 msgid "The send integration has no mail server address, so nothing was sent."
 msgstr "В інтеграції надсилання не вказано адресу поштового сервера, тому нічого не надіслано."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "An earlier value saved here: %{rate}%, tax enabled."
+msgstr "Раніше тут було збережено: %{rate}%, податок увімкнено."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "An earlier value saved here: %{rate}%, tax disabled."
+msgstr "Раніше тут було збережено: %{rate}%, податок вимкнено."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Invoices use the billing settings shown here. To use the earlier value, enter it and save the tax settings."
+msgstr "Рахунки використовують показані тут налаштування білінгу. Щоб повернути попереднє значення, введіть його та збережіть налаштування податку."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "The stored tax rate cannot be read: %{value}. Enter a rate and save to replace it."
+msgstr "Не вдається прочитати збережену ставку податку: %{value}. Введіть ставку та збережіть, щоб замінити її."
+
+#: lib/phoenix_kit_web/live/settings/organization.ex
+#, elixir-autogen, elixir-format
+msgid "No changes to the tax settings. The current values are shown."
+msgstr "У налаштуваннях податку нічого не змінено. Показано чинні значення."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Keep the current values"
+msgstr "Залишити чинні значення"

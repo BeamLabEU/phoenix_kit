@@ -14,14 +14,16 @@ defmodule PhoenixKit.GeneralReviewUnitsTest do
       assert Organization.normalize_tax_rate(nil) == {:ok, "0"}
     end
 
-    test "a number from 0 to 100 is kept as typed" do
+    test "a number from 0 to 100 is stored with a dot" do
       assert Organization.normalize_tax_rate(" 20 ") == {:ok, "20"}
       assert Organization.normalize_tax_rate("7.5") == {:ok, "7.5"}
+      assert Organization.normalize_tax_rate("24,5") == {:ok, "24.5"}
+      assert Organization.normalize_tax_rate("20 %") == {:ok, "20"}
       assert Organization.normalize_tax_rate("100") == {:ok, "100"}
     end
 
     test "anything else is refused" do
-      for bad <- ["abc", "-1", "100.01", "1e2", "20%", "1,5", %{}] do
+      for bad <- ["abc", "-1", "100.01", "1e2", "7.125", "1,2,3", "%", %{}] do
         assert Organization.normalize_tax_rate(bad) == :error, inspect(bad)
       end
     end
