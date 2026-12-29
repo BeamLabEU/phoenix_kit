@@ -248,6 +248,15 @@ defmodule PhoenixKit.Integration.Notifications.TelegramChannelSiteBotTest do
       assert log =~ "1 of 3 chat(s) not reached"
     end
 
+    # Whatever a send raises: a busy connection pool raises a plain error.
+    test "no kind of exception repeats the chats that have it", %{user: user} do
+      telegram_raises_for(["888"], RuntimeError)
+
+      capture_log(fn ->
+        assert {:error, {:dropped, :partial}} = Channel.deliver(envelope(user), %{})
+      end)
+    end
+
     test "asks to be retried when no send got as far as Telegram", %{user: user} do
       telegram_raises_for(["777", "888", "999"])
 
@@ -256,12 +265,12 @@ defmodule PhoenixKit.Integration.Notifications.TelegramChannelSiteBotTest do
       end)
     end
 
-    defp telegram_raises_for(chats) do
+    defp telegram_raises_for(chats, exception \\ DBConnection.ConnectionError) do
       Req.Test.stub(@stub, fn conn ->
         {:ok, raw, conn} = Plug.Conn.read_body(conn)
 
         if JSON.decode!(raw)["chat_id"] in chats,
-          do: raise(DBConnection.ConnectionError, "gone"),
+          do: raise(exception, "gone"),
           else: Req.Test.json(conn, %{"ok" => true, "result" => %{"message_id" => 1}})
       end)
     end
