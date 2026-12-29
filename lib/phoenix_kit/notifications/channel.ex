@@ -86,8 +86,9 @@ defmodule PhoenixKit.Notifications.Channel do
     optional `retry_after` (ms) hints the backoff.
   - `{:error, {:dropped, reason}}` — this one delivery cannot or must not go
     out, but the channel itself is fine (the recipient has no address yet, the
-    address is blocklisted, the outcome of a send is unknown): give up on it,
-    do not retry, and leave the channel switched on.
+    address is blocklisted, the outcome of a send is unknown, some of several
+    destinations already have the message): give up on it, do not retry, and
+    leave the channel switched on.
   """
   @type result ::
           :ok

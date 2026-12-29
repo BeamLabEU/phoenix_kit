@@ -147,19 +147,31 @@ defmodule PhoenixKit.Notifications.Channels.Telegram do
   end
 
   # Several targets (multi mode / broadcast): best-effort — one blocked
-  # subscriber shouldn't disable the whole channel. Retry only if something was
-  # transiently unreachable (may re-send to already-delivered chats — Telegram
-  # has no idempotency key, so delivery is at-least-once).
+  # subscriber shouldn't disable the whole channel. Telegram has no idempotency
+  # key, so sending again gives a second copy to every chat that has the
+  # message: a delivery is retried only while no chat got it.
   defp deliver_to(targets, envelope) do
     results =
       Enum.map(targets, fn {uuid, chat_id, owner} -> send(uuid, chat_id, owner, envelope) end)
 
+    missed = Enum.reject(results, &match?({:ok, _}, &1))
+    transient = Enum.find(missed, &transient?/1)
+
     cond do
-      Enum.all?(results, &match?({:ok, _}, &1)) ->
+      missed == [] ->
         :ok
 
-      Enum.any?(results, &transient?/1) ->
-        {:error, {:transient, :partial}}
+      transient && length(missed) == length(results) ->
+        {:error, reason} = transient
+        classify(reason, :personal)
+
+      transient ->
+        Logger.warning(
+          "[Notifications.Telegram] #{length(missed)} of #{length(results)} chat(s) not " <>
+            "reached, not sent again to spare the others a second copy"
+        )
+
+        {:error, {:dropped, :partial}}
 
       true ->
         # Every send failed permanently (bot blocked/kicked everywhere, bad
@@ -168,7 +180,7 @@ defmodule PhoenixKit.Notifications.Channels.Telegram do
         # success in the logs, or a mis-set token is invisible forever.
         Logger.warning(
           "[Notifications.Telegram] broadcast to #{length(targets)} chat(s) failed permanently: " <>
-            inspect(Enum.reject(results, &match?({:ok, _}, &1)))
+            inspect(missed)
         )
 
         :ok

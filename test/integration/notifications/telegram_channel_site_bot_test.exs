@@ -7,6 +7,8 @@ defmodule PhoenixKit.Integration.Notifications.TelegramChannelSiteBotTest do
 
   use PhoenixKit.DataCase, async: false
 
+  import ExUnit.CaptureLog
+
   alias PhoenixKit.Integrations
   alias PhoenixKit.Integrations.Telegram.Linking
   alias PhoenixKit.Integrations.Telegram.SiteBot
@@ -185,6 +187,57 @@ defmodule PhoenixKit.Integration.Notifications.TelegramChannelSiteBotTest do
       telegram_says(401, "Unauthorized")
 
       assert {:error, {:permanent, _}} = Channel.deliver(envelope(user), %{})
+    end
+  end
+
+  describe "a personal bot with more than one chat" do
+    setup %{user: user} do
+      {:ok, %{uuid: mine}} =
+        Integrations.add_connection("telegram", "my bot", user.uuid, owner: {:user, user.uuid})
+
+      {:ok, _} =
+        Integrations.save_setup(
+          mine,
+          %{"bot_token" => "333:MINE", "chat_ids" => ["777", "888", "999"]},
+          user.uuid,
+          owner: {:user, user.uuid}
+        )
+
+      :ok
+    end
+
+    # Telegram is busy for the chats named here and takes the others.
+    defp telegram_busy_for(chats) do
+      Req.Test.stub(@stub, fn conn ->
+        {:ok, raw, conn} = Plug.Conn.read_body(conn)
+
+        if JSON.decode!(raw)["chat_id"] in chats do
+          conn
+          |> Plug.Conn.put_status(429)
+          |> Req.Test.json(%{"ok" => false, "description" => "Too Many Requests: retry after 5"})
+        else
+          Req.Test.json(conn, %{"ok" => true, "result" => %{"message_id" => 1}})
+        end
+      end)
+    end
+
+    # Sending again would give the chat that has it a second copy.
+    test "gives up on the rest once one chat has the message", %{user: user} do
+      telegram_busy_for(["888", "999"])
+
+      log =
+        capture_log(fn ->
+          assert {:error, {:dropped, :partial}} = Channel.deliver(envelope(user), %{})
+        end)
+
+      assert log =~ "2 of 3 chat(s) not reached"
+      refute log =~ "888"
+    end
+
+    test "asks to be retried, when Telegram says, while no chat has it", %{user: user} do
+      telegram_busy_for(["777", "888", "999"])
+
+      assert {:error, {:transient, _}, 5000} = Channel.deliver(envelope(user), %{})
     end
   end
 
