@@ -325,15 +325,28 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
   end
 
   describe "the boot check" do
+    # Jobs are being lost, so it is an error and not a warning.
     test "the supervisor's delayed Oban check names a schema behind the library" do
       oban = start_oban(@behind)
 
       log =
-        capture_log(fn ->
+        capture_log([level: :error], fn ->
           assert PhoenixKit.Supervisor.oban_boot_checks(delay: 0, oban: oban) == :ok
         end)
 
       assert log =~ "Oban schema v13, Oban expects v"
+    end
+
+    test "reports a schema whose version cannot be read" do
+      Repo.query!("COMMENT ON TABLE #{@behind}.oban_jobs IS NULL")
+      oban = start_oban(@behind)
+
+      log =
+        capture_log([level: :error], fn ->
+          assert ObanSchema.warn_if_behind(oban: oban) == :ok
+        end)
+
+      assert log =~ "no readable version"
     end
 
     test "the full child list runs that check" do

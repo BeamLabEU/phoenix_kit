@@ -252,6 +252,14 @@ defmodule PhoenixKit.ObanSchemaTest do
       assert message =~ "unique job inserts"
       assert message =~ "mix phoenix_kit.update"
     end
+
+    test "says what to check when the version cannot be read" do
+      message = ObanSchema.boot_warning("public", {:unversioned, "custom"})
+      assert message =~ ~s(prefix "public")
+      assert message =~ "no readable version"
+      assert message =~ "version 14"
+      assert message =~ "mix phoenix_kit.doctor"
+    end
   end
 
   describe "warn_if_behind/1" do
