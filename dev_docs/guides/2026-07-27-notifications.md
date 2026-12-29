@@ -138,9 +138,8 @@ are computed + enqueued independently, so "Telegram on, inbox off" works with
   permanent/transient error taxonomy so the worker decides retry-vs-give-up.
   The envelope carries `source_uuid`, a channel's idempotency key (the activity's
   or notification's uuid; for a digest, derived from the recipient, the type, the
-  cadence and the cadence window the job was *inserted* in — Oban rewrites
-  `scheduled_at` on every retry, `inserted_at` it never touches — so it is the
-  same on every retry).
+  cadence and the end of the window the sweep counted, so it is the same on every
+  retry).
   Optional `message_spec/0`, `message_defaults/1`, `message_preview/3` and
   `message_note/2` make the channel's wording editable on the Messages page
   (at send time the channel reads what was saved with
@@ -162,9 +161,10 @@ are computed + enqueued independently, so "Telegram on, inbox off" works with
   keeps a failing channel of an enabled module as a target, and the delivery
   worker asks the channel itself, so a failure of the moment is retried, not
   discarded; a module channel without `configured?/2` is not a target. The
-  digest sweep asks a module channel through the same guarded call and
-  delivers each channel and type under its own guard, so one failing channel
-  does not cost the user their other digests. Warnings about a channel are
+  digest sweep asks a module channel through the same guarded call, counts and
+  queues each channel and type under its own guard, and every delivery is a job
+  of its own, so one failing channel does not cost the user their other digests.
+  Warnings about a channel are
   throttled to one a minute per channel and call (an `:atomics` cell per key
   in `:persistent_term`). `Channels.Email` is
   always-configured (sends via `Mailer`); `Channels.Telegram` auto-discovers the
@@ -179,8 +179,13 @@ are computed + enqueued independently, so "Telegram on, inbox off" works with
   (enqueued at creation for immediate cadences; the inbox insert is **decoupled**
   from the enqueue, so a failed channel enqueue never costs the user their inbox
   row). `DigestWorker` is an Oban cron (one entry per cadence: immediate / hourly
-  / 12h / daily / weekly) that counts activity in a fixed window and sends one
-  summary — no per-user last-sent state. `DigestWorker` is enqueued ONLY by those
+  / 12h / daily / weekly) that counts activity in a fixed window — no per-user
+  last-sent state. It posts the inbox summary itself and queues one
+  `DigestDeliveryWorker` job per recipient, type and channel, which sends it and
+  retries for as long as the summary is worth sending (its window, at least three
+  hours and at most a day). That job is unique for as long as its row is kept, so
+  Oban's Pruner should keep finished jobs for a day or more (`mix
+  phoenix_kit.doctor` warns). `DigestWorker` is enqueued ONLY by those
   cron entries, so **`mix phoenix_kit.update` must backfill them into existing
   hosts** — `ObanConfig.ensure_notifications_queue/2` + `ensure_digest_cron_entries/2`
   edit an already-installed `config/config.exs`, since a digest cadence suppresses

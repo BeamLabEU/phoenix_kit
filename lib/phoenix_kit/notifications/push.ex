@@ -264,6 +264,9 @@ defmodule PhoenixKit.Notifications.Push do
     |> RepoHelper.repo().one()
     |> Kernel.==(1)
   rescue
+    # A database that cannot be read is not "no device": that would lose a
+    # digest in silence.
+    e in [DBConnection.ConnectionError, Postgrex.Error] -> reraise e, __STACKTRACE__
     _ -> false
   end
 

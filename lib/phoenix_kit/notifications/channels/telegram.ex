@@ -52,6 +52,7 @@ defmodule PhoenixKit.Notifications.Channels.Telegram do
   alias PhoenixKit.Integrations
   alias PhoenixKit.Integrations.Telegram, as: Client
   alias PhoenixKit.Integrations.Telegram.SiteBot
+  alias PhoenixKit.Settings
   alias PhoenixKit.Notifications.Messages
   alias PhoenixKit.Utils.Routes
 
@@ -124,6 +125,7 @@ defmodule PhoenixKit.Notifications.Channels.Telegram do
   defp site_targets(config) when is_map(config) do
     with chat_id when is_binary(chat_id) and chat_id != "" <- config["site_chat_id"],
          linked when is_binary(linked) <- config["site_connection_uuid"],
+         :ok <- ensure_bot_choice_readable!(),
          ^linked <- SiteBot.connection_uuid() do
       [{linked, chat_id, :system}]
     else
@@ -137,6 +139,15 @@ defmodule PhoenixKit.Notifications.Channels.Telegram do
   end
 
   defp site_targets(_config), do: []
+
+  # The cached read answers "nothing chosen" for a database that cannot be
+  # read. This one says so, and fills the cache `connection_uuid/0` reads.
+  defp ensure_bot_choice_readable! do
+    case Settings.fetch_setting_cached(SiteBot.setting_key()) do
+      {:ok, _} -> :ok
+      :error -> raise DBConnection.ConnectionError, "the site bot's setting could not be read"
+    end
+  end
 
   defp chat_ids_of(data) do
     case data["chat_ids"] do
@@ -199,12 +210,27 @@ defmodule PhoenixKit.Notifications.Channels.Telegram do
     end
   end
 
+  # A send that raises is one chat not reached: the token is read for every
+  # chat, and letting that out would repeat the message to those that have it.
+  defp send(uuid, chat_id, owner, envelope) do
+    send_message(uuid, chat_id, owner, envelope)
+  rescue
+    e in [DBConnection.ConnectionError, Postgrex.Error] -> send_failed(inspect(e.__struct__))
+  catch
+    :exit, _reason -> send_failed("exit")
+  end
+
+  defp send_failed(kind) do
+    Logger.warning("[Notifications.Telegram] send failed: #{kind}")
+    {:error, :unreachable}
+  end
+
   # Plain text with an "Open" button (Max and the boss, 2026-11-20). No
   # preview card: a link in a comment is never fetched and unfurled. A
   # button Telegram refuses (an address it calls invalid — a dev box's
   # `localhost`) is sent again without it, the link written in the text as
   # before, rather than switching the person's Telegram off.
-  defp send(uuid, chat_id, owner, envelope) do
+  defp send_message(uuid, chat_id, owner, envelope) do
     case button(envelope) do
       nil ->
         Client.send_message(uuid, chat_id, body(envelope, true),

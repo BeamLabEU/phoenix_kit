@@ -18,7 +18,9 @@ defmodule PhoenixKit.Notifications.DigestDeliveryWorker do
   A channel that fails for a while (`{:transient, _}`, a raise) is tried 12
   times, 1, 5, 15, 30, 60, 120, 180 and then 240 minutes apart, some 23 hours.
   A summary goes stale: it lasts as long as its window after the window's end,
-  at least three hours and at most a day, and then the job is cancelled.
+  at least three hours and at most a day, and then the job is cancelled. The 13
+  attempts reach past that day, so a job ends as stale, with a warning, and is
+  not discarded in silence.
   A channel that answers `{:dropped, _}` ends the job, as Telegram does when
   some of a person's chats got the message: sending again would give those a
   second copy.
@@ -31,15 +33,16 @@ defmodule PhoenixKit.Notifications.DigestDeliveryWorker do
   warns).
 
   Still possible: a node killed between a send and the job being marked done
-  sends it again; a channel failing for longer than the summary lasts, or a
-  send that may or may not have gone (`{:dropped, _}`), loses it. The two
-  losses are logged as warnings.
+  sends it again, and so does a Telegram answer lost after Telegram had taken
+  the message; a channel failing for longer than the summary lasts, or a send
+  that may or may not have gone (`{:dropped, _}`), loses it. The two losses are
+  logged as warnings.
   """
 
   use Oban.Worker,
     queue: :notifications,
     priority: 3,
-    max_attempts: 12,
+    max_attempts: 13,
     unique: [
       period: :infinity,
       keys: [:source_uuid, :channel],
@@ -74,9 +77,10 @@ defmodule PhoenixKit.Notifications.DigestDeliveryWorker do
   @impl Oban.Worker
   def backoff(%Oban.Job{attempt: attempt}), do: Enum.at(@pauses, attempt - 1, 240) * 60
 
-  # As `DeliveryWorker`: past the mailer's SMTP deadline.
+  # Past the mailer's SMTP deadline, and long enough for one message to many
+  # Telegram chats: a job cut off in the middle sends to the first ones again.
   @impl Oban.Worker
-  def timeout(_job), do: PhoenixKit.Mailer.smtp_send_timeout() + 30_000
+  def timeout(_job), do: :timer.minutes(15)
 
   # When a summary of a window ending at `window_end` is too old to send.
   @doc false
@@ -148,6 +152,11 @@ defmodule PhoenixKit.Notifications.DigestDeliveryWorker do
   defp settle({:retry, reason}, _user, _args), do: {:error, class(reason)}
 
   defp settle({:snooze, seconds}, _user, _args), do: {:snooze, seconds}
+
+  # An account without an address is nothing to look into.
+  defp settle({:dropped, :no_recipient_email}, _user, args) do
+    Logger.info("[DigestDeliveryWorker] #{about(args)} dropped: no_recipient_email")
+  end
 
   defp settle({:dropped, reason}, _user, args) do
     Logger.warning("[DigestDeliveryWorker] #{about(args)} dropped: #{class(reason)}")

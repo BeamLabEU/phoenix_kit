@@ -203,11 +203,6 @@ defmodule PhoenixKit.Notifications.Channels do
     end
   end
 
-  @doc false
-  # A channel core ships, which is asked directly rather than through `call/4`.
-  @spec core?(module()) :: boolean()
-  def core?(channel), do: channel in @core_channels
-
   @doc "Where the user connects the channel, or nil."
   @spec connect_path(module()) :: String.t() | nil
   def connect_path(channel) do

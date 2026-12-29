@@ -9,9 +9,10 @@ defmodule PhoenixKit.Notifications.DigestWorker do
   One cron entry per cadence enqueues this worker with `%{"cadence" => "hourly"}`
   etc. The window is simply the cadence period (the hourly cron counts the last
   hour, daily the last day, …), ending at the cron tick that inserted the job
-  rather than at the moment it runs, so a late run loses nothing and there's
-  **no per-user last-sent state** to track. For each user who routes a type to a channel on this cadence, it counts
-  that type's events in the window from the activity log and, if any, reports a
+  rather than at the moment it runs, so a late run counts the same stretch
+  (one later than a summary lasts is given up, below) and there's
+  **no per-user last-sent state** to track. For each user who routes a type to
+  a channel on this cadence, it counts that type's events in the window from the activity log and, if any, reports a
   single summary ("You have 1,432 new likes in the last hour.") for the channel.
 
   Only activity-driven types aggregate — standalone notifications are always
@@ -139,17 +140,20 @@ defmodule PhoenixKit.Notifications.DigestWorker do
 
     case guarded(channel_key, &database_failure?/1, planned) do
       {:ok, type_keys} ->
-        Enum.flat_map(type_keys, fn type_key ->
-          report = fn -> digest_type(user, channel_key, type_key, run) end
-
-          case guarded(channel_key, fn _ -> true end, report) do
-            {:ok, _} -> []
-            {:failed, failure} -> [failure]
-          end
-        end)
+        Enum.flat_map(type_keys, &report_type(user, channel_key, &1, run))
 
       {:failed, failure} ->
         [failure]
+    end
+  end
+
+  # One type's count and report; whatever goes wrong there fails the sweep.
+  defp report_type(user, channel_key, type_key, run) do
+    report = fn -> digest_type(user, channel_key, type_key, run) end
+
+    case guarded(channel_key, fn _ -> true end, report) do
+      {:ok, _} -> []
+      {:failed, failure} -> [failure]
     end
   end
 
@@ -266,7 +270,10 @@ defmodule PhoenixKit.Notifications.DigestWorker do
 
   defp posted?(user_uuid, key) do
     from(n in Notification,
-      where: n.recipient_uuid == ^user_uuid and fragment("?->>'dedupe_key' = ?", n.metadata, ^key)
+      # A summary has no activity: with that said, the read goes through the
+      # index on (activity_uuid, recipient_uuid) instead of the whole table.
+      where: is_nil(n.activity_uuid) and n.recipient_uuid == ^user_uuid,
+      where: fragment("?->>'dedupe_key' = ?", n.metadata, ^key)
     )
     |> repo().exists?()
   end
@@ -311,7 +318,7 @@ defmodule PhoenixKit.Notifications.DigestWorker do
 
   defp deliver_failed(channel, envelope, detail) do
     Logger.warning(
-      "[DigestWorker] #{inspect(channel)} failed to deliver a digest to #{envelope.recipient_uuid}: #{detail}"
+      "[DigestDeliveryWorker] #{inspect(channel)} failed to deliver a digest to #{envelope.recipient_uuid}: #{detail}"
     )
 
     {:failed, detail}
