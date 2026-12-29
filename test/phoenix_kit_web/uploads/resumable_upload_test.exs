@@ -458,4 +458,145 @@ defmodule PhoenixKitWeb.ResumableUploadTest do
       assert File.exists?(fresh)
     end
   end
+
+  # A chunk is checked against the file's length and then added to its end. A
+  # file removed in between was made anew by the write, holding that chunk
+  # alone; the upload carried on from there and reached the declared size with
+  # the wrong bytes.
+  describe "removing a partial file while a chunk is written" do
+    # What a chunk being written holds.
+    defp as_writer(fun) do
+      lock = {{ResumableUpload, @id}, self()}
+      true = :global.set_lock(lock, [node()])
+
+      try do
+        fun.()
+      after
+        :global.del_lock(lock, [node()])
+      end
+    end
+
+    defp partial(dir, content) do
+      File.mkdir_p!(dir)
+      path = ResumableUpload.part_path(@id)
+      File.write!(path, content)
+      path
+    end
+
+    test "giving up waits for the chunk", %{dir: dir} do
+      path = partial(dir, "abc")
+
+      task =
+        as_writer(fn ->
+          task = Task.async(fn -> request("DELETE", @id, token: token(@id, 10)) end)
+          assert Task.yield(task, 200) == nil
+          assert File.exists?(path)
+          task
+        end)
+
+      assert Task.await(task).status == 204
+      refute File.exists?(path)
+    end
+
+    test "release/1 waits for the chunk", %{dir: dir} do
+      path = partial(dir, "abc")
+
+      task =
+        as_writer(fn ->
+          meta = %{uploader: "PkChunked", id: @id, path: path}
+          task = Task.async(fn -> ResumableUpload.release(meta) end)
+          assert Task.yield(task, 200) == nil
+          assert File.exists?(path)
+          task
+        end)
+
+      assert Task.await(task) == :ok
+      refute File.exists?(path)
+    end
+
+    test "sweep/1 waits for the chunk, and keeps the file the chunk touched", %{dir: dir} do
+      path = partial(dir, "abc")
+      File.touch!(path, System.os_time(:second) - 3 * 86_400)
+
+      task =
+        as_writer(fn ->
+          task = Task.async(fn -> ResumableUpload.sweep(86_400) end)
+          assert Task.yield(task, 200) == nil
+          File.touch!(path, System.os_time(:second))
+          task
+        end)
+
+      assert Task.await(task) == :ok
+      assert File.exists?(path)
+    end
+
+    test "consume/3 keeps the file while it is handed over", %{dir: dir} do
+      {socket, entry, path} = finished(5)
+      File.mkdir_p!(dir)
+      File.write!(path, "01234")
+      id = Path.basename(path, ".part")
+
+      result =
+        ResumableUpload.consume(socket, entry, fn %{path: p} ->
+          task = Task.async(fn -> request("DELETE", id, token: token(id, 5)) end)
+          assert Task.yield(task, 200) == nil
+          send(self(), {:delete, task})
+          store(p)
+        end)
+
+      assert result == :stored
+      assert_received {:stored, "01234"}
+      assert_received {:delete, task}
+      assert Task.await(task).status == 204
+    end
+
+    test "a chunk is added only to a file that ends where the chunk starts", %{dir: dir} do
+      File.mkdir_p!(dir)
+      path = ResumableUpload.part_path(@id)
+
+      assert ResumableUpload.append(path, 5, "de") == {:moved, 0}
+      assert File.read!(path) == ""
+
+      File.write!(path, "abc")
+      assert ResumableUpload.append(path, 5, "de") == {:moved, 3}
+      assert File.read!(path) == "abc"
+
+      assert ResumableUpload.append(path, 3, "de") == :ok
+      assert File.read!(path) == "abcde"
+    end
+
+    test "given up in the middle of chunks, the file is gone or a true beginning" do
+      chunk = 1_048_576
+      [a, b, c] = for byte <- [1, 2, 3], do: :binary.copy(<<byte>>, chunk)
+      whole = a <> b <> c
+
+      for i <- 1..100 do
+        id = String.pad_leading(Integer.to_string(i), 40, "0")
+        t = token(id, 3 * chunk)
+
+        send_chunk = fn offset, bytes ->
+          sha = Base.encode16(:crypto.hash(:sha256, bytes), case: :lower)
+          request("PATCH", id, token: t, offset: offset, body: bytes, sha: sha)
+        end
+
+        assert send_chunk.(0, a).status == 200
+        assert send_chunk.(chunk, b).status == 200
+        task = Task.async(fn -> send_chunk.(2 * chunk, c) end)
+        Process.sleep(rem(i, 8))
+        request("DELETE", id, token: t)
+        Task.await(task)
+
+        case File.read(ResumableUpload.part_path(id)) do
+          {:ok, left} ->
+            # Not `assert left == ...`: a failure would print megabytes.
+            assert String.starts_with?(whole, left), "try #{i} left #{byte_size(left)} bytes"
+
+          {:error, :enoent} ->
+            :ok
+        end
+
+        File.rm(ResumableUpload.part_path(id))
+      end
+    end
+  end
 end

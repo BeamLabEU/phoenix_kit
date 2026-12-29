@@ -148,18 +148,22 @@ defmodule PhoenixKitWeb.ResumableUpload do
   """
   def consume(socket, entry, fun) when is_function(fun, 1) do
     Phoenix.LiveView.consume_uploaded_entry(socket, entry, fn meta ->
-      if assembled?(meta, entry) do
-        result = fun.(meta)
+      # Held from the count of the bytes to the end of `fun`: nothing removes
+      # or rewrites the file while it is being handed over.
+      holding(meta, fn ->
+        if assembled?(meta, entry) do
+          result = fun.(meta)
 
-        if match?({:ok, _}, result) do
-          mark_taken(meta)
-          release(meta)
+          if match?({:ok, _}, result) do
+            mark_taken(meta)
+            delete_assembled(meta)
+          end
+
+          result
+        else
+          {:ok, {:error, :incomplete_upload}}
         end
-
-        result
-      else
-        {:ok, {:error, :incomplete_upload}}
-      end
+      end)
     end)
   end
 
@@ -173,12 +177,32 @@ defmodule PhoenixKitWeb.ResumableUpload do
   defp assembled?(_meta, _entry), do: true
 
   @doc "Deletes the assembled file named by a consumed entry's meta."
-  def release(%{uploader: @uploader, path: path}) when is_binary(path) do
+  def release(meta) do
+    holding(meta, fn -> delete_assembled(meta) end)
+  end
+
+  defp delete_assembled(%{uploader: @uploader, path: path}) when is_binary(path) do
     if inside_dir?(path), do: File.rm(path)
     :ok
   end
 
-  def release(_meta), do: :ok
+  defp delete_assembled(_meta), do: :ok
+
+  # An upload that is not resumable has a file of LiveView's own.
+  defp holding(%{uploader: @uploader, path: path}, fun) when is_binary(path),
+    do: locked(path, fun)
+
+  defp holding(_meta, fun), do: fun.()
+
+  # Whoever writes, removes or hands over a partial file holds this. A chunk is
+  # checked against the file's length and then added to its end: a file removed
+  # in between would be begun again in the middle, and could still reach the
+  # declared size, with the wrong bytes.
+  #
+  # The lock is this node's only: the file is on this node's disk, and a
+  # cluster-wide lock would cost a round trip to every node for each chunk.
+  defp locked(path, fun),
+    do: :global.trans({{__MODULE__, Path.basename(path, ".part")}, self()}, fun, [node()])
 
   @doc """
   Whether the server has already taken this person's file, the one named by
@@ -304,10 +328,9 @@ defmodule PhoenixKitWeb.ResumableUpload do
         for name <- names, limit = mtime_limit(name, now, max_age) do
           path = Path.join(dir(), name)
 
-          case File.stat(path, time: :posix) do
-            {:ok, %{mtime: mtime}} when mtime < limit -> File.rm(path)
-            _ -> :ok
-          end
+          # Asked again under the lock: a chunk may have just landed.
+          if older?(path, limit),
+            do: locked(path, fn -> older?(path, limit) && File.rm(path) end)
         end
 
         :ok
@@ -316,6 +339,9 @@ defmodule PhoenixKitWeb.ResumableUpload do
         :ok
     end
   end
+
+  defp older?(path, limit),
+    do: match?({:ok, %{mtime: mtime}} when mtime < limit, File.stat(path, time: :posix))
 
   defp mtime_limit(name, now, max_age) do
     cond do
@@ -391,47 +417,67 @@ defmodule PhoenixKitWeb.ResumableUpload do
 
   # The upload is given up: its partial file goes.
   defp handle(conn, "DELETE", %{id: id}) do
-    File.rm(part_path(id))
+    path = part_path(id)
+    locked(path, fn -> File.rm(path) end)
     send_resp(conn, 204, "")
   end
 
   defp handle(conn, _method, _claims), do: reply(conn, 405, %{error: "method_not_allowed"})
 
-  # The lock is this node's only: the partial file is on this node's disk, and
-  # a cluster-wide lock would cost a round trip to every node for each chunk.
   defp write_chunk(conn, id, size, start, body) do
-    :global.trans(
-      {{__MODULE__, id}, self()},
-      fn ->
-        File.mkdir_p!(dir())
-        held = received(id, size)
-        len = byte_size(body)
+    path = part_path(id)
 
-        cond do
-          start + len > size ->
-            reply(conn, 413, %{error: "past_declared_size"})
+    locked(path, fn ->
+      File.mkdir_p!(dir())
+      held = received(id, size)
+      len = byte_size(body)
 
-          # Nothing to write twice: an offset that does not match is told where
-          # the file really ends.
-          start != held ->
-            conn
-            |> put_resp_header("upload-offset", Integer.to_string(held))
-            |> reply(409, %{error: "offset_mismatch", offset: held})
+      cond do
+        start + len > size ->
+          reply(conn, 413, %{error: "past_declared_size"})
 
-          not chunk_intact?(conn, body) ->
-            reply(conn, 422, %{error: "checksum_mismatch"})
+        # Nothing to write twice: an offset that does not match is told where
+        # the file really ends.
+        start != held ->
+          offset_mismatch(conn, held)
 
-          true ->
-            :ok = File.write(part_path(id), body, [:append, :binary])
-            done = held + len
+        not chunk_intact?(conn, body) ->
+          reply(conn, 422, %{error: "checksum_mismatch"})
 
-            conn
-            |> put_resp_header("upload-offset", Integer.to_string(done))
-            |> reply(200, %{offset: done, size: size, complete: done == size})
-        end
-      end,
-      [node()]
-    )
+        true ->
+          case append(path, start, body) do
+            :ok ->
+              done = start + len
+
+              conn
+              |> put_resp_header("upload-offset", Integer.to_string(done))
+              |> reply(200, %{offset: done, size: size, complete: done == size})
+
+            {:moved, now_held} ->
+              offset_mismatch(conn, min(now_held, size))
+          end
+      end
+    end)
+  end
+
+  defp offset_mismatch(conn, held) do
+    conn
+    |> put_resp_header("upload-offset", Integer.to_string(held))
+    |> reply(409, %{error: "offset_mismatch", offset: held})
+  end
+
+  # Adds `body` to a file that is `offset` long, or says how long it is. The
+  # length is read through the handle the bytes go to: should the file be
+  # removed by something that takes no lock (a cleaner of the temporary
+  # directory), it is at most made empty again, never begun in the middle.
+  @doc false
+  def append(path, offset, body) do
+    File.open!(path, [:read, :write, :binary, :raw], fn io ->
+      case :file.position(io, :eof) do
+        {:ok, ^offset} -> :ok = :file.write(io, body)
+        {:ok, held} -> {:moved, held}
+      end
+    end)
   end
 
   defp start_offset(conn) do
