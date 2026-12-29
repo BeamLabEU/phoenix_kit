@@ -1,7 +1,8 @@
 defmodule PhoenixKit.Mailer.Redaction do
   @moduledoc false
   # What a delivery error loses before it reaches a log or a page: addresses are
-  # masked, and credentials are replaced by `[FILTERED]`.
+  # masked, credentials are replaced by `[FILTERED]`, and an exception that is
+  # not an HTTP client's is reduced to its module.
   #
   # An error term is whatever an adapter, an HTTP client or a relay answered.
   # Credentials are recognised two ways: by the shape of the term (the value of
@@ -12,6 +13,18 @@ defmodule PhoenixKit.Mailer.Redaction do
   alias PhoenixKit.Activity.Changes
   alias PhoenixKit.API.Auth
   alias PhoenixKit.Mailer
+
+  # The HTTP clients' own errors say why a request failed. Any other exception
+  # can hold what it was working on, the message and its sign-in link among it.
+  @client_errors [
+    Finch.Error,
+    Finch.HTTPError,
+    Finch.TransportError,
+    Mint.HTTPError,
+    Mint.TransportError,
+    Req.HTTPError,
+    Req.TransportError
+  ]
 
   @filtered "[FILTERED]"
   @unredactable "(reason withheld: it could not be redacted)"
@@ -205,12 +218,17 @@ defmodule PhoenixKit.Mailer.Redaction do
   defp walk(%URI{userinfo: userinfo} = uri) when is_binary(userinfo),
     do: walk_struct(Map.merge(uri, %{userinfo: @filtered, authority: nil}))
 
+  defp walk(%{__struct__: module, __exception__: true} = error) when module in @client_errors,
+    do: walk_struct(error)
+
+  defp walk(%{__struct__: module, __exception__: true}), do: module
+
   defp walk(%_{} = struct), do: walk_struct(struct)
   defp walk(map) when is_map(map), do: walk_map(map)
   defp walk(other), do: other
 
-  # A struct is not enumerable: its fields are redacted and put back, so the
-  # log still names the exception.
+  # A struct is not enumerable: its fields are redacted and put back, so it
+  # still reads as what it is.
   defp walk_struct(struct), do: Map.merge(struct, struct |> Map.from_struct() |> walk_map())
 
   defp walk_map(map),
