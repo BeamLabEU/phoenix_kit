@@ -524,6 +524,43 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
       refute File.exists?(path)
     end
 
+    test "the same file sent twice at once is saved once, with no failure told",
+         %{conn: conn, scope: scope} do
+      {:ok, _} = PhoenixKit.Settings.update_setting("storage_resumable_uploads", "true")
+      parts = Path.join(System.tmp_dir!(), "pk_parts_#{System.unique_integer([:positive])}")
+      Application.put_env(:phoenix_kit, :resumable_upload_dir, parts)
+
+      on_exit(fn ->
+        Application.delete_env(:phoenix_kit, :resumable_upload_dir)
+        File.rm_rf(parts)
+      end)
+
+      store_jobs!()
+      {:ok, view, _html} = open(conn, scope, user: Process.get(:owner_uuid))
+
+      content = "resumable bytes #{System.unique_integer()}"
+      %{path: path} = resumable_meta("twice.png", content)
+      File.mkdir_p!(Path.dirname(path))
+      File.write!(path, content)
+
+      pick = fn ->
+        file_input(view, "#picker-upload-form", :media_files, [
+          %{name: "twice.png", content: content, type: "image/png", last_modified: 1}
+        ])
+      end
+
+      first = pick.()
+      render_upload(first, "twice.png", 50)
+      second = pick.()
+      render_upload(second, "twice.png", 50)
+      render_upload(first, "twice.png", 50)
+      render_upload(second, "twice.png", 50)
+
+      refute has_element?(view, "[data-pk-upload-entry]")
+      refute render(view) =~ "The server could not save it."
+      assert [_one] = Repo.all_by(StorageFile, original_file_name: "twice.png")
+    end
+
     # A dropped channel reports to the LiveView after the call that dropped it.
     defp eventually(check, attempts \\ 100) do
       cond do

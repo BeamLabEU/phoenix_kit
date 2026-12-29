@@ -50,7 +50,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelectorSaveFailureTest do
     {user, _token} = create_admin_user()
     {:ok, view, _html} = conn |> log_in_user(user) |> live("#{@path}?return_to=%2Fadmin")
 
-    %{view: view, root: root}
+    %{view: view, root: root, user: user}
   end
 
   defp point_buckets_at(path) do
@@ -135,6 +135,56 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelectorSaveFailureTest do
     send_file(view, "kept.png")
 
     assert render(view) =~ "No storage is set up to receive files."
+  end
+
+  # A resumable upload is named after the file, so both entries share one
+  # assembled file and the first to finish takes it.
+  test "the same file sent twice at once is saved once, with no failure told",
+       %{conn: conn, root: root, user: user} do
+    point_buckets_at(root)
+    {:ok, _} = PhoenixKit.Settings.update_setting("storage_resumable_uploads", "true")
+    parts = Path.join(System.tmp_dir!(), "pk_parts_#{System.unique_integer([:positive])}")
+    Application.put_env(:phoenix_kit, :resumable_upload_dir, parts)
+
+    on_exit(fn ->
+      Application.delete_env(:phoenix_kit, :resumable_upload_dir)
+      File.rm_rf(parts)
+    end)
+
+    {:ok, view, _html} = conn |> log_in_user(user) |> live("#{@path}?return_to=%2Fadmin")
+    content = "resumable bytes #{System.unique_integer()}"
+    put_parts!(user, "twice.png", content)
+
+    pick = fn ->
+      file_input(view, "#media-selector-upload-form", :media_files, [
+        %{name: "twice.png", content: content, type: "image/png", last_modified: 1}
+      ])
+    end
+
+    first = pick.()
+    render_upload(first, "twice.png", 50)
+    second = pick.()
+    render_upload(second, "twice.png", 50)
+    render_upload(first, "twice.png", 50)
+    render_upload(second, "twice.png", 50)
+
+    refute has_element?(view, "[data-pk-upload-entry]")
+    refute render(view) =~ "The server could not save it."
+    assert [_one] = Repo.all_by(StorageFile, original_file_name: "twice.png")
+  end
+
+  # The JavaScript uploader does not run here: the bytes arrive by hand.
+  defp put_parts!(user, name, content) do
+    entry = %{client_name: name, client_size: byte_size(content), client_last_modified: 1}
+
+    socket = %Phoenix.LiveView.Socket{
+      endpoint: PhoenixKitWeb.Endpoint,
+      assigns: %{__changed__: %{}, phoenix_kit_current_user: user}
+    }
+
+    {:ok, %{path: path}, _} = PhoenixKitWeb.ResumableUpload.external().(entry, socket)
+    File.mkdir_p!(Path.dirname(path))
+    File.write!(path, content)
   end
 
   test "a cancel for an entry that is gone does nothing", %{view: view} do
