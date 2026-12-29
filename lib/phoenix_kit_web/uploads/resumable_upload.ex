@@ -136,7 +136,10 @@ defmodule PhoenixKitWeb.ResumableUpload do
   @doc """
   `Phoenix.LiveView.consume_uploaded_entry/3` for an entry that came through
   `external/1`: the assembled file is deleted once `fun` returns `{:ok, _}`
-  (it has been copied or stored by then), kept on `{:postpone, _}`.
+  (it has been copied or stored by then), kept on `{:postpone, _}`. The path
+  `fun` is given is a name of its own for that file: a cancel of the upload
+  while `fun` runs does not take the file from under it, and the name is gone
+  when `fun` returns.
 
   For such an entry it is the browser that says the file is done, so `fun`
   runs only when the server holds every declared byte. Otherwise the entry
@@ -148,23 +151,88 @@ defmodule PhoenixKitWeb.ResumableUpload do
   """
   def consume(socket, entry, fun) when is_function(fun, 1) do
     Phoenix.LiveView.consume_uploaded_entry(socket, entry, fn meta ->
-      # Held from the count of the bytes to the end of `fun`: nothing removes
-      # or rewrites the file while it is being handed over.
-      holding(meta, fn ->
-        if assembled?(meta, entry) do
-          result = fun.(meta)
+      # The lock is held to count the bytes, not while `fun` runs: storing may
+      # take minutes, and a cancel must not wait for it.
+      case holding(meta, fn -> claim(meta, entry, fun) end) do
+        {:claimed, name, file} ->
+          try do
+            result = fun.(%{meta | path: name})
 
-          if match?({:ok, _}, result) do
-            mark_taken(meta)
-            delete_assembled(meta)
+            if match?({:ok, _}, result) do
+              mark_taken(meta)
+              release_claimed(meta, file)
+            end
+
+            result
+          after
+            File.rm(name)
           end
 
+        {:done, result} ->
           result
-        else
-          {:ok, {:error, :incomplete_upload}}
-        end
-      end)
+      end
     end)
+  end
+
+  defp claim(meta, entry, fun) do
+    if assembled?(meta, entry),
+      do: claim_assembled(meta, fun),
+      else: {:done, {:ok, {:error, :incomplete_upload}}}
+  end
+
+  defp claim_assembled(%{uploader: @uploader, path: path} = meta, fun) when is_binary(path) do
+    case second_name(path) do
+      {:ok, name, file} ->
+        {:claimed, name, file}
+
+      {:error, reason} ->
+        Logger.warning(
+          "ResumableUpload: no hard link (#{inspect(reason)}), an upload is stored under its lock"
+        )
+
+        {:done, hand_over(meta, fun)}
+    end
+  end
+
+  # LiveView's own upload: its file is not this module's to guard.
+  defp claim_assembled(meta, fun), do: {:done, hand_over(meta, fun)}
+
+  # A hard link: the same bytes under a name that a cancel of the upload does
+  # not remove. Touched first, so the sweep counts its age from now.
+  defp second_name(path) do
+    name =
+      "#{path}.#{System.system_time(:nanosecond)}-#{System.unique_integer([:positive])}.taking"
+
+    with :ok <- File.touch(path),
+         :ok <- File.ln(path, name),
+         {:ok, file} <- identity(name) do
+      {:ok, name, file}
+    end
+  end
+
+  # Which file a name stands for.
+  defp identity(path) do
+    with {:ok, %{inode: inode, major_device: major, minor_device: minor}} <- File.stat(path),
+         do: {:ok, {inode, major, minor}}
+  end
+
+  # A cancel and a new upload of the same file may have come while `fun` ran:
+  # theirs is another file under the same name, and stays.
+  defp release_claimed(%{path: path} = meta, file) do
+    holding(meta, fn ->
+      if identity(path) == {:ok, file} and inside_dir?(path), do: File.rm(path)
+    end)
+  end
+
+  defp hand_over(meta, fun) do
+    result = fun.(meta)
+
+    if match?({:ok, _}, result) do
+      mark_taken(meta)
+      release(meta)
+    end
+
+    result
   end
 
   # LiveView takes an external upload's progress from the browser, so the
@@ -177,16 +245,12 @@ defmodule PhoenixKitWeb.ResumableUpload do
   defp assembled?(_meta, _entry), do: true
 
   @doc "Deletes the assembled file named by a consumed entry's meta."
-  def release(meta) do
-    holding(meta, fn -> delete_assembled(meta) end)
-  end
-
-  defp delete_assembled(%{uploader: @uploader, path: path}) when is_binary(path) do
-    if inside_dir?(path), do: File.rm(path)
+  def release(%{uploader: @uploader, path: path} = meta) when is_binary(path) do
+    if inside_dir?(path), do: holding(meta, fn -> File.rm(path) end)
     :ok
   end
 
-  defp delete_assembled(_meta), do: :ok
+  def release(_meta), do: :ok
 
   # An upload that is not resumable has a file of LiveView's own.
   defp holding(%{uploader: @uploader, path: path}, fun) when is_binary(path),
@@ -345,7 +409,7 @@ defmodule PhoenixKitWeb.ResumableUpload do
 
   defp mtime_limit(name, now, max_age) do
     cond do
-      String.ends_with?(name, ".part") -> now - max_age
+      String.ends_with?(name, [".part", ".taking"]) -> now - max_age
       String.ends_with?(name, ".done") -> now - @done_keep_seconds
       true -> nil
     end

@@ -3,6 +3,7 @@ defmodule PhoenixKitWeb.ResumableUploadTest do
 
   import Plug.Test
   import Plug.Conn
+  import ExUnit.CaptureLog
 
   alias PhoenixKitWeb.ResumableUpload
 
@@ -530,7 +531,8 @@ defmodule PhoenixKitWeb.ResumableUploadTest do
       assert File.exists?(path)
     end
 
-    test "consume/3 keeps the file while it is handed over", %{dir: dir} do
+    test "a cancel during consume/3 is answered at once, and the file being stored stays",
+         %{dir: dir} do
       {socket, entry, path} = finished(5)
       File.mkdir_p!(dir)
       File.write!(path, "01234")
@@ -539,15 +541,133 @@ defmodule PhoenixKitWeb.ResumableUploadTest do
       result =
         ResumableUpload.consume(socket, entry, fn %{path: p} ->
           task = Task.async(fn -> request("DELETE", id, token: token(id, 5)) end)
-          assert Task.yield(task, 200) == nil
-          send(self(), {:delete, task})
+          assert Task.await(task, 1_000).status == 204
+          refute File.exists?(path)
           store(p)
         end)
 
       assert result == :stored
       assert_received {:stored, "01234"}
+      assert File.ls!(dir) == [id <> ".done"]
+    end
+
+    # The file being stored and the upload's own name are one file.
+    test "nothing is written into the file while consume/3 hands it over", %{dir: dir} do
+      {socket, entry, path} = finished(5)
+      File.mkdir_p!(dir)
+      File.write!(path, "01234")
+      id = Path.basename(path, ".part")
+      t = token(id, 5)
+
+      ResumableUpload.consume(socket, entry, fn %{path: p} ->
+        assert request("PATCH", id, token: t, offset: 5, body: "x").status == 413
+        assert request("PATCH", id, token: t, offset: 0, body: "abcde").status == 409
+        assert request("PATCH", id, token: t, offset: 5, body: "").status == 200
+        assert File.read!(path) == "01234"
+        store(p)
+      end)
+
+      assert_received {:stored, "01234"}
+    end
+
+    test "an upload begun anew while consume/3 stores the old one is kept", %{dir: dir} do
+      {socket, entry, path} = finished(5)
+      File.mkdir_p!(dir)
+      File.write!(path, "01234")
+      id = Path.basename(path, ".part")
+      t = token(id, 5)
+
+      ResumableUpload.consume(socket, entry, fn %{path: p} ->
+        assert request("DELETE", id, token: t).status == 204
+        assert request("PATCH", id, token: t, offset: 0, body: "012").status == 200
+        store(p)
+      end)
+
+      assert_received {:stored, "01234"}
+      assert File.read!(path) == "012"
+      assert Enum.sort(File.ls!(dir)) == [id <> ".done", id <> ".part"]
+    end
+
+    test "a second consume/3 of the upload meanwhile stores the same bytes, a later one none",
+         %{dir: dir} do
+      {socket, entry, path} = finished(5)
+      File.mkdir_p!(dir)
+      File.write!(path, "01234")
+
+      result =
+        ResumableUpload.consume(socket, entry, fn %{path: p} ->
+          assert ResumableUpload.consume(socket, entry, fn %{path: q} -> store(q) end) == :stored
+          store(p)
+        end)
+
+      assert result == :stored
+      assert_received {:stored, "01234"}
+      assert_received {:stored, "01234"}
+      assert File.ls!(dir) == [Path.basename(path, ".part") <> ".done"]
+
+      assert ResumableUpload.consume(socket, entry, fn _ -> flunk("stored again") end) ==
+               {:error, :incomplete_upload}
+    end
+
+    test "with no second name to give, the file is stored under the lock, and the log says so",
+         %{dir: dir} do
+      {socket, entry, _path} = finished(5)
+      # A name so long that a second one does not fit in the file system.
+      id = String.duplicate("a", 245)
+      path = ResumableUpload.part_path(id)
+      conf = socket.assigns.uploads.photos
+      meta = %{conf.entry_refs_to_metas["0"] | id: id, path: path}
+      conf = %{conf | entry_refs_to_metas: %{"0" => meta}}
+      socket = %{socket | assigns: %{socket.assigns | uploads: %{photos: conf}}}
+      File.mkdir_p!(dir)
+      File.write!(path, "01234")
+
+      log =
+        capture_log(fn ->
+          result =
+            ResumableUpload.consume(socket, entry, fn %{path: p} ->
+              task = Task.async(fn -> request("DELETE", id, token: token(id, 5)) end)
+              assert Task.yield(task, 200) == nil
+              send(self(), {:delete, task})
+              store(p)
+            end)
+
+          assert result == :stored
+        end)
+
+      assert log =~ "no hard link"
+      assert_received {:stored, "01234"}
       assert_received {:delete, task}
       assert Task.await(task).status == 204
+    end
+
+    test "a file consume/3 did not take keeps its bytes and no second name", %{dir: dir} do
+      {socket, entry, path} = finished(5)
+      File.mkdir_p!(dir)
+      File.write!(path, "01234")
+
+      ResumableUpload.consume(socket, entry, fn _ -> {:postpone, :later} end)
+      assert File.ls!(dir) == [Path.basename(path)]
+
+      assert_raise RuntimeError, fn ->
+        ResumableUpload.consume(socket, entry, fn _ -> raise "storage is down" end)
+      end
+
+      assert File.ls!(dir) == [Path.basename(path)]
+      assert File.read!(path) == "01234"
+    end
+
+    test "sweep/1 removes a second name left behind", %{dir: dir} do
+      File.mkdir_p!(dir)
+      old = Path.join(dir, "old.part.1.taking")
+      fresh = Path.join(dir, "fresh.part.2.taking")
+      File.write!(old, "x")
+      File.write!(fresh, "x")
+      File.touch!(old, System.os_time(:second) - 3 * 86_400)
+
+      ResumableUpload.sweep(86_400)
+      refute File.exists?(old)
+      assert File.exists?(fresh)
     end
 
     test "a chunk is added only to a file that ends where the chunk starts", %{dir: dir} do
