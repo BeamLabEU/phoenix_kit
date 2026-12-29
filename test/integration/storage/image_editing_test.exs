@@ -1098,7 +1098,7 @@ defmodule PhoenixKit.Modules.Storage.ImageEditingTest do
         })
 
       fail_draws!(ctx.tmp)
-      edit!(ctx.photo, %{"rotate" => 90}, ctx)
+      edit!(ctx.photo, %{"brightness" => 20}, ctx)
 
       worker = "PhoenixKit.Modules.Storage.AnnotationThumbnailJob"
 
