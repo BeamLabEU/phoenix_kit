@@ -135,6 +135,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
   alias PhoenixKit.Utils.TreeQuery
   alias PhoenixKitWeb.Components.Core.MediaThumbnail
   alias PhoenixKitWeb.Components.Core.UploadManager
+  alias PhoenixKitWeb.Components.MediaBrowser
   alias PhoenixKitWeb.ResumableUpload
 
   import Ecto.Query
@@ -930,19 +931,14 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
               |> assign(:total_pages, total_pages)
               |> assign(:selected_uuids, selected_uuids)
 
-            _ ->
+            {:error, reason} ->
               # Upload failed - show error message. The consume postponed, so
               # a resumable upload keeps the bytes it received; the entry is
               # cancelled rather than left in the upload.
               socket
               |> list_failed(entry, "not_saved")
               |> drop_upload_entry(entry.ref)
-              |> put_flash(
-                :error,
-                gettext(
-                  "Upload failed: No storage buckets configured. Please configure at least one storage bucket before uploading files."
-                )
-              )
+              |> put_flash(:error, MediaBrowser.describe_upload_failure(reason))
           end
 
         {:noreply, forget_chosen_filter(socket, entry.ref)}
@@ -1013,11 +1009,11 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
         # bytes of a file it hands over, and they would have to be sent again.
         {:error, reason} ->
           Logger.error("Upload failed: #{inspect(reason)}")
-          {:postpone, :error}
+          {:postpone, {:error, reason}}
       end
     else
       Logger.error("Upload failed: No authenticated user")
-      {:postpone, :error}
+      {:postpone, {:error, :no_user}}
     end
   end
 

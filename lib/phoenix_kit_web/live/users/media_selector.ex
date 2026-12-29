@@ -52,6 +52,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelector do
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Components.Core.MediaThumbnail
   alias PhoenixKitWeb.Components.Core.UploadManager
+  alias PhoenixKitWeb.Components.MediaBrowser
   alias PhoenixKitWeb.ResumableUpload
 
   import Ecto.Query
@@ -246,7 +247,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelector do
             |> assign(:selected_uuids, selected)
             |> reset_to_first_page()
 
-          _ ->
+          {:error, reason} ->
             # Not saved, and the entry is still in the upload, where the panel
             # would count it as uploaded. A resumable upload keeps its bytes.
             refused =
@@ -255,10 +256,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelector do
             socket
             |> assign(:refused_uploads, refused)
             |> UploadManager.safe_cancel(:media_files, entry.ref)
-            |> put_flash(
-              :error,
-              gettext("Upload failed. Check that at least one storage bucket is configured.")
-            )
+            |> put_flash(:error, MediaBrowser.describe_upload_failure(reason))
         end
 
       {:noreply, socket}
@@ -308,7 +306,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelector do
         # consume_uploaded_entry only accepts {:ok, _} | {:postpone, _} —
         # returning {:error, _} here raised and crashed the LiveView.
         Logger.error("Upload failed: #{inspect(reason)}")
-        {:postpone, :error}
+        {:postpone, {:error, reason}}
     end
   end
 

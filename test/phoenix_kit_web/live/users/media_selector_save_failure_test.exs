@@ -117,6 +117,24 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelectorSaveFailureTest do
     assert Repo.get_by(StorageFile, original_file_name: "kept.png")
   end
 
+  test "a write that fails is not reported as a missing bucket", %{view: view} do
+    send_file(view, "kept.png")
+
+    html = render(view)
+    assert html =~ "The server could not save it."
+    refute html =~ "storage bucket"
+  end
+
+  test "with no bucket to write to, that is the reason given", %{view: view} do
+    for bucket <- Storage.list_buckets() do
+      {:ok, _} = Storage.update_bucket(bucket, %{enabled: false})
+    end
+
+    send_file(view, "kept.png")
+
+    assert render(view) =~ "No storage is set up to receive files."
+  end
+
   test "a cancel for an entry that is gone does nothing", %{view: view} do
     render_hook(view, "cancel_upload", %{"ref" => "99"})
 
