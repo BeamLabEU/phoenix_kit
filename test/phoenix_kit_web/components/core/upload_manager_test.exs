@@ -100,6 +100,20 @@ defmodule PhoenixKitWeb.Components.Core.UploadManagerTest do
       assert html =~ ~s(data-cancel-target="7")
     end
 
+    test "a refused row carries the sentence it was given" do
+      e = entry(%{ref: "4"})
+
+      refused =
+        UploadManager.list_refused(
+          [],
+          e,
+          "not_saved",
+          "The server could not save it."
+        )
+
+      assert html(%{refused: refused}) =~ ~s(data-error-message="The server could not save it.")
+    end
+
     test "layout" do
       assert html(%{}) =~ "fixed bottom-0 inset-x-0"
       refute html(%{layout: :inline}) =~ "fixed bottom-"

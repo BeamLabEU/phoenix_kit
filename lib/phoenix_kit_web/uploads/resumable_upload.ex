@@ -144,6 +144,10 @@ defmodule PhoenixKitWeb.ResumableUpload do
   the entry that returns `{:ok, _}`, or the sweep a day later. It is removed
   when `fun` returns `{:ok, _}` or raises, exits or throws.
 
+  `{:postpone, {:error, _}}` says the save failed: a path given out by that
+  call is removed too, so do not keep it or pass it on. The partial file stays
+  for another try, and so does a path an earlier call gave out.
+
   For such an entry it is the browser that says the file is done, so `fun`
   runs only when the server holds every declared byte. Otherwise the entry
   is dropped, `fun` is not called, the partial file is kept (picked again,
@@ -164,7 +168,8 @@ defmodule PhoenixKitWeb.ResumableUpload do
   end
 
   # `fun` over the entry's own name for its file. The name outlives a
-  # `{:postpone, _}`, as the caller may read it later, and not a failure.
+  # `{:postpone, _}`, as the caller may read it later, and not a failure:
+  # an exception, or a `{:postpone, {:error, _}}`.
   defp run_claimed(meta, name, made, fun) do
     claimed = %{meta | path: name}
 
@@ -181,6 +186,10 @@ defmodule PhoenixKitWeb.ResumableUpload do
         release(claimed)
         result
 
+      {:postpone, {:error, _}} = result ->
+        if made == :new, do: File.rm(name)
+        result
+
       result ->
         result
     end
@@ -193,10 +202,10 @@ defmodule PhoenixKitWeb.ResumableUpload do
       # Given out before and kept: the same name again, also after a cancel.
       assembled?(%{meta | path: name}, entry) ->
         File.touch(name)
-        {:claimed, name, :kept}
+        whole_or_gone(meta, name, :kept, entry)
 
       assembled?(meta, entry) ->
-        claim_assembled(meta, name, fun)
+        claim_assembled(meta, name, entry, fun)
 
       true ->
         {:done, {:ok, {:error, :incomplete_upload}}}
@@ -206,10 +215,14 @@ defmodule PhoenixKitWeb.ResumableUpload do
   # LiveView's own upload: its file is not this module's to guard.
   defp claim(meta, _entry, fun), do: {:done, hand_over(meta, fun)}
 
-  defp claim_assembled(%{path: path} = meta, name, fun) do
+  defp claim_assembled(%{path: path} = meta, name, entry, fun) do
     case second_name(path, name) do
       :ok ->
-        {:claimed, name, :new}
+        whole_or_gone(meta, name, :new, entry)
+
+      # The file went between the look at it and the link.
+      {:error, :enoent} ->
+        {:done, {:ok, {:error, :incomplete_upload}}}
 
       {:error, reason} ->
         Logger.warning(
@@ -217,6 +230,18 @@ defmodule PhoenixKitWeb.ResumableUpload do
         )
 
         {:done, hand_over(meta, fun)}
+    end
+  end
+
+  # Looked at again under the name `fun` will read. The lock keeps this module
+  # off the file, not whatever else clears the directory, and touching a name
+  # that is gone begins an empty file there.
+  defp whole_or_gone(meta, name, made, entry) do
+    if assembled?(%{meta | path: name}, entry) do
+      {:claimed, name, made}
+    else
+      File.rm(name)
+      {:done, {:ok, {:error, :incomplete_upload}}}
     end
   end
 
@@ -252,7 +277,13 @@ defmodule PhoenixKitWeb.ResumableUpload do
 
   defp assembled?(_meta, _entry), do: true
 
-  @doc "Deletes the assembled file named by a consumed entry's meta."
+  @doc """
+  Deletes the assembled file named by a consumed entry's meta.
+
+  For a path `consume/3` gave out, that is the given name and the upload's own
+  partial file, so nothing of the upload is left. A partial file a new upload
+  has put there since is not touched.
+  """
   def release(%{uploader: @uploader, path: path} = meta) when is_binary(path) do
     if inside_dir?(path), do: holding(meta, fn -> remove(path) end)
     :ok

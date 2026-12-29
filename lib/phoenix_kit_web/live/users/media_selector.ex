@@ -255,13 +255,20 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelector do
             else
               # Not saved, and the entry is still in the upload, where the panel
               # would count it as uploaded. A resumable upload keeps its bytes.
+              message = MediaBrowser.describe_upload_failure(reason)
+
               refused =
-                UploadManager.list_refused(socket.assigns.refused_uploads, entry, "not_saved")
+                UploadManager.list_refused(
+                  socket.assigns.refused_uploads,
+                  entry,
+                  "not_saved",
+                  message
+                )
 
               socket
               |> assign(:refused_uploads, refused)
               |> UploadManager.safe_cancel(:media_files, entry.ref)
-              |> put_flash(:error, MediaBrowser.describe_upload_failure(reason))
+              |> put_flash(:error, message)
             end
         end
 

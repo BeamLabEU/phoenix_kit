@@ -650,6 +650,25 @@ defmodule PhoenixKitWeb.ResumableUploadTest do
       assert Task.await(task).status == 204
     end
 
+    test "a link that finds no file answers as for an unfinished upload, and logs nothing",
+         %{dir: dir} do
+      {socket, entry, path} = finished(5)
+      File.mkdir_p!(dir)
+      File.write!(path, "01234")
+      # The answer of a file gone between the two calls, without the race: the
+      # second name is in a directory that is not there.
+      entry = %{entry | uuid: "gone/entry"}
+
+      log =
+        capture_log(fn ->
+          assert ResumableUpload.consume(socket, entry, fn %{path: p} -> store(p) end) ==
+                   {:error, :incomplete_upload}
+        end)
+
+      refute log =~ "no hard link"
+      refute_received {:stored, _}
+    end
+
     # A caller may put the file off and read it later, from another process.
     test "a path consume/3 gave stays readable after {:postpone, _}", %{dir: dir} do
       {socket, entry, path} = finished(5)
@@ -706,6 +725,35 @@ defmodule PhoenixKitWeb.ResumableUploadTest do
       assert File.read!(meta.path) == "01234"
       assert ResumableUpload.release(meta) == :ok
       assert File.ls!(dir) == []
+    end
+
+    # A save put off with a reason is a failed save: nothing reads the path later.
+    test "a callback that puts off with an error leaves no second name", %{dir: dir} do
+      {socket, entry, path} = finished(5)
+      File.mkdir_p!(dir)
+      File.write!(path, "01234")
+
+      result =
+        ResumableUpload.consume(socket, entry, fn _ -> {:postpone, {:error, :no_bucket}} end)
+
+      assert result == {:error, :no_bucket}
+      assert File.ls!(dir) == [Path.basename(path)]
+      assert File.read!(path) == "01234"
+
+      assert ResumableUpload.consume(socket, entry, fn %{path: p} -> store(p) end) == :stored
+      assert File.ls!(dir) == [Path.basename(path, ".part") <> ".done"]
+    end
+
+    test "a name given out earlier stays after a later callback puts off with an error",
+         %{dir: dir} do
+      {socket, entry, path} = finished(5)
+      File.mkdir_p!(dir)
+      File.write!(path, "01234")
+
+      given = ResumableUpload.consume(socket, entry, fn %{path: p} -> {:postpone, p} end)
+      ResumableUpload.consume(socket, entry, fn _ -> {:postpone, {:error, :no_bucket}} end)
+
+      assert File.read!(given) == "01234"
     end
 
     test "a callback that fails leaves the upload's file and no second name", %{dir: dir} do

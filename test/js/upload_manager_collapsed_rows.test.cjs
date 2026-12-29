@@ -41,6 +41,11 @@ class Node {
     this.children = [];
     this.parent = null;
     this.parts = {};
+    const classes = new Set();
+    this.classList = {
+      toggle: (name, on) => (on ? classes.add(name) : classes.delete(name)),
+      contains: (name) => classes.has(name)
+    };
   }
   querySelector(sel) {
     return this.parts[sel] || (this.parts[sel] = new Node());
@@ -99,6 +104,37 @@ test("a batch that ends cleanly shrinks the panel and its rows say done", () => 
   assert.strictEqual(h.list.hidden, true);
   assert.deepStrictEqual(states(h), ["done"], "the shrunk panel's row is not left at uploading");
   assert.strictEqual(busy(h), false);
+});
+
+// A host that lists a file as failed may say why in its own words.
+test("a failed row shows the sentence the host gave, and drops it on a retry", () => {
+  const h = hook();
+  h.queue.add([{ name: "a.png", size: 1000, lastModified: 1 }]);
+  const [it] = h.queue.next(1000);
+  h.entriesId = "entries";
+  const span = {
+    dataset: {
+      ref: "r1", key: it.key, size: "1000", progress: "0", done: "false",
+      error: "not_saved", errorMessage: "The server could not save it."
+    }
+  };
+  dom.getElementById = () => ({ querySelectorAll: () => [span] });
+
+  h.queue.observe(h._rows(), 1250);
+  dom.getElementById = () => null;
+  h.render(1250);
+
+  const status = () => h.list.children[0].querySelector('[data-role="status"]').textContent;
+  assert.deepStrictEqual(states(h), ["failed"]);
+  assert.strictEqual(status(), "The server could not save it.");
+  const cut = () => h.list.children[0].querySelector('[data-role="status"]').classList.contains("truncate");
+  assert.strictEqual(cut(), false, "the sentence is shown whole");
+
+  h.queue.retry(it.id);
+  h.queue.observe([], 1500);
+  h.render(1500);
+  assert.notStrictEqual(status(), "The server could not save it.");
+  assert.strictEqual(cut(), true, "any other status stays on one line");
 });
 
 test("minimised mid-batch, rows still follow their files", () => {
