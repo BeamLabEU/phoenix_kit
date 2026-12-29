@@ -252,7 +252,13 @@ defmodule PhoenixKitWeb.ResumableUpload do
 
   defp assembled?(_meta, _entry), do: true
 
-  @doc "Deletes the assembled file named by a consumed entry's meta."
+  @doc """
+  Deletes the assembled file named by a consumed entry's meta.
+
+  For a path `consume/3` gave out, that is the given name and the upload's own
+  partial file, so nothing of the upload is left. A partial file a new upload
+  has put there since is not touched.
+  """
   def release(%{uploader: @uploader, path: path} = meta) when is_binary(path) do
     if inside_dir?(path), do: holding(meta, fn -> remove(path) end)
     :ok
