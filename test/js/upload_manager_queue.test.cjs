@@ -896,3 +896,35 @@ test("a file cancelled before its entry showed stays cancelled across a reconnec
   q.observe([], 30000);
   assert.deepStrictEqual(q.observe([row("r1", a)], 31000), ["r1"]);
 });
+
+// The stopped file is remembered by its key, so the same file is not sent while
+// that entry may still show: it would be taken for it and cancelled.
+for (const [stop, again] of [
+  ["skip", (q, a) => { q.restore(a.id); return a; }],
+  ["cancel", (q) => q.add(files(1))[0]]
+]) {
+  test(`a file stopped at once (${stop}) and sent again after a drop arrives`, () => {
+    const q = new UploadQueue({ cap: 5 });
+    const [a] = q.add(files(1));
+    q.next(0);
+    q[stop](a.id);
+    q.offline = true;
+    q.observe([], 1000);
+    q.requeueSeen();
+    q.offline = false;
+    q.requeueUnseen();
+    q.observe([], 2000);
+    const b = again(q, a);
+
+    let now = 2000;
+    let fed = [];
+    while (!fed.length && now < 30000) {
+      now += 250;
+      q.observe([], now);
+      fed = q.next(now);
+    }
+    assert.deepStrictEqual(fed.map((i) => i.id), [b.id], "it is sent");
+    assert.deepStrictEqual(q.observe([row("r1", b)], now + 100), [], "its entry is its own");
+    assert.strictEqual(b.ref, "r1");
+  });
+}
