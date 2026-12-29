@@ -1864,8 +1864,8 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
 
   # Oban's schema follows the Oban library, not PhoenixKit's chain: core
   # installs it once, and a host that later moves to a newer Oban is left on
-  # the old schema. Since Oban 2.24 (schema v14) that makes every unique insert
-  # fail — cron's included, which rolls back the whole minute's batch.
+  # the old schema. Without v14 a unique insert on Oban's default states fails —
+  # cron's included, which rolls back the whole minute's batch.
   defp check_oban_schema(prefix, oban_config) do
     repo = get_repo!()
 

@@ -12,7 +12,7 @@ defmodule PhoenixKit.ObanSchema do
 
   That is not harmless. Schema version 14 added a `suspended` value to the
   `oban_job_state` enum (it ships with Oban 2.21, whose `Oban.Job.states()`
-  lists it), and from Oban 2.24 the unique-insert check looks for jobs in that
+  lists it), and from Oban 2.23.1 the unique-insert check looks for jobs in that
   state by default. Against a version-13 schema such a unique insert fails with
   `invalid input value for enum oban_job_state: "suspended"`. Cron inserts a
   minute's jobs in one transaction, so one such cron worker rolls back every job
