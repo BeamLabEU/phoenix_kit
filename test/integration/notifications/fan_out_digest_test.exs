@@ -256,7 +256,12 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
                 "cadences" => held
               }
             },
-            %{"notification_channel:inapp" => %{"cadences" => held}}
+            %{"notification_channel:inapp" => %{"cadences" => held}},
+            # Selected for the inbox, unreadable only once the sweep is at it.
+            %{
+              "notification_channel:inapp" => %{"cadences" => %{@type_key => "daily"}},
+              "notification_channel:spec" => %{"types" => held}
+            }
           ] do
         configured!(fields)
       end
