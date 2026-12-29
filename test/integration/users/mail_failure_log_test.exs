@@ -226,16 +226,19 @@ defmodule PhoenixKit.Integration.Users.MailFailureLogTest do
 
     # A parent module that is not a module fails the endpoint lookup inside the
     # build, and the exception's message quotes the value.
-    test "a welcome email whose build raises keeps the key out of the log and the job" do
-      put_env(:parent_module, {:password, "zz-opaque-4b7e2d\n"})
+    # A message can quote anything the build was working on, a sign-in link in
+    # no shape that redaction knows among it.
+    test "a welcome email whose build raises is named, without the exception's message" do
+      put_env(:parent_module, {:held, "https://site.test/users/magic-link/SIGNIN-TOKEN"})
       enqueue_welcome()
 
       log = run_jobs()
+      errors = job_errors(WelcomeEmailWorker)
 
-      assert log =~ "String.Chars"
-      assert log =~ "(will retry)"
-      assert_hidden(log)
-      assert_hidden(job_errors(WelcomeEmailWorker))
+      assert log =~ "failed: Protocol.UndefinedError (will retry)"
+      assert errors =~ "Protocol.UndefinedError"
+      refute log =~ "SIGNIN-TOKEN"
+      refute errors =~ "SIGNIN-TOKEN"
     end
 
     test "a welcome email whose build exits keeps the key out of the log and the job" do

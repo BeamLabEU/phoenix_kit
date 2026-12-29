@@ -433,10 +433,10 @@ defmodule PhoenixKit.MailerFailureModesTest do
     refute log =~ "SUPERSECRET"
   end
 
-  describe "an adapter that answers with an exception holding the message" do
+  describe "an adapter that answers with the message, or an exception holding it" do
     @link "https://site.test/users/magic-link/SIGNIN-TOKEN"
 
-    test "only the exception's module reaches the log, however deep it lies" do
+    test "only the struct's name reaches the log, however deep it lies" do
       put_env(:swoosh, :api_client, AnsweringApiClient)
       uuid = brevo_connection()
       email = text_body(message(), "Sign in: " <> @link)
@@ -447,7 +447,9 @@ defmodule PhoenixKit.MailerFailureModesTest do
             {"FunctionClauseError",
              &%FunctionClauseError{module: __MODULE__, function: :post, arity: 1, args: [&1]}},
             {"CaseClauseError", &{:shutdown, %{cause: [%CaseClauseError{term: &1}]}}},
-            {"MatchError", &%Finch.Error{reason: %MatchError{term: &1}}}
+            {"MatchError", &%Finch.Error{reason: %MatchError{term: &1}}},
+            {"Swoosh.Email", &{:badmatch, &1}},
+            {"Swoosh.Email", &%{request: [&1]}}
           ] do
         Process.put(:answer, answer)
 

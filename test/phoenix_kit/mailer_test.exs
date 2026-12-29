@@ -290,6 +290,16 @@ defmodule PhoenixKit.MailerTest do
       assert Redaction.term(%Jason.EncodeError{message: held}) == Jason.EncodeError
     end
 
+    test "a message is named and nothing of it is shown, wherever it sits" do
+      link = "https://site.test/users/magic-link/SIGNIN-TOKEN"
+      email = Swoosh.Email.text_body(Swoosh.Email.new(), link)
+
+      assert Redaction.term({:badmatch, email}) == {:badmatch, Swoosh.Email}
+
+      assert Redaction.term({:error, [%{request: email}]}) ==
+               {:error, [%{request: Swoosh.Email}]}
+    end
+
     test "what a provider or an HTTP client answered stays readable" do
       for {reason, kept} <- [
             {{400, %{"code" => "invalid_parameter", "message" => "sender is not valid"}},
