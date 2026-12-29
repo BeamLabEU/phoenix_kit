@@ -104,7 +104,7 @@ defmodule PhoenixKitWeb.Components.Core.UploadManagerTest do
       e = entry(%{ref: "4"})
 
       refused =
-        PhoenixKitWeb.Components.Core.UploadManager.list_refused(
+        UploadManager.list_refused(
           [],
           e,
           "not_saved",
