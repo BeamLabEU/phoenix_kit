@@ -191,6 +191,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
         run_check("Lock Conflicts", fn -> check_lock_conflicts() end),
         run_check("Orphaned Connections", fn -> check_orphaned_connections() end),
         run_check("Oban Configuration", fn -> check_oban_config(oban_config) end),
+        run_check("Oban Pruner", fn -> check_pruner_max_age(oban_config) end),
         run_check("Declared Oban Queues", fn -> check_declared_queues(oban_config) end),
         run_check("Oban Cron Queues", fn -> check_cron_queues(oban_config) end),
         run_check("Missing Cron Entries", fn ->
@@ -1994,6 +1995,33 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
 
   defp normalize_oban_list(value) when is_list(value), do: value
   defp normalize_oban_list(_value), do: []
+
+  # A digest is delivered once because its job's row is still there when a sweep
+  # runs again, so finished jobs have to stay for a day.
+  @doc false
+  def check_pruner_max_age(config) when is_list(config) do
+    max_age =
+      config
+      |> Keyword.get(:plugins, [])
+      |> normalize_oban_list()
+      |> Enum.find_value(&pruner_max_age/1)
+
+    if is_integer(max_age) and max_age < 86_400 do
+      {:warn,
+       "Oban.Plugins.Pruner deletes finished jobs after #{max_age} s: a notification " <>
+         "digest sweep that runs again can send the same digest twice. Set max_age to a " <>
+         "day or more (mix phoenix_kit.update sets 30 days)."}
+    else
+      {:pass, "Finished jobs are kept for a day or more"}
+    end
+  end
+
+  def check_pruner_max_age(_config), do: {:pass, "Oban not configured"}
+
+  # Oban's own default is one minute.
+  defp pruner_max_age(Oban.Plugins.Pruner), do: 60
+  defp pruner_max_age({Oban.Plugins.Pruner, opts}), do: Keyword.get(opts, :max_age, 60)
+  defp pruner_max_age(_plugin), do: nil
 
   # Lifeline's presence is necessary but not sufficient: it rescues purely by
   # elapsed time with no liveness check, so a rescue_after at or below the
