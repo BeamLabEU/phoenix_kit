@@ -210,12 +210,13 @@ defmodule PhoenixKit.Notifications.Channels.Telegram do
     end
   end
 
-  # A send that raises is one chat not reached: the token is read for every
-  # chat, and letting that out would repeat the message to those that have it.
+  # A send that raises is one chat not reached, whatever it raises (the token
+  # is read for every chat, and a busy HTTP pool raises too): letting it out
+  # would repeat the message to the chats that have it.
   defp send(uuid, chat_id, owner, envelope) do
     send_message(uuid, chat_id, owner, envelope)
   rescue
-    e in [DBConnection.ConnectionError, Postgrex.Error] -> send_failed(inspect(e.__struct__))
+    e -> send_failed(inspect(e.__struct__))
   catch
     :exit, _reason -> send_failed("exit")
   end
