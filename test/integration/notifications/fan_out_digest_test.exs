@@ -240,4 +240,42 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
     assert cfg["status"] == "disabled"
     assert cfg["disabled_reason"] == "bot_blocked"
   end
+
+  # Settings live in the user's JSON: one that is not the shape the sweep reads
+  # must cost its owner the digest, and nobody else.
+  test "a setting that cannot be read skips its owner and leaves everyone else their digest" do
+    held = "https://site.test/users/magic-link/SIGNIN-TOKEN"
+
+    broken =
+      for fields <- [
+            %{"notification_channel:spec" => %{"types" => held}},
+            %{"notification_channel:spec" => %{"types" => [held]}},
+            %{
+              "notification_channel:spec" => %{
+                "types" => %{@type_key => true},
+                "cadences" => held
+              }
+            },
+            %{"notification_channel:inapp" => %{"cadences" => held}}
+          ] do
+        configured!(fields)
+      end
+
+    user =
+      configured!(%{"notification_channel:inapp" => %{"cadences" => %{@type_key => "daily"}}})
+
+    actor = register!("fan-actor")
+    assert [{:ok, :skipped}] = Notifications.fan_out_from_activity(entry!(actor), [user.uuid])
+
+    log = capture_log(fn -> assert :ok = DigestWorker.perform(daily_job()) end)
+
+    assert [%Notification{activity_uuid: nil} = summary] = inbox(user)
+    assert summary.metadata["notification_text"] =~ "You have 1 new"
+
+    for %{uuid: uuid} <- broken do
+      assert [_one] = Regex.scan(~r/\[DigestWorker\] user #{uuid} /, log)
+    end
+
+    refute log =~ "SIGNIN-TOKEN"
+  end
 end
