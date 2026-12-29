@@ -210,7 +210,7 @@
   };
 
   // Reconcile what LiveView reports (`rows`, one per upload entry it holds:
-  // {ref, key, size, progress, done, error}) with what was handed to it.
+  // {ref, key, size, progress, done, error, errorText}) with what was handed to it.
   // Returns the refs of entries that must be cancelled on the server.
   UploadQueue.prototype.observe = function(rows, now) {
     var cancel = [];
@@ -250,6 +250,7 @@
         if (row.error) {
           item.state = "failed";
           item.error = row.error;
+          item.errorText = row.errorText || null;
           cancel.push(row.ref);
         } else if (row.done) {
           this._finish(item);
@@ -562,7 +563,7 @@
 
   UploadQueue.prototype.retry = function(id) {
     var it = this.get(id);
-    if (it && it.state === "failed") { it.state = "queued"; it.error = null; it.bytes = 0; it.base = 0; it.seen = false; it.started = false; it.ref = null; it.attempts = 0; }
+    if (it && it.state === "failed") { it.state = "queued"; it.error = null; it.errorText = null; it.bytes = 0; it.base = 0; it.seen = false; it.started = false; it.ref = null; it.attempts = 0; }
     return null;
   };
 
@@ -1330,7 +1331,8 @@
           size: parseInt(d.size, 10) || 0,
           progress: parseInt(d.progress, 10) || 0,
           done: d.done === "true",
-          error: d.error || ""
+          error: d.error || "",
+          errorText: d.errorMessage || ""
         });
       }
       return out;
@@ -1645,7 +1647,7 @@
           case "skipped": status = self._t("st_skipped") + (it.soft && pct > 0 ? " · " + pct + "%" : ""); break;
           case "done": status = self._t("st_done") + " · " + formatBytes(it.size); break;
           case "cancelled": status = self._t("st_cancelled"); break;
-          case "failed": status = self._t("err_" + it.error) !== "err_" + it.error ? self._t("err_" + it.error) : (it.error || self._t("st_failed")); break;
+          case "failed": status = it.errorText || (self._t("err_" + it.error) !== "err_" + it.error ? self._t("err_" + it.error) : (it.error || self._t("st_failed"))); break;
         }
         var st = li.querySelector('[data-role="status"]');
         if (st.textContent !== status) st.textContent = status;

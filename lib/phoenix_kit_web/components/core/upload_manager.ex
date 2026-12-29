@@ -143,7 +143,7 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
   attr :refused, :list,
     default: [],
     doc:
-      "files you dropped or could not save while they were sending, as `%{ref:, key:, size:}` (`key` from `client_key/1`) with an optional `error:`, `\"not_accepted\"` (the default) or `\"not_saved\"`. The panel lists each as failed; without this it takes a vanished file for a saved one. Drop one when its cancel event arrives"
+      "files you dropped or could not save while they were sending, as `%{ref:, key:, size:}` (`key` from `client_key/1`) with an optional `error:`, `\"not_accepted\"` (the default) or `\"not_saved\"`, and an optional `message:`, a sentence the row shows instead of the one for `error:`. The panel lists each as failed; without this it takes a vanished file for a saved one. Drop one when its cancel event arrives"
 
   attr :accept_description, :string, default: nil
   attr :max_size_description, :string, default: nil
@@ -205,6 +205,7 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
           data-progress="0"
           data-done="false"
           data-error={Map.get(file, :error, "not_accepted")}
+          data-error-message={Map.get(file, :message)}
         ></span>
         <span
           :for={entry <- @upload.entries}
@@ -549,8 +550,15 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
   # The `refused` list with `entry` on it: one row per entry, also when a
   # cancel did not go through.
   @doc false
-  def list_refused(refused, entry, error) do
-    file = %{ref: entry.ref, key: client_key(entry), size: entry.client_size, error: error}
+  def list_refused(refused, entry, error, message \\ nil) do
+    file = %{
+      ref: entry.ref,
+      key: client_key(entry),
+      size: entry.client_size,
+      error: error,
+      message: message
+    }
+
     Enum.reject(refused, &(&1.ref == entry.ref)) ++ [file]
   end
 

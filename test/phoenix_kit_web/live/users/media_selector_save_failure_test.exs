@@ -126,6 +126,12 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelectorSaveFailureTest do
     refute html =~ "storage bucket"
   end
 
+  test "the failed row carries the reason", %{view: view} do
+    send_file(view, "kept.png")
+
+    assert has_element?(view, @failed <> ~s([data-error-message="The server could not save it."]))
+  end
+
   test "with no bucket to write to, that is the reason given", %{view: view} do
     # A bucket in use cannot be disabled through the API, so switch them off
     # underneath it.

@@ -935,10 +935,12 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
               # Upload failed - show error message. The consume postponed, so
               # a resumable upload keeps the bytes it received; the entry is
               # cancelled rather than left in the upload.
+              message = MediaBrowser.describe_upload_failure(reason)
+
               socket
-              |> list_failed(entry, "not_saved")
+              |> list_failed(entry, "not_saved", message)
               |> drop_upload_entry(entry.ref)
-              |> put_flash(:error, MediaBrowser.describe_upload_failure(reason))
+              |> put_flash(:error, message)
           end
 
         {:noreply, forget_chosen_filter(socket, entry.ref)}
@@ -957,8 +959,8 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
 
   # The upload panel reads an entry that has vanished as saved, so it is told
   # otherwise.
-  defp list_failed(socket, entry, error) do
-    refused = UploadManager.list_refused(socket.assigns.refused_uploads, entry, error)
+  defp list_failed(socket, entry, error, message \\ nil) do
+    refused = UploadManager.list_refused(socket.assigns.refused_uploads, entry, error, message)
     assign(socket, :refused_uploads, refused)
   end
 
