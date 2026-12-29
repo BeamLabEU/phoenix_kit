@@ -708,6 +708,35 @@ defmodule PhoenixKitWeb.ResumableUploadTest do
       assert File.ls!(dir) == []
     end
 
+    # A save put off with a reason is a failed save: nothing reads the path later.
+    test "a callback that puts off with an error leaves no second name", %{dir: dir} do
+      {socket, entry, path} = finished(5)
+      File.mkdir_p!(dir)
+      File.write!(path, "01234")
+
+      result =
+        ResumableUpload.consume(socket, entry, fn _ -> {:postpone, {:error, :no_bucket}} end)
+
+      assert result == {:error, :no_bucket}
+      assert File.ls!(dir) == [Path.basename(path)]
+      assert File.read!(path) == "01234"
+
+      assert ResumableUpload.consume(socket, entry, fn %{path: p} -> store(p) end) == :stored
+      assert File.ls!(dir) == [Path.basename(path, ".part") <> ".done"]
+    end
+
+    test "a name given out earlier stays after a later callback puts off with an error",
+         %{dir: dir} do
+      {socket, entry, path} = finished(5)
+      File.mkdir_p!(dir)
+      File.write!(path, "01234")
+
+      given = ResumableUpload.consume(socket, entry, fn %{path: p} -> {:postpone, p} end)
+      ResumableUpload.consume(socket, entry, fn _ -> {:postpone, {:error, :no_bucket}} end)
+
+      assert File.read!(given) == "01234"
+    end
+
     test "a callback that fails leaves the upload's file and no second name", %{dir: dir} do
       {socket, entry, path} = finished(5)
       File.mkdir_p!(dir)

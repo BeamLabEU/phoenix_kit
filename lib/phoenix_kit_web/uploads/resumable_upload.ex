@@ -144,6 +144,10 @@ defmodule PhoenixKitWeb.ResumableUpload do
   the entry that returns `{:ok, _}`, or the sweep a day later. It is removed
   when `fun` returns `{:ok, _}` or raises, exits or throws.
 
+  `{:postpone, {:error, _}}` says the save failed: a path given out by that
+  call is removed too, so do not keep it or pass it on. The partial file stays
+  for another try, and so does a path an earlier call gave out.
+
   For such an entry it is the browser that says the file is done, so `fun`
   runs only when the server holds every declared byte. Otherwise the entry
   is dropped, `fun` is not called, the partial file is kept (picked again,
@@ -164,7 +168,8 @@ defmodule PhoenixKitWeb.ResumableUpload do
   end
 
   # `fun` over the entry's own name for its file. The name outlives a
-  # `{:postpone, _}`, as the caller may read it later, and not a failure.
+  # `{:postpone, _}`, as the caller may read it later, and not a failure:
+  # an exception, or a `{:postpone, {:error, _}}`.
   defp run_claimed(meta, name, made, fun) do
     claimed = %{meta | path: name}
 
@@ -179,6 +184,10 @@ defmodule PhoenixKitWeb.ResumableUpload do
       {:ok, _} = result ->
         mark_taken(meta)
         release(claimed)
+        result
+
+      {:postpone, {:error, _}} = result ->
+        if made == :new, do: File.rm(name)
         result
 
       result ->
