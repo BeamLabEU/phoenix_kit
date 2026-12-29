@@ -13,6 +13,7 @@ defmodule PhoenixKit.Modules.Storage.AnnotationThumbnailRefreshTest do
   import PhoenixKit.TestSupport.LinkCopyHelpers
 
   alias PhoenixKit.Annotations
+  alias PhoenixKit.Annotations.Annotation
   alias PhoenixKit.Modules.Storage.AnnotationThumbnail
   alias PhoenixKit.Modules.Storage.AnnotationThumbnailJob
   alias PhoenixKit.Settings
@@ -103,6 +104,28 @@ defmodule PhoenixKit.Modules.Storage.AnnotationThumbnailRefreshTest do
 
     assert {:error, :annotations_changed} = Task.await(render, 30_000)
     assert length(renders(dir)) == 3
+  end
+
+  # `inserted_at` keeps whole seconds, so shapes drawn together share it. An
+  # order that is not fixed reads as a change of the shapes after a render.
+  test "shapes of one second are listed in one order", %{photo: file} do
+    at = ~U[2026-01-01 12:00:00Z]
+    first = "01900000-0000-7000-8000-000000000001"
+    second = "01900000-0000-7000-8000-000000000002"
+
+    for uuid <- [second, first] do
+      Repo.insert!(%Annotation{
+        uuid: uuid,
+        file_uuid: file.uuid,
+        target_uuid: file.uuid,
+        kind: "rectangle",
+        geometry: %{"x" => 1, "y" => 1, "w" => 10, "h" => 10},
+        inserted_at: at,
+        updated_at: at
+      })
+    end
+
+    assert Enum.map(Annotations.list_for_file(file.uuid), & &1.uuid) == [first, second]
   end
 
   defp jobs do

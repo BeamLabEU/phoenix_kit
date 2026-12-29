@@ -1080,4 +1080,53 @@ defmodule PhoenixKit.Modules.Storage.ImageEditingTest do
       assert edit_jobs() == []
     end
   end
+
+  describe "the annotated thumbnail after an edit" do
+    @annotated "storage_annotated_thumbnails_enabled"
+
+    # The edit redraws it itself. A redraw that fails is not dropped: the
+    # thumbnail's own job tries again.
+    test "a redraw that fails queues the thumbnail job", ctx do
+      {:ok, _} = Settings.update_boolean_setting(@annotated, true)
+      on_exit(fn -> PhoenixKit.Cache.invalidate(:settings, @annotated) end)
+
+      {:ok, _} =
+        Annotations.create(%{
+          file_uuid: ctx.photo.uuid,
+          kind: "rectangle",
+          geometry: %{"x" => 1, "y" => 2, "w" => 20, "h" => 20}
+        })
+
+      fail_draws!(ctx.tmp)
+      edit!(ctx.photo, %{"rotate" => 90}, ctx)
+
+      worker = "PhoenixKit.Modules.Storage.AnnotationThumbnailJob"
+
+      assert [%{args: %{"file_uuid" => file_uuid}}] =
+               Repo.all(from(j in Oban.Job, where: j.worker == ^worker))
+
+      assert file_uuid == ctx.photo.uuid
+    end
+  end
+
+  # A `convert` ahead of the real one in the PATH, failing every drawing call.
+  defp fail_draws!(tmp) do
+    real = System.find_executable("convert")
+    dir = Path.join(tmp, "no-draw")
+    File.mkdir_p!(dir)
+    stand_in = Path.join(dir, "convert")
+
+    File.write!(stand_in, """
+    #!/bin/sh
+    case "$*" in
+      *-draw*) exit 1 ;;
+    esac
+    exec "#{real}" "$@"
+    """)
+
+    File.chmod!(stand_in, 0o755)
+    path = System.get_env("PATH")
+    System.put_env("PATH", dir <> ":" <> path)
+    on_exit(fn -> System.put_env("PATH", path) end)
+  end
 end
