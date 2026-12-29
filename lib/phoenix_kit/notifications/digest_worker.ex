@@ -22,8 +22,9 @@ defmodule PhoenixKit.Notifications.DigestWorker do
   one key however many times the job runs, so a channel that deduplicates on
   it sends the digest once.
 
-  A channel of a module that fails does not cost the user's other channels or
-  types their digest: each channel and type is delivered under its own guard.
+  A channel that fails, or whose settings cannot be read, does not cost the
+  user's other channels their digest, nor anyone else theirs: each channel is
+  read and delivered under its own guard.
   """
 
   use Oban.Worker,
@@ -67,8 +68,7 @@ defmodule PhoenixKit.Notifications.DigestWorker do
       window = job_window(job, cadence)
       types = Types.shown()
 
-      cadence
-      |> users_with_cadence()
+      users_with_channel_config()
       |> Enum.each(&digest_user(&1, cadence, since, window, types))
     end
 
@@ -79,21 +79,37 @@ defmodule PhoenixKit.Notifications.DigestWorker do
 
   # --- Per-user sweep -------------------------------------------------------
 
+  # Settings live in the user's JSON, so one can have any shape, and nothing may
+  # end the sweep: an Oban retry would send again every digest already
+  # delivered to earlier users.
   defp digest_user(user, cadence, since, window, types) do
-    Enum.each(ChannelConfig.all_for(user), fn {channel_key, config} ->
-      digest_config(channel_key, config, user, cadence, since, window, types)
-    end)
+    failures =
+      Enum.flat_map(ChannelConfig.all_for(user), fn {channel_key, config} ->
+        digest_channel(channel_key, config, user, cadence, since, window, types)
+      end)
+
+    log_failures(user, failures)
+  end
+
+  defp digest_channel(channel_key, config, user, cadence, since, window, types) do
+    digest_config(channel_key, config, user, cadence, since, window, types)
+    []
   rescue
-    # The kind of failure only: a message or a reason can quote what was read.
-    e ->
-      Logger.warning(
-        "[DigestWorker] user #{user.uuid} failed: #{inspect(e.__struct__)}\n" <>
-          Stacktrace.format(__STACKTRACE__)
-      )
+    e -> [failure(channel_key, inspect(e.__struct__), __STACKTRACE__)]
   catch
-    # An exit (dead pool, timeout) must not abort the sweep: an Oban retry
-    # would re-send every digest already delivered to earlier users.
-    :exit, _reason -> Logger.warning("[DigestWorker] user #{user.uuid} failed: exit")
+    kind, _reason -> [failure(channel_key, Atom.to_string(kind), __STACKTRACE__)]
+  end
+
+  # The channel, the kind of failure and where. Never a setting's value, an
+  # exception's message or a caught reason: they can quote what was read.
+  defp failure(channel_key, kind, stacktrace),
+    do: "#{kind} on channel #{inspect(channel_key)}\n" <> Stacktrace.format(stacktrace)
+
+  # One line for a person in a run, however many of their channels failed.
+  defp log_failures(_user, []), do: :ok
+
+  defp log_failures(user, failures) do
+    Logger.warning("[DigestWorker] user #{user.uuid} failed: " <> Enum.join(failures, "\n"))
   end
 
   # In-app is a delivery mode too: post one aggregated inbox row.
@@ -102,10 +118,10 @@ defmodule PhoenixKit.Notifications.DigestWorker do
 
   defp digest_config(channel_key, config, user, cadence, since, window, types) do
     # Among the shown channels only: a disabled module sends nothing.
-    channel = Channels.get_shown(channel_key)
-
-    if deliverable_channel?(channel, config, user.uuid) do
-      Enum.reduce_while(cadenced_types(config, cadence), :ok, fn type_key, :ok ->
+    with [_ | _] = type_keys <- cadenced_types(config, cadence),
+         channel = Channels.get_shown(channel_key),
+         true <- deliverable_channel?(channel, config, user.uuid) do
+      Enum.reduce_while(type_keys, :ok, fn type_key, :ok ->
         case digest_type(user, channel, config, type_key, cadence, since, window, types) do
           :disabled -> {:halt, :disabled}
           _ -> {:cont, :ok}
@@ -114,10 +130,10 @@ defmodule PhoenixKit.Notifications.DigestWorker do
     end
   end
 
-  # A core channel is asked as it always was (a failure reaches the per-user
-  # guard); a module's channel through the guarded call, so that one that
-  # fails is "not configured" for this sweep and the user's other channels
-  # still go out.
+  # A core channel is asked as it always was (a failure reaches the per-channel
+  # guard); a module's channel through the guarded call, so that one that fails
+  # is "not configured" for this sweep and the user's other channels still go
+  # out.
   @doc false
   def deliverable_channel?(nil, _config, _uuid), do: false
 
@@ -244,10 +260,10 @@ defmodule PhoenixKit.Notifications.DigestWorker do
 
   # --- Data -----------------------------------------------------------------
 
-  # Users who have any channel config key set — filtered in Elixir to those
-  # actually using this cadence. (Configs live in the user JSONB; there's no
-  # separate table to index.)
-  defp users_with_cadence(cadence) do
+  # Users who have any channel config key set. Which of their channels are on the
+  # cadence is asked channel by channel in the sweep. (Configs live in the user
+  # JSONB; there's no separate table to index.)
+  defp users_with_channel_config do
     # "inapp" is a synthetic mode, not a registered channel, but its cadence
     # lives under the same `notification_channel:` prefix.
     keys = Enum.map(["inapp" | Channels.keys()], &ChannelConfig.config_key/1)
@@ -259,14 +275,6 @@ defmodule PhoenixKit.Notifications.DigestWorker do
 
     from(u in User, where: u.is_active == true, where: ^condition)
     |> repo().all()
-    |> Enum.filter(fn user ->
-      user
-      |> ChannelConfig.all_for()
-      |> Enum.any?(fn
-        {"inapp", config} -> inapp_cadenced_types(user, config, cadence) != []
-        {_ck, config} -> cadenced_types(config, cadence) != []
-      end)
-    end)
   end
 
   # The user's events of this type in the window: the entries that target them,

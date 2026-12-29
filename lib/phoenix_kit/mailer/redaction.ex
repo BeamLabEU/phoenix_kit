@@ -1,8 +1,9 @@
 defmodule PhoenixKit.Mailer.Redaction do
   @moduledoc false
   # What a delivery error loses before it reaches a log or a page: addresses are
-  # masked, credentials are replaced by `[FILTERED]`, and a message or an
-  # exception that is not an HTTP client's is reduced to its struct's name.
+  # masked, credentials are replaced by `[FILTERED]`, and an email or an
+  # exception is reduced to its struct's name. The exceptions of the HTTP
+  # clients and of the Mua adapter keep their fields: they say why it failed.
   #
   # An error term is whatever an adapter, an HTTP client or a relay answered.
   # Credentials are recognised two ways: by the shape of the term (the value of
