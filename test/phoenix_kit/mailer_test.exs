@@ -280,6 +280,32 @@ defmodule PhoenixKit.MailerTest do
       assert Redaction.term(%{auth: @visible}) == %{auth: "[FILTERED]"}
     end
 
+    test "an exception is named and nothing it holds is shown, wherever it sits" do
+      held = "https://site.test/users/magic-link/SIGNIN-TOKEN"
+
+      assert Redaction.term({:error, [%{cause: %KeyError{key: :a, term: held}}]}) ==
+               {:error, [%{cause: KeyError}]}
+
+      assert Redaction.term(%ArgumentError{message: held}) == ArgumentError
+      assert Redaction.term(%Jason.EncodeError{message: held}) == Jason.EncodeError
+    end
+
+    test "what a provider or an HTTP client answered stays readable" do
+      for {reason, kept} <- [
+            {{400, %{"code" => "invalid_parameter", "message" => "sender is not valid"}},
+             ["400", "invalid_parameter", "sender is not valid"]},
+            {{:permanent_failure, ~c"smtp.test", "550 mailbox unavailable"},
+             ["permanent_failure", "550 mailbox unavailable"]},
+            {%Mint.TransportError{reason: :econnrefused},
+             ["Mint.TransportError", ":econnrefused"]},
+            {%Finch.Error{reason: :connection_closed}, ["Finch.Error", ":connection_closed"]},
+            {%Req.TransportError{reason: :timeout}, ["Req.TransportError", ":timeout"]}
+          ],
+          text <- kept do
+        assert Mailer.describe_delivery_error(reason) =~ text
+      end
+    end
+
     test "names that only mention a credential keep their value" do
       for {reason, kept} <- [
             {{:incomplete_credentials, ["api_key", "password"]}, "api_key"},

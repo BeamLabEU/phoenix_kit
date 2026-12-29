@@ -19,6 +19,16 @@ defmodule PhoenixKit.MailerFailureModesTest.ExitingApiClient do
   def post(_url, _headers, _body, _email), do: exit(:boom)
 end
 
+defmodule PhoenixKit.MailerFailureModesTest.AnsweringApiClient do
+  @moduledoc false
+  # Answers an error built from the message, the way an adapter that rescues its
+  # own crash does: the exception it hands back holds what it was working on.
+  @behaviour Swoosh.ApiClient
+
+  @impl true
+  def post(_url, _headers, _body, email), do: {:error, Process.get(:answer).(email)}
+end
+
 defmodule PhoenixKit.MailerFailureModesTest.ClauselessApiClient do
   @moduledoc false
   # Fails with no matching clause: the stacktrace frame then carries the
@@ -298,6 +308,7 @@ defmodule PhoenixKit.MailerFailureModesTest do
 
   alias PhoenixKit.Integrations
   alias PhoenixKit.Mailer
+  alias PhoenixKit.MailerFailureModesTest.AnsweringApiClient
   alias PhoenixKit.MailerFailureModesTest.ClauselessApiClient
   alias PhoenixKit.MailerFailureModesTest.ClauselessInterceptProvider
   alias PhoenixKit.MailerFailureModesTest.ExitingApiClient
@@ -420,6 +431,36 @@ defmodule PhoenixKit.MailerFailureModesTest do
       end)
 
     refute log =~ "SUPERSECRET"
+  end
+
+  describe "an adapter that answers with an exception holding the message" do
+    @link "https://site.test/users/magic-link/SIGNIN-TOKEN"
+
+    test "only the exception's module reaches the log, however deep it lies" do
+      put_env(:swoosh, :api_client, AnsweringApiClient)
+      uuid = brevo_connection()
+      email = text_body(message(), "Sign in: " <> @link)
+
+      for {name, answer} <- [
+            {"KeyError", &%KeyError{key: :relay, term: &1}},
+            {"MatchError", &%MatchError{term: &1}},
+            {"FunctionClauseError",
+             &%FunctionClauseError{module: __MODULE__, function: :post, arity: 1, args: [&1]}},
+            {"CaseClauseError", &{:shutdown, %{cause: [%CaseClauseError{term: &1}]}}},
+            {"MatchError", &%Finch.Error{reason: %MatchError{term: &1}}}
+          ] do
+        Process.put(:answer, answer)
+
+        log =
+          capture_log(fn ->
+            assert {:error, _unchanged} = Mailer.deliver_via_integration(email, uuid)
+          end)
+
+        assert log =~ "[PhoenixKit.Mailer] FAILED", name
+        assert log =~ name
+        refute log =~ "SIGNIN-TOKEN", name
+      end
+    end
   end
 
   describe "what the log keeps of an adapter that failed" do
