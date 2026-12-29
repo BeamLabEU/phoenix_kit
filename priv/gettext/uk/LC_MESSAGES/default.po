@@ -16286,6 +16286,11 @@ msgstr "Користувачі можуть вибирати його для в�
 msgid "Waiting"
 msgstr "Очікує"
 
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:577
+#, elixir-autogen, elixir-format
+msgid "Waiting: a paused file holds the place"
+msgstr "Очікує: місце зайняте файлом на паузі"
+
 #: lib/modules/storage/web/health_component.ex:207
 #: lib/modules/storage/web/health_component.ex:217
 #, elixir-autogen, elixir-format
@@ -24343,6 +24348,11 @@ msgstr "З’єднання втрачено. Повторіть, щоб про�
 #, elixir-autogen
 msgid "Not allowed to upload"
 msgstr "Завантаження не дозволено"
+
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:589
+#, elixir-autogen, elixir-format
+msgid "Could not start the upload"
+msgstr "Не вдалося почати завантаження"
 
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:578
 #, elixir-autogen

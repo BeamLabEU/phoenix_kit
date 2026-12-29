@@ -147,7 +147,7 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
   def upload_manager(assigns) do
     assigns =
       assigns
-      |> assign(:max, clamp(assigns.max_concurrent))
+      |> assign(:max, min(clamp(assigns.max_concurrent), assigns.upload.max_entries))
       |> assign(:resumable, resolve_resumable(assigns.resumable, assigns.upload))
       |> assign(:scope, assigns.scope || if(assigns.dropzone, do: "self", else: "parent"))
       |> assign(:labels, labels())
@@ -209,6 +209,7 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
         data-upload-ref={@upload.ref}
         data-upload-name={@upload.name}
         data-max={@max}
+        data-max-entries={@upload.max_entries}
         data-resumable={to_string(@resumable)}
         data-notify-event={@notify_event}
         data-notify-target={target_selector(@notify_target)}
@@ -530,8 +531,16 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
   defp entry_errors(upload, entry) do
     upload
     |> Phoenix.Component.upload_errors(entry)
-    |> Enum.map_join(",", &to_string/1)
+    |> Enum.map_join(",", &error_code/1)
   end
+
+  # What the script is given for each reason: a name it has a phrase for. An
+  # `external` function that turns a file down comes as a tuple, and a host's
+  # `:validator` may give any term.
+  defp error_code({:external_metadata_failure, %{reason: "unauthorized"}}), do: "unauthorized"
+  defp error_code({:external_metadata_failure, _meta}), do: "external_metadata_failure"
+  defp error_code(reason) when is_atom(reason) or is_binary(reason), do: to_string(reason)
+  defp error_code(_reason), do: "not_accepted"
 
   defp target_selector(nil), do: nil
   defp target_selector(%Phoenix.LiveComponent.CID{cid: cid}), do: to_string(cid)
@@ -566,6 +575,7 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
       paused_all: gettext("paused"),
       failed_count: gettext("Failed: %{count}", count: "%{count}"),
       st_queued: gettext("Waiting"),
+      st_queued_held: gettext("Waiting: a paused file holds the place"),
       st_paused: gettext("Paused"),
       st_skipped: gettext("Skipped"),
       st_done: gettext("Uploaded"),
@@ -578,6 +588,7 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
       err_no_input: gettext("Nowhere to upload to"),
       err_stalled: gettext("Stopped sending"),
       err_external_client_failure: gettext("Connection lost. Retry to carry on."),
+      err_external_metadata_failure: gettext("Could not start the upload"),
       err_unauthorized: gettext("Not allowed to upload")
     }
   end

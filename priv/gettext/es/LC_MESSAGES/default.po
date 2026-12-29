@@ -16262,6 +16262,11 @@ msgstr "Los usuarios pueden elegirlo para sus propias bibliotecas"
 msgid "Waiting"
 msgstr "En espera"
 
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:577
+#, elixir-autogen, elixir-format
+msgid "Waiting: a paused file holds the place"
+msgstr "En espera: un archivo en pausa ocupa el sitio"
+
 #: lib/modules/storage/web/health_component.ex:207
 #: lib/modules/storage/web/health_component.ex:217
 #, elixir-autogen, elixir-format
@@ -24279,6 +24284,11 @@ msgstr "Conexión perdida. Reintenta para continuar."
 #, elixir-autogen
 msgid "Not allowed to upload"
 msgstr "No tienes permiso para subir"
+
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:589
+#, elixir-autogen, elixir-format
+msgid "Could not start the upload"
+msgstr "No se pudo iniciar la subida"
 
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:578
 #, elixir-autogen

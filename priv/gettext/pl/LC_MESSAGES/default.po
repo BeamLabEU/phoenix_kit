@@ -16292,6 +16292,11 @@ msgstr "Użytkownicy mogą wybrać go dla własnych bibliotek"
 msgid "Waiting"
 msgstr "Oczekujące"
 
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:577
+#, elixir-autogen, elixir-format
+msgid "Waiting: a paused file holds the place"
+msgstr "Czeka: wstrzymany plik zajmuje miejsce"
+
 #: lib/modules/storage/web/health_component.ex:207
 #: lib/modules/storage/web/health_component.ex:217
 #, elixir-autogen, elixir-format
@@ -24349,6 +24354,11 @@ msgstr "Utracono połączenie. Spróbuj ponownie, aby kontynuować."
 #, elixir-autogen
 msgid "Not allowed to upload"
 msgstr "Brak zgody na przesyłanie"
+
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:589
+#, elixir-autogen, elixir-format
+msgid "Could not start the upload"
+msgstr "Nie udało się rozpocząć przesyłania"
 
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:578
 #, elixir-autogen

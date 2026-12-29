@@ -214,3 +214,60 @@ test("opening the panel again draws the rows in full", () => {
   assert.strictEqual(li.dataset.state, "done");
   assert.strictEqual(li.querySelector('[data-role="status"]').textContent, "st_done · 1.0 KB");
 });
+
+// The same drawing code, for what a waiting row says.
+test("a row waiting behind files that hold every place says why, until one is free", () => {
+  const h = hook();
+  h.resumable = true;
+  h.queue = new UploadQueue({ cap: 2, limit: 2, resumable: true });
+  h.labels = { st_queued: "Waiting", st_queued_held: "Waiting: a paused file holds the place" };
+  h.queue.tune.target = 2;
+  const [a, b, c] = h.queue.add([
+    { name: "a.png", size: 1000, lastModified: 1 },
+    { name: "b.png", size: 1000, lastModified: 2 },
+    { name: "c.png", size: 1000, lastModified: 3 }
+  ]);
+  const rows = () => [a, b].map((it, at) => (
+    { ref: `r${at + 1}`, key: it.key, size: 1000, progress: 40, done: false, error: "" }
+  ));
+  const status = (it) => h.rowEls[it.id].querySelector('[data-role="status"]');
+  const draw = (at) => { h.render(at); return status(c).textContent; };
+
+  h.queue.next(1000);
+  h.queue.observe(rows(), 1100);
+  assert.strictEqual(draw(1100), "Waiting", "an ordinary wait for the two being sent");
+
+  h.queue.pause(a.id);
+  assert.strictEqual(draw(1200), "Waiting", "one place held, the other is being sent");
+
+  h.queue.pause(b.id);
+  assert.strictEqual(draw(1300), "Waiting: a paused file holds the place");
+  assert.strictEqual(status(c).title, "Waiting: a paused file holds the place", "readable when cut off");
+
+  h.queue.resume(a.id);
+  assert.strictEqual(draw(1400), "Waiting");
+  assert.strictEqual(status(c).title, "");
+
+  h.queue.pause(a.id);
+  assert.strictEqual(draw(1500), "Waiting: a paused file holds the place");
+  h.queue.cancel(a.id);
+  assert.strictEqual(draw(1600), "Waiting", "a cancelled file gives its place up");
+});
+
+test("a place held by a skipped file is not called a pause", () => {
+  const h = hook();
+  h.resumable = true;
+  h.queue = new UploadQueue({ cap: 1, limit: 1, resumable: true });
+  h.labels = { st_queued: "Waiting", st_queued_held: "Waiting: a paused file holds the place" };
+  const [a, b] = h.queue.add([
+    { name: "a.png", size: 1000, lastModified: 1 },
+    { name: "b.png", size: 1000, lastModified: 2 }
+  ]);
+  h.queue.next(1000);
+  h.queue.observe([{ ref: "r1", key: a.key, size: 1000, progress: 40, done: false, error: "" }], 1100);
+  // Pause all first: nothing is given up while nothing would be sent.
+  h.queue.pauseAll();
+  h.queue.skip(a.id);
+  h.render(1200);
+  assert.strictEqual(h.rowEls[b.id].querySelector('[data-role="status"]').textContent, "Waiting");
+});
