@@ -111,6 +111,89 @@ defmodule PhoenixKitWeb.Components.MultilangFormTest do
     end
   end
 
+  describe "translatable_field wrapping" do
+    defp field_labels(overrides) do
+      assigns =
+        Map.merge(
+          %{lang: "en", wrap: false, hint: nil, secondary_hint: nil, changeset: make_changeset()},
+          Map.new(overrides)
+        )
+
+      doc =
+        ~H"""
+        <.translatable_field
+          field_name="title"
+          form_prefix="record"
+          changeset={@changeset}
+          schema_field={:title}
+          multilang_enabled={true}
+          current_lang={@lang}
+          primary_language="en"
+          lang_data={%{}}
+          label="A long label"
+          hint={@hint}
+          secondary_hint={@secondary_hint}
+          wrap_label={@wrap}
+        />
+        """
+        |> html()
+        |> LazyHTML.from_fragment()
+
+      %{
+        caption: doc |> LazyHTML.query("label[for]") |> LazyHTML.attribute("class"),
+        hints: doc |> LazyHTML.query("label:not([for])") |> LazyHTML.attribute("class")
+      }
+    end
+
+    test "the field's label stays as it was by default" do
+      assert field_labels([]).caption == ["label"]
+    end
+
+    test "wrap_label lets the field's label wrap, on either tab" do
+      wrapping = ["label whitespace-normal flex-wrap"]
+
+      assert field_labels(wrap: true).caption == wrapping
+      assert field_labels(wrap: true, lang: "fr").caption == wrapping
+    end
+
+    # The caption and whatever `label_extra` holds are siblings in one flex
+    # row: without `flex-wrap` a button there is pushed out of the card.
+    test "wrap_label lets a button beside the caption go to the next line" do
+      assigns = %{changeset: make_changeset()}
+
+      doc =
+        ~H"""
+        <.translatable_field
+          field_name="slug"
+          form_prefix="record"
+          changeset={@changeset}
+          schema_field={:slug}
+          multilang_enabled={false}
+          current_lang="en"
+          primary_language="en"
+          lang_data={%{}}
+          label="A long label"
+          wrap_label
+        >
+          <:label_extra>
+            <button type="button" id="generate">Generate</button>
+          </:label_extra>
+        </.translatable_field>
+        """
+        |> html()
+        |> LazyHTML.from_fragment()
+
+      assert doc |> LazyHTML.query("label.flex-wrap > button#generate") |> Enum.count() == 1
+    end
+
+    test "a hint is an explanation, not a caption: it always wraps" do
+      assert field_labels(hint: "A long hint").hints == ["label whitespace-normal"]
+
+      assert field_labels(lang: "fr", secondary_hint: "A long hint").hints ==
+               ["label whitespace-normal"]
+    end
+  end
+
   describe "translatable_field debounce" do
     test "defaults to the 300ms every caller used to hardcode" do
       changeset = make_changeset(%{title: "Hello"})

@@ -29,6 +29,54 @@ defmodule PhoenixKitWeb.Components.Core.DecimalInputTest do
     refute tag =~ ~s(type="number")
   end
 
+  describe "wrap_label" do
+    defp caption_class(html),
+      do: html |> LazyHTML.from_fragment() |> LazyHTML.query("label.label") |> attribute()
+
+    defp attribute(nodes), do: LazyHTML.attribute(nodes, "class")
+
+    test "is off by default: the label stays as it was" do
+      assigns = %{}
+
+      html =
+        render(~H"""
+        <.decimal_input id="rate" name="rate" value="1" label="A long label" />
+        """)
+
+      assert caption_class(html) == ["label mb-2"]
+    end
+
+    test "lets a long label wrap, with a unit too" do
+      assigns = %{}
+
+      plain =
+        render(~H"""
+        <.decimal_input id="rate" name="rate" value="1" label="A long label" wrap_label />
+        """)
+
+      with_unit =
+        render(~H"""
+        <.decimal_input id="w" name="w" value="1" label="A long label" unit="kg" wrap_label />
+        """)
+
+      assert caption_class(plain) == ["label mb-2 whitespace-normal"]
+      assert caption_class(with_unit) == ["label mb-2 whitespace-normal"]
+    end
+
+    test "changes nothing for a bare control, which has no visible label" do
+      assigns = %{}
+
+      html =
+        render(~H"""
+        <.decimal_input bare name="qty" value="1" label="Quantity" wrap_label />
+        """)
+
+      refute html =~ "whitespace-normal"
+      refute html =~ "wrap_label"
+      assert html =~ ~s(aria-label="Quantity")
+    end
+  end
+
   test "a bound field supplies name, id, value and errors" do
     changeset =
       {%{}, %{qty: :decimal}}
