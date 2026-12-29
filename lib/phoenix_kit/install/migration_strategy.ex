@@ -15,6 +15,7 @@ defmodule PhoenixKit.Install.MigrationStrategy do
   alias PhoenixKit.Install.FreshInstall
   alias PhoenixKit.Install.PrefixConfig
   alias PhoenixKit.Migrations.Postgres
+  alias PhoenixKit.ObanSchema
   alias PhoenixKit.Utils.Routes
 
   @doc """
@@ -197,6 +198,15 @@ defmodule PhoenixKit.Install.MigrationStrategy do
       {:upgrade_needed, current_version, target_version}
   end
 
+  # The Oban schema this install leaves, noted so that `mix phoenix_kit.update`
+  # writes no step for a project that never had an older one.
+  defp oban_note(prefix) do
+    case ObanSchema.installed_version() do
+      nil -> ""
+      version -> "\n  " <> ObanSchema.install_note(prefix, version)
+    end
+  end
+
   # Silent version for use during igniter process
   defp create_initial_migration_silent(igniter, prefix, create_schema, dir) do
     case Application.app_name(igniter) do
@@ -216,7 +226,7 @@ defmodule PhoenixKit.Install.MigrationStrategy do
         migration_content = """
         defmodule #{module_name} do
           use Ecto.Migration
-
+        #{oban_note(prefix)}
           def up, do: PhoenixKit.Migrations.up(#{migration_opts})
 
           def down, do: PhoenixKit.Migrations.down(#{migration_opts})

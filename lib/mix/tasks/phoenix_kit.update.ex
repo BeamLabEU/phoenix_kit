@@ -34,15 +34,21 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     Oban's tables are versioned by the Oban library, not by PhoenixKit's chain:
     core installs them once, at whatever version the Oban of that day shipped,
     and a later Oban may need a newer schema (Oban 2.24's version 14 — without
-    it every unique insert fails, cron included). The update compares the
+    it a unique insert on Oban's default states fails, cron's included). The update compares the
     version on `oban_jobs` with `Oban.Migration.current_version/1` — at
     PhoenixKit's prefix, and at your Oban config's prefix (on the repo that
     config names) when that differs — and when the schema is behind writes
     `<timestamp>_phoenix_kit_update_oban_vNN_to_vMM.exs`, applied with the
     rest of the update's migrations. This happens whether or not core itself
-    had anything to migrate. No `oban_jobs` table (a fresh install), a schema
-    matching the library, or a non-Postgres repo writes nothing; a schema
-    newer than the library is only reported. When your Oban config runs on a
+    had anything to migrate. The same step is written when your database
+    already matches a library of version 14 or later and no migration of the
+    project takes another database there — production can be behind while a
+    database built later is not; on one already there it does nothing, and its
+    `down` does nothing either. A step you wrote yourself
+    (`Oban.Migration.up(version: 14)` or higher) counts, and so does the note
+    the installer leaves in its migration. No `oban_jobs` table (a fresh
+    install) or a non-Postgres repo writes nothing; a schema newer than the
+    library is only reported. When your Oban config runs on a
     different repo than the one this task migrates (`config :phoenix_kit, repo:`,
     or the first of `:ecto_repos` when that is unset), no file is written for
     it — the task prints the migration to add to that repo instead.
@@ -2017,6 +2023,30 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
           Mix.shell().info("⚠️  Could not write the Oban schema migration — #{message}")
           []
       end
+    end
+
+    # The developer's database is there, and the project had no step for one
+    # that is not.
+    defp report_oban_schema(
+           %{status: {:current, version} = status, file: {:created, path}} = entry,
+           host_repo
+         ) do
+      Mix.shell().info(
+        "✅ Oban schema at #{oban_schema_where(entry, host_repo)}: #{ObanSchema.describe(status)}\n" <>
+          "  Created migration: #{path}\n" <>
+          "     For databases of this project still on an older Oban schema; on this one it " <>
+          "does nothing. Commit it with the others."
+      )
+
+      [%{repo: entry.repo, prefix: entry.prefix, from: version - 1, to: version}]
+    end
+
+    defp report_oban_schema(%{status: {:current, _} = status, file: {:error, message}}, _repo) do
+      Mix.shell().info(
+        "⚠️  Could not write the Oban schema migration (#{ObanSchema.describe(status)}) — #{message}"
+      )
+
+      []
     end
 
     defp report_oban_schema(%{status: {:current, _} = status} = entry, host_repo) do

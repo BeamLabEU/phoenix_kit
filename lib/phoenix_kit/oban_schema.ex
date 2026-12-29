@@ -21,10 +21,13 @@ defmodule PhoenixKit.ObanSchema do
 
   ## How it fits together
 
-    * `mix phoenix_kit.update` checks the schema (`check/2`) and, when it is
-      behind the library, writes a host migration (`write_migration/5`) that
-      runs `Oban.Migration.up/1` to the library's version — applied together
-      with the rest of the update's migrations.
+    * `mix phoenix_kit.update` checks the schema (`check/2`) and writes a host
+      migration (`write_migration/5`) that runs `Oban.Migration.up/1` to the
+      library's version — applied together with the rest of the update's
+      migrations. Where the developer's database is behind, and also where it
+      is already there but nothing in the project takes another database there
+      (`stepped_to/3`): production can be behind while every developer's
+      database, built later, is not.
     * `mix phoenix_kit.doctor` and `mix phoenix_kit.status` report the version.
     * The application logs one error at boot when the running Oban's schema is
       behind, or has no readable version (`warn_if_behind/1`), for hosts that
@@ -234,6 +237,80 @@ defmodule PhoenixKit.ObanSchema do
     "phoenix_kit_update_oban#{prefix_part(prefix, "_")}_v#{pad(from)}_to_v#{pad(to)}.exs"
   end
 
+  # Schema 14 is the first a later Oban cannot do without (see "Why").
+  @first_required 14
+
+  @note ~r/^\s*# Oban schema v(\d+) at prefix "([^"]*)", installed by this migration\./m
+
+  @doc false
+  # The line `mix phoenix_kit.install` writes into its migration: the baseline
+  # installs the library's Oban on every database that runs it.
+  def install_note(prefix, version),
+    do: "# Oban schema v#{version} at prefix #{inspect(prefix)}, installed by this migration."
+
+  @doc false
+  # The schema version the loaded Oban installs on Postgres, or nil.
+  def installed_version do
+    if Code.ensure_loaded?(Oban.Migrations.Postgres) and
+         function_exported?(Oban.Migrations.Postgres, :current_version, 0),
+       do: Oban.Migrations.Postgres.current_version()
+  end
+
+  @doc """
+  How far the migrations in `dir` take the Oban schema at `prefix`, and the
+  file that takes it furthest: `{version, path}`, or `{0, nil}`.
+
+  Counted: a call of `Oban.Migration.up` (or `Oban.Migrations.up`) with a
+  literal `:version` and the same prefix (none is `"public"`) — the updater's
+  files and a host's own. A call without a version is not: it ran with
+  whatever Oban was installed that day. With `notes?`, the installer's note
+  counts too.
+  """
+  @spec stepped_to(Path.t(), String.t(), boolean()) :: {non_neg_integer(), Path.t() | nil}
+  def stepped_to(dir, prefix, notes?) do
+    dir
+    |> Path.join("*.exs")
+    |> Path.wildcard()
+    |> Enum.map(fn path -> {file_steps_to(File.read!(path), prefix, notes?), path} end)
+    |> Enum.max_by(&elem(&1, 0), fn -> {0, nil} end)
+    |> case do
+      {0, _path} -> {0, nil}
+      found -> found
+    end
+  end
+
+  defp file_steps_to(source, prefix, notes?) do
+    noted =
+      if notes?,
+        do:
+          for(
+            [_, version, ^prefix] <- Regex.scan(@note, source),
+            do: String.to_integer(version)
+          ),
+        else: []
+
+    called =
+      case Code.string_to_quoted(source) do
+        {:ok, ast} -> ast |> Macro.prewalker() |> Enum.flat_map(&up_call_version(&1, prefix))
+        _ -> []
+      end
+
+    Enum.max(noted ++ called, fn -> 0 end)
+  end
+
+  defp up_call_version({{:., _, [{:__aliases__, _, [:Oban, module]}, :up]}, _, [opts]}, prefix)
+       when module in [:Migration, :Migrations] do
+    with true <- Keyword.keyword?(opts),
+         version when is_integer(version) <- opts[:version],
+         ^prefix <- Keyword.get(opts, :prefix, "public") do
+      [version]
+    else
+      _ -> []
+    end
+  end
+
+  defp up_call_version(_node, _prefix), do: []
+
   @doc """
   The source of the host migration bringing `prefix` from `from` to `to`.
 
@@ -241,9 +318,9 @@ defmodule PhoenixKit.ObanSchema do
   (`"MyApp.Repo.Migrations"`). The prefix must pass `generatable_prefix?/1`
   (it goes into the module name) — anything else raises `ArgumentError`. `create_schema:
   false` because the schema already holds `oban_jobs` — and a low-privilege
-  role cannot `CREATE SCHEMA`, even `IF NOT EXISTS`. `down` passes `from + 1`:
-  `Oban.Migration.down/1` reverts every version down to and including the one
-  it is given.
+  role cannot `CREATE SCHEMA`, even `IF NOT EXISTS`. `down` does nothing: the
+  file also runs on databases that were at `to` before it, and rolling it back
+  must not take those below where they were.
   """
   @spec migration_source(String.t(), String.t(), non_neg_integer(), pos_integer()) ::
           String.t()
@@ -256,16 +333,16 @@ defmodule PhoenixKit.ObanSchema do
       use Ecto.Migration
 
       # Oban's schema follows the Oban library, not PhoenixKit's migration
-      # chain. Written by mix phoenix_kit.update: the schema at "#{prefix}" was
-      # at Oban version #{from}, the installed Oban expects #{to}.
+      # chain. Written by mix phoenix_kit.update: brings the schema at
+      # "#{prefix}" to Oban version #{to}, which the installed Oban expects. On
+      # a database already there it does nothing.
 
       def up do
         Oban.Migration.up(version: #{to}, prefix: "#{prefix}", create_schema: false)
       end
 
-      def down do
-        Oban.Migration.down(version: #{from + 1}, prefix: "#{prefix}")
-      end
+      # The schema stays: this database may have been there before.
+      def down, do: :ok
     end
     """
   end
@@ -323,8 +400,10 @@ defmodule PhoenixKit.ObanSchema do
   @doc """
   Checks every target and writes the step-up migration into `dir` — the
   migrations directory of `host_repo` — for each one on `host_repo` that is
-  behind. That is what `mix phoenix_kit.update` does before it migrates,
-  independent of whether PhoenixKit's own chain had anything to do.
+  behind, or is at a version of #{@first_required} or later that nothing in
+  `dir` takes another database to. That is what `mix phoenix_kit.update` does
+  before it migrates, independent of whether PhoenixKit's own chain had
+  anything to do.
 
   A behind schema on another repo gets no file (`:other_repo`): it would be
   applied to `host_repo`'s database. `timestamp` is called with the entry's
@@ -350,16 +429,33 @@ defmodule PhoenixKit.ObanSchema do
   end
 
   defp stage_file({:behind, from, to}, prefix, dir, namespace, timestamp, index) do
-    if generatable_prefix?(prefix) do
-      write_migration(dir, namespace, prefix, {from, to}, timestamp.(index))
-    else
-      :not_generatable
+    # This database has not been stepped up, whatever the installer noted.
+    case stepped_to(dir, prefix, false) do
+      {version, path} when version >= to -> {:exists, path}
+      _ -> create_step(dir, namespace, prefix, {from, to}, timestamp, index)
+    end
+  rescue
+    error -> {:error, Exception.message(error)}
+  end
+
+  # This database is there; another one of the project may not be.
+  defp stage_file({:current, to}, prefix, dir, namespace, timestamp, index)
+       when is_integer(to) and to >= @first_required do
+    case stepped_to(dir, prefix, true) do
+      {version, _path} when version >= to -> nil
+      _ -> create_step(dir, namespace, prefix, {to - 1, to}, timestamp, index)
     end
   rescue
     error -> {:error, Exception.message(error)}
   end
 
   defp stage_file(_status, _prefix, _dir, _namespace, _timestamp, _index), do: nil
+
+  defp create_step(dir, namespace, prefix, step, timestamp, index) do
+    if generatable_prefix?(prefix),
+      do: write_migration(dir, namespace, prefix, step, timestamp.(index)),
+      else: :not_generatable
+  end
 
   defp other_repo_file({:behind, _from, _to}), do: :other_repo
   defp other_repo_file(_status), do: nil
