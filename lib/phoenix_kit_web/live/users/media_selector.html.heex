@@ -102,16 +102,19 @@
 
           <%!-- Filter by Type --%>
           <div class="w-full md:w-48">
-            <.select
-              name="filter"
-              phx-change="filter_type"
-              value={@file_type_filter}
-              options={[
-                {gettext("All Files"), "all"},
-                {gettext("Images Only"), "image"},
-                {gettext("Videos Only"), "video"}
-              ]}
-            />
+            <%!-- The client refuses a change event from a field outside a form. --%>
+            <form id="media-selector-type-filter" class="contents">
+              <.select
+                name="filter"
+                phx-change="filter_type"
+                value={@file_type_filter}
+                options={[
+                  {gettext("All Files"), "all"},
+                  {gettext("Images Only"), "image"},
+                  {gettext("Videos Only"), "video"}
+                ]}
+              />
+            </form>
           </div>
         </div>
       </div>

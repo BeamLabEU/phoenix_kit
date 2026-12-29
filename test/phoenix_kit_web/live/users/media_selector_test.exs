@@ -103,6 +103,28 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelectorTest do
   end
 
   # ---------------------------------------------------------------------------
+  # Markup
+  # ---------------------------------------------------------------------------
+
+  # The browser client throws "form events require the input to be inside a
+  # form" for a phx-change field with no form, and sends nothing. LiveViewTest
+  # delivers the event anyway, so the markup is what has to be asserted.
+  describe "type filter" do
+    test "every field with phx-change sits in a form", %{conn: conn} do
+      conn = log_in_admin(conn)
+
+      {:ok, view, _html} = live(conn, "#{@path}?return_to=%2Fadmin")
+
+      doc = view |> render() |> LazyHTML.from_fragment()
+      fields = LazyHTML.query(doc, ":is(input, select, textarea)[phx-change]")
+      in_forms = LazyHTML.query(doc, "form :is(input, select, textarea)[phx-change]")
+
+      assert LazyHTML.attribute(in_forms, "name") == LazyHTML.attribute(fields, "name")
+      assert has_element?(view, "form#media-selector-type-filter select[name=filter]")
+    end
+  end
+
+  # ---------------------------------------------------------------------------
   # Upload attach
   # ---------------------------------------------------------------------------
 

@@ -207,7 +207,12 @@
                       </div>
                     </div>
                   </label>
-                  <.live_file_input upload={@uploads.media_files} class="hidden" />
+                  <.live_file_input
+                    upload={@uploads.media_files}
+                    accept={accept_hint(@file_type_filter)}
+                    data-pk-upload-tag={@file_type_filter}
+                    class="hidden"
+                  />
                 </div>
 
                 <%!-- The upload queue: sends a few files at a time and lists each
@@ -226,6 +231,7 @@
                   scope="parent"
                   cancel_event="cancel_upload"
                   cancel_target={@myself}
+                  refused={@refused_uploads}
                 />
               </form>
             <% else %>
@@ -296,19 +302,23 @@
                       type — a control whose only other options are refused
                       is worse than no control. --%>
                 <div :if={not @lock_file_type} class="w-full md:w-40">
-                  <.select
-                    name="filter"
-                    phx-change="filter_type"
-                    phx-target={@myself}
-                    value={@file_type_filter}
-                    options={[
-                      {gettext("All Files"), "all"},
-                      {gettext("Images Only"), "image"},
-                      {gettext("Videos Only"), "video"},
-                      {gettext("Audio Only"), "audio"}
-                    ]}
-                    class="select-sm"
-                  />
+                  <%!-- The client refuses a change event from a field
+                        outside a form. --%>
+                  <form id={"#{@id}-type-filter"} class="contents">
+                    <.select
+                      name="filter"
+                      phx-change="filter_type"
+                      phx-target={@myself}
+                      value={@file_type_filter}
+                      options={[
+                        {gettext("All Files"), "all"},
+                        {gettext("Images Only"), "image"},
+                        {gettext("Videos Only"), "video"},
+                        {gettext("Audio Only"), "audio"}
+                      ]}
+                      class="select-sm"
+                    />
+                  </form>
                 </div>
               </div>
             </div>
