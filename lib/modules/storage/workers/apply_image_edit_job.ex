@@ -803,9 +803,14 @@ defmodule PhoenixKit.Modules.Storage.ApplyImageEditJob do
 
   defp maybe_refresh_annotated_thumbnail(file) do
     alias PhoenixKit.Modules.Storage.AnnotationThumbnail
+    alias PhoenixKit.Modules.Storage.AnnotationThumbnailJob
 
     if Code.ensure_loaded?(AnnotationThumbnail) and AnnotationThumbnail.enabled_for_file?(file) do
-      AnnotationThumbnail.refresh(file.uuid)
+      # A redraw that fails, or finds the shapes still changing, is left to the
+      # thumbnail's own job.
+      with {:error, _} <- AnnotationThumbnail.refresh(file.uuid) do
+        AnnotationThumbnailJob.enqueue(file.uuid)
+      end
     end
   rescue
     _ -> :ok
