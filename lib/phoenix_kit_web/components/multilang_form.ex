@@ -1052,7 +1052,12 @@ defmodule PhoenixKitWeb.Components.MultilangForm do
            span is then byte-identical to Input's. Its grid/gap were already
            overridden by `flex`/`gap-1`; only 0.25rem of padding-block goes
            with it. --%>
-      <label for={@input_id} class={if @wrap_label, do: "label whitespace-normal", else: "label"}>
+      <%!-- `flex-wrap` with it: the caption and `label_extra` are siblings in
+           one row, and a button there would not fit beside a long caption. --%>
+      <label
+        for={@input_id}
+        class={if @wrap_label, do: "label whitespace-normal flex-wrap", else: "label"}
+      >
         <span class="font-semibold">
           {@label}
           <%= if @required && @is_primary do %>

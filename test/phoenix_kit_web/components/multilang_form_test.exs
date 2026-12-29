@@ -150,8 +150,40 @@ defmodule PhoenixKitWeb.Components.MultilangFormTest do
     end
 
     test "wrap_label lets the field's label wrap, on either tab" do
-      assert field_labels(wrap: true).caption == ["label whitespace-normal"]
-      assert field_labels(wrap: true, lang: "fr").caption == ["label whitespace-normal"]
+      wrapping = ["label whitespace-normal flex-wrap"]
+
+      assert field_labels(wrap: true).caption == wrapping
+      assert field_labels(wrap: true, lang: "fr").caption == wrapping
+    end
+
+    # The caption and whatever `label_extra` holds are siblings in one flex
+    # row: without `flex-wrap` a button there is pushed out of the card.
+    test "wrap_label lets a button beside the caption go to the next line" do
+      assigns = %{changeset: make_changeset()}
+
+      doc =
+        ~H"""
+        <.translatable_field
+          field_name="slug"
+          form_prefix="record"
+          changeset={@changeset}
+          schema_field={:slug}
+          multilang_enabled={false}
+          current_lang="en"
+          primary_language="en"
+          lang_data={%{}}
+          label="A long label"
+          wrap_label
+        >
+          <:label_extra>
+            <button type="button" id="generate">Generate</button>
+          </:label_extra>
+        </.translatable_field>
+        """
+        |> html()
+        |> LazyHTML.from_fragment()
+
+      assert doc |> LazyHTML.query("label.flex-wrap > button#generate") |> Enum.count() == 1
     end
 
     test "a hint is an explanation, not a caption: it always wraps" do
