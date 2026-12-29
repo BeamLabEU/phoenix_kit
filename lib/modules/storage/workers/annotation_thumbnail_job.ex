@@ -2,11 +2,15 @@ defmodule PhoenixKit.Modules.Storage.AnnotationThumbnailJob do
   @moduledoc """
   Background (re)generation of a file's baked annotated thumbnail.
 
-  Debounced: jobs are unique per `file_uuid` *while still pending or running*
-  (scheduled / available / executing / retryable) and enqueued with a short
-  delay, so a burst of annotation edits collapses into a single render. The job
-  reads the *current* annotations at run time, so it always reflects the latest
-  state.
+  Debounced: jobs are unique per `file_uuid` *while they have not started*
+  (scheduled / available / retryable) and enqueued with a short delay, so a
+  burst of annotation edits collapses into a single render. The job reads the
+  *current* annotations at run time.
+
+  A running job is deliberately not one of them: it may have read the shapes
+  before this edit, so the edit queues another. The two can publish in either
+  order, which is why a refresh reads the shapes again after publishing
+  (`AnnotationThumbnail.refresh/1`).
 
   Crucially, `:completed` is **not** a unique state: once a regen finishes, the
   next edit enqueues a fresh one. (Oban's default unique states include
@@ -14,12 +18,12 @@ defmodule PhoenixKit.Modules.Storage.AnnotationThumbnailJob do
   silently drop edits made inside that window — the symptom being "my new shape
   didn't show up until I drew another one.")
   """
-  # The not-yet-finished states. Leaving the finished ones out (above all
-  # `:completed`) is the whole point: a finished regen must never dedup the next
+  # The not-yet-started states. Leaving `:executing` and above all `:completed`
+  # out is the point: neither a running nor a finished regen may dedup the next
   # edit's enqueue. Written out, without `:suspended`: an Oban schema older than
   # version 14 has no such state and the insert would fail
   # (`PhoenixKit.ObanSchema`).
-  @unique_states [:available, :scheduled, :executing, :retryable]
+  @unique_states [:available, :scheduled, :retryable]
 
   use Oban.Worker,
     queue: :file_processing,
