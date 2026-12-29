@@ -8,15 +8,20 @@ defmodule PhoenixKit.Modules.Storage.Workers.RemakeLostSizesJob do
   that long), and it waits behind everything else in its queue.
 
   Only a size that every bucket recording it answers it does not have is made:
-  a bucket that cannot say (a disk that may be unplugged) keeps it as it is,
-  and the job is cancelled, so a later request queues it again. A size that
+  a bucket that cannot say (a disk that may be unplugged, keys with no right to
+  list it) keeps it as it is, and the job itself waits and asks again: after 5
+  minutes, after 15, then hourly, and ends before a day has passed. A size that
   could not be made is retried. "Fix all issues" repairs far more, for one
   file, by hand.
   """
 
-  # A cancelled job is one a storage did not answer: it must not keep the next
-  # request from queuing.
-  @unique_states Oban.Job.states() -- [:cancelled]
+  # A job somebody cancelled made nothing: it must not keep the next request
+  # from queuing. Listed by hand: an Oban schema before version 14 has no
+  # `suspended` state, and a query that names it fails (`PhoenixKit.ObanSchema`).
+  @unique_states [:available, :scheduled, :executing, :retryable, :completed, :discarded]
+
+  # How long a file has one job, and so how long that job waits for a storage.
+  @day 86_400
 
   # The lowest priority: a storage that fails while a gallery is browsed must
   # not put these ahead of new uploads.
@@ -24,7 +29,7 @@ defmodule PhoenixKit.Modules.Storage.Workers.RemakeLostSizesJob do
     queue: :file_processing,
     max_attempts: 3,
     priority: 9,
-    unique: [period: 86_400, keys: [:file_uuid], states: @unique_states]
+    unique: [period: @day, keys: [:file_uuid], states: @unique_states]
 
   require Logger
 
@@ -59,10 +64,42 @@ defmodule PhoenixKit.Modules.Storage.Workers.RemakeLostSizesJob do
   end
 
   @impl Oban.Worker
-  def perform(%Oban.Job{args: %{"file_uuid" => file_uuid}}) do
+  def perform(%Oban.Job{args: %{"file_uuid" => file_uuid}} = job) do
     case Reconciler.with_file_lock(file_uuid, fn -> remake(file_uuid) end) do
       :skipped -> {:snooze, 60}
+      :unanswered -> wait(job, file_uuid)
       result -> result
+    end
+  end
+
+  # A retry waits a minute whatever came before it: before Oban 2.24 a snooze
+  # added to the attempts, and the default pause grows with them.
+  @impl Oban.Worker
+  def backoff(_job), do: 60
+
+  # A storage that does not answer may be back in minutes, or never. The one job
+  # waits, and while it is scheduled no request queues another. The pause goes by
+  # how far the job has been put off (`scheduled_at` from `inserted_at`), so a
+  # first run that was kept waiting still asks again soon; the day is counted
+  # from `inserted_at`.
+  defp wait(%Oban.Job{inserted_at: inserted_at, scheduled_at: scheduled_at}, file_uuid) do
+    put_off = DateTime.diff(scheduled_at, inserted_at)
+    age = DateTime.diff(DateTime.utc_now(), inserted_at)
+
+    pause =
+      cond do
+        put_off < 300 -> 300
+        put_off < 1200 -> 900
+        true -> 3600
+      end
+
+    if age + pause < @day do
+      {:snooze, pause}
+    else
+      Logger.warning(
+        "Storage: gave up making the lost sizes of file #{file_uuid} again: " <>
+          "a storage has not answered for a day"
+      )
     end
   end
 
@@ -96,12 +133,13 @@ defmodule PhoenixKit.Modules.Storage.Workers.RemakeLostSizesJob do
     gone = for {size, :gone} <- sizes, do: size
     unanswered? = Enum.any?(sizes, &match?({_size, :unknown}, &1))
 
-    with :ok <- make(file, gone) do
-      if unanswered?, do: no_answer(), else: :ok
+    case make(file, gone) do
+      # Nothing can be made of it, so there is nothing to wait for either.
+      :no_original -> :ok
+      :ok when unanswered? -> :unanswered
+      result -> result
     end
   end
-
-  defp no_answer, do: {:cancel, "a storage did not answer"}
 
   defp make(_file, []), do: :ok
 
@@ -120,8 +158,10 @@ defmodule PhoenixKit.Modules.Storage.Workers.RemakeLostSizesJob do
             "no bucket has its original"
         )
 
+        :no_original
+
       :unknown ->
-        no_answer()
+        :unanswered
     end
   end
 
