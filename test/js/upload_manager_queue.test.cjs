@@ -171,6 +171,93 @@ test("a file that moved and then stopped is a stall too", () => {
   assert.strictEqual(a.state, "queued");
 });
 
+// A form change that still lists a file the host has just consumed makes
+// LiveView register it again, under the same ref, at 0%. LiveView only ever
+// raises an entry's progress, so the drop to 0 says the file was taken.
+for (const resumable of [false, true]) {
+  test(`an entry back at 0% under its ref was consumed (resumable: ${resumable})`, () => {
+    const q = new UploadQueue({ cap: 5, resumable });
+    const [a] = q.add(files(1));
+    const row = (progress) => ({ ref: "r1", key: a.key, size: a.size, progress, done: false, error: "" });
+    q.next(0);
+    q.observe([row(91)], 1000);
+    assert.deepStrictEqual(q.observe([row(0)], 1100), ["r1"], "the entry put back is cancelled");
+    assert.strictEqual(a.state, "done");
+    q.observe([row(0)], 30000);
+    assert.deepStrictEqual(q.next(30000), [], "and the file is not sent again");
+  });
+}
+
+// While the form is locked the rows the script reads are not patched, so the
+// panel may never see the entry above 0%. LiveView gives every entry it
+// registers a new uuid: that is what tells the one put back from the first.
+for (const resumable of [false, true]) {
+  test(`another uuid under the same ref is a consumed entry put back (resumable: ${resumable})`, () => {
+    const q = new UploadQueue({ cap: 5, resumable });
+    const [a] = q.add(files(1));
+    const row = (uuid) => ({ ref: "r1", uuid, key: a.key, size: a.size, progress: 0, done: false, error: "" });
+    q.next(0);
+    q.observe([row("A")], 1000);
+    q.observe([row("A")], 1100);
+    assert.strictEqual(a.state, "uploading", "the same entry, read twice");
+    assert.deepStrictEqual(q.observe([row("B")], 1200), ["r1"], "the entry put back is cancelled");
+    assert.strictEqual(a.state, "done");
+  });
+}
+
+test("a second copy of a file does not take the entry of the saved one", () => {
+  const q = new UploadQueue({ cap: 5 });
+  const [a, b] = q.add([file("same.bin", 100, 5), file("same.bin", 100, 5)]);
+  const row = (ref, progress, done = false) => ({ ref, key: a.key, size: 100, progress, done, error: "" });
+  q.next(0);
+  q.observe([row("r1", 50)], 100);
+  q.observe([], 200);
+  assert.strictEqual(a.state, "done");
+
+  q.tune.target = 2;
+  q.next(300);
+  // The saved file's entry is put back before the second copy's appears.
+  assert.deepStrictEqual(q.observe([row("r1", 0)], 400), ["r1"]);
+  q.observe([], 500);
+  assert.strictEqual(b.state, "uploading", "nothing of the second copy was seen yet");
+  assert.strictEqual(b.ref, null);
+
+  q.observe([row("r2", 30)], 600);
+  assert.strictEqual(b.ref, "r2");
+});
+
+test("nor one the host keeps listed as done, even once the panel is cleared of it", () => {
+  const q = new UploadQueue({ cap: 5 });
+  const [a, other] = q.add([file("same.bin", 100, 5), file("other.bin", 100, 6)]);
+  const row = { ref: "r1", key: a.key, size: 100, progress: 100, done: true, error: "" };
+  const moving = { ref: "r2", key: other.key, size: 100, progress: 10, done: false, error: "" };
+  q.tune.target = 2;
+  q.next(0);
+  q.observe([row, moving], 100);
+  assert.strictEqual(a.state, "done");
+  q.clearFinished();
+
+  const [b] = q.add([file("same.bin", 100, 5)]);
+  assert.deepStrictEqual(q.next(200).map((i) => i.id), [b.id]);
+  q.observe([row, moving], 300);
+  assert.strictEqual(b.state, "uploading");
+  assert.strictEqual(b.ref, null);
+});
+
+test("an entry back at 0% with the connection down is not taken for consumed", () => {
+  const q = new UploadQueue({ cap: 5 });
+  const [a] = q.add(files(1));
+  const row = (progress) => ({ ref: "r1", key: a.key, size: a.size, progress, done: false, error: "" });
+  q.next(0);
+  q.observe([row(91)], 1000);
+  q.offline = true;
+  q.observe([row(0)], 1100);
+  assert.strictEqual(a.state, "uploading");
+  q.observe([{ ...row(91), uuid: "A" }], 1200);
+  q.observe([{ ...row(0), uuid: "B" }], 1300);
+  assert.strictEqual(a.state, "uploading");
+});
+
 test("a file sent in full and waiting for the host is not stalled", () => {
   const q = new UploadQueue({ cap: 5 });
   const [a] = q.add(files(1));
