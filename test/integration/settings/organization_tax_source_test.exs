@@ -305,7 +305,8 @@ defmodule PhoenixKit.Integration.Settings.OrganizationTaxSourceTest do
       "company_country" => "EE",
       "company_address_line1" => "Harbour 1",
       "company_city" => "Tallinn",
-      "company_postal_code" => "10111"
+      "company_postal_code" => "10111",
+      "company_registration" => "12345678"
     })
 
     info = CountryData.get_company_info()
