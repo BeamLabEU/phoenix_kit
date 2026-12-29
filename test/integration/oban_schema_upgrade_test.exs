@@ -144,6 +144,34 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
   end
 
   describe "a schema behind the library" do
+    # The kit's own unique workers name their states, so their jobs go in on a
+    # schema that has not been migrated yet.
+    test "still takes the kit's unique jobs" do
+      oban = start_oban(@behind)
+      uuid = Ecto.UUID.generate()
+
+      for changeset <- [
+            PhoenixKit.Notifications.DeliveryWorker.new(%{
+              source_uuid: uuid,
+              recipient_uuid: uuid,
+              channel: "email"
+            }),
+            PhoenixKit.Jobs.SweepWorker.new(%{}),
+            PhoenixKit.Jobs.PruneWorker.new(%{}),
+            PhoenixKit.Modules.Storage.Workers.PurgeLibraryJob.new(%{library_uuid: uuid}),
+            PhoenixKit.Modules.Storage.Workers.BucketLogPruneWorker.new(%{}),
+            PhoenixKit.Modules.Storage.ProcessFileJob.new(%{file_uuid: uuid, filename: "a.jpg"}),
+            PhoenixKit.Modules.Storage.AnnotationThumbnailJob.new(%{file_uuid: uuid}),
+            PhoenixKit.Modules.Storage.ApplyImageEditJob.new(%{
+              file_uuid: uuid,
+              mode: "apply",
+              nonce: uuid
+            })
+          ] do
+        assert {:ok, %Oban.Job{}} = Oban.insert(oban, changeset)
+      end
+    end
+
     test "fails every unique insert, and rolls back a cron-style batch with it" do
       oban = start_oban(@behind)
 
