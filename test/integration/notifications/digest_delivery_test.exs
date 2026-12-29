@@ -223,6 +223,68 @@ defmodule PhoenixKit.Integration.Notifications.DigestDeliveryTest do
       assert [%{state: "completed"}] = deliveries()
       assert log =~ "[DigestDeliveryWorker]"
     end
+
+    test "a recipient with no address for the channel is not a warning" do
+      recipient!(@on_channel)
+      answers([fn -> {:error, {:dropped, :no_recipient_email}} end])
+
+      log = capture_log([level: :warning], fn -> assert :ok = sweep(job(tick())) end)
+
+      assert [%{state: "completed"}] = deliveries()
+      refute log =~ "[DigestDeliveryWorker]"
+    end
+  end
+
+  describe "the inbox summary of a window" do
+    # Two sweeps at once: this one looks, finds nothing, and the unique index
+    # refuses its row. The view hides the other's row until something has been
+    # inserted; a sequence keeps that across the refused statement. All of it is
+    # rolled back with the test.
+    test "posted by another sweep in between is taken as posted" do
+      user = recipient!(@in_inbox)
+      job = job(tick())
+      assert :ok = sweep(job)
+      assert [_winner] = inbox(user)
+
+      for sql <- [
+            "CREATE SEQUENCE digest_inserts_seen",
+            """
+            CREATE FUNCTION digest_note_insert() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN PERFORM nextval('digest_inserts_seen'); RETURN NEW; END $$
+            """,
+            "ALTER TABLE phoenix_kit_notifications RENAME TO phoenix_kit_notifications_away",
+            """
+            CREATE TRIGGER digest_note_insert BEFORE INSERT ON phoenix_kit_notifications_away
+            FOR EACH ROW EXECUTE FUNCTION digest_note_insert()
+            """,
+            """
+            CREATE VIEW phoenix_kit_notifications AS
+            SELECT * FROM phoenix_kit_notifications_away
+            WHERE (SELECT is_called FROM digest_inserts_seen)
+            """
+          ] do
+        Repo.query!(sql)
+      end
+
+      assert :ok = sweep(job)
+
+      # The sweep did try to insert, and was refused.
+      assert %{rows: [[true]]} = Repo.query!("SELECT is_called FROM digest_inserts_seen")
+      assert [_still_one] = inbox(user)
+    end
+  end
+
+  describe "a sweep that cannot count" do
+    test "fails, so that Oban runs it again" do
+      recipient!(@on_channel)
+      # Rolled back with the test.
+      Repo.query!("ALTER TABLE phoenix_kit_activities RENAME TO phoenix_kit_activities_away")
+
+      log = capture_log(fn -> assert {:error, _} = DigestWorker.perform(job(tick())) end)
+
+      assert deliveries() == []
+      assert log =~ "[DigestWorker]"
+    end
   end
 
   describe "what the recipient changed since the sweep" do

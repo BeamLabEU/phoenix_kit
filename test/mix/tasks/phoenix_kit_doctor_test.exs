@@ -221,6 +221,18 @@ defmodule Mix.Tasks.PhoenixKit.DoctorTest do
   describe "check_pruner_max_age/1 — how long a finished job's row is kept" do
     defp pruner(plugin), do: DoctorTask.check_pruner_max_age(plugins: [plugin])
 
+    test "reads Oban 2.24's names, its top-level `pruner:` and durations" do
+      assert {:warn, _} = pruner({Oban.Pruner, max_age: {6, :hours}})
+      assert {:warn, _} = pruner(Oban.Pruner)
+      assert {:warn, _} = DoctorTask.check_pruner_max_age(pruner: [max_age: {6, :hours}])
+      assert {:warn, _} = DoctorTask.check_pruner_max_age(pruner: Oban.Pruner)
+      assert {:warn, _} = DoctorTask.check_pruner_max_age(pruner: {Oban.Pruner, max_age: 60})
+
+      assert {:pass, _} = DoctorTask.check_pruner_max_age(pruner: [max_age: {1, :day}])
+      assert {:pass, _} = DoctorTask.check_pruner_max_age(pruner: false)
+      assert {:pass, _} = DoctorTask.check_pruner_max_age(plugins: false, pruner: [max_age: 60])
+    end
+
     test "warns when rows are gone within a day" do
       assert {:warn, message} = pruner({Oban.Plugins.Pruner, max_age: 3600})
       assert message =~ "digest"

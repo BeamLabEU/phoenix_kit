@@ -17,6 +17,7 @@ defmodule PhoenixKit.Integration.Notifications.TelegramChannelSiteBotTest do
   alias PhoenixKit.Notifications.Channels.Telegram, as: Channel
   alias PhoenixKit.Notifications.DeliveryWorker
   alias PhoenixKit.Settings
+  alias PhoenixKit.Test.Repo
   alias PhoenixKit.Users.Auth
 
   @stub __MODULE__.Telegram
@@ -234,6 +235,37 @@ defmodule PhoenixKit.Integration.Notifications.TelegramChannelSiteBotTest do
       refute log =~ "888"
     end
 
+    # The token is read for every chat: a database that goes away in the middle
+    # must not repeat the message to the chats that already have it.
+    test "a chat whose send raises is not a reason to send the others again", %{user: user} do
+      telegram_raises_for(["888"])
+
+      log =
+        capture_log(fn ->
+          assert {:error, {:dropped, :partial}} = Channel.deliver(envelope(user), %{})
+        end)
+
+      assert log =~ "1 of 3 chat(s) not reached"
+    end
+
+    test "asks to be retried when no send got as far as Telegram", %{user: user} do
+      telegram_raises_for(["777", "888", "999"])
+
+      capture_log(fn ->
+        assert {:error, {:transient, :unreachable}} = Channel.deliver(envelope(user), %{})
+      end)
+    end
+
+    defp telegram_raises_for(chats) do
+      Req.Test.stub(@stub, fn conn ->
+        {:ok, raw, conn} = Plug.Conn.read_body(conn)
+
+        if JSON.decode!(raw)["chat_id"] in chats,
+          do: raise(DBConnection.ConnectionError, "gone"),
+          else: Req.Test.json(conn, %{"ok" => true, "result" => %{"message_id" => 1}})
+      end)
+    end
+
     test "asks to be retried, when Telegram says, while no chat has it", %{user: user} do
       telegram_busy_for(["777", "888", "999"])
 
@@ -244,9 +276,7 @@ defmodule PhoenixKit.Integration.Notifications.TelegramChannelSiteBotTest do
   describe "when the database cannot be read" do
     # Rolled back with the test.
     setup do
-      PhoenixKit.Test.Repo.query!(
-        "ALTER TABLE phoenix_kit_settings RENAME TO phoenix_kit_settings_away"
-      )
+      Repo.query!("ALTER TABLE phoenix_kit_settings RENAME TO phoenix_kit_settings_away")
 
       :ok
     end
@@ -254,6 +284,43 @@ defmodule PhoenixKit.Integration.Notifications.TelegramChannelSiteBotTest do
     test "the chats are not read as none", %{user: user} do
       assert Channel.configured?(user.uuid, %{})
       assert_raise Postgrex.Error, fn -> Channel.deliver(envelope(user), %{}) end
+      refute_received {:telegram, _, _}
+    end
+  end
+
+  describe "when only the site bot's choice cannot be read" do
+    # The setting's row alone raises when it is read; the personal bots' rows,
+    # in the same table, do not. Rolled back with the test.
+    setup %{site: site} do
+      :ok = SiteBot.select(site)
+
+      for sql <- [
+            "ALTER TABLE phoenix_kit_settings RENAME TO phoenix_kit_settings_away",
+            """
+            CREATE VIEW phoenix_kit_settings AS
+            SELECT uuid, key, value_json, module, date_added, date_updated,
+                   CASE WHEN key = 'telegram_notifications_connection'
+                        THEN (1 / (length(key) - length(key)))::text
+                        ELSE value
+                   END AS value
+            FROM phoenix_kit_settings_away
+            """
+          ] do
+        Repo.query!(sql)
+      end
+
+      :ok
+    end
+
+    test "it is not read as no bot", %{site: site, user: user} do
+      config = %{"site_chat_id" => "4242", "site_connection_uuid" => site}
+
+      assert Channel.configured?(user.uuid, config)
+
+      assert_raise DBConnection.ConnectionError, fn ->
+        Channel.deliver(envelope(user), config)
+      end
+
       refute_received {:telegram, _, _}
     end
   end

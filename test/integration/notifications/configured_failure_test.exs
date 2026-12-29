@@ -19,6 +19,7 @@ defmodule PhoenixKit.Integration.Notifications.ConfiguredFailureTest do
   alias PhoenixKit.Test.ChannelsModule
   alias PhoenixKit.Test.DeliverRaisingChannel
   alias PhoenixKit.Test.RaisingChannel
+  alias PhoenixKit.Test.Repo
   alias PhoenixKit.Test.SpecChannel
   alias PhoenixKit.Users.Auth
 
@@ -139,7 +140,7 @@ defmodule PhoenixKit.Integration.Notifications.ConfiguredFailureTest do
 
     # Its job asks again, and Oban retries it.
     assert [%{state: "retryable"}] =
-             Enum.filter(PhoenixKit.Test.Repo.all(Oban.Job), &(&1.args["channel"] == "raising"))
+             Enum.filter(Repo.all(Oban.Job), &(&1.args["channel"] == "raising"))
   end
 
   test "the same user's healthy channel is delivered after a channel that fails in configured?/2" do

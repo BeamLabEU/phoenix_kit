@@ -11,11 +11,19 @@ defmodule PhoenixKit.Notifications.DigestDeliveryWorkerTest do
   defp pauses(worker, attempts),
     do: for(attempt <- 1..attempts, do: div(worker.backoff(%Oban.Job{attempt: attempt}), 60))
 
-  test "a delivery is tried 12 times over some 23 hours" do
-    assert DigestDeliveryWorker.__opts__()[:max_attempts] == 12
+  # The last attempt has to come after the longest a summary lasts, so that the
+  # job ends as "stale", said in the log, and not silently discarded.
+  test "a delivery is tried until its summary is stale" do
+    assert DigestDeliveryWorker.__opts__()[:max_attempts] == 13
 
-    assert pauses(DigestDeliveryWorker, 11) ==
-             [1, 5, 15, 30, 60, 120, 180, 240, 240, 240, 240]
+    pauses = pauses(DigestDeliveryWorker, 12)
+    assert pauses == [1, 5, 15, 30, 60, 120, 180, 240, 240, 240, 240, 240]
+    assert Enum.sum(pauses) > 24 * 60
+  end
+
+  # One message to many Telegram chats is one job.
+  test "a delivery may take 15 minutes" do
+    assert DigestDeliveryWorker.timeout(%Oban.Job{}) == :timer.minutes(15)
   end
 
   test "a sweep that fails is tried 6 times over half an hour" do

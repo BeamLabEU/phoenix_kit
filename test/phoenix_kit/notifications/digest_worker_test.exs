@@ -3,10 +3,8 @@ defmodule PhoenixKit.Notifications.DigestWorkerTest do
 
   import ExUnit.CaptureLog
 
-  alias PhoenixKit.Notifications.Channels.Email
   alias PhoenixKit.Notifications.DigestWorker
   alias PhoenixKit.Test.DeliverRaisingChannel
-  alias PhoenixKit.Test.RaisingChannel
   alias PhoenixKit.Test.SpecChannel
   alias PhoenixKit.Users.Auth.User
 

@@ -276,6 +276,20 @@ defmodule PhoenixKit.Integration.Notifications.PushTest do
     end
   end
 
+  describe "when the database cannot be read" do
+    # "No device" would lose a digest in silence.
+    test "the devices are not read as none" do
+      user = user!()
+      # Rolled back with the test.
+      PhoenixKit.Test.Repo.query!(
+        "ALTER TABLE phoenix_kit_push_bindings RENAME TO phoenix_kit_push_bindings_away"
+      )
+
+      assert PushChannel.configured?(user.uuid, %{})
+      assert_raise Postgrex.Error, fn -> Push.any_device?(user.uuid) end
+    end
+  end
+
   describe "limits and clean-up" do
     test "text is cut by bytes at a character boundary" do
       assert Push.cut_bytes("short", 10) == "short"
