@@ -6639,12 +6639,6 @@ msgstr "Medien hochladen"
 msgid "Upload Media Files"
 msgstr "Mediendateien hochladen"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8209
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:811
-#, elixir-autogen, elixir-format
-msgid "Upload failed: No storage buckets configured. Please configure at least one storage bucket before uploading files."
-msgstr "Upload fehlgeschlagen: Keine Speicher-Buckets konfiguriert. Bitte konfigurieren Sie mindestens einen Speicher-Bucket, bevor Sie Dateien hochladen."
-
 #: lib/phoenix_kit_web/components/media_browser.ex:8195
 #, elixir-autogen, elixir-format
 msgid "Upload processed"
@@ -6728,8 +6722,8 @@ msgstr "DATEI"
 
 #: lib/phoenix_kit_web/components/media_browser.ex:8219
 #, elixir-autogen, elixir-format
-msgid "Partially successful: %{uploaded}, %{failed} due to missing storage buckets."
-msgstr "Teilweise erfolgreich: %{uploaded}, %{failed} wegen fehlender Speicher-Buckets."
+msgid "Partially successful: %{uploaded}, %{failed}."
+msgstr "Teilweise erfolgreich: %{uploaded}, %{failed}."
 
 #: lib/phoenix_kit_web/components/media_browser.ex:8255
 #, elixir-autogen, elixir-format
@@ -10299,11 +10293,6 @@ msgstr "%{files} und %{folders} (einschließlich aller Ordnerinhalte) endgültig
 #, elixir-autogen, elixir-format
 msgid "Permanently delete '%{name}' and all its contents? This cannot be undone."
 msgstr "„%{name}“ mit dem gesamten Inhalt endgültig löschen? Dies kann nicht rückgängig gemacht werden."
-
-#: lib/phoenix_kit_web/live/users/media_selector.ex:240
-#, elixir-autogen, elixir-format
-msgid "Upload failed. Check that at least one storage bucket is configured."
-msgstr "Upload fehlgeschlagen. Prüfen Sie, ob mindestens ein Speicher-Bucket konfiguriert ist."
 
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:514
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:38

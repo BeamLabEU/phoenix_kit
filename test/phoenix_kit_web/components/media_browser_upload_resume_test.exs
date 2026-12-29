@@ -13,6 +13,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowserUploadResumeTest do
 
   @resume "phoenix_kit:upload-resume"
   @discard "phoenix_kit:upload-discard"
+  @received "phoenix_kit:upload-received"
 
   setup do
     dir = Path.join(System.tmp_dir!(), "pk_resume_report_#{System.unique_integer([:positive])}")
@@ -323,6 +324,66 @@ defmodule PhoenixKitWeb.Components.MediaBrowserUploadResumeTest do
 
       assert pushed(reported) == [{@discard, %{keys: ["fresh.png|5|7"]}}]
       assert problems(reported) == []
+    end
+  end
+
+  describe "a finish the server does not have" do
+    setup do
+      entry = %Phoenix.LiveView.UploadEntry{
+        ref: "0",
+        uuid: Ecto.UUID.generate(),
+        upload_config: :media_files,
+        done?: true,
+        client_name: "half.png",
+        client_type: "image/png",
+        client_size: 5,
+        client_last_modified: 7
+      }
+
+      upload_socket = socket(%{flash: %{}})
+      {:ok, meta, _} = ResumableUpload.external(base: "/up").(entry, upload_socket)
+
+      conf = %Phoenix.LiveView.UploadConfig{
+        name: :media_files,
+        ref: "phx-media",
+        external: true,
+        entries: [entry],
+        entry_refs_to_metas: %{"0" => meta}
+      }
+
+      on_exit(fn -> File.rm(Path.join(System.tmp_dir!(), "pk_upload_#{entry.uuid}")) end)
+
+      %{
+        entry: entry,
+        path: meta.path,
+        page: put_in(upload_socket.assigns[:uploads], %{media_files: conf})
+      }
+    end
+
+    test "is said so, and the browser keeps its copy", %{entry: entry, path: path, page: page} do
+      File.mkdir_p!(Path.dirname(path))
+      File.write!(path, "012")
+
+      {:noreply, page} = MediaBrowser.parent_progress(:media_files, entry, page)
+
+      assert Phoenix.Flash.get(page.assigns.flash, :error) ==
+               "half.png: The server could not save it."
+
+      assert pushed(page) == []
+      assert File.read!(path) == "012"
+    end
+
+    test "raises no alarm when the server has taken the file already",
+         %{entry: entry, path: path, page: page} do
+      File.mkdir_p!(Path.dirname(path))
+      File.write!(path, "01234")
+      {:noreply, _first} = MediaBrowser.parent_progress(:media_files, entry, page)
+
+      # The same file, handed over a second time: its bytes are gone with the first.
+      {:noreply, second} = MediaBrowser.parent_progress(:media_files, entry, page)
+
+      assert Phoenix.Flash.get(second.assigns.flash, :error) == nil
+      assert pushed(second) == [{@received, %{keys: ["half.png|5|7"]}}]
     end
   end
 

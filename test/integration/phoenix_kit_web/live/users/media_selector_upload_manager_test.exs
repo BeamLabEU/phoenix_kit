@@ -24,7 +24,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelectorUploadManagerTest do
 
     assert html =~ ~s(phx-hook="UploadManager")
     assert html =~ ~s(data-max="3")
-    assert html =~ ~s(data-cancel-event="pk_upload_cancel")
+    assert html =~ ~s(data-cancel-event="cancel_upload")
     # The page's own upload input is the only one.
     assert length(Regex.scan(~r/data-phx-upload-ref=/, html)) == 1
   end
@@ -35,7 +35,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelectorUploadManagerTest do
   } do
     {:ok, view, _html} = live(log_in_user(conn, user), Routes.path("/admin/media/selector"))
 
-    render_hook(view, "pk_upload_cancel", %{"ref" => "42", "name" => "media_files"})
+    render_hook(view, "cancel_upload", %{"ref" => "42", "name" => "media_files"})
 
     # Still alive and rendering.
     assert render(view) =~ "UploadManager"

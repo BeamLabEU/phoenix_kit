@@ -6644,12 +6644,6 @@ msgstr "Завантажити медіа"
 msgid "Upload Media Files"
 msgstr "Завантажити медіафайли"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8209
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:811
-#, elixir-autogen, elixir-format
-msgid "Upload failed: No storage buckets configured. Please configure at least one storage bucket before uploading files."
-msgstr "Не вдалося завантажити: бакети сховища не налаштовано. Налаштуйте принаймні один бакет сховища, перш ніж завантажувати файли."
-
 #: lib/phoenix_kit_web/components/media_browser.ex:8195
 #, elixir-autogen, elixir-format
 msgid "Upload processed"
@@ -6740,8 +6734,8 @@ msgstr "ФАЙЛ"
 
 #: lib/phoenix_kit_web/components/media_browser.ex:8219
 #, elixir-autogen, elixir-format
-msgid "Partially successful: %{uploaded}, %{failed} due to missing storage buckets."
-msgstr "Частково успішно: %{uploaded}, %{failed} через відсутність бакетів сховища."
+msgid "Partially successful: %{uploaded}, %{failed}."
+msgstr "Частково успішно: %{uploaded}, %{failed}."
 
 #: lib/phoenix_kit_web/components/media_browser.ex:8255
 #, elixir-autogen, elixir-format
@@ -10320,11 +10314,6 @@ msgstr "Остаточно видалити %{files} і %{folders} (разом �
 #, elixir-autogen, elixir-format
 msgid "Permanently delete '%{name}' and all its contents? This cannot be undone."
 msgstr "Остаточно видалити «%{name}» з усім вмістом? Цю дію неможливо скасувати."
-
-#: lib/phoenix_kit_web/live/users/media_selector.ex:240
-#, elixir-autogen, elixir-format
-msgid "Upload failed. Check that at least one storage bucket is configured."
-msgstr "Не вдалося завантажити. Перевірте, чи налаштовано принаймні один бакет сховища."
 
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:514
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:38

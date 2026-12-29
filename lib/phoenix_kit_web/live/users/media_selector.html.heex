@@ -57,6 +57,8 @@
           <.upload_manager
             id="media-selector-upload-manager"
             upload={@uploads.media_files}
+            refused={@refused_uploads}
+            cancel_event="cancel_upload"
             max_concurrent={PhoenixKit.Modules.Storage.max_concurrent_uploads()}
             remember_scope={
               to_string(@phoenix_kit_current_user && @phoenix_kit_current_user.uuid)

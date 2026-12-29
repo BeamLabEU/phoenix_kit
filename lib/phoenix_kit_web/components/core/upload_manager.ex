@@ -515,7 +515,8 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
   # ended — which would take the whole LiveView down with it. The manager asks
   # for a cancel on a timer and in bursts, so it meets both. Neither is a
   # reason to do anything: the entry is gone or going.
-  defp safe_cancel(socket, key, ref) do
+  @doc false
+  def safe_cancel(socket, key, ref) do
     LiveView.cancel_upload(socket, key, ref)
   rescue
     ArgumentError -> socket
@@ -544,6 +545,22 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
   @doc false
   def client_key(entry),
     do: "#{entry.client_name}|#{entry.client_size}|#{entry.client_last_modified}"
+
+  # The `refused` list with `entry` on it: one row per entry, also when a
+  # cancel did not go through.
+  @doc false
+  def list_refused(refused, entry, error) do
+    file = %{ref: entry.ref, key: client_key(entry), size: entry.client_size, error: error}
+    Enum.reject(refused, &(&1.ref == entry.ref)) ++ [file]
+  end
+
+  # A file handed over again is a new entry: the refusal of the old one is over.
+  @doc false
+  def forget_retried(refused, entries) do
+    Enum.reject(refused, fn file ->
+      Enum.any?(entries, &(&1.ref != file.ref and client_key(&1) == file.key))
+    end)
+  end
 
   defp entry_errors(upload, entry) do
     upload

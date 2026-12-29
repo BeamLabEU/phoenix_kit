@@ -135,6 +135,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
   alias PhoenixKit.Utils.TreeQuery
   alias PhoenixKitWeb.Components.Core.MediaThumbnail
   alias PhoenixKitWeb.Components.Core.UploadManager
+  alias PhoenixKitWeb.Components.MediaBrowser
   alias PhoenixKitWeb.ResumableUpload
 
   import Ecto.Query
@@ -930,25 +931,30 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
               |> assign(:total_pages, total_pages)
               |> assign(:selected_uuids, selected_uuids)
 
-            _ ->
-              # Upload failed - show error message. The consume postponed, so
-              # a resumable upload keeps the bytes it received; the entry is
-              # cancelled rather than left in the upload.
-              socket
-              |> list_failed(entry, "not_saved")
-              |> drop_upload_entry(entry.ref)
-              |> put_flash(
-                :error,
-                gettext(
-                  "Upload failed: No storage buckets configured. Please configure at least one storage bucket before uploading files."
-                )
-              )
+            {:error, reason} ->
+              upload_failed(socket, entry, reason)
           end
 
         {:noreply, forget_chosen_filter(socket, entry.ref)}
 
       true ->
         {:noreply, socket}
+    end
+  end
+
+  # The same file sent twice at once: the other entry saved it, and there is
+  # nothing to say. Anything else was not saved: show the error message. The
+  # consume postponed, so a resumable upload keeps the bytes it received; the
+  # entry is cancelled rather than left in the upload.
+  defp upload_failed(socket, entry, reason) do
+    if reason == :incomplete_upload and
+         ResumableUpload.taken_by_another_entry?(socket, entry) do
+      socket
+    else
+      socket
+      |> list_failed(entry, "not_saved")
+      |> drop_upload_entry(entry.ref)
+      |> put_flash(:error, MediaBrowser.describe_upload_failure(reason))
     end
   end
 
@@ -960,21 +966,12 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
   end
 
   # The upload panel reads an entry that has vanished as saved, so it is told
-  # otherwise. One row per entry, even when a cancel did not go through.
+  # otherwise.
   defp list_failed(socket, entry, error) do
-    file = %{
-      ref: entry.ref,
-      key: UploadManager.client_key(entry),
-      size: entry.client_size,
-      error: error
-    }
-
-    others = Enum.reject(socket.assigns.refused_uploads, &(&1.ref == entry.ref))
-
-    assign(socket, :refused_uploads, others ++ [file])
+    refused = UploadManager.list_refused(socket.assigns.refused_uploads, entry, error)
+    assign(socket, :refused_uploads, refused)
   end
 
-  # A file handed over again is a new entry: the refusal of the old one is over.
   defp forget_retried(socket) do
     entries =
       case socket.assigns[:uploads][:media_files] do
@@ -982,11 +979,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
         config -> config.entries
       end
 
-    refused =
-      Enum.reject(socket.assigns.refused_uploads, fn file ->
-        Enum.any?(entries, &(&1.ref != file.ref and UploadManager.client_key(&1) == file.key))
-      end)
-
+    refused = UploadManager.forget_retried(socket.assigns.refused_uploads, entries)
     assign(socket, :refused_uploads, refused)
   end
 
@@ -1026,11 +1019,11 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
         # bytes of a file it hands over, and they would have to be sent again.
         {:error, reason} ->
           Logger.error("Upload failed: #{inspect(reason)}")
-          {:postpone, :error}
+          {:postpone, {:error, reason}}
       end
     else
       Logger.error("Upload failed: No authenticated user")
-      {:postpone, :error}
+      {:postpone, {:error, :no_user}}
     end
   end
 

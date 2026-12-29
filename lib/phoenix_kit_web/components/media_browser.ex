@@ -2961,18 +2961,38 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
           {:ok, :done}
         end)
 
-      if result == :done do
-        path = into_inbox(socket, persistent_path, entry)
-        # Payload is wrapped in a tuple so the outer message stays a 3-tuple;
-        # the Embed macro's handle_info matches `{Mod, _, _}` only.
-        send(self(), {__MODULE__, :process_pending_upload, {path, entry}})
-      end
+      case result do
+        :done ->
+          path = into_inbox(socket, persistent_path, entry)
+          # Payload is wrapped in a tuple so the outer message stays a 3-tuple;
+          # the Embed macro's handle_info matches `{Mod, _, _}` only.
+          send(self(), {__MODULE__, :process_pending_upload, {path, entry}})
 
-      # The bytes are the server's now: the browser can drop the copy it
-      # stashed in case the transfer was cut short (the UploadResume hook).
-      {:noreply, ack_received(socket, [entry], name)}
+          # The bytes are the server's now: the browser can drop the copy it
+          # stashed in case the transfer was cut short (the UploadResume hook).
+          {:noreply, ack_received(socket, [entry], name)}
+
+        {:error, :incomplete_upload} ->
+          {:noreply, incomplete_upload(socket, entry, name)}
+      end
     else
       {:noreply, socket}
+    end
+  end
+
+  # The browser says the file is done and the server does not hold its bytes
+  # (see `ResumableUpload.consume/3`). When the same file was handed over twice,
+  # the other entry took them and there is nothing to say. Otherwise nothing was
+  # received: say so, and leave the browser its copy.
+  defp incomplete_upload(socket, entry, upload_name) do
+    if ResumableUpload.taken_by_another_entry?(socket, entry) do
+      ack_received(socket, [entry], upload_name)
+    else
+      Phoenix.LiveView.put_flash(
+        socket,
+        :error,
+        "#{entry.client_name}: #{describe_upload_failure(:incomplete_upload)}"
+      )
     end
   end
 
@@ -8161,7 +8181,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   end
 
   defp upload_flash(uploaded_files) do
-    error_count = Enum.count(uploaded_files, &match?({:postpone, _}, &1))
+    failures = for {:postpone, reason} <- uploaded_files, do: reason
     successful_uploads = Enum.reject(uploaded_files, &match?({:postpone, _}, &1))
 
     duplicate_count =
@@ -8171,19 +8191,21 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
       end)
 
     new_count = length(successful_uploads) - duplicate_count
-    build_flash_from_counts(error_count, new_count, duplicate_count)
+    build_flash_from_counts(failures, new_count, duplicate_count)
   end
 
-  defp build_flash_from_counts(error_count, new_count, duplicate_count) do
+  defp build_flash_from_counts(failures, new_count, duplicate_count) do
+    error_count = length(failures)
+
     cond do
       all_failed?(error_count, new_count, duplicate_count) ->
-        build_all_failed_message()
+        build_all_failed_message(failures)
 
       partial_success?(error_count, new_count) ->
-        build_partial_success_message(new_count, error_count)
+        build_partial_success_message(new_count, failures)
 
       only_duplicates?(duplicate_count, new_count) ->
-        build_only_duplicates_message(duplicate_count)
+        build_only_duplicates_message(duplicate_count, failures)
 
       new_files_only?(new_count, duplicate_count) ->
         build_new_files_only_message(new_count)
@@ -8204,32 +8226,41 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   defp new_files_only?(new_count, duplicate_count), do: new_count > 0 && duplicate_count == 0
   defp new_and_duplicates?(new_count, duplicate_count), do: new_count > 0 && duplicate_count > 0
 
-  defp build_all_failed_message do
-    {:error,
-     gettext(
-       "Upload failed: No storage buckets configured. Please configure at least one storage bucket before uploading files."
-     )}
-  end
+  # Each cause once, in the words of the upload problems panel.
+  defp failure_reasons(failures),
+    do: failures |> Enum.map(&describe_upload_failure/1) |> Enum.uniq() |> Enum.join(" ")
 
-  defp build_partial_success_message(new_count, error_count) do
+  defp build_all_failed_message(failures), do: {:error, failure_reasons(failures)}
+
+  defp build_partial_success_message(new_count, failures) do
     uploaded = ngettext("%{count} file uploaded", "%{count} files uploaded", new_count)
-    failed = ngettext("%{count} failed", "%{count} failed", error_count)
+    failed = ngettext("%{count} failed", "%{count} failed", length(failures))
 
-    {:warning,
-     gettext(
-       "Partially successful: %{uploaded}, %{failed} due to missing storage buckets.",
-       uploaded: uploaded,
-       failed: failed
-     )}
+    summary =
+      gettext("Partially successful: %{uploaded}, %{failed}.",
+        uploaded: uploaded,
+        failed: failed
+      )
+
+    {:warning, summary <> " " <> failure_reasons(failures)}
   end
 
-  defp build_only_duplicates_message(duplicate_count) do
-    {:info,
-     ngettext(
-       "Already have %{count} duplicate file. No new files were added.",
-       "Already have %{count} duplicate files. No new files were added.",
-       duplicate_count
-     )}
+  defp build_only_duplicates_message(duplicate_count, failures) do
+    duplicates =
+      ngettext(
+        "Already have %{count} duplicate file. No new files were added.",
+        "Already have %{count} duplicate files. No new files were added.",
+        duplicate_count
+      )
+
+    case failures do
+      [] ->
+        {:info, duplicates}
+
+      _ ->
+        failed = ngettext("%{count} failed", "%{count} failed", length(failures))
+        {:warning, "#{duplicates} #{failed}. #{failure_reasons(failures)}"}
+    end
   end
 
   defp build_new_files_only_message(new_count) do

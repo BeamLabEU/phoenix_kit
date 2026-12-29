@@ -52,6 +52,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelector do
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Components.Core.MediaThumbnail
   alias PhoenixKitWeb.Components.Core.UploadManager
+  alias PhoenixKitWeb.Components.MediaBrowser
   alias PhoenixKitWeb.ResumableUpload
 
   import Ecto.Query
@@ -90,6 +91,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelector do
       |> assign(:selection_mode, mode)
       |> assign(:selected_uuids, selected_uuids)
       |> assign(:scope_folder, scope_folder)
+      |> assign(:refused_uploads, [])
       |> UploadManager.allow_upload(:media_files, upload_options())
 
     {:ok, socket}
@@ -180,7 +182,19 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelector do
   end
 
   def handle_event("validate", _params, socket) do
-    {:noreply, socket}
+    entries = socket.assigns.uploads.media_files.entries
+    refused = UploadManager.forget_retried(socket.assigns.refused_uploads, entries)
+
+    {:noreply, assign(socket, :refused_uploads, refused)}
+  end
+
+  # The upload panel's cancel. Its own event, so that a row listed as failed
+  # leaves with it.
+  def handle_event("cancel_upload", %{"ref" => ref}, socket) do
+    refused = Enum.reject(socket.assigns.refused_uploads, &(&1.ref == ref))
+    socket = assign(socket, :refused_uploads, refused)
+
+    {:noreply, UploadManager.safe_cancel(socket, :media_files, ref)}
   end
 
   def handle_event("save", _params, socket) do
@@ -233,12 +247,22 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelector do
             |> assign(:selected_uuids, selected)
             |> reset_to_first_page()
 
-          _ ->
-            put_flash(
-              socket,
-              :error,
-              gettext("Upload failed. Check that at least one storage bucket is configured.")
-            )
+          {:error, reason} ->
+            # The same file sent twice at once: the other entry saved it.
+            if reason == :incomplete_upload and
+                 ResumableUpload.taken_by_another_entry?(socket, entry) do
+              socket
+            else
+              # Not saved, and the entry is still in the upload, where the panel
+              # would count it as uploaded. A resumable upload keeps its bytes.
+              refused =
+                UploadManager.list_refused(socket.assigns.refused_uploads, entry, "not_saved")
+
+              socket
+              |> assign(:refused_uploads, refused)
+              |> UploadManager.safe_cancel(:media_files, entry.ref)
+              |> put_flash(:error, MediaBrowser.describe_upload_failure(reason))
+            end
         end
 
       {:noreply, socket}
@@ -288,7 +312,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelector do
         # consume_uploaded_entry only accepts {:ok, _} | {:postpone, _} —
         # returning {:error, _} here raised and crashed the LiveView.
         Logger.error("Upload failed: #{inspect(reason)}")
-        {:postpone, :error}
+        {:postpone, {:error, reason}}
     end
   end
 

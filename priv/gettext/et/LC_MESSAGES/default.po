@@ -6644,12 +6644,6 @@ msgstr "Laadi meedia üles"
 msgid "Upload Media Files"
 msgstr "Laadi meediafailid üles"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8209
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:811
-#, elixir-autogen, elixir-format
-msgid "Upload failed: No storage buckets configured. Please configure at least one storage bucket before uploading files."
-msgstr "Üleslaadimine ebaõnnestus: salvestushoidlaid pole konfigureeritud. Konfigureeri vähemalt üks salvestushoidla enne failide üleslaadimist."
-
 #: lib/phoenix_kit_web/components/media_browser.ex:8195
 #, elixir-autogen, elixir-format
 msgid "Upload processed"
@@ -6733,8 +6727,8 @@ msgstr "FAIL"
 
 #: lib/phoenix_kit_web/components/media_browser.ex:8219
 #, elixir-autogen, elixir-format
-msgid "Partially successful: %{uploaded}, %{failed} due to missing storage buckets."
-msgstr "Osaliselt edukas: %{uploaded}, %{failed} puuduvate salvestushoidlate tõttu."
+msgid "Partially successful: %{uploaded}, %{failed}."
+msgstr "Osaliselt edukas: %{uploaded}, %{failed}."
 
 #: lib/phoenix_kit_web/components/media_browser.ex:8255
 #, elixir-autogen, elixir-format
@@ -10308,11 +10302,6 @@ msgstr "Kas kustutada jäädavalt %{files} ja %{folders} (koos kogu kaustade sis
 #, elixir-autogen, elixir-format
 msgid "Permanently delete '%{name}' and all its contents? This cannot be undone."
 msgstr "Kas kustutada '%{name}' ja kogu selle sisu jäädavalt? Seda ei saa tagasi võtta."
-
-#: lib/phoenix_kit_web/live/users/media_selector.ex:240
-#, elixir-autogen, elixir-format
-msgid "Upload failed. Check that at least one storage bucket is configured."
-msgstr "Üleslaadimine ebaõnnestus. Kontrolli, et vähemalt üks salvestuskoht oleks seadistatud."
 
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:514
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:38
