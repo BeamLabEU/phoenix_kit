@@ -534,9 +534,10 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
     |> Enum.map_join(",", &error_code/1)
   end
 
-  # What the script is given for each reason: a name it has a phrase for. An
-  # `external` function that turns a file down comes as a tuple, and a host's
-  # `:validator` may give any term.
+  # What the script is given for each reason: a name, shown as it stands when
+  # there is no phrase for it. An `external` function that turns a file down
+  # comes as a tuple; a host's `:validator` term that is neither atom nor string
+  # reads as a file not accepted.
   defp error_code({:external_metadata_failure, %{reason: "unauthorized"}}), do: "unauthorized"
   defp error_code({:external_metadata_failure, _meta}), do: "external_metadata_failure"
   defp error_code(reason) when is_atom(reason) or is_binary(reason), do: to_string(reason)
@@ -576,6 +577,7 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
       failed_count: gettext("Failed: %{count}", count: "%{count}"),
       st_queued: gettext("Waiting"),
       st_queued_held: gettext("Waiting: a paused file holds the place"),
+      st_queued_full: gettext("Waiting: uploaded files hold every place"),
       st_paused: gettext("Paused"),
       st_skipped: gettext("Skipped"),
       st_done: gettext("Uploaded"),

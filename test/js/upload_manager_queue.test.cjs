@@ -490,6 +490,43 @@ test("a finished file's entry that is legitimately still listed as done is left 
   assert.deepStrictEqual(q.observe(row, 300), []);
 });
 
+const doneRow = (ref, item) => (
+  { ref, key: item.key, size: item.size, progress: 100, done: true, error: "" }
+);
+
+test("a finished entry the page has not taken keeps its place under the limit", () => {
+  const q = new UploadQueue({ cap: 3, limit: 2 });
+  const [a, b, c] = q.add(files(3, 100));
+  q.tune.target = 3;
+  assert.strictEqual(q.next(0).length, 2);
+  const held = [doneRow("r1", a), doneRow("r2", b)];
+  q.observe(held, 100);
+  assert.strictEqual(a.state, "done");
+  assert.deepStrictEqual(q.next(200), []);
+  assert.strictEqual(q.waitKey(), "st_queued_full");
+  // The page takes one.
+  q.observe([held[1]], 300);
+  assert.deepStrictEqual(q.next(400).map((it) => it.name), [c.name]);
+});
+
+test("with one place LiveView replaces the finished entry, so the next file goes", () => {
+  const q = new UploadQueue({ cap: 3, limit: 1 });
+  const [a, b] = q.add(files(2, 100));
+  q.next(0);
+  q.observe([doneRow("r1", a)], 100);
+  assert.deepStrictEqual(q.next(200).map((it) => it.name), [b.name]);
+});
+
+test("a waiting file says what holds the places", () => {
+  const q = new UploadQueue({ cap: 3, limit: 2 });
+  const [a] = q.add(files(3, 100));
+  assert.strictEqual(q.waitKey(), "st_queued");
+  q.tune.target = 3;
+  q.next(0);
+  q.observe([doneRow("r1", a)], 100);
+  assert.strictEqual(q.waitKey(), "st_queued");
+});
+
 test("entries that are not this queue's are never cancelled", () => {
   const q = new UploadQueue({ cap: 3 });
   assert.deepStrictEqual(
