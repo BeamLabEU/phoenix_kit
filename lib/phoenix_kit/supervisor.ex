@@ -7,6 +7,7 @@ defmodule PhoenixKit.Supervisor do
   alias PhoenixKit.API.Approvals.MenuCache, as: ApprovalsMenuCache
   alias PhoenixKit.API.OAuth.Cimd
   alias PhoenixKit.API.OAuth.RequestLog
+  alias PhoenixKit.Mailer
   alias PhoenixKit.Modules.Languages
   alias PhoenixKit.Modules.Storage.BucketLog
   alias PhoenixKit.Modules.Storage.TempFiles
@@ -27,6 +28,8 @@ defmodule PhoenixKit.Supervisor do
   def init(_init_arg) do
     # A primary Logger filter, so the host's endpoint needs no option for it.
     RequestLog.install()
+    # gen_smtp's debug lines would put mail headers in the log.
+    Mailer.quiet_mime_debug()
     # The URL of a LiveView mount, for `PhoenixKitWeb.Plugs.HostLocale`'s on_mount.
     HostLocale.attach_mount_uri()
     update_mode = Application.get_env(:phoenix_kit, :update_mode, false)
