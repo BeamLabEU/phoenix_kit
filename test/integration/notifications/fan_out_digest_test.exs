@@ -325,7 +325,9 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
 
     assert [%Notification{activity_uuid: nil}] = inbox(user)
     assert log =~ "[DigestWorker] user #{thrown.uuid} failed: throw"
-    assert log =~ ~r/throw on channel "spec"\n +\(/
+    # The stack starts in this file: the frame of a test module has no
+    # application in front of it.
+    assert log =~ ~r/throw on channel "spec"\n +test\/integration\/.+_test\.exs:\d+: /
     refute log =~ "SIGNIN-TOKEN"
   end
 
