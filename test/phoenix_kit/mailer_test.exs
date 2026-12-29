@@ -929,7 +929,8 @@ defmodule PhoenixKit.MailerTest do
         end)
 
       assert struct_log =~ "ArgumentError"
-      assert struct_log =~ "refused o***@example.org"
+      # Its message is not shown at all: an exception can quote the whole email.
+      refute struct_log =~ "refused"
       refute struct_log =~ "other.person"
 
       # A tuple of small integers is not a charlist, and an improper list is
