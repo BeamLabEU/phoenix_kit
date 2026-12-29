@@ -259,14 +259,31 @@ defmodule PhoenixKit.Notifications.DigestWorker do
 
     from(u in User, where: u.is_active == true, where: ^condition)
     |> repo().all()
-    |> Enum.filter(fn user ->
-      user
-      |> ChannelConfig.all_for()
-      |> Enum.any?(fn
-        {"inapp", config} -> inapp_cadenced_types(user, config, cadence) != []
-        {_ck, config} -> cadenced_types(config, cadence) != []
-      end)
+    |> Enum.filter(&wants_digest?(&1, cadence))
+  end
+
+  # Settings live in the user's JSON, so one can have any shape. Asked one user
+  # at a time: a raise here would end the sweep before anyone got a digest.
+  defp wants_digest?(user, cadence) do
+    user
+    |> ChannelConfig.all_for()
+    |> Enum.any?(fn
+      {"inapp", config} -> inapp_cadenced_types(user, config, cadence) != []
+      {_ck, config} -> cadenced_types(config, cadence) != []
     end)
+  rescue
+    e -> skip_user(user, inspect(e.__struct__))
+  catch
+    :exit, _reason -> skip_user(user, "exit")
+  end
+
+  # The line names the user and the kind of failure, never the setting's value.
+  defp skip_user(user, kind) do
+    Logger.warning(
+      "[DigestWorker] user #{user.uuid} skipped: notification settings cannot be read (#{kind})"
+    )
+
+    false
   end
 
   # The user's events of this type in the window: the entries that target them,
