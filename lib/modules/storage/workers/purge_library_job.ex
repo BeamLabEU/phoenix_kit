@@ -19,7 +19,12 @@ defmodule PhoenixKit.Modules.Storage.Workers.PurgeLibraryJob do
   off (or before an upgrade made it opt-in) deletes nothing.
   """
 
-  use Oban.Worker, queue: :file_processing, max_attempts: 5, unique: [period: 3600]
+  # Written out, without `:suspended`: an Oban schema older than version 14 has
+  # no such state and the insert would fail (`PhoenixKit.ObanSchema`).
+  use Oban.Worker,
+    queue: :file_processing,
+    max_attempts: 5,
+    unique: [period: 3600, states: [:available, :scheduled, :executing, :retryable, :completed]]
 
   require Logger
 

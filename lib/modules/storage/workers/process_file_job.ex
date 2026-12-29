@@ -49,10 +49,9 @@ defmodule PhoenixKit.Modules.Storage.ProcessFileJob do
   A file that is not a video gets `base`. A video gets `base` plus
   `video_per_gb` for each GiB, at most `max`.
   """
-  # Computed from the *installed* Oban so the list stays valid across versions:
-  # `:suspended` exists in some releases and not others, and naming a state the
-  # installed Oban does not know is a hard compile error in the host app.
-  @unique_states Oban.Job.states() -- [:completed, :cancelled, :discarded]
+  # Written out, without `:suspended`: an Oban schema older than version 14 has
+  # no such state and the insert would fail (`PhoenixKit.ObanSchema`).
+  @unique_states [:available, :scheduled, :executing, :retryable]
 
   use Oban.Worker,
     queue: :file_processing,
