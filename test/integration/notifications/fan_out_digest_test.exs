@@ -22,6 +22,13 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
 
   @type_key "comments.replies"
 
+  # A host whose endpoint throws when asked for its address, which a channel's
+  # digest asks for while it is put together, ahead of the delivery guard.
+  defmodule ThrowingHostWeb.Endpoint do
+    @moduledoc false
+    def url, do: throw({:held, "https://site.test/users/magic-link/SIGNIN-TOKEN"})
+  end
+
   setup do
     Settings.update_boolean_setting("notifications_enabled", true)
     ModuleRegistry.register(ChannelsModule)
@@ -281,6 +288,41 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
       assert [_one] = Regex.scan(~r/\[DigestWorker\] user #{uuid} /, log)
     end
 
+    refute log =~ "SIGNIN-TOKEN"
+  end
+
+  # An Oban retry of a sweep that stopped half way sends the delivered digests
+  # again, so a throw ends one person's digests and no more.
+  test "a throw while one user's digest is built leaves everyone else theirs" do
+    previous = Application.fetch_env(:phoenix_kit, :parent_module)
+
+    on_exit(fn ->
+      case previous do
+        {:ok, module} -> Application.put_env(:phoenix_kit, :parent_module, module)
+        :error -> Application.delete_env(:phoenix_kit, :parent_module)
+      end
+    end)
+
+    thrown =
+      configured!(%{
+        "notification_channel:spec" => %{
+          "enabled" => true,
+          "types" => %{@type_key => true},
+          "cadences" => %{@type_key => "daily"}
+        }
+      })
+
+    user =
+      configured!(%{"notification_channel:inapp" => %{"cadences" => %{@type_key => "daily"}}})
+
+    actor = register!("fan-actor")
+    Notifications.fan_out_from_activity(entry!(actor), [thrown.uuid, user.uuid])
+
+    Application.put_env(:phoenix_kit, :parent_module, __MODULE__.ThrowingHost)
+    log = capture_log(fn -> assert :ok = DigestWorker.perform(daily_job()) end)
+
+    assert [%Notification{activity_uuid: nil}] = inbox(user)
+    assert log =~ "[DigestWorker] user #{thrown.uuid} failed: throw"
     refute log =~ "SIGNIN-TOKEN"
   end
 end
