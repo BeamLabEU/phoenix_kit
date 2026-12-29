@@ -98,7 +98,13 @@ defmodule PhoenixKit.Integration.Storage.LostSizeRequeueTest do
   defp queued,
     do: Enum.filter(Repo.all(Oban.Job), &(&1.worker =~ "RemakeLostSizesJob"))
 
-  defp run(file), do: RemakeLostSizesJob.perform(%Oban.Job{args: %{"file_uuid" => file.uuid}})
+  # `age` is how many seconds ago the job was queued.
+  defp run(file, age \\ 0) do
+    RemakeLostSizesJob.perform(%Oban.Job{
+      args: %{"file_uuid" => file.uuid},
+      inserted_at: DateTime.add(DateTime.utc_now(), -age)
+    })
+  end
 
   defp insert(file), do: %{file_uuid: file.uuid} |> RemakeLostSizesJob.new() |> Oban.insert()
 
@@ -218,7 +224,7 @@ defmodule PhoenixKit.Integration.Storage.LostSizeRequeueTest do
       root = Local.root(ctx.bucket)
       File.rm_rf!(root)
 
-      assert {:cancel, _} = run(ctx.photo)
+      assert run(ctx.photo) == {:snooze, 300}
       refute File.exists?(root)
     end
 
@@ -228,7 +234,7 @@ defmodule PhoenixKit.Integration.Storage.LostSizeRequeueTest do
       record_in!(small, silent_bucket!(ctx))
       lose!(ctx, "thumbnail")
 
-      assert {:cancel, _} = run(ctx.photo)
+      assert run(ctx.photo) == {:snooze, 300}
       assert File.exists?(path(ctx, "thumbnail"))
       assert size(ctx.photo, "small").file_name == small.file_name
     end
@@ -240,7 +246,7 @@ defmodule PhoenixKit.Integration.Storage.LostSizeRequeueTest do
       record_in!(original, silent_bucket!(ctx))
       lose!(ctx, "thumbnail")
 
-      assert {:cancel, _} = run(ctx.photo)
+      assert run(ctx.photo) == {:snooze, 300}
       assert size(ctx.photo, "thumbnail").file_name == before.file_name
     end
 
@@ -314,6 +320,46 @@ defmodule PhoenixKit.Integration.Storage.LostSizeRequeueTest do
 
       assert run(ctx.photo) == :ok
       assert File.exists?(path(ctx, "thumbnail"))
+    end
+  end
+
+  describe "a storage that does not answer" do
+    setup ctx do
+      lose!(ctx, "thumbnail")
+      File.rm_rf!(Local.root(ctx.bucket))
+      :ok
+    end
+
+    # What keys with no right to list a bucket look like: it never answers that
+    # an object is gone.
+    test "keeps one job, however often the size is asked for", ctx do
+      capture_log(fn ->
+        for _ <- 1..3 do
+          {:ok, _} = insert(ctx.photo)
+          Oban.drain_queue(queue: :file_processing)
+        end
+      end)
+
+      assert [%{state: "scheduled"}] = queued()
+    end
+
+    test "is asked again after 5 and 15 minutes, then hourly", ctx do
+      capture_log(fn ->
+        assert run(ctx.photo) == {:snooze, 300}
+        assert run(ctx.photo, 300) == {:snooze, 900}
+        assert run(ctx.photo, 1200) == {:snooze, 3600}
+        assert run(ctx.photo, 22 * 3600) == {:snooze, 3600}
+      end)
+    end
+
+    # It ends inside the day the job is unique for, so the next one waits for
+    # the day to be over.
+    test "is given up on before a day has passed, with one line", ctx do
+      log = capture_log(fn -> assert run(ctx.photo, 23 * 3600 + 60) == :ok end)
+      assert log =~ "gave up"
+
+      earlier = capture_log(fn -> assert run(ctx.photo, 600) == {:snooze, 900} end)
+      refute earlier =~ "gave up"
     end
   end
 end
