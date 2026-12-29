@@ -960,21 +960,12 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
   end
 
   # The upload panel reads an entry that has vanished as saved, so it is told
-  # otherwise. One row per entry, even when a cancel did not go through.
+  # otherwise.
   defp list_failed(socket, entry, error) do
-    file = %{
-      ref: entry.ref,
-      key: UploadManager.client_key(entry),
-      size: entry.client_size,
-      error: error
-    }
-
-    others = Enum.reject(socket.assigns.refused_uploads, &(&1.ref == entry.ref))
-
-    assign(socket, :refused_uploads, others ++ [file])
+    refused = UploadManager.list_refused(socket.assigns.refused_uploads, entry, error)
+    assign(socket, :refused_uploads, refused)
   end
 
-  # A file handed over again is a new entry: the refusal of the old one is over.
   defp forget_retried(socket) do
     entries =
       case socket.assigns[:uploads][:media_files] do
@@ -982,11 +973,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
         config -> config.entries
       end
 
-    refused =
-      Enum.reject(socket.assigns.refused_uploads, fn file ->
-        Enum.any?(entries, &(&1.ref != file.ref and UploadManager.client_key(&1) == file.key))
-      end)
-
+    refused = UploadManager.forget_retried(socket.assigns.refused_uploads, entries)
     assign(socket, :refused_uploads, refused)
   end
 

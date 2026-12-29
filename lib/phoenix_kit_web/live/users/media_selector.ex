@@ -90,6 +90,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelector do
       |> assign(:selection_mode, mode)
       |> assign(:selected_uuids, selected_uuids)
       |> assign(:scope_folder, scope_folder)
+      |> assign(:refused_uploads, [])
       |> UploadManager.allow_upload(:media_files, upload_options())
 
     {:ok, socket}
@@ -180,7 +181,19 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelector do
   end
 
   def handle_event("validate", _params, socket) do
-    {:noreply, socket}
+    entries = socket.assigns.uploads.media_files.entries
+    refused = UploadManager.forget_retried(socket.assigns.refused_uploads, entries)
+
+    {:noreply, assign(socket, :refused_uploads, refused)}
+  end
+
+  # The upload panel's cancel. Its own event, so that a row listed as failed
+  # leaves with it.
+  def handle_event("cancel_upload", %{"ref" => ref}, socket) do
+    refused = Enum.reject(socket.assigns.refused_uploads, &(&1.ref == ref))
+    socket = assign(socket, :refused_uploads, refused)
+
+    {:noreply, UploadManager.safe_cancel(socket, :media_files, ref)}
   end
 
   def handle_event("save", _params, socket) do
@@ -234,8 +247,15 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelector do
             |> reset_to_first_page()
 
           _ ->
-            put_flash(
-              socket,
+            # Not saved, and the entry is still in the upload, where the panel
+            # would count it as uploaded. A resumable upload keeps its bytes.
+            refused =
+              UploadManager.list_refused(socket.assigns.refused_uploads, entry, "not_saved")
+
+            socket
+            |> assign(:refused_uploads, refused)
+            |> UploadManager.safe_cancel(:media_files, entry.ref)
+            |> put_flash(
               :error,
               gettext("Upload failed. Check that at least one storage bucket is configured.")
             )
