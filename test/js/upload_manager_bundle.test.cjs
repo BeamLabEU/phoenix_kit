@@ -278,6 +278,8 @@ test("a file chosen before the bundle arrives is sent once it has, and the stand
     assert.notStrictEqual(hook.liveSocket.uploaders.PkChunked, standIn, "the real uploader took the stand-in's place");
     assert.strictEqual(hook.liveSocket.uploaders.PkChunked.name, "chunkedUploader");
     assert.strictEqual(hook.queue.resumable, true, "the manager started on the same instance");
+    assert.strictEqual(hook.queue.asked("e1"), true, "the queue knows which entries got a job");
+    assert.strictEqual(hook.queue.asked("e2"), false);
     assert.deepStrictEqual(Array.from(env.errors), []);
   } finally {
     hook.destroyed();
