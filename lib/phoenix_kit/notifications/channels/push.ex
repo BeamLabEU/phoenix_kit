@@ -27,7 +27,13 @@ defmodule PhoenixKit.Notifications.Channels.Push do
   def icon, do: "hero-computer-desktop"
 
   @impl true
-  def configured?(user_uuid, _config), do: Push.enabled?() and Push.any_device?(user_uuid)
+  def configured?(user_uuid, _config) do
+    Push.enabled?() and Push.any_device?(user_uuid)
+  rescue
+    # Cannot tell. "Yes" keeps the delivery, which is retried while the database
+    # cannot be read; routing has no guard of its own.
+    _ in [DBConnection.ConnectionError, Postgrex.Error] -> true
+  end
 
   @impl true
   def deliver(%{visible: false}, _config), do: :ok

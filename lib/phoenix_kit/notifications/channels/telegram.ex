@@ -53,6 +53,7 @@ defmodule PhoenixKit.Notifications.Channels.Telegram do
   alias PhoenixKit.Integrations.Telegram, as: Client
   alias PhoenixKit.Integrations.Telegram.SiteBot
   alias PhoenixKit.Notifications.Messages
+  alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
 
   @impl true
@@ -65,7 +66,13 @@ defmodule PhoenixKit.Notifications.Channels.Telegram do
   def icon, do: "hero-paper-airplane"
 
   @impl true
-  def configured?(user_uuid, config), do: targets(user_uuid, config) != []
+  def configured?(user_uuid, config) do
+    targets(user_uuid, config) != []
+  rescue
+    # Cannot tell. "Yes" keeps the delivery, which reads again and is retried
+    # if the database still cannot be read; routing has no guard of its own.
+    _ in [DBConnection.ConnectionError, Postgrex.Error] -> true
+  end
 
   # Linked from the settings table while the site has a bot to link to: the
   # Telegram card on the person's profile settings.
@@ -107,6 +114,9 @@ defmodule PhoenixKit.Notifications.Channels.Telegram do
       Enum.map(chat_ids_of(data), &{uuid, &1, {:user, user_uuid}})
     end)
   rescue
+    # A database that cannot be read is not "no chat": that would lose the
+    # message and switch the channel off as never set up.
+    e in [DBConnection.ConnectionError, Postgrex.Error] -> reraise e, __STACKTRACE__
     _ -> []
   end
 
@@ -115,16 +125,29 @@ defmodule PhoenixKit.Notifications.Channels.Telegram do
   defp site_targets(config) when is_map(config) do
     with chat_id when is_binary(chat_id) and chat_id != "" <- config["site_chat_id"],
          linked when is_binary(linked) <- config["site_connection_uuid"],
+         :ok <- ensure_bot_choice_readable!(),
          ^linked <- SiteBot.connection_uuid() do
       [{linked, chat_id, :system}]
     else
       _ -> []
     end
   rescue
+    # A database that cannot be read is not "no chat": that would lose the
+    # message and switch the channel off as never set up.
+    e in [DBConnection.ConnectionError, Postgrex.Error] -> reraise e, __STACKTRACE__
     _ -> []
   end
 
   defp site_targets(_config), do: []
+
+  # The cached read answers "nothing chosen" for a database that cannot be
+  # read. This one says so, and fills the cache `connection_uuid/0` reads.
+  defp ensure_bot_choice_readable! do
+    case Settings.fetch_setting_cached(SiteBot.setting_key()) do
+      {:ok, _} -> :ok
+      :error -> raise DBConnection.ConnectionError, "the site bot's setting could not be read"
+    end
+  end
 
   defp chat_ids_of(data) do
     case data["chat_ids"] do
@@ -147,19 +170,31 @@ defmodule PhoenixKit.Notifications.Channels.Telegram do
   end
 
   # Several targets (multi mode / broadcast): best-effort — one blocked
-  # subscriber shouldn't disable the whole channel. Retry only if something was
-  # transiently unreachable (may re-send to already-delivered chats — Telegram
-  # has no idempotency key, so delivery is at-least-once).
+  # subscriber shouldn't disable the whole channel. Telegram has no idempotency
+  # key, so sending again gives a second copy to every chat that has the
+  # message: a delivery is retried only while no chat got it.
   defp deliver_to(targets, envelope) do
     results =
       Enum.map(targets, fn {uuid, chat_id, owner} -> send(uuid, chat_id, owner, envelope) end)
 
+    missed = Enum.reject(results, &match?({:ok, _}, &1))
+    transient = Enum.find(missed, &transient?/1)
+
     cond do
-      Enum.all?(results, &match?({:ok, _}, &1)) ->
+      missed == [] ->
         :ok
 
-      Enum.any?(results, &transient?/1) ->
-        {:error, {:transient, :partial}}
+      transient && length(missed) == length(results) ->
+        {:error, reason} = transient
+        classify(reason, :personal)
+
+      transient ->
+        Logger.warning(
+          "[Notifications.Telegram] #{length(missed)} of #{length(results)} chat(s) not " <>
+            "reached, not sent again to spare the others a second copy"
+        )
+
+        {:error, {:dropped, :partial}}
 
       true ->
         # Every send failed permanently (bot blocked/kicked everywhere, bad
@@ -168,11 +203,27 @@ defmodule PhoenixKit.Notifications.Channels.Telegram do
         # success in the logs, or a mis-set token is invisible forever.
         Logger.warning(
           "[Notifications.Telegram] broadcast to #{length(targets)} chat(s) failed permanently: " <>
-            inspect(Enum.reject(results, &match?({:ok, _}, &1)))
+            inspect(missed)
         )
 
         :ok
     end
+  end
+
+  # A send that raises is one chat not reached, whatever it raises (the token
+  # is read for every chat, and a busy HTTP pool raises too): letting it out
+  # would repeat the message to the chats that have it.
+  defp send(uuid, chat_id, owner, envelope) do
+    send_message(uuid, chat_id, owner, envelope)
+  rescue
+    e -> send_failed(inspect(e.__struct__))
+  catch
+    :exit, _reason -> send_failed("exit")
+  end
+
+  defp send_failed(kind) do
+    Logger.warning("[Notifications.Telegram] send failed: #{kind}")
+    {:error, :unreachable}
   end
 
   # Plain text with an "Open" button (Max and the boss, 2026-11-20). No
@@ -180,7 +231,7 @@ defmodule PhoenixKit.Notifications.Channels.Telegram do
   # button Telegram refuses (an address it calls invalid — a dev box's
   # `localhost`) is sent again without it, the link written in the text as
   # before, rather than switching the person's Telegram off.
-  defp send(uuid, chat_id, owner, envelope) do
+  defp send_message(uuid, chat_id, owner, envelope) do
     case button(envelope) do
       nil ->
         Client.send_message(uuid, chat_id, body(envelope, true),

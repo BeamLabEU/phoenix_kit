@@ -47,9 +47,8 @@ defmodule PhoenixKit.Notifications.Channel do
   `:notification_uuid` are for logging/idempotency, not display.
   `:source_uuid` is the channel's idempotency key: the uuid of the activity or
   notification the delivery job was made for, and for a digest a key derived
-  from the recipient, the type, the cadence and the start of the cadence
-  window the digest job was inserted in (the same on every retry of that job,
-  however late it runs). `:notification_uuid` is nil for an
+  from the recipient, the type, the cadence and the end of the window the
+  digest counts (the same on every retry, however late it runs). `:notification_uuid` is nil for an
   activity-driven or digest envelope; `:source_uuid` is not.
   `:reason` is the line that sent it ("You get this because “Projects ›
   Comments” is on.") and `:reason_url` the absolute link where the
@@ -87,8 +86,9 @@ defmodule PhoenixKit.Notifications.Channel do
     optional `retry_after` (ms) hints the backoff.
   - `{:error, {:dropped, reason}}` — this one delivery cannot or must not go
     out, but the channel itself is fine (the recipient has no address yet, the
-    address is blocklisted, the outcome of a send is unknown): give up on it,
-    do not retry, and leave the channel switched on.
+    address is blocklisted, the outcome of a send is unknown, some of several
+    destinations already have the message): give up on it, do not retry, and
+    leave the channel switched on.
   """
   @type result ::
           :ok

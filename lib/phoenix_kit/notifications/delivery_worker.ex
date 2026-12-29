@@ -51,6 +51,7 @@ defmodule PhoenixKit.Notifications.DeliveryWorker do
   alias PhoenixKit.Notifications
   alias PhoenixKit.Notifications.ChannelConfig
   alias PhoenixKit.Notifications.Channels
+  alias PhoenixKit.Notifications.DeliveryResult
   alias PhoenixKit.Notifications.Notification
   alias PhoenixKit.Notifications.Render
   alias PhoenixKit.Notifications.Types
@@ -106,47 +107,33 @@ defmodule PhoenixKit.Notifications.DeliveryWorker do
 
   # --- Delivery result handling ---------------------------------------------
 
-  defp handle(:ok, _user, _channel_key), do: :ok
+  defp handle(result, user, channel_key) do
+    case DeliveryResult.read(result) do
+      :ok ->
+        :ok
 
-  defp handle({:error, {:transient, reason}}, _user, _channel_key),
-    do: {:error, reason}
+      {:retry, reason} ->
+        {:error, reason}
 
-  defp handle({:error, {:transient, _reason}, retry_ms}, _user, _channel_key)
-       when is_integer(retry_ms),
-       do: {:snooze, max(1, div(retry_ms, 1000))}
+      {:snooze, seconds} ->
+        {:snooze, seconds}
 
-  # One delivery that cannot go out, on a channel that is fine (see
-  # `PhoenixKit.Notifications.Channel`): discarded, the channel stays on.
-  defp handle({:error, {:dropped, reason}}, _user, channel_key) do
-    Logger.info("[DeliveryWorker] #{channel_key} delivery dropped: #{describe(reason)}")
-    :ok
+      # One delivery that cannot go out, on a channel that is fine (see
+      # `PhoenixKit.Notifications.Channel`): discarded, the channel stays on.
+      {:dropped, reason} ->
+        Logger.info(
+          "[DeliveryWorker] #{channel_key} delivery dropped: #{DeliveryResult.describe(reason)}"
+        )
+
+      {:permanent, reason} ->
+        DeliveryResult.soft_disable(user, channel_key, reason)
+        # Discard — a permanent failure must not consume retries.
+        :ok
+
+      {:unexpected, other} ->
+        Logger.warning("[DeliveryWorker] unexpected deliver/2 result: #{inspect(other)}")
+    end
   end
-
-  defp handle({:error, {:permanent, reason}}, user, channel_key) do
-    soft_disable(user, channel_key, reason)
-    # Discard — a permanent failure must not consume retries.
-    :ok
-  end
-
-  defp handle(other, _user, _channel_key) do
-    Logger.warning("[DeliveryWorker] unexpected deliver/2 result: #{inspect(other)}")
-    :ok
-  end
-
-  # Turn the channel off + record why, so the user sees it in settings and we
-  # stop hammering a dead destination. `reason` is a channel-supplied
-  # description/atom (never a raw error carrying a token).
-  defp soft_disable(user, channel_key, reason) do
-    ChannelConfig.update(user, channel_key, fn config ->
-      config
-      |> Map.put("enabled", false)
-      |> Map.put("status", "disabled")
-      |> Map.put("disabled_reason", describe(reason))
-    end)
-  end
-
-  defp describe(reason) when is_binary(reason), do: reason
-  defp describe(reason), do: inspect(reason)
 
   # --- Loading + rendering ---------------------------------------------------
 

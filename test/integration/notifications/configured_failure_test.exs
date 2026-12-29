@@ -19,10 +19,15 @@ defmodule PhoenixKit.Integration.Notifications.ConfiguredFailureTest do
   alias PhoenixKit.Test.ChannelsModule
   alias PhoenixKit.Test.DeliverRaisingChannel
   alias PhoenixKit.Test.RaisingChannel
+  alias PhoenixKit.Test.Repo
   alias PhoenixKit.Test.SpecChannel
   alias PhoenixKit.Users.Auth
 
   setup do
+    start_supervised!(
+      {Oban, name: Oban, repo: PhoenixKit.Test.Repo, testing: :manual, queues: [], plugins: []}
+    )
+
     Settings.update_boolean_setting("notifications_enabled", true)
     Channels.reset_warnings()
     ModuleRegistry.register(ChannelsModule)
@@ -115,10 +120,12 @@ defmodule PhoenixKit.Integration.Notifications.ConfiguredFailureTest do
                  inserted_at: DateTime.add(DateTime.utc_now(), 60, :second),
                  scheduled_at: DateTime.utc_now()
                })
+
+      Oban.drain_queue(queue: :notifications)
     end)
   end
 
-  test "a channel that fails in configured?/2 is not deliverable in the digest and spares the rest" do
+  test "a channel that fails in configured?/2 is left to the delivery job, and spares the rest" do
     failing = routed_user(["raising"], "hourly")
     working = routed_user(["spec"], "hourly")
     reply_entry(failing)
@@ -130,6 +137,10 @@ defmodule PhoenixKit.Integration.Notifications.ConfiguredFailureTest do
     assert_received {:spec_delivered, %{recipient_uuid: recipient}}
     assert recipient == working.uuid
     refute_received {:spec_delivered, _}
+
+    # Its job asks again, and Oban retries it.
+    assert [%{state: "retryable"}] =
+             Enum.filter(Repo.all(Oban.Job), &(&1.args["channel"] == "raising"))
   end
 
   test "the same user's healthy channel is delivered after a channel that fails in configured?/2" do

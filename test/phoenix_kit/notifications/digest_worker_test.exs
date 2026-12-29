@@ -3,10 +3,8 @@ defmodule PhoenixKit.Notifications.DigestWorkerTest do
 
   import ExUnit.CaptureLog
 
-  alias PhoenixKit.Notifications.Channels.Email
   alias PhoenixKit.Notifications.DigestWorker
   alias PhoenixKit.Test.DeliverRaisingChannel
-  alias PhoenixKit.Test.RaisingChannel
   alias PhoenixKit.Test.SpecChannel
   alias PhoenixKit.Users.Auth.User
 
@@ -91,36 +89,48 @@ defmodule PhoenixKit.Notifications.DigestWorkerTest do
       refute key_of(next) == key_of(inserted)
     end
 
-    test "inserted at any moment of a window, the key is the same" do
+    test "inserted at any moment of one minute, the key is the same" do
       early = job(inserted_at: ~U[2026-12-02 10:00:00Z])
-      late = job(inserted_at: ~U[2026-12-02 10:59:59Z])
+      late = job(inserted_at: ~U[2026-12-02 10:00:59Z])
 
       assert key_of(early) == key_of(late)
     end
 
+    # A cron entry moved to another hour, or a clock change, leaves two windows
+    # that start in the same stretch: each ends at its own tick.
+    test "two ticks in the same stretch have keys of their own" do
+      at_six = job(inserted_at: ~U[2026-12-02 06:00:00Z])
+      at_five = job(inserted_at: ~U[2026-12-02 05:00:00Z])
+
+      refute DigestWorker.job_window(at_six, "daily") ==
+               DigestWorker.job_window(at_five, "daily")
+    end
+
+    test "the key stands for the end of the window the job counts" do
+      job = job(inserted_at: ~U[2026-12-02 10:05:41Z])
+
+      assert DigestWorker.job_window(job, "hourly") ==
+               elem(DigestWorker.job_range(job, "hourly"), 1)
+    end
+
     test "a job that was never inserted falls back to scheduled_at" do
-      assert DigestWorker.job_window(job(scheduled_at: ~U[2026-12-02 10:20:00Z]), "hourly") ==
-               @first
+      at = job(scheduled_at: ~U[2026-12-02 10:20:07Z])
+
+      assert DateTime.compare(DigestWorker.job_window(at, "hourly"), ~U[2026-12-02 10:20:00Z]) ==
+               :eq
     end
   end
 
-  describe "deliverable_channel?/3" do
-    test "a module channel that fails in configured?/2 is not deliverable, and does not raise" do
+  describe "a sweep that comes too late for its window" do
+    test "sends nothing and is cancelled" do
+      at = DateTime.add(DateTime.utc_now(), -4 * 3600, :second)
+
       log =
         capture_log(fn ->
-          refute DigestWorker.deliverable_channel?(RaisingChannel, %{}, "u")
+          assert DigestWorker.perform(job(inserted_at: at)) == {:cancel, :expired}
         end)
 
-      assert log =~ "RaisingChannel.configured?/2 failed"
-    end
-
-    test "a healthy module channel is deliverable; a disabled config is not" do
-      assert DigestWorker.deliverable_channel?(SpecChannel, %{}, "u")
-      refute DigestWorker.deliverable_channel?(SpecChannel, %{"enabled" => false}, "u")
-    end
-
-    test "a core channel is asked directly, as before" do
-      assert DigestWorker.deliverable_channel?(Email, %{}, "u")
+      assert log =~ "[DigestWorker]"
     end
   end
 

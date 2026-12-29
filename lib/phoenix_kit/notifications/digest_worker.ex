@@ -1,35 +1,42 @@
 defmodule PhoenixKit.Notifications.DigestWorker do
   @moduledoc """
-  Aggregation engine: sends batched notification **summaries** for types a user
+  Aggregation engine: makes batched notification **summaries** for types a user
   put on a digest cadence (hourly / 12h / daily / weekly) instead of getting
-  pinged for each event.
+  pinged for each event. It counts, posts the inbox summary itself and queues one
+  `PhoenixKit.Notifications.DigestDeliveryWorker` job per channel, which sends
+  and retries.
 
   One cron entry per cadence enqueues this worker with `%{"cadence" => "hourly"}`
   etc. The window is simply the cadence period (the hourly cron counts the last
   hour, daily the last day, …), ending at the cron tick that inserted the job
-  rather than at the moment it runs, so a late run loses nothing and there's
-  **no per-user last-sent state** to track. For each user who routes a type to a channel on this cadence, it counts
-  that type's events in the window from the activity log and, if any, delivers a
-  single summary ("You have 1,432 new likes in the last hour.") via the channel.
+  rather than at the moment it runs, so a late run counts the same stretch
+  (one later than a summary lasts is given up, below) and there's
+  **no per-user last-sent state** to track. For each user who routes a type to
+  a channel on this cadence, it counts that type's events in the window from the activity log and, if any, reports a
+  single summary ("You have 1,432 new likes in the last hour.") for the channel.
 
   Only activity-driven types aggregate — standalone notifications are always
   immediate. Immediate cadences never reach here (they enqueue `DeliveryWorker`
   at creation time).
 
   The envelope's `source_uuid` is a key derived from the recipient, the type,
-  the cadence and the start of the cadence window the job was inserted in
+  the cadence and the end of the window the job counts
   (`digest_source_uuid/4`): one window's digest for one recipient and type has
-  one key however many times the job runs, so a channel that deduplicates on
-  it sends the digest once.
+  one key however many times the job runs, so it is queued and posted once. A
+  second sweep of much the same stretch, queued in another minute (run by
+  hand, say), is a window of its own and sends a second summary.
 
-  A channel that fails, or whose settings cannot be read, does not cost the
-  user's other channels their digest, nor anyone else theirs: each channel is
-  read and delivered under its own guard.
+  A channel whose settings cannot be read is logged and does not cost the
+  user's other channels their digest, nor anyone else theirs. A failure of the
+  database, or to count, queue or post, lets the sweep go on to everyone else
+  and then fails it, so Oban runs it again.
+  A sweep that comes so late that its summaries would be too old to send
+  (`DigestDeliveryWorker`) is cancelled with one warning.
   """
 
   use Oban.Worker,
     queue: :notifications,
-    max_attempts: 3,
+    max_attempts: 6,
     unique: [
       period: 300,
       keys: [:cadence],
@@ -48,6 +55,8 @@ defmodule PhoenixKit.Notifications.DigestWorker do
   alias PhoenixKit.Notifications
   alias PhoenixKit.Notifications.ChannelConfig
   alias PhoenixKit.Notifications.Channels
+  alias PhoenixKit.Notifications.DigestDeliveryWorker
+  alias PhoenixKit.Notifications.Notification
   alias PhoenixKit.Notifications.Prefs
   alias PhoenixKit.Notifications.Types
   alias PhoenixKit.RepoHelper
@@ -59,46 +68,112 @@ defmodule PhoenixKit.Notifications.DigestWorker do
 
   @windows %{"hourly" => 3600, "12h" => 43_200, "daily" => 86_400, "weekly" => 604_800}
 
+  @pauses [1, 2, 5, 10, 15]
+
+  @impl Oban.Worker
+  def backoff(%Oban.Job{attempt: attempt}), do: Enum.at(@pauses, attempt - 1, 15) * 60
+
+  # Below Lifeline's rescue, or a long sweep would run twice at once.
+  @impl Oban.Worker
+  def timeout(_job), do: :timer.minutes(15)
+
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"cadence" => cadence}} = job)
       when is_map_key(@windows, cadence) do
-    # Honor the global kill switch — same gate immediate notifications pass.
-    if Notifications.enabled?() do
-      since = job_range(job, cadence)
-      window = job_window(job, cadence)
-      types = Types.shown()
+    cond do
+      stale?(job_window(job, cadence), cadence) ->
+        Logger.warning(
+          "[DigestWorker] #{cadence} sweep given up: its window is too old to report"
+        )
 
-      users_with_channel_config()
-      |> Enum.each(&digest_user(&1, cadence, since, window, types))
+        {:cancel, :expired}
+
+      # Honor the global kill switch — same gate immediate notifications pass.
+      Notifications.enabled?() ->
+        run_sweep(job, cadence)
+
+      true ->
+        :ok
     end
-
-    :ok
   end
 
   def perform(_job), do: :ok
 
+  # A summary of this window would no longer be sent.
+  defp stale?(window, cadence) do
+    expires_at = DigestDeliveryWorker.expires_at(window, cadence)
+    DateTime.compare(DateTime.utc_now(), expires_at) == :gt
+  end
+
   # --- Per-user sweep -------------------------------------------------------
 
+  defp run_sweep(job, cadence) do
+    run = %{
+      cadence: cadence,
+      range: job_range(job, cadence),
+      window: job_window(job, cadence),
+      types: Types.shown()
+    }
+
+    case Enum.count(users_with_channel_config(), &(digest_user(&1, run) == :failed)) do
+      0 -> :ok
+      failed -> {:error, "digests could not be queued for #{failed} user(s)"}
+    end
+  end
+
   # Settings live in the user's JSON, so one can have any shape, and nothing may
-  # end the sweep: an Oban retry would send again every digest already
-  # delivered to earlier users.
-  defp digest_user(user, cadence, since, window, types) do
+  # end the sweep before everyone has had a turn.
+  defp digest_user(user, run) do
     failures =
       Enum.flat_map(ChannelConfig.all_for(user), fn {channel_key, config} ->
-        digest_channel(channel_key, config, user, cadence, since, window, types)
+        digest_channel(channel_key, config, user, run)
       end)
 
-    log_failures(user, failures)
+    log_failures(user, Enum.map(failures, fn {_fails_sweep?, line} -> line end))
+    if Enum.any?(failures, &elem(&1, 0)), do: :failed, else: :ok
   end
 
-  defp digest_channel(channel_key, config, user, cadence, since, window, types) do
-    digest_config(channel_key, config, user, cadence, since, window, types)
-    []
-  rescue
-    e -> [failure(channel_key, inspect(e.__struct__), __STACKTRACE__)]
-  catch
-    kind, _reason -> [failure(channel_key, Atom.to_string(kind), __STACKTRACE__)]
+  # Reading what the person chose fails the sweep only when the database did;
+  # anything that goes wrong counting, queuing or posting does.
+  defp digest_channel(channel_key, config, user, run) do
+    planned = fn -> planned_types(channel_key, config, user, run.cadence) end
+
+    case guarded(channel_key, &database_failure?/1, planned) do
+      {:ok, type_keys} ->
+        Enum.flat_map(type_keys, &report_type(user, channel_key, &1, run))
+
+      {:failed, failure} ->
+        [failure]
+    end
   end
+
+  # One type's count and report; whatever goes wrong there fails the sweep.
+  defp report_type(user, channel_key, type_key, run) do
+    report = fn -> digest_type(user, channel_key, type_key, run) end
+
+    case guarded(channel_key, fn _ -> true end, report) do
+      {:ok, _} -> []
+      {:failed, failure} -> [failure]
+    end
+  end
+
+  defp guarded(channel_key, fails_sweep?, fun) do
+    {:ok, fun.()}
+  rescue
+    e ->
+      line = failure(channel_key, inspect(e.__struct__), __STACKTRACE__)
+      {:failed, {fails_sweep?.(e), line}}
+  catch
+    kind, _reason ->
+      line = failure(channel_key, Atom.to_string(kind), __STACKTRACE__)
+      {:failed, {fails_sweep?.(kind), line}}
+  end
+
+  # A dead pool exits where an unreachable database raises.
+  defp database_failure?(%DBConnection.ConnectionError{}), do: true
+  defp database_failure?(%Postgrex.Error{}), do: true
+  defp database_failure?(:exit), do: true
+  defp database_failure?(_other), do: false
 
   # The channel, the kind of failure and where. Never a setting's value, an
   # exception's message or a caught reason: they can quote what was read.
@@ -112,57 +187,95 @@ defmodule PhoenixKit.Notifications.DigestWorker do
     Logger.warning("[DigestWorker] user #{user.uuid} failed: " <> Enum.join(failures, "\n"))
   end
 
-  # In-app is a delivery mode too: post one aggregated inbox row.
-  defp digest_config("inapp", config, user, cadence, since, _window, types),
-    do: digest_inapp(user, config, cadence, since, types)
+  # The types to report on this channel at this cadence.
+  defp planned_types("inapp", config, user, cadence),
+    do: inapp_cadenced_types(user, config, cadence)
 
-  defp digest_config(channel_key, config, user, cadence, since, window, types) do
+  defp planned_types(channel_key, config, user, cadence) do
     # Among the shown channels only: a disabled module sends nothing.
     with [_ | _] = type_keys <- cadenced_types(config, cadence),
-         channel = Channels.get_shown(channel_key),
-         true <- deliverable_channel?(channel, config, user.uuid) do
-      Enum.reduce_while(type_keys, :ok, fn type_key, :ok ->
-        case digest_type(user, channel, config, type_key, cadence, since, window, types) do
-          :disabled -> {:halt, :disabled}
-          _ -> {:cont, :ok}
-        end
-      end)
+         channel when not is_nil(channel) <- Channels.get_shown(channel_key),
+         true <- ChannelConfig.enabled?(config),
+         true <- may_be_set_up?(channel, config, user.uuid) do
+      type_keys
+    else
+      _ -> []
     end
   end
 
-  # A core channel is asked as it always was (a failure reaches the per-channel
-  # guard); a module's channel through the guarded call, so that one that fails
-  # is "not configured" for this sweep and the user's other channels still go
-  # out.
-  @doc false
-  def deliverable_channel?(nil, _config, _uuid), do: false
+  # A channel that cannot say keeps its job: the delivery asks again and is
+  # retried, as for an immediate notification (`Channels.target?/3`, which lets
+  # a core channel's failure through).
+  defp may_be_set_up?(channel, config, user_uuid) do
+    Channels.target?(channel, user_uuid, config)
+  rescue
+    e ->
+      Logger.warning(
+        "[DigestWorker] #{inspect(channel)} could not say whether #{user_uuid} is set up: " <>
+          inspect(e.__struct__)
+      )
 
-  def deliverable_channel?(channel, config, uuid) do
-    ChannelConfig.enabled?(config) and
-      if Channels.core?(channel),
-        do: channel.configured?(uuid, config),
-        else: Channels.configured?(channel, uuid, config)
+      true
+  catch
+    :exit, _reason -> true
   end
 
-  # In-app digest: for each type the user wants in-app (routing lives in
-  # `notification_preferences`) that's on this cadence, post ONE summary inbox
-  # row rather than the per-event rows the creation path suppressed.
-  defp digest_inapp(user, config, cadence, since, types) do
-    for type_key <- inapp_cadenced_types(user, config, cadence) do
-      count = count_events(user.uuid, type_key, since, "inapp", types)
+  defp digest_type(user, channel_key, type_key, run) do
+    count = count_events(user.uuid, type_key, run.range, channel_key, run.types)
+    if count > 0, do: report(channel_key, user, type_key, count, run)
+  end
 
-      if count > 0 do
-        # The inbox row freezes its text at write time, so it needs the
-        # recipient's locale exactly as the channel envelope does.
-        locale = RecipientLocale.for_rendering(user)
+  # In-app is a delivery mode too: post one aggregated inbox row, once a window.
+  # The row is looked for first, read and dismissed ones included.
+  defp report("inapp", user, type_key, count, run) do
+    key = "digest:" <> digest_source_uuid(user.uuid, type_key, run.cadence, run.window)
+    if posted?(user.uuid, key), do: :ok, else: post_inapp(user, key, type_key, count, run)
+  end
 
-        Notifications.create_inapp(user.uuid, %{
-          text: digest_body(locale, type_key, count, cadence, types),
-          icon: "hero-bell",
-          link: inbox_path(locale)
-        })
-      end
+  defp report(channel_key, user, type_key, count, run) do
+    expires_at = DigestDeliveryWorker.expires_at(run.window, run.cadence)
+
+    {:ok, _job} =
+      %{
+        "recipient_uuid" => user.uuid,
+        "channel" => channel_key,
+        "type_key" => type_key,
+        "cadence" => run.cadence,
+        "source_uuid" => digest_source_uuid(user.uuid, type_key, run.cadence, run.window),
+        "count" => count,
+        "expires_at" => DateTime.to_iso8601(expires_at)
+      }
+      |> DigestDeliveryWorker.new()
+      |> Oban.insert()
+  end
+
+  defp post_inapp(user, key, type_key, count, run) do
+    # The inbox row freezes its text at write time, so it needs the
+    # recipient's locale exactly as the channel envelope does.
+    locale = RecipientLocale.for_rendering(user)
+
+    display = %{
+      text: digest_body(locale, type_key, count, run.cadence, run.types),
+      icon: "hero-bell",
+      link: inbox_path(locale),
+      dedupe_key: key
+    }
+
+    case Notifications.create_inapp(user.uuid, display) do
+      {:ok, _} -> :ok
+      # Another run of this sweep got there first (the unique index).
+      {:error, _} -> true = posted?(user.uuid, key)
     end
+  end
+
+  defp posted?(user_uuid, key) do
+    from(n in Notification,
+      # A summary has no activity: with that said, the read goes through the
+      # index on (activity_uuid, recipient_uuid) instead of the whole table.
+      where: is_nil(n.activity_uuid) and n.recipient_uuid == ^user_uuid,
+      where: fragment("?->>'dedupe_key' = ?", n.metadata, ^key)
+    )
+    |> repo().exists?()
   end
 
   # Types routed to this channel on exactly this cadence.
@@ -186,53 +299,6 @@ defmodule PhoenixKit.Notifications.DigestWorker do
     |> Enum.map(&elem(&1, 0))
   end
 
-  defp digest_type(user, channel, config, type_key, cadence, since, window, types) do
-    count = count_events(user.uuid, type_key, since, channel.key(), types)
-
-    if count > 0 do
-      envelope = digest_envelope(user, type_key, count, cadence, window, types)
-
-      case deliver_guarded(channel, envelope, config) do
-        :ok ->
-          :ok
-
-        {:error, {:permanent, reason}} ->
-          soft_disable(user, channel.key(), reason)
-          :disabled
-
-        # A failed digest waits for the next window — no retry state to keep.
-        # Log only the failure class, never raw error payloads (which can carry
-        # addresses or tokens).
-        other ->
-          Logger.info(
-            "[DigestWorker] #{channel.key()} digest deferred: #{describe_failure(other)}"
-          )
-
-          :ok
-      end
-    end
-  end
-
-  defp soft_disable(user, channel_key, reason) do
-    ChannelConfig.update(user, channel_key, fn config ->
-      config
-      |> Map.put("enabled", false)
-      |> Map.put("status", "disabled")
-      |> Map.put("disabled_reason", describe_reason(reason))
-    end)
-  end
-
-  defp describe_reason(reason) when is_binary(reason), do: reason
-  defp describe_reason(reason), do: inspect(reason)
-
-  defp describe_failure({:error, {kind, _reason}}) when is_atom(kind), do: to_string(kind)
-
-  defp describe_failure({:error, {kind, _reason}, _retry_ms}) when is_atom(kind),
-    do: to_string(kind)
-
-  defp describe_failure({:failed, detail}), do: detail
-  defp describe_failure(_other), do: "unexpected_result"
-
   # One channel's delivery of one type: a raise, an exit or a throw is the
   # channel's own failure — logged, and the user's other channels and types go
   # on. Returns what `deliver/2` returns, or `{:failed, detail}`. The detail is
@@ -252,7 +318,7 @@ defmodule PhoenixKit.Notifications.DigestWorker do
 
   defp deliver_failed(channel, envelope, detail) do
     Logger.warning(
-      "[DigestWorker] #{inspect(channel)} failed to deliver a digest to #{envelope.recipient_uuid}: #{detail}"
+      "[DigestDeliveryWorker] #{inspect(channel)} failed to deliver a digest to #{envelope.recipient_uuid}: #{detail}"
     )
 
     {:failed, detail}
@@ -315,6 +381,13 @@ defmodule PhoenixKit.Notifications.DigestWorker do
     |> repo().aggregate(:count)
   end
 
+  # Whether a type still has events to report among the shown types.
+  @doc false
+  def counted_type?(type_key, types), do: actions_for_type(type_key, types) != []
+
+  @doc false
+  def window_seconds(cadence), do: @windows[cadence]
+
   # The action strings a type (or sub-type) key claims — from the shown types.
   defp actions_for_type(type_key, types) do
     types
@@ -335,32 +408,27 @@ defmodule PhoenixKit.Notifications.DigestWorker do
   # stretch ends exactly where the next one's begins, whenever each executes.
   # A job that was never inserted (a direct call) counts up to now.
   @doc false
-  def job_range(%Oban.Job{inserted_at: %DateTime{} = at}, cadence) do
-    range_until(%{at | second: 0, microsecond: {0, 6}}, cadence)
-  end
+  def job_range(%Oban.Job{inserted_at: %DateTime{} = at}, cadence),
+    do: range_until(minute(at), cadence)
 
   def job_range(_job, cadence), do: range_until(UtilsDate.utc_now(), cadence)
 
   defp range_until(until, cadence), do: {DateTime.add(until, -@windows[cadence], :second), until}
 
-  # The cadence window the job stands for: its `inserted_at` truncated to the
-  # cadence. Not "now", and not `scheduled_at`: Oban rewrites `scheduled_at`
-  # on every retry, snooze and manual retry, so only `inserted_at` is the same
-  # on every attempt, and the envelope's `source_uuid` must be.
-  # `scheduled_at` is the fallback for a job that was never inserted.
+  # The end of the window the job counts, what its digest's key stands for. Not
+  # "now", and not `scheduled_at`: Oban rewrites `scheduled_at` on every retry,
+  # snooze and manual retry, so only `inserted_at` is the same on every attempt,
+  # and the key must be. `scheduled_at` is the fallback for a job that was never
+  # inserted. The end, not the start of the cadence period: a cron entry moved
+  # to another hour would give two windows one key.
   @doc false
-  def job_window(job, cadence) do
-    at = job.inserted_at || job.scheduled_at || UtilsDate.utc_now()
-    window_start(at, cadence)
-  end
+  def job_window(job, _cadence),
+    do: minute(job.inserted_at || job.scheduled_at || UtilsDate.utc_now())
 
-  defp window_start(%DateTime{} = at, cadence) do
-    size = @windows[cadence]
-    at |> DateTime.to_unix() |> div(size) |> Kernel.*(size) |> DateTime.from_unix!()
-  end
+  defp minute(%DateTime{} = at), do: %{at | second: 0, microsecond: {0, 6}}
 
   # A digest's idempotency key: a uuid (v5 layout) derived from the recipient,
-  # the type, the cadence and the start of the window, so one window's digest
+  # the type, the cadence and the end of the window, so one window's digest
   # for one recipient and type has one key however many times its job runs.
   @doc false
   def digest_source_uuid(user_uuid, type_key, cadence, %DateTime{} = window) do
@@ -374,11 +442,11 @@ defmodule PhoenixKit.Notifications.DigestWorker do
   end
 
   # Public for testing the envelope and its locale contract. `window` is the
-  # start of the cadence window the digest is for (default: the current one).
+  # end of the window the digest is for (default: this minute).
   @doc false
   def digest_envelope(user, type_key, count, cadence, window \\ nil, types \\ nil) do
     locale = RecipientLocale.for_rendering(user)
-    window = window || window_start(UtilsDate.utc_now(), cadence)
+    window = window || minute(UtilsDate.utc_now())
 
     %{
       recipient_uuid: user.uuid,

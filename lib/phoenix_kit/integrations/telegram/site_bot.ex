@@ -19,6 +19,10 @@ defmodule PhoenixKit.Integrations.Telegram.SiteBot do
 
   @setting "telegram_notifications_connection"
 
+  @doc false
+  # For a reader that has to tell "not chosen" from "could not be read".
+  def setting_key, do: @setting
+
   @doc "The site bot's connection uuid, or `nil` when off or no longer valid."
   @spec connection_uuid() :: String.t() | nil
   def connection_uuid do

@@ -108,6 +108,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   use Mix.Task
 
   alias PhoenixKit.Install.ChildOrder
+  alias PhoenixKit.Install.ConfigSplice
   alias PhoenixKit.Install.ConsoleHandover
   alias PhoenixKit.Install.CoreCronWorkers
   alias PhoenixKit.Install.PrefixConfig
@@ -191,6 +192,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
         run_check("Lock Conflicts", fn -> check_lock_conflicts() end),
         run_check("Orphaned Connections", fn -> check_orphaned_connections() end),
         run_check("Oban Configuration", fn -> check_oban_config(oban_config) end),
+        run_check("Oban Pruner", fn -> check_pruner_max_age(oban_config) end),
         run_check("Declared Oban Queues", fn -> check_declared_queues(oban_config) end),
         run_check("Oban Cron Queues", fn -> check_cron_queues(oban_config) end),
         run_check("Missing Cron Entries", fn ->
@@ -1994,6 +1996,63 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
 
   defp normalize_oban_list(value) when is_list(value), do: value
   defp normalize_oban_list(_value), do: []
+
+  # A digest is delivered once because its job's row is still there when a sweep
+  # runs again, so finished jobs have to stay for a day.
+  @doc false
+  def check_pruner_max_age(config) when is_list(config) do
+    max_age = config |> pruner_entries() |> Enum.find_value(&pruner_max_age/1)
+
+    if is_integer(max_age) and max_age < 86_400 do
+      {:warn,
+       "Oban.Plugins.Pruner deletes finished jobs after #{max_age} s: a notification " <>
+         "digest sweep that runs again can send the same digest twice. Set max_age to a " <>
+         "day or more (mix phoenix_kit.update writes 30 days only to a Pruner with no " <>
+         "options)."}
+    else
+      {:pass, "Finished jobs are kept for a day or more"}
+    end
+  end
+
+  def check_pruner_max_age(_config), do: {:pass, "Oban not configured"}
+
+  # The `plugins:` list and, from Oban 2.24, a top-level `pruner:`;
+  # `plugins: false` switches both off.
+  defp pruner_entries(config) do
+    case Keyword.get(config, :plugins, []) do
+      false -> []
+      plugins -> normalize_oban_list(plugins) ++ top_level_pruner(Keyword.get(config, :pruner))
+    end
+  end
+
+  defp top_level_pruner(off) when off in [nil, false], do: []
+  defp top_level_pruner(opts) when is_list(opts), do: [{Oban.Pruner, opts}]
+  defp top_level_pruner(entry), do: [entry]
+
+  defp pruner_max_age({module, opts}) when is_atom(module) and is_list(opts) do
+    # Oban's own default is one minute.
+    if pruner?(module), do: period_seconds(Keyword.get(opts, :max_age, 60))
+  end
+
+  defp pruner_max_age(module) when is_atom(module), do: pruner_max_age({module, []})
+  defp pruner_max_age(_plugin), do: nil
+
+  defp pruner?(module), do: ConfigSplice.service(module) == Oban.Pruner
+
+  # `max_age` in seconds, or Oban's `{6, :hours}`.
+  @period_units %{second: 1, minute: 60, hour: 3600, day: 86_400, week: 604_800, month: 2_592_000}
+
+  defp period_seconds(seconds) when is_integer(seconds), do: seconds
+
+  defp period_seconds({value, unit}) when is_integer(value) and is_atom(unit) do
+    singular = unit |> Atom.to_string() |> String.trim_trailing("s")
+
+    Enum.find_value(@period_units, fn {name, seconds} ->
+      if Atom.to_string(name) == singular, do: value * seconds
+    end)
+  end
+
+  defp period_seconds(_other), do: nil
 
   # Lifeline's presence is necessary but not sufficient: it rescues purely by
   # elapsed time with no liveness check, so a rescue_after at or below the
