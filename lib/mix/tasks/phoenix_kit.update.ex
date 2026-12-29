@@ -2060,20 +2060,6 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       []
     end
 
-    # This database is there, and no file was written for one that is not.
-    defp no_step_note(%{file: :not_written}),
-      do:
-        "\n     No migration of the project takes an older database there: run " <>
-          "mix phoenix_kit.update in development and commit the file it writes."
-
-    defp no_step_note(%{file: file, repo: repo, prefix: prefix, status: {:current, version}})
-         when file in [:other_repo, :not_generatable] do
-      "\n     No migration of #{inspect(repo)} takes an older database there. If one is " <>
-        "older, add: #{ObanSchema.up_call(prefix, version)}"
-    end
-
-    defp no_step_note(_entry), do: ""
-
     # Fresh or Oban-less schema: core's baseline installs the library's
     # version itself, so there is nothing to step up.
     defp report_oban_schema(%{status: :no_table}, _host_repo), do: []
@@ -2104,6 +2090,20 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
 
       []
     end
+
+    # This database is there, and no file was written for one that is not.
+    defp no_step_note(%{file: :not_written}),
+      do:
+        "\n     No migration of the project takes an older database there: run " <>
+          "mix phoenix_kit.update in development and commit the file it writes."
+
+    defp no_step_note(%{file: file, repo: repo, prefix: prefix, status: {:current, version}})
+         when file in [:other_repo, :not_generatable] do
+      "\n     No migration of #{inspect(repo)} takes an older database there. If one is " <>
+        "older, add: #{ObanSchema.up_call(prefix, version)}"
+    end
+
+    defp no_step_note(_entry), do: ""
 
     defp oban_schema_where(%{repo: repo, prefix: prefix}, host_repo),
       do: inspect(ObanSchema.label({repo, prefix}, host_repo))

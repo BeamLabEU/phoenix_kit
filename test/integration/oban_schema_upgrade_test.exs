@@ -70,7 +70,16 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
     @moduledoc false
     defdelegate __adapter__, to: PhoenixKit.Test.Repo
     defdelegate query!(sql, params, opts), to: PhoenixKit.Test.Repo
-    defdelegate config(), to: PhoenixKit.Test.Repo
+
+    # A test points `priv` at migrations of its own.
+    def config do
+      config = PhoenixKit.Test.Repo.config()
+
+      case Process.get(__MODULE__) do
+        nil -> config
+        priv -> Keyword.put(config, :priv, priv)
+      end
+    end
   end
 
   defmodule UniqueWorker do
@@ -392,6 +401,31 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
                ObanSchema.check_all(Repo, targets)
 
       assert label == "#{inspect(OtherRepo)} #{@behind}"
+    end
+
+    test "Oban on another repo, at version 14: told when its migrations have no step",
+         %{tmp_dir: dir, expected: expected} do
+      migrations = Path.join(dir, "other/migrations")
+      File.mkdir_p!(migrations)
+
+      # `Ecto.Migrator.migrations_path/1` starts at the application's directory.
+      ups = Enum.map(tl(Path.split(Application.app_dir(:phoenix_kit))), fn _ -> ".." end)
+      Process.put(OtherRepo, Path.join(ups ++ tl(Path.split(Path.join(dir, "other")))))
+
+      stage = fn ->
+        ObanSchema.stage(Repo, [{OtherRepo, @current}], Path.join(dir, "host"), fn _ -> "1" end)
+      end
+
+      assert [%{status: {:current, ^expected}, file: :other_repo}] = stage.()
+
+      File.write!(Path.join(migrations, "1_oban.exs"), """
+      defmodule MyApp.JobsRepo.Migrations.Oban do
+        use Ecto.Migration
+        def up, do: Oban.Migration.up(version: #{expected}, prefix: "#{@current}")
+      end
+      """)
+
+      assert [%{file: nil}] = stage.()
     end
   end
 

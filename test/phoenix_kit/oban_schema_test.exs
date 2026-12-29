@@ -304,7 +304,9 @@ defmodule PhoenixKit.ObanSchemaTest do
     test "reading a host's migration prints none of its parser warnings", %{tmp_dir: dir} do
       migration(dir, "1_quoted.exs", ~s|def up, do: execute("SELECT 1", :"plain")|)
 
-      assert capture_io(:stderr, fn -> ObanSchema.stepped_to(dir, "public", false) end) == ""
+      output = capture_io(:stderr, fn -> ObanSchema.stepped_to(dir, "public", false) end)
+      # Stderr is shared by the whole VM: only this file's warning is looked for.
+      refute output =~ "quoted atom"
     end
 
     test "a directory that is not there steps nothing" do
@@ -312,7 +314,7 @@ defmodule PhoenixKit.ObanSchemaTest do
     end
   end
 
-  describe "boot_warning/2" do
+  describe "boot_warning/3" do
     test "names the versions, the prefix, the consequence and the fix" do
       message = ObanSchema.boot_warning("public", {:behind, 13, 14}, MyApp.JobsRepo)
       # For a repo or a schema name the update writes no file for.
