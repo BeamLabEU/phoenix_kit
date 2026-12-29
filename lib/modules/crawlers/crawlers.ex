@@ -4,8 +4,8 @@ defmodule PhoenixKit.Modules.Crawlers do
 
   Renamed from `PhoenixKit.Modules.SEO` (V172 migrates the stored settings and
   permission rows): everything here is bot *policy* — indexing directives,
-  per-bot-group access, crawler guidance — while actual SEO work (rank
-  tracking) lives in the external `phoenix_kit_seo` package. The old name
+  per-bot-group access, crawler guidance — while the XML sitemap and IndexNow
+  submissions live in the external `phoenix_kit_seo` package. The old name
   promised meta tags and Open Graph, which were never here (Open Graph is its
   own module).
 
