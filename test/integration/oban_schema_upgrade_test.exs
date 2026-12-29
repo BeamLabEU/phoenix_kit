@@ -73,7 +73,7 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
 
     # A test points `priv` at migrations of its own.
     def config do
-      config = PhoenixKit.Test.Repo.config()
+      config = Repo.config()
 
       case Process.get(__MODULE__) do
         nil -> config
