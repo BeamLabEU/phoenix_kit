@@ -240,13 +240,15 @@ defmodule PhoenixKit.ObanSchema do
   # Schema 14 is the first a later Oban cannot do without (see "Why").
   @first_required 14
 
-  @note ~r/^\s*# Oban schema v(\d+) at prefix "([^"]*)", installed by this migration\./m
-
   @doc false
   # The line `mix phoenix_kit.install` writes into its migration: the baseline
   # installs the library's Oban on every database that runs it.
   def install_note(prefix, version),
     do: "# Oban schema v#{version} at prefix #{inspect(prefix)}, installed by this migration."
+
+  # A function, not a module attribute: OTP 28 cannot store a compiled regex.
+  defp note_pattern,
+    do: ~r/^\s*# Oban schema v(\d+) at prefix "([^"]*)", installed by this migration\./m
 
   @doc false
   # The schema version the loaded Oban installs on Postgres, or nil.
@@ -284,7 +286,7 @@ defmodule PhoenixKit.ObanSchema do
       if notes?,
         do:
           for(
-            [_, version, ^prefix] <- Regex.scan(@note, source),
+            [_, version, ^prefix] <- Regex.scan(note_pattern(), source),
             do: String.to_integer(version)
           ),
         else: []

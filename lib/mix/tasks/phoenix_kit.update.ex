@@ -33,7 +33,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
 
     Oban's tables are versioned by the Oban library, not by PhoenixKit's chain:
     core installs them once, at whatever version the Oban of that day shipped,
-    and a later Oban may need a newer schema (Oban 2.24's version 14 — without
+    and a later Oban may need a newer schema (version 14 — without
     it a unique insert on Oban's default states fails, cron's included). The update compares the
     version on `oban_jobs` with `Oban.Migration.current_version/1` — at
     PhoenixKit's prefix, and at your Oban config's prefix (on the repo that
