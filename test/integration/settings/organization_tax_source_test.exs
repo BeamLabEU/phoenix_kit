@@ -9,6 +9,7 @@ defmodule PhoenixKit.Integration.Settings.OrganizationTaxSourceTest do
   import ExUnit.CaptureLog
 
   alias PhoenixKit.Settings
+  alias PhoenixKit.Test.Repo
   alias PhoenixKit.Utils.CountryData
   alias PhoenixKit.Utils.Routes
 
@@ -55,12 +56,12 @@ defmodule PhoenixKit.Integration.Settings.OrganizationTaxSourceTest do
 
   # Rolled back with the test's transaction, like everything else it writes.
   defp refuse_writes!(key) do
-    PhoenixKit.Test.Repo.query!("""
+    Repo.query!("""
     CREATE FUNCTION pk_test_refuse() RETURNS trigger LANGUAGE plpgsql AS
     $$ BEGIN RAISE EXCEPTION 'refused by the test'; END $$
     """)
 
-    PhoenixKit.Test.Repo.query!("""
+    Repo.query!("""
     CREATE TRIGGER pk_test_refuse BEFORE INSERT OR UPDATE ON phoenix_kit_settings
     FOR EACH ROW WHEN (NEW.key = '#{key}') EXECUTE FUNCTION pk_test_refuse()
     """)
