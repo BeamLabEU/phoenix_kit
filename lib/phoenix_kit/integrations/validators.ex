@@ -376,7 +376,7 @@ defmodule PhoenixKit.Integrations.Validators do
     # FunctionClauseError from anywhere else must not vanish as "incomplete".
     error in FunctionClauseError ->
       Logger.warning(
-        "SMTP connection check raised FunctionClauseError: " <>
+        "SMTP connection check raised: " <>
           Mailer.describe_delivery_error(error) <> "\n" <> Stacktrace.format(__STACKTRACE__)
       )
 
