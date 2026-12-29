@@ -193,10 +193,10 @@ defmodule PhoenixKitWeb.ResumableUpload do
       # Given out before and kept: the same name again, also after a cancel.
       assembled?(%{meta | path: name}, entry) ->
         File.touch(name)
-        {:claimed, name, :kept}
+        whole_or_gone(meta, name, :kept, entry)
 
       assembled?(meta, entry) ->
-        claim_assembled(meta, name, fun)
+        claim_assembled(meta, name, entry, fun)
 
       true ->
         {:done, {:ok, {:error, :incomplete_upload}}}
@@ -206,10 +206,10 @@ defmodule PhoenixKitWeb.ResumableUpload do
   # LiveView's own upload: its file is not this module's to guard.
   defp claim(meta, _entry, fun), do: {:done, hand_over(meta, fun)}
 
-  defp claim_assembled(%{path: path} = meta, name, fun) do
+  defp claim_assembled(%{path: path} = meta, name, entry, fun) do
     case second_name(path, name) do
       :ok ->
-        {:claimed, name, :new}
+        whole_or_gone(meta, name, :new, entry)
 
       {:error, reason} ->
         Logger.warning(
@@ -217,6 +217,18 @@ defmodule PhoenixKitWeb.ResumableUpload do
         )
 
         {:done, hand_over(meta, fun)}
+    end
+  end
+
+  # Looked at again under the name `fun` will read. The lock keeps this module
+  # off the file, not whatever else clears the directory, and touching a name
+  # that is gone begins an empty file there.
+  defp whole_or_gone(meta, name, made, entry) do
+    if assembled?(%{meta | path: name}, entry) do
+      {:claimed, name, made}
+    else
+      File.rm(name)
+      {:done, {:ok, {:error, :incomplete_upload}}}
     end
   end
 
