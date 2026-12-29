@@ -121,6 +121,8 @@
     this.samples = [];
     this.ghosts = {};
     this.stale = {};
+    // Entries the queue is done with that the server has not dropped yet.
+    this.lingering = 0;
     this.doneBytes = 0;
     this.tune = freshTune(this.cap);
   }
@@ -182,10 +184,33 @@
   };
 
   // A paused or skipped resumable transfer keeps its entry, and with it one of
-  // the upload's `max_entries` places. When such files have them all, nothing
-  // waiting can be sent until one is resumed or cancelled.
-  UploadQueue.prototype.kept = function() {
-    return this.items.filter(function(it) { return it.soft; }).length;
+  // the upload's `max_entries` places. The files that do, or those of them in
+  // one state.
+  UploadQueue.prototype.kept = function(state) {
+    return this.items.filter(function(it) { return it.soft && (!state || it.state === state); }).length;
+  };
+
+  // A skip says "go on with the next one", so a skipped file keeps its entry
+  // only while there is a place to spare. When the kept ones leave none for a
+  // file that is waiting, the skipped give theirs up: still listed as skipped,
+  // and sent again from whatever the server has of it once added back. A paused
+  // file keeps its place. Returns the refs of the entries to cancel.
+  UploadQueue.prototype.release = function() {
+    var refs = [];
+    if (this.paused || this.offline || !this.count("queued")) return refs;
+    var sending = this.count("uploading");
+    // No transfer is free for the waiting file anyway.
+    if (this.tune.target <= sending) return refs;
+    for (var i = 0; i < this.items.length; i++) {
+      if (sending + this.kept() + this.lingering < this.limit) break;
+      var it = this.items[i];
+      if (it.state !== "skipped" || !it.soft) continue;
+      var ref = this._stop(it, "skipped");
+      if (!ref) continue;
+      refs.push(ref);
+      this.lingering += 1;
+    }
+    return refs;
   };
 
   // The files to hand to LiveView now: as many as the current level has room
@@ -198,7 +223,10 @@
       if (f.state === "uploading" && !f.started && now - f.fedAt < START_WAIT_MS) return [];
     }
     var sending = this.count("uploading");
-    var room = Math.min(this.tune.target - sending, this.limit - sending - this.kept());
+    // An entry on its way out still counts: with one place LiveView would
+    // replace it with the next file while its upload channel is closing, and go
+    // down on the call to it.
+    var room = Math.min(this.tune.target - sending, this.limit - sending - this.kept() - this.lingering);
     var out = [];
     for (var i = 0; i < this.items.length && out.length < room; i++) {
       var it = this.items[i];
@@ -316,6 +344,15 @@
         this.ghosts[r.ref] = { at: now, tries: seen.tries + 1 };
         cancel.push(r.ref);
       }
+    }
+
+    // One that will not leave, however often cancelled, stops counting.
+    this.lingering = 0;
+    for (i = 0; i < rows.length; i++) {
+      var left = rows[i];
+      if (left.done || !this.stale[left.ref]) continue;
+      var tried = this.ghosts[left.ref];
+      if (!tried || tried.tries < GHOST_TRIES || now - tried.at <= GHOST_RETRY_MS) this.lingering += 1;
     }
 
     this._sample(now);
@@ -1355,6 +1392,12 @@
       for (var i = 0; i < cancels.length; i++) this._cancelEntry(cancels[i]);
 
       this.queue.autoTune(now);
+      var given = this.queue.release();
+      for (var g = 0; g < given.length; g++) {
+        // The bytes the server has stay: it is sent on from them if added back.
+        chunked.stop(given[g]);
+        this._cancelEntry(given[g]);
+      }
       var feed = this.queue.next(now);
       if (feed.length) this._feed(feed);
 
@@ -1622,7 +1665,7 @@
         .sort(function(a, b) { return (rank[a.it.state] - rank[b.it.state]) || (a.at - b.at); })
         .map(function(x) { return x.it; });
 
-      var held = this.queue.kept() >= this.queue.limit;
+      var held = this.queue.kept("paused") >= this.queue.limit;
 
       ordered.forEach(function(it) {
         seen[it.id] = true;

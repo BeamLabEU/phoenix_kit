@@ -253,3 +253,21 @@ test("a row waiting behind files that hold every place says why, until one is fr
   h.queue.cancel(a.id);
   assert.strictEqual(draw(1600), "Waiting", "a cancelled file gives its place up");
 });
+
+test("a place held by a skipped file is not called a pause", () => {
+  const h = hook();
+  h.resumable = true;
+  h.queue = new UploadQueue({ cap: 1, limit: 1, resumable: true });
+  h.labels = { st_queued: "Waiting", st_queued_held: "Waiting: a paused file holds the place" };
+  const [a, b] = h.queue.add([
+    { name: "a.png", size: 1000, lastModified: 1 },
+    { name: "b.png", size: 1000, lastModified: 2 }
+  ]);
+  h.queue.next(1000);
+  h.queue.observe([{ ref: "r1", key: a.key, size: 1000, progress: 40, done: false, error: "" }], 1100);
+  // Pause all first: nothing is given up while nothing would be sent.
+  h.queue.pauseAll();
+  h.queue.skip(a.id);
+  h.render(1200);
+  assert.strictEqual(h.rowEls[b.id].querySelector('[data-role="status"]').textContent, "Waiting");
+});
