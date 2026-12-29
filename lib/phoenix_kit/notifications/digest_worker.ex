@@ -91,9 +91,9 @@ defmodule PhoenixKit.Notifications.DigestWorker do
           Stacktrace.format(__STACKTRACE__)
       )
   catch
-    # An exit (dead pool, timeout) must not abort the sweep: an Oban retry
-    # would re-send every digest already delivered to earlier users.
-    :exit, _reason -> Logger.warning("[DigestWorker] user #{user.uuid} failed: exit")
+    # Neither an exit (dead pool, timeout) nor a throw may abort the sweep: an
+    # Oban retry would re-send every digest already delivered to earlier users.
+    kind, _reason -> Logger.warning("[DigestWorker] user #{user.uuid} failed: #{kind}")
   end
 
   # In-app is a delivery mode too: post one aggregated inbox row.
@@ -274,7 +274,7 @@ defmodule PhoenixKit.Notifications.DigestWorker do
   rescue
     e -> skip_user(user, inspect(e.__struct__))
   catch
-    :exit, _reason -> skip_user(user, "exit")
+    kind, _reason -> skip_user(user, Atom.to_string(kind))
   end
 
   # The line names the user and the kind of failure, never the setting's value.
