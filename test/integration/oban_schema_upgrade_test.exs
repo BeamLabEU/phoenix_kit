@@ -245,7 +245,7 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
       staged = ObanSchema.stage(Repo, targets, dir, timestamp)
 
       assert [
-               %{prefix: @current, status: {:current, ^expected}, file: nil},
+               %{prefix: @current, status: {:current, ^expected}, file: {:created, current}},
                %{prefix: @behind, status: {:behind, 13, ^expected}, file: {:created, path}},
                %{prefix: @empty, status: :no_table, file: nil}
              ] = staged
@@ -264,10 +264,11 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
       assert source =~ ~s|Oban.Migration.down(version: #{@migrated_at + 1}, prefix: "#{@behind}")|
 
       # A second run before the migration is applied finds the same file.
-      assert [_, %{file: {:exists, ^path}}, _] =
+      assert [%{file: nil}, %{file: {:exists, ^path}}, _] =
                ObanSchema.stage(Repo, targets, dir, timestamp)
 
-      assert File.ls!(dir) == [Path.basename(path)]
+      files = Enum.sort([Path.basename(current), Path.basename(path)])
+      assert Enum.sort(File.ls!(dir)) == files
 
       [{migration, _}] = Code.compile_file(path)
       version = path |> Path.basename() |> String.split("_") |> hd() |> String.to_integer()
@@ -282,20 +283,65 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
       assert {:ok, %Oban.Job{id: id}} = Oban.insert(oban, UniqueWorker.new(%{}))
       assert {:ok, %Oban.Job{id: ^id, conflict?: true}} = Oban.insert(oban, UniqueWorker.new(%{}))
 
-      # Applied: nothing more to write, and the file is left as it was.
-      assert [_, %{status: {:current, ^expected}, file: nil}, _] =
+      # Applied: nothing more to write.
+      assert [%{file: nil}, %{status: {:current, ^expected}, file: nil}, _] =
                ObanSchema.stage(Repo, targets, dir, timestamp)
 
-      assert File.ls!(dir) == [Path.basename(path)]
+      assert Enum.sort(File.ls!(dir)) == files
 
-      # And down returns the schema to where it was.
+      # Down leaves the schema: this database may have been there before.
       assert :ok = Ecto.Migrator.down(Repo, version, migration, prefix: @behind, log: false)
-      assert ObanSchema.check(Repo, @behind) == {:behind, 13, expected}
+      assert ObanSchema.check(Repo, @behind) == {:current, expected}
     end
 
-    test "nothing is written when every prefix matches or has no Oban tables",
-         %{tmp_dir: dir} do
-      staged = ObanSchema.stage(Repo, [{Repo, @current}, {Repo, @empty}], dir, fn _ -> "1" end)
+    test "written from a database already there, it steps up one that is behind",
+         %{tmp_dir: dir, expected: expected} do
+      # The developer's database is current (a fresh one), production's is not.
+      assert [%{file: {:created, path}}] =
+               ObanSchema.stage(Repo, [{Repo, @current}], dir, fn _ -> "20261004140000" end)
+
+      source =
+        path
+        |> File.read!()
+        |> String.replace(~s("#{@current}"), ~s("#{@behind}"))
+        |> String.replace("_#{@current}_", "_#{@behind}_")
+
+      [{migration, _}] = Code.compile_string(source)
+
+      assert :ok =
+               Ecto.Migrator.up(Repo, 20_261_004_140_000, migration, prefix: @behind, log: false)
+
+      assert ObanSchema.check(Repo, @behind) == {:current, expected}
+    end
+
+    test "nothing is written where the project steps the prefix up by hand",
+         %{tmp_dir: dir, expected: expected} do
+      File.write!(Path.join(dir, "1_oban.exs"), """
+      defmodule MyApp.Repo.Migrations.Oban do
+        use Ecto.Migration
+        def up, do: Oban.Migration.up(version: #{expected}, prefix: "#{@current}")
+      end
+      """)
+
+      assert [%{file: nil}] = ObanSchema.stage(Repo, [{Repo, @current}], dir, fn _ -> "2" end)
+      assert File.ls!(dir) == ["1_oban.exs"]
+    end
+
+    test "a fresh install, noted by the installer, gets no step",
+         %{tmp_dir: dir, expected: expected} do
+      File.write!(Path.join(dir, "1_add_phoenix_kit_tables.exs"), """
+      defmodule MyApp.Repo.Migrations.AddPhoenixKitTables do
+        use Ecto.Migration
+        #{ObanSchema.install_note(@current, expected)}
+      end
+      """)
+
+      assert [%{file: nil}] = ObanSchema.stage(Repo, [{Repo, @current}], dir, fn _ -> "2" end)
+      assert File.ls!(dir) == ["1_add_phoenix_kit_tables.exs"]
+    end
+
+    test "nothing is written for a prefix with no Oban tables", %{tmp_dir: dir} do
+      staged = ObanSchema.stage(Repo, [{Repo, @empty}], dir, fn _ -> "1" end)
 
       assert Enum.all?(staged, &is_nil(&1.file))
       assert File.ls!(dir) == []
@@ -311,11 +357,12 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
                targets = ObanSchema.targets(Repo, "public", repo: OtherRepo, prefix: @behind)
 
       assert [
-               %{repo: Repo, prefix: "public", file: nil},
+               %{repo: Repo, prefix: "public", file: {:created, own}},
                %{repo: OtherRepo, status: {:behind, 13, ^expected}, file: :other_repo}
              ] = ObanSchema.stage(Repo, targets, dir, fn _ -> "1" end)
 
-      assert File.ls!(dir) == []
+      # The host's own schema gets its step; the other repo's gets no file.
+      assert File.ls!(dir) == [Path.basename(own)]
 
       assert [{"public", _}, {label, {:behind, 13, ^expected}}] =
                ObanSchema.check_all(Repo, targets)

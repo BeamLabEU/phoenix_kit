@@ -132,14 +132,15 @@ defmodule PhoenixKit.ObanSchemaTest do
                ~s|Oban.Migration.up(version: 14, prefix: "auth", create_schema: false)|
     end
 
-    test "down reverts exactly the versions up added", %{source: source} do
-      # Oban.Migration.down/1 reverts every version down to AND INCLUDING the
-      # one it is given — so `from + 1` lands back on `from`.
-      assert source =~ ~s|Oban.Migration.down(version: 14, prefix: "auth")|
+    # The file may run on a database that was already at the version (the step
+    # is written whatever the developer's own database says), so rolling it back
+    # must not take that database below where it was.
+    test "down leaves the schema", %{source: source} do
+      assert source =~ "def down, do: :ok"
+      refute source =~ "Oban.Migration.down"
 
       multi = ObanSchema.migration_source("MyApp.Repo.Migrations", "public", 11, 14)
       assert multi =~ ~s|Oban.Migration.up(version: 14, prefix: "public", create_schema: false)|
-      assert multi =~ ~s|Oban.Migration.down(version: 12, prefix: "public")|
     end
 
     test "the module name follows the prefix, so two prefixes never collide" do
@@ -241,6 +242,56 @@ defmodule PhoenixKit.ObanSchemaTest do
       # ^/$ would let a trailing newline through; \\A/\\z do not.
       refute ObanSchema.generatable_prefix?("jobs\n")
       refute ObanSchema.generatable_prefix?("")
+    end
+  end
+
+  describe "stepped_to/3 — how far the project's own migrations take a prefix" do
+    @describetag :tmp_dir
+
+    defp migration(dir, name, body) do
+      File.write!(Path.join(dir, name), """
+      defmodule MyApp.Repo.Migrations.M#{System.unique_integer([:positive])} do
+        use Ecto.Migration
+        #{body}
+      end
+      """)
+    end
+
+    test "counts a step the host wrote, at its prefix", %{tmp_dir: dir} do
+      migration(dir, "1_oban.exs", "def up, do: Oban.Migration.up(version: 14)")
+
+      migration(
+        dir,
+        "2_jobs.exs",
+        ~s|def up, do: Oban.Migrations.up(version: 15, prefix: "jobs")|
+      )
+
+      assert {14, path} = ObanSchema.stepped_to(dir, "public", false)
+      assert Path.basename(path) == "1_oban.exs"
+      assert {15, _} = ObanSchema.stepped_to(dir, "jobs", false)
+      assert ObanSchema.stepped_to(dir, "auth", false) == {0, nil}
+    end
+
+    test "counts neither a step with no version nor another library's", %{tmp_dir: dir} do
+      # It ran with whatever Oban was installed that day.
+      migration(dir, "1_oban.exs", "def up, do: Oban.Migration.up()")
+      migration(dir, "2_kit.exs", "def up, do: PhoenixKit.Migration.up(version: 135)")
+      migration(dir, "3_old.exs", "def up, do: Oban.Migration.up(version: 12)")
+      migration(dir, "4_down.exs", "def down, do: Oban.Migration.down(version: 14)")
+
+      assert {12, _} = ObanSchema.stepped_to(dir, "public", false)
+    end
+
+    test "counts the installer's note only where asked to", %{tmp_dir: dir} do
+      migration(dir, "1_add_phoenix_kit_tables.exs", ObanSchema.install_note("public", 14))
+
+      assert {14, _} = ObanSchema.stepped_to(dir, "public", true)
+      assert ObanSchema.stepped_to(dir, "public", false) == {0, nil}
+      assert ObanSchema.stepped_to(dir, "auth", true) == {0, nil}
+    end
+
+    test "a directory that is not there steps nothing" do
+      assert ObanSchema.stepped_to("no/such/dir", "public", true) == {0, nil}
     end
   end
 
