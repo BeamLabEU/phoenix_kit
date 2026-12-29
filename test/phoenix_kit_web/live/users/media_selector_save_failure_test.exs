@@ -107,11 +107,12 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelectorSaveFailureTest do
         %{name: "kept.png", content: "kept bytes", type: "image/png"}
       ])
 
-    # What the browser does: the server hears of the file, then gets its bytes.
-    {:ok, _} = preflight_upload(again)
+    # What the browser does: the server hears of the file, then the form
+    # changes while its bytes are on their way.
+    render_upload(again, "kept.png", 50)
     view |> element("#media-selector-upload-form") |> render_change()
     refute has_element?(view, @failed)
-    render_upload(again, "kept.png")
+    render_upload(again, "kept.png", 50)
 
     refute has_element?(view, @failed)
     assert Repo.get_by(StorageFile, original_file_name: "kept.png")
