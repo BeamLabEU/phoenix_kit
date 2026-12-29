@@ -10137,6 +10137,13 @@
     return n;
   };
 
+  // A paused or skipped resumable transfer keeps its entry, and with it one of
+  // the upload's `max_entries` places. When such files have them all, nothing
+  // waiting can be sent until one is resumed or cancelled.
+  UploadQueue.prototype.kept = function() {
+    return this.items.filter(function(it) { return it.soft; }).length;
+  };
+
   // The files to hand to LiveView now: as many as the current level has room
   // for, in queue order. Marks them as sent.
   UploadQueue.prototype.next = function(now) {
@@ -10147,10 +10154,7 @@
       if (f.state === "uploading" && !f.started && now - f.fedAt < START_WAIT_MS) return [];
     }
     var sending = this.count("uploading");
-    // A paused or skipped resumable transfer keeps its entry, and with it one
-    // of the upload's `max_entries` places.
-    var kept = this.items.filter(function(it) { return it.soft; }).length;
-    var room = Math.min(this.tune.target - sending, this.limit - sending - kept);
+    var room = Math.min(this.tune.target - sending, this.limit - sending - this.kept());
     var out = [];
     for (var i = 0; i < this.items.length && out.length < room; i++) {
       var it = this.items[i];
@@ -11574,6 +11578,8 @@
         .sort(function(a, b) { return (rank[a.it.state] - rank[b.it.state]) || (a.at - b.at); })
         .map(function(x) { return x.it; });
 
+      var held = this.queue.kept() >= this.queue.limit;
+
       ordered.forEach(function(it) {
         seen[it.id] = true;
         var li = self.rowEls[it.id] || self._newRow(it);
@@ -11587,7 +11593,7 @@
 
         var status;
         switch (it.state) {
-          case "queued": status = self._t("st_queued"); break;
+          case "queued": status = self._t(held ? "st_queued_held" : "st_queued"); break;
           case "uploading": {
             var inf = self.resumable && it.ref ? chunked.info(it.ref) : null;
             status = inf && inf.status === "retrying" ? self._t("st_reconnecting") : pct + "% · " + formatBytes(it.size);
@@ -11601,6 +11607,9 @@
         }
         var st = li.querySelector('[data-role="status"]');
         if (st.textContent !== status) st.textContent = status;
+        // The row is narrow: the longer wait can be read on hover.
+        var why = held && it.state === "queued" ? status : "";
+        if (st.title !== why) st.title = why;
 
         var prog = li.querySelector('[data-role="progress"]');
         prog.hidden = !(it.state === "uploading" || it.state === "done" || (it.soft && pct > 0));

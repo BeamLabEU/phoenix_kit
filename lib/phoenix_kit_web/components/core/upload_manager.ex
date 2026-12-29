@@ -574,6 +574,7 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
       paused_all: gettext("paused"),
       failed_count: gettext("Failed: %{count}", count: "%{count}"),
       st_queued: gettext("Waiting"),
+      st_queued_held: gettext("Waiting: a paused file holds the place"),
       st_paused: gettext("Paused"),
       st_skipped: gettext("Skipped"),
       st_done: gettext("Uploaded"),

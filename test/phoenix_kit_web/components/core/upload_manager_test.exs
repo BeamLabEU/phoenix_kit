@@ -69,6 +69,7 @@ defmodule PhoenixKitWeb.Components.Core.UploadManagerTest do
       assert html(%{upload: %{config() | max_entries: 3}}) =~ ~s(data-max="3")
       assert html(%{max_concurrent: 2}) =~ ~s(data-max="2")
       assert html(%{}) =~ ~s(data-max-entries="100")
+      assert html(%{}) =~ "st_queued_held"
     end
 
     test "each upload entry is a row with what the script reads" do
