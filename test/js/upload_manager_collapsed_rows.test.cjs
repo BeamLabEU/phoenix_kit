@@ -41,6 +41,11 @@ class Node {
     this.children = [];
     this.parent = null;
     this.parts = {};
+    const classes = new Set();
+    this.classList = {
+      toggle: (name, on) => (on ? classes.add(name) : classes.delete(name)),
+      contains: (name) => classes.has(name)
+    };
   }
   querySelector(sel) {
     return this.parts[sel] || (this.parts[sel] = new Node());
@@ -122,11 +127,14 @@ test("a failed row shows the sentence the host gave, and drops it on a retry", (
   const status = () => h.list.children[0].querySelector('[data-role="status"]').textContent;
   assert.deepStrictEqual(states(h), ["failed"]);
   assert.strictEqual(status(), "The server could not save it.");
+  const cut = () => h.list.children[0].querySelector('[data-role="status"]').classList.contains("truncate");
+  assert.strictEqual(cut(), false, "the sentence is shown whole");
 
   h.queue.retry(it.id);
   h.queue.observe([], 1500);
   h.render(1500);
   assert.notStrictEqual(status(), "The server could not save it.");
+  assert.strictEqual(cut(), true, "any other status stays on one line");
 });
 
 test("minimised mid-batch, rows still follow their files", () => {

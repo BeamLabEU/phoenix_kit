@@ -220,6 +220,10 @@ defmodule PhoenixKitWeb.ResumableUpload do
       :ok ->
         whole_or_gone(meta, name, :new, entry)
 
+      # The file went between the look at it and the link.
+      {:error, :enoent} ->
+        {:done, {:ok, {:error, :incomplete_upload}}}
+
       {:error, reason} ->
         Logger.warning(
           "ResumableUpload: no hard link (#{inspect(reason)}), an upload is stored under its lock"

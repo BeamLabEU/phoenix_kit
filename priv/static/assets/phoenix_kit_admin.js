@@ -11607,6 +11607,8 @@
         }
         var st = li.querySelector('[data-role="status"]');
         if (st.textContent !== status) st.textContent = status;
+        // Why a file failed is a sentence: wrapped, not cut off on a phone.
+        st.classList.toggle("truncate", it.state !== "failed");
 
         var prog = li.querySelector('[data-role="progress"]');
         prog.hidden = !(it.state === "uploading" || it.state === "done" || (it.soft && pct > 0));

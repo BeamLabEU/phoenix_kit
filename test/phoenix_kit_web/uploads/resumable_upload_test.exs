@@ -650,6 +650,25 @@ defmodule PhoenixKitWeb.ResumableUploadTest do
       assert Task.await(task).status == 204
     end
 
+    test "a link that finds no file answers as for an unfinished upload, and logs nothing",
+         %{dir: dir} do
+      {socket, entry, path} = finished(5)
+      File.mkdir_p!(dir)
+      File.write!(path, "01234")
+      # The answer of a file gone between the two calls, without the race: the
+      # second name is in a directory that is not there.
+      entry = %{entry | uuid: "gone/entry"}
+
+      log =
+        capture_log(fn ->
+          assert ResumableUpload.consume(socket, entry, fn %{path: p} -> store(p) end) ==
+                   {:error, :incomplete_upload}
+        end)
+
+      refute log =~ "no hard link"
+      refute_received {:stored, _}
+    end
+
     # A caller may put the file off and read it later, from another process.
     test "a path consume/3 gave stays readable after {:postpone, _}", %{dir: dir} do
       {socket, entry, path} = finished(5)
