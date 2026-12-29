@@ -249,6 +249,13 @@ defmodule PhoenixKitWeb.ResumableUploadTest do
        meta.path}
     end
 
+    defp catch_any(fun) do
+      fun.()
+      false
+    catch
+      _kind, _reason -> true
+    end
+
     defp store(path) do
       send(self(), {:stored, File.read!(path)})
       {:ok, :stored}
@@ -596,7 +603,9 @@ defmodule PhoenixKitWeb.ResumableUploadTest do
 
       result =
         ResumableUpload.consume(socket, entry, fn %{path: p} ->
-          assert ResumableUpload.consume(socket, entry, fn %{path: q} -> store(q) end) == :stored
+          # The same file in flight twice is two entries.
+          twin = %{entry | uuid: "twin"}
+          assert ResumableUpload.consume(socket, twin, fn %{path: q} -> store(q) end) == :stored
           store(p)
         end)
 
@@ -641,20 +650,78 @@ defmodule PhoenixKitWeb.ResumableUploadTest do
       assert Task.await(task).status == 204
     end
 
-    test "a file consume/3 did not take keeps its bytes and no second name", %{dir: dir} do
+    # A caller may put the file off and read it later, from another process.
+    test "a path consume/3 gave stays readable after {:postpone, _}", %{dir: dir} do
       {socket, entry, path} = finished(5)
       File.mkdir_p!(dir)
       File.write!(path, "01234")
 
-      ResumableUpload.consume(socket, entry, fn _ -> {:postpone, :later} end)
-      assert File.ls!(dir) == [Path.basename(path)]
+      given = ResumableUpload.consume(socket, entry, fn %{path: p} -> {:postpone, p} end)
 
-      assert_raise RuntimeError, fn ->
-        ResumableUpload.consume(socket, entry, fn _ -> raise "storage is down" end)
+      assert File.read!(given) == "01234"
+      assert File.ln(given, Path.join(dir, "linked")) == :ok
+      assert File.cp(given, Path.join(dir, "copied")) == :ok
+      assert File.read!(Path.join(dir, "linked")) == "01234"
+      assert File.read!(Path.join(dir, "copied")) == "01234"
+    end
+
+    test "release/1 of a postponed meta leaves nothing on disk", %{dir: dir} do
+      {socket, entry, path} = finished(5)
+      File.mkdir_p!(dir)
+      File.write!(path, "01234")
+
+      meta = ResumableUpload.consume(socket, entry, fn meta -> {:postpone, meta} end)
+
+      assert ResumableUpload.release(meta) == :ok
+      assert File.ls!(dir) == []
+    end
+
+    test "consume/3 again after a postpone gives the same path and takes the file",
+         %{dir: dir} do
+      {socket, entry, path} = finished(5)
+      File.mkdir_p!(dir)
+      File.write!(path, "01234")
+
+      given = ResumableUpload.consume(socket, entry, fn %{path: p} -> {:postpone, p} end)
+
+      assert ResumableUpload.consume(socket, entry, fn %{path: p} ->
+               assert p == given
+               store(p)
+             end) == :stored
+
+      assert File.ls!(dir) == [Path.basename(path, ".part") <> ".done"]
+    end
+
+    test "a cancel after a postpone takes the upload's name; the given one stays until release/1",
+         %{dir: dir} do
+      {socket, entry, path} = finished(5)
+      File.mkdir_p!(dir)
+      File.write!(path, "01234")
+      id = Path.basename(path, ".part")
+
+      meta = ResumableUpload.consume(socket, entry, fn meta -> {:postpone, meta} end)
+      assert request("DELETE", id, token: token(id, 5)).status == 204
+
+      refute File.exists?(path)
+      assert File.read!(meta.path) == "01234"
+      assert ResumableUpload.release(meta) == :ok
+      assert File.ls!(dir) == []
+    end
+
+    test "a callback that fails leaves the upload's file and no second name", %{dir: dir} do
+      {socket, entry, path} = finished(5)
+      File.mkdir_p!(dir)
+      File.write!(path, "01234")
+
+      for fail <- [
+            fn _ -> raise "storage is down" end,
+            fn _ -> exit(:storage_is_down) end,
+            fn _ -> throw(:storage_is_down) end
+          ] do
+        assert catch_any(fn -> ResumableUpload.consume(socket, entry, fail) end)
+        assert File.ls!(dir) == [Path.basename(path)]
+        assert File.read!(path) == "01234"
       end
-
-      assert File.ls!(dir) == [Path.basename(path)]
-      assert File.read!(path) == "01234"
     end
 
     test "sweep/1 removes a second name left behind", %{dir: dir} do

@@ -136,10 +136,13 @@ defmodule PhoenixKitWeb.ResumableUpload do
   @doc """
   `Phoenix.LiveView.consume_uploaded_entry/3` for an entry that came through
   `external/1`: the assembled file is deleted once `fun` returns `{:ok, _}`
-  (it has been copied or stored by then), kept on `{:postpone, _}`. The path
-  `fun` is given is a name of its own for that file: a cancel of the upload
-  while `fun` runs does not take the file from under it, and the name is gone
-  when `fun` returns.
+  (it has been copied or stored by then), kept on `{:postpone, _}`.
+
+  The path `fun` is given is the entry's own name for that file: a cancel of
+  the upload does not take the file from under it. After `{:postpone, _}` the
+  path stays readable until `release/1` of that meta, a later `consume/3` of
+  the entry that returns `{:ok, _}`, or the sweep a day later. It is removed
+  when `fun` returns `{:ok, _}` or raises, exits or throws.
 
   For such an entry it is the browser that says the file is done, so `fun`
   runs only when the server holds every declared byte. Otherwise the entry
@@ -154,36 +157,59 @@ defmodule PhoenixKitWeb.ResumableUpload do
       # The lock is held to count the bytes, not while `fun` runs: storing may
       # take minutes, and a cancel must not wait for it.
       case holding(meta, fn -> claim(meta, entry, fun) end) do
-        {:claimed, name, file} ->
-          try do
-            result = fun.(%{meta | path: name})
-
-            if match?({:ok, _}, result) do
-              mark_taken(meta)
-              release_claimed(meta, file)
-            end
-
-            result
-          after
-            File.rm(name)
-          end
-
-        {:done, result} ->
-          result
+        {:claimed, name, made} -> run_claimed(meta, name, made, fun)
+        {:done, result} -> result
       end
     end)
   end
 
-  defp claim(meta, entry, fun) do
-    if assembled?(meta, entry),
-      do: claim_assembled(meta, fun),
-      else: {:done, {:ok, {:error, :incomplete_upload}}}
+  # `fun` over the entry's own name for its file. The name outlives a
+  # `{:postpone, _}`, as the caller may read it later, and not a failure.
+  defp run_claimed(meta, name, made, fun) do
+    claimed = %{meta | path: name}
+
+    try do
+      fun.(claimed)
+    catch
+      kind, reason ->
+        # A name an earlier call gave out is still its caller's.
+        if made == :new, do: File.rm(name)
+        :erlang.raise(kind, reason, __STACKTRACE__)
+    else
+      {:ok, _} = result ->
+        mark_taken(meta)
+        release(claimed)
+        result
+
+      result ->
+        result
+    end
   end
 
-  defp claim_assembled(%{uploader: @uploader, path: path} = meta, fun) when is_binary(path) do
-    case second_name(path) do
-      {:ok, name, file} ->
-        {:claimed, name, file}
+  defp claim(%{uploader: @uploader, path: path} = meta, entry, fun) when is_binary(path) do
+    name = "#{path}.#{entry.uuid || entry.ref}.taking"
+
+    cond do
+      # Given out before and kept: the same name again, also after a cancel.
+      assembled?(%{meta | path: name}, entry) ->
+        File.touch(name)
+        {:claimed, name, :kept}
+
+      assembled?(meta, entry) ->
+        claim_assembled(meta, name, fun)
+
+      true ->
+        {:done, {:ok, {:error, :incomplete_upload}}}
+    end
+  end
+
+  # LiveView's own upload: its file is not this module's to guard.
+  defp claim(meta, _entry, fun), do: {:done, hand_over(meta, fun)}
+
+  defp claim_assembled(%{path: path} = meta, name, fun) do
+    case second_name(path, name) do
+      :ok ->
+        {:claimed, name, :new}
 
       {:error, reason} ->
         Logger.warning(
@@ -194,34 +220,16 @@ defmodule PhoenixKitWeb.ResumableUpload do
     end
   end
 
-  # LiveView's own upload: its file is not this module's to guard.
-  defp claim_assembled(meta, fun), do: {:done, hand_over(meta, fun)}
-
   # A hard link: the same bytes under a name that a cancel of the upload does
   # not remove. Touched first, so the sweep counts its age from now.
-  defp second_name(path) do
-    name =
-      "#{path}.#{System.system_time(:nanosecond)}-#{System.unique_integer([:positive])}.taking"
-
-    with :ok <- File.touch(path),
-         :ok <- File.ln(path, name),
-         {:ok, file} <- identity(name) do
-      {:ok, name, file}
-    end
+  defp second_name(path, name) do
+    with :ok <- File.touch(path), do: File.ln(path, name)
   end
 
   # Which file a name stands for.
   defp identity(path) do
     with {:ok, %{inode: inode, major_device: major, minor_device: minor}} <- File.stat(path),
          do: {:ok, {inode, major, minor}}
-  end
-
-  # A cancel and a new upload of the same file may have come while `fun` ran:
-  # theirs is another file under the same name, and stays.
-  defp release_claimed(%{path: path} = meta, file) do
-    holding(meta, fn ->
-      if identity(path) == {:ok, file} and inside_dir?(path), do: File.rm(path)
-    end)
   end
 
   defp hand_over(meta, fun) do
@@ -246,11 +254,24 @@ defmodule PhoenixKitWeb.ResumableUpload do
 
   @doc "Deletes the assembled file named by a consumed entry's meta."
   def release(%{uploader: @uploader, path: path} = meta) when is_binary(path) do
-    if inside_dir?(path), do: holding(meta, fn -> File.rm(path) end)
+    if inside_dir?(path), do: holding(meta, fn -> remove(path) end)
     :ok
   end
 
   def release(_meta), do: :ok
+
+  # A name `consume/3` gave out stands for the upload's own file too, unless a
+  # cancel and a new upload have put another one there since.
+  defp remove(path) do
+    with [upload, _given] <- String.split(Path.basename(path), ".part.", parts: 2),
+         own = Path.join(Path.dirname(path), upload <> ".part"),
+         {:ok, file} <- identity(path),
+         {:ok, ^file} <- identity(own) do
+      File.rm(own)
+    end
+
+    File.rm(path)
+  end
 
   # An upload that is not resumable has a file of LiveView's own.
   defp holding(%{uploader: @uploader, path: path}, fun) when is_binary(path),
@@ -265,8 +286,10 @@ defmodule PhoenixKitWeb.ResumableUpload do
   #
   # The lock is this node's only: the file is on this node's disk, and a
   # cluster-wide lock would cost a round trip to every node for each chunk.
-  defp locked(path, fun),
-    do: :global.trans({{__MODULE__, Path.basename(path, ".part")}, self()}, fun, [node()])
+  defp locked(path, fun) do
+    [upload | _] = String.split(Path.basename(path), ".part", parts: 2)
+    :global.trans({{__MODULE__, upload}, self()}, fun, [node()])
+  end
 
   @doc """
   Whether the server has already taken this person's file, the one named by
