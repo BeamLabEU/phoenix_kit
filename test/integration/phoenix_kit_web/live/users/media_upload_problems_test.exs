@@ -313,12 +313,12 @@ defmodule PhoenixKitWeb.Live.Users.MediaUploadProblemsTest do
       conn: conn,
       user: user
     } do
-      src = Path.join(System.tmp_dir!(), "pk_partial_#{System.unique_integer([:positive])}")
-      File.write!(src, "kept bytes #{System.unique_integer()}")
-      on_exit(fn -> File.rm(src) end)
-
       [_good, path] =
         for name <- ["good.png", "cursed.png"] do
+          # One file each: the inbox takes the one it is given.
+          src = Path.join(System.tmp_dir!(), "pk_partial_#{System.unique_integer([:positive])}")
+          File.write!(src, "kept bytes #{name} #{System.unique_integer()}")
+
           {:ok, item, path} =
             UploadInbox.put(user.uuid, src, %{client_name: name, client_size: 1})
 

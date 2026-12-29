@@ -126,9 +126,10 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelectorSaveFailureTest do
   end
 
   test "with no bucket to write to, that is the reason given", %{view: view} do
-    for bucket <- Storage.list_buckets() do
-      {:ok, _} = Storage.update_bucket(bucket, %{enabled: false})
-    end
+    # A bucket in use cannot be disabled through the API, so switch them off
+    # underneath it.
+    Repo.update_all(Storage.Bucket, set: [enabled: false])
+    :persistent_term.erase(:phoenix_kit_buckets_cache)
 
     send_file(view, "kept.png")
 

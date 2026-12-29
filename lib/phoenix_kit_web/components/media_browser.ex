@@ -2961,18 +2961,40 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
           {:ok, :done}
         end)
 
-      if result == :done do
-        path = into_inbox(socket, persistent_path, entry)
-        # Payload is wrapped in a tuple so the outer message stays a 3-tuple;
-        # the Embed macro's handle_info matches `{Mod, _, _}` only.
-        send(self(), {__MODULE__, :process_pending_upload, {path, entry}})
-      end
+      case result do
+        :done ->
+          path = into_inbox(socket, persistent_path, entry)
+          # Payload is wrapped in a tuple so the outer message stays a 3-tuple;
+          # the Embed macro's handle_info matches `{Mod, _, _}` only.
+          send(self(), {__MODULE__, :process_pending_upload, {path, entry}})
 
-      # The bytes are the server's now: the browser can drop the copy it
-      # stashed in case the transfer was cut short (the UploadResume hook).
-      {:noreply, ack_received(socket, [entry], name)}
+          # The bytes are the server's now: the browser can drop the copy it
+          # stashed in case the transfer was cut short (the UploadResume hook).
+          {:noreply, ack_received(socket, [entry], name)}
+
+        {:error, :incomplete_upload} ->
+          {:noreply, incomplete_upload(socket, entry, name)}
+      end
     else
       {:noreply, socket}
+    end
+  end
+
+  # The browser says the file is done and the server does not hold its bytes
+  # (see `ResumableUpload.consume/3`). When the same file was handed over twice,
+  # the other entry took them and there is nothing to say. Otherwise nothing was
+  # received: say so, and leave the browser its copy.
+  defp incomplete_upload(socket, entry, upload_name) do
+    with %{uuid: owner} <- socket.assigns[:phoenix_kit_current_user],
+         true <- ResumableUpload.taken?(owner, entry) do
+      ack_received(socket, [entry], upload_name)
+    else
+      _ ->
+        Phoenix.LiveView.put_flash(
+          socket,
+          :error,
+          "#{entry.client_name}: #{describe_upload_failure(:incomplete_upload)}"
+        )
     end
   end
 
