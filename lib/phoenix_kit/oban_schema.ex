@@ -11,11 +11,13 @@ defmodule PhoenixKit.ObanSchema do
   pin lets a host move to a newer Oban without anything migrating its schema.
 
   That is not harmless. Schema version 14 added a `suspended` value to the
-  `oban_job_state` enum (it ships with Oban 2.21), and from Oban 2.24 the
-  unique-insert check looks for jobs in that state by default. Against a version-13 schema every unique insert fails
-  with `invalid input value for enum oban_job_state: "suspended"`. Cron inserts
-  a minute's jobs in one transaction, so one unique cron worker rolls back
-  every job scheduled for that minute.
+  `oban_job_state` enum (it ships with Oban 2.21, whose `Oban.Job.states()`
+  lists it), and from Oban 2.24 the unique-insert check looks for jobs in that
+  state by default. Against a version-13 schema such a unique insert fails with
+  `invalid input value for enum oban_job_state: "suspended"`. Cron inserts a
+  minute's jobs in one transaction, so one such cron worker rolls back every job
+  scheduled for that minute. The kit's own unique workers name their states, so
+  theirs go in; a module's or the host's on the default states do not.
 
   ## How it fits together
 
@@ -24,8 +26,9 @@ defmodule PhoenixKit.ObanSchema do
       runs `Oban.Migration.up/1` to the library's version — applied together
       with the rest of the update's migrations.
     * `mix phoenix_kit.doctor` and `mix phoenix_kit.status` report the version.
-    * The application logs one warning at boot when the running Oban's schema
-      is behind (`warn_if_behind/1`), for hosts that never run the updater.
+    * The application logs one error at boot when the running Oban's schema is
+      behind, or has no readable version (`warn_if_behind/1`), for hosts that
+      never run the updater.
 
   Postgres only: Oban's MySQL and SQLite engines are outside what core
   installs, and `check/2` says so rather than guessing.
@@ -419,8 +422,8 @@ defmodule PhoenixKit.ObanSchema do
   def describe({:error, reason}), do: "could not read: #{format_reason(reason)}"
 
   @doc """
-  Logs one warning when the schema the running Oban instance uses is behind
-  the library. Called once per boot, after the host has had time to start
+  Logs one error when the schema the running Oban instance uses is behind the
+  library, or has no readable version. Called once per boot, after the host has had time to start
   Oban; reads the repo and prefix from Oban itself, so it checks what is
   actually in use. Best-effort: silent without Oban, in testing mode, or when
   the database cannot answer, and never raises.
@@ -433,8 +436,9 @@ defmodule PhoenixKit.ObanSchema do
          pid when is_pid(pid) <- Oban.whereis(oban_name),
          %{testing: :disabled, repo: repo, prefix: prefix} when is_binary(prefix) <-
            Oban.config(oban_name),
-         {:behind, _migrated, _expected} = status <- check(repo, prefix) do
-      Logger.warning(boot_warning(prefix, status))
+         status = check(repo, prefix),
+         true <- boot_reportable?(status) do
+      Logger.error(boot_warning(prefix, status))
     else
       _ -> :ok
     end
@@ -446,11 +450,22 @@ defmodule PhoenixKit.ObanSchema do
     _, _ -> :ok
   end
 
+  defp boot_reportable?({:behind, _migrated, _expected}), do: true
+  defp boot_reportable?({:unversioned, _comment}), do: true
+  defp boot_reportable?(_status), do: false
+
   @doc false
   @spec boot_warning(String.t(), status()) :: String.t()
   def boot_warning(prefix, {:behind, _migrated, _expected} = status) do
     "[PhoenixKit] Oban #{describe(status)} at prefix #{inspect(prefix)} — unique job " <>
-      "inserts (cron included) fail until it is migrated. Run `mix phoenix_kit.update`."
+      "inserts on Oban's default states fail, cron's included, until it is migrated. " <>
+      "Run `mix phoenix_kit.update`."
+  end
+
+  def boot_warning(prefix, {:unversioned, _comment} = status) do
+    "[PhoenixKit] #{describe(status)} at prefix #{inspect(prefix)} — on a schema older " <>
+      "than version 14 unique job inserts on Oban's default states fail. Check it with " <>
+      "`mix phoenix_kit.doctor`."
   end
 
   # The prefix goes in verbatim: `Macro.camelize/1` folds distinct schema
