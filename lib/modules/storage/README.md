@@ -975,8 +975,9 @@ A size is still made again from an intact original: it takes a new key.
 A request for a size whose object is gone queues `RemakeLostSizesJob`, behind
 everything else in its queue. It makes only the sizes that the buckets
 recording them answer they do not have. There is at most one a day per file, as
-long as the host keeps finished jobs for a day (Oban's Pruner); a job that a
-storage did not answer is cancelled and can be queued again after five minutes.
+long as the host keeps finished jobs for a day (Oban's Pruner). A job that a
+storage did not answer stays and asks again after 5 minutes, after 15, then
+hourly, and ends before the day is over.
 A size a page takes straight from a public bucket or a CDN never reaches the
 route, so it is not made again by itself.
 
