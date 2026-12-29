@@ -25,7 +25,15 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
 
   alias Ecto.Adapters.SQL.Sandbox
   alias Ecto.Migration.Runner
+  alias PhoenixKit.Jobs.PruneWorker
+  alias PhoenixKit.Jobs.SweepWorker
   alias PhoenixKit.Migrations.Postgres
+  alias PhoenixKit.Modules.Storage.AnnotationThumbnailJob
+  alias PhoenixKit.Modules.Storage.ApplyImageEditJob
+  alias PhoenixKit.Modules.Storage.ProcessFileJob
+  alias PhoenixKit.Modules.Storage.Workers.BucketLogPruneWorker
+  alias PhoenixKit.Modules.Storage.Workers.PurgeLibraryJob
+  alias PhoenixKit.Notifications.DeliveryWorker
   alias PhoenixKit.ObanSchema
   alias PhoenixKit.Test.Repo
 
@@ -99,11 +107,11 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
       Repo.query!("CREATE SCHEMA #{schema}")
     end
 
-    # A host's v13 schema was built by an Oban older than 2.24, whose V01
-    # created the enum without 'suspended' (V09 adds 'cancelled'). Oban 2.24's
-    # own V01 creates it WITH 'suspended', so migrating a fresh schema "to 13"
-    # with today's library would not reproduce anything. V01 skips creating
-    # the type when one exists, so give it the old shape first.
+    # A host's v13 schema was built by an older Oban, whose V01 created the
+    # enum without 'suspended' (V09 adds 'cancelled'). The installed Oban's own
+    # V01 creates it WITH 'suspended', so migrating a fresh schema "to 13" with
+    # today's library would not reproduce anything. V01 skips creating the type
+    # when one exists, so give it the old shape first.
     Repo.query!("""
     CREATE TYPE #{@behind}.oban_job_state AS ENUM
       ('available', 'scheduled', 'executing', 'retryable', 'completed', 'discarded')
@@ -151,18 +159,18 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
       uuid = Ecto.UUID.generate()
 
       for changeset <- [
-            PhoenixKit.Notifications.DeliveryWorker.new(%{
+            DeliveryWorker.new(%{
               source_uuid: uuid,
               recipient_uuid: uuid,
               channel: "email"
             }),
-            PhoenixKit.Jobs.SweepWorker.new(%{}),
-            PhoenixKit.Jobs.PruneWorker.new(%{}),
-            PhoenixKit.Modules.Storage.Workers.PurgeLibraryJob.new(%{library_uuid: uuid}),
-            PhoenixKit.Modules.Storage.Workers.BucketLogPruneWorker.new(%{}),
-            PhoenixKit.Modules.Storage.ProcessFileJob.new(%{file_uuid: uuid, filename: "a.jpg"}),
-            PhoenixKit.Modules.Storage.AnnotationThumbnailJob.new(%{file_uuid: uuid}),
-            PhoenixKit.Modules.Storage.ApplyImageEditJob.new(%{
+            SweepWorker.new(%{}),
+            PruneWorker.new(%{}),
+            PurgeLibraryJob.new(%{library_uuid: uuid}),
+            BucketLogPruneWorker.new(%{}),
+            ProcessFileJob.new(%{file_uuid: uuid, filename: "a.jpg"}),
+            AnnotationThumbnailJob.new(%{file_uuid: uuid}),
+            ApplyImageEditJob.new(%{
               file_uuid: uuid,
               mode: "apply",
               nonce: uuid
@@ -172,7 +180,7 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
       end
     end
 
-    test "fails every unique insert, and rolls back a cron-style batch with it" do
+    test "fails a unique insert on default states, and a cron-style batch with it" do
       oban = start_oban(@behind)
 
       # The plain insert works — the schema is not broken, only behind.
