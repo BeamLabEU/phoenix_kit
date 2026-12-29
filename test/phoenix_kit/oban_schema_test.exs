@@ -8,6 +8,8 @@ defmodule PhoenixKit.ObanSchemaTest do
   """
   use ExUnit.Case, async: true
 
+  import ExUnit.CaptureIO
+
   alias Mix.Tasks.PhoenixKit.Doctor
   alias PhoenixKit.ObanSchema
 
@@ -141,6 +143,13 @@ defmodule PhoenixKit.ObanSchemaTest do
 
       multi = ObanSchema.migration_source("MyApp.Repo.Migrations", "public", 11, 14)
       assert multi =~ ~s|Oban.Migration.up(version: 14, prefix: "public", create_schema: false)|
+    end
+
+    # A database that lost the comment on oban_jobs (the developer's has it, so
+    # the update cannot see it) fails in Oban; the file says what to do.
+    test "says what to do when the version comment is lost", %{source: source} do
+      assert source =~ "worker_length"
+      assert source =~ ~s|COMMENT ON TABLE "auth".oban_jobs IS|
     end
 
     test "the module name follows the prefix, so two prefixes never collide" do
@@ -278,6 +287,8 @@ defmodule PhoenixKit.ObanSchemaTest do
       migration(dir, "2_kit.exs", "def up, do: PhoenixKit.Migration.up(version: 135)")
       migration(dir, "3_old.exs", "def up, do: Oban.Migration.up(version: 12)")
       migration(dir, "4_down.exs", "def down, do: Oban.Migration.down(version: 14)")
+      # A rollback that goes up again is not a step.
+      migration(dir, "5_undo.exs", "def down, do: Oban.Migration.up(version: 15)")
 
       assert {12, _} = ObanSchema.stepped_to(dir, "public", false)
     end
@@ -290,6 +301,12 @@ defmodule PhoenixKit.ObanSchemaTest do
       assert ObanSchema.stepped_to(dir, "auth", true) == {0, nil}
     end
 
+    test "reading a host's migration prints none of its parser warnings", %{tmp_dir: dir} do
+      migration(dir, "1_quoted.exs", ~s|def up, do: execute("SELECT 1", :"plain")|)
+
+      assert capture_io(:stderr, fn -> ObanSchema.stepped_to(dir, "public", false) end) == ""
+    end
+
     test "a directory that is not there steps nothing" do
       assert ObanSchema.stepped_to("no/such/dir", "public", true) == {0, nil}
     end
@@ -297,7 +314,10 @@ defmodule PhoenixKit.ObanSchemaTest do
 
   describe "boot_warning/2" do
     test "names the versions, the prefix, the consequence and the fix" do
-      message = ObanSchema.boot_warning("public", {:behind, 13, 14})
+      message = ObanSchema.boot_warning("public", {:behind, 13, 14}, MyApp.JobsRepo)
+      # For a repo or a schema name the update writes no file for.
+      assert message =~ "MyApp.JobsRepo"
+      assert message =~ ~s|Oban.Migration.up(version: 14, prefix: "public", create_schema: false)|
       assert message =~ "schema v13, Oban expects v14"
       assert message =~ ~s(prefix "public")
       assert message =~ "unique job inserts"
@@ -305,7 +325,7 @@ defmodule PhoenixKit.ObanSchemaTest do
     end
 
     test "says what to check when the version cannot be read" do
-      message = ObanSchema.boot_warning("public", {:unversioned, "custom"})
+      message = ObanSchema.boot_warning("public", {:unversioned, "custom"}, MyApp.Repo)
       assert message =~ ~s(prefix "public")
       assert message =~ "no readable version"
       assert message =~ "version 14"
@@ -330,6 +350,8 @@ defmodule PhoenixKit.ObanSchemaTest do
 
     test "behind warns, naming both versions and the command" do
       assert {:warn, detail} = Doctor.oban_schema_verdict([{"public", {:behind, 13, 14}}])
+      # Workers that name their states still go in, the kit's own among them.
+      assert detail =~ "on Oban's default states"
       assert detail =~ "schema v13, Oban expects v14"
       assert detail =~ "mix phoenix_kit.update"
     end

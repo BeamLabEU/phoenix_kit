@@ -269,7 +269,7 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
       assert source =~
                ~s|Oban.Migration.up(version: #{expected}, prefix: "#{@behind}", create_schema: false)|
 
-      assert source =~ ~s|Oban.Migration.down(version: #{@migrated_at + 1}, prefix: "#{@behind}")|
+      assert source =~ "def down, do: :ok"
 
       # A second run before the migration is applied finds the same file.
       assert [%{file: nil}, %{file: {:exists, ^path}}, _] =
@@ -320,6 +320,22 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
                Ecto.Migrator.up(Repo, 20_261_004_140_000, migration, prefix: @behind, log: false)
 
       assert ObanSchema.check(Repo, @behind) == {:current, expected}
+    end
+
+    # A deploy (`--migrate-only`) writes only what its own database needs: a file
+    # for a database already there would be written again on every deploy.
+    test "without write_current, a database already there gets no file", %{tmp_dir: dir} do
+      assert [%{file: :not_written}] =
+               ObanSchema.stage(Repo, [{Repo, @current}], dir, fn _ -> "1" end,
+                 write_current: false
+               )
+
+      assert File.ls!(dir) == []
+
+      assert [%{status: {:behind, 13, _}, file: {:created, _}}] =
+               ObanSchema.stage(Repo, [{Repo, @behind}], dir, fn _ -> "2" end,
+                 write_current: false
+               )
     end
 
     test "nothing is written where the project steps the prefix up by hand",
