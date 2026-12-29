@@ -33,6 +33,10 @@ defmodule PhoenixKit.Modules.Emails.RateLimiter do
   # the latter also enforces per-recipient/global send caps, which must not
   # gate app-wide mail or cap bulk broadcasts (see the Mailer's note).
   def check_blocklist("blocked@example.com"), do: {:blocked, :blocklist}
+
+  def check_blocklist("broken@example.com"),
+    do: raise(ArgumentError, "no row for broken@example.com")
+
   def check_blocklist(_address), do: :ok
 end
 
@@ -169,6 +173,37 @@ defmodule PhoenixKit.MailerTest do
     end
   end
 
+  describe "describe_delivery_error/1 and the Mua adapter" do
+    # Swoosh's Mua adapter returns a relay's ordinary refusal as an exception.
+    # mua is not a dependency here, so the structs are written out.
+    defp mua_error(module, fields),
+      do: Map.merge(%{__struct__: module, __exception__: true}, fields)
+
+    test "keeps what the relay answered, with the address masked" do
+      for {code, text} <- [
+            {550, "5.1.1 <other.person@example.org> user unknown"},
+            {535, "5.7.8 authentication failed for other.person@example.org"}
+          ] do
+        error = mua_error(Mua.SMTPError, %{code: code, lines: ["#{code} #{text}"]})
+        line = Mailer.describe_delivery_error(error)
+
+        assert line =~ "Mua.SMTPError"
+        assert line =~ "#{code} " <> String.replace(text, "other.person", "o***")
+        refute line =~ "other.person"
+      end
+    end
+
+    test "keeps why the relay could not be reached and which hosts were mixed" do
+      unreachable = mua_error(Mua.TransportError, %{reason: :econnrefused})
+      assert Mailer.describe_delivery_error(unreachable) =~ ":econnrefused"
+
+      mixed =
+        mua_error(Swoosh.Adapters.Mua.MultihostError, %{hosts: ["a.example", "b.example"]})
+
+      assert Mailer.describe_delivery_error(mixed) =~ "b.example"
+    end
+  end
+
   describe "describe_delivery_error/1 hides credentials" do
     # No known prefix, so only the shape of the term can give it away.
     @secret "zz-opaque-9f3c1a\n"
@@ -278,6 +313,42 @@ defmodule PhoenixKit.MailerTest do
       assert Redaction.term({:invalid_auth, "ntlm"}) == {:invalid_auth, "ntlm"}
       assert Redaction.text(~S|{:invalid_auth, "ntlm"}|) == ~S|{:invalid_auth, "ntlm"}|
       assert Redaction.term(%{auth: @visible}) == %{auth: "[FILTERED]"}
+    end
+
+    test "an exception is named and nothing it holds is shown, wherever it sits" do
+      held = "https://site.test/users/magic-link/SIGNIN-TOKEN"
+
+      assert Redaction.term({:error, [%{cause: %KeyError{key: :a, term: held}}]}) ==
+               {:error, [%{cause: KeyError}]}
+
+      assert Redaction.term(%ArgumentError{message: held}) == ArgumentError
+      assert Redaction.term(%Jason.EncodeError{message: held}) == Jason.EncodeError
+    end
+
+    test "a message is named and nothing of it is shown, wherever it sits" do
+      link = "https://site.test/users/magic-link/SIGNIN-TOKEN"
+      email = Swoosh.Email.text_body(Swoosh.Email.new(), link)
+
+      assert Redaction.term({:badmatch, email}) == {:badmatch, Swoosh.Email}
+
+      assert Redaction.term({:error, [%{request: email}]}) ==
+               {:error, [%{request: Swoosh.Email}]}
+    end
+
+    test "what a provider or an HTTP client answered stays readable" do
+      for {reason, kept} <- [
+            {{400, %{"code" => "invalid_parameter", "message" => "sender is not valid"}},
+             ["400", "invalid_parameter", "sender is not valid"]},
+            {{:permanent_failure, ~c"smtp.test", "550 mailbox unavailable"},
+             ["permanent_failure", "550 mailbox unavailable"]},
+            {%Mint.TransportError{reason: :econnrefused},
+             ["Mint.TransportError", ":econnrefused"]},
+            {%Finch.Error{reason: :connection_closed}, ["Finch.Error", ":connection_closed"]},
+            {%Req.TransportError{reason: :timeout}, ["Req.TransportError", ":timeout"]}
+          ],
+          text <- kept do
+        assert Mailer.describe_delivery_error(reason) =~ text
+      end
     end
 
     test "names that only mention a credential keep their value" do
@@ -746,6 +817,21 @@ defmodule PhoenixKit.MailerTest do
       refute_received {:email, _}
     end
 
+    test "a check that raises lets the mail go, and is named without its message" do
+      email =
+        new()
+        |> to("broken@example.com")
+        |> Swoosh.Email.from("from@example.com")
+        |> subject("Hi")
+
+      log = ExUnit.CaptureLog.capture_log(fn -> assert {:ok, _} = Mailer.deliver_email(email) end)
+
+      assert log =~ "blocklist check failed, allowing send: ArgumentError\n"
+      assert log =~ "test/phoenix_kit/mailer_test.exs:"
+      refute log =~ "no row for"
+      refute log =~ "broken@example.com"
+    end
+
     test "a normal recipient still delivers" do
       email =
         new() |> to("ok@example.com") |> Swoosh.Email.from("from@example.com") |> subject("Hi")
@@ -893,7 +979,8 @@ defmodule PhoenixKit.MailerTest do
         end)
 
       assert struct_log =~ "ArgumentError"
-      assert struct_log =~ "refused o***@example.org"
+      # Its message is not shown at all: an exception can quote the whole email.
+      refute struct_log =~ "refused"
       refute struct_log =~ "other.person"
 
       # A tuple of small integers is not a charlist, and an improper list is

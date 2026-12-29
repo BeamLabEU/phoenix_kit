@@ -24,6 +24,7 @@ defmodule PhoenixKitWeb.Users.UserForm do
   alias PhoenixKit.Utils.CountryData
   alias PhoenixKit.Utils.IpAddress
   alias PhoenixKit.Utils.Routes
+  alias PhoenixKit.Utils.Stacktrace
   alias PhoenixKitWeb.Live.Components.AvatarEditor
   alias PhoenixKitWeb.Live.Components.PersonOrganizations
   alias PhoenixKitWeb.PageHeading
@@ -646,7 +647,7 @@ defmodule PhoenixKitWeb.Users.UserForm do
     error ->
       Logger.error(
         "PhoenixKit: confirmation email for admin-created user #{user.uuid} raised: " <>
-          Exception.format(:error, error, __STACKTRACE__)
+          Mailer.describe_delivery_error(error) <> "\n" <> Stacktrace.format(__STACKTRACE__)
       )
 
       :failed

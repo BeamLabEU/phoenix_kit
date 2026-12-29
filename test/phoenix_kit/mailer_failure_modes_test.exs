@@ -19,6 +19,107 @@ defmodule PhoenixKit.MailerFailureModesTest.ExitingApiClient do
   def post(_url, _headers, _body, _email), do: exit(:boom)
 end
 
+defmodule PhoenixKit.MailerFailureModesTest.AnsweringApiClient do
+  @moduledoc false
+  # Answers an error built from the message, the way an adapter that rescues its
+  # own crash does: the exception it hands back holds what it was working on.
+  @behaviour Swoosh.ApiClient
+
+  @impl true
+  def post(_url, _headers, _body, email), do: {:error, Process.get(:answer).(email)}
+end
+
+defmodule PhoenixKit.MailerFailureModesTest.ClauselessApiClient do
+  @moduledoc false
+  # Fails with no matching clause: the stacktrace frame then carries the
+  # arguments, the request headers with the key and the message among them.
+  @behaviour Swoosh.ApiClient
+
+  @impl true
+  def post(url, headers, body, email), do: accept(url, headers, body, email)
+
+  def accept(:never, _headers, _body, _email), do: :ok
+end
+
+defmodule PhoenixKit.MailerFailureModesTest.ClauselessInterceptProvider do
+  @moduledoc false
+  # Tracking that fails with no matching clause, the whole message among the
+  # arguments of the frame.
+  @behaviour PhoenixKit.Email.Provider
+
+  @impl true
+  def intercept_before_send(email, opts), do: accept(email, opts)
+  def accept(:never, _opts), do: :ok
+  @impl true
+  def handle_after_send(_email, _result), do: :ok
+  @impl true
+  def get_aws_region, do: ""
+  @impl true
+  def get_aws_access_key, do: ""
+  @impl true
+  def get_aws_secret_key, do: ""
+  @impl true
+  def aws_configured?, do: false
+  @impl true
+  def send_test_tracking_email(_recipient_email, _user_uuid), do: {:error, :not_supported}
+  @impl true
+  def adapter_to_provider_name(_adapter, default), do: default
+end
+
+defmodule PhoenixKit.MailerFailureModesTest.ThrowingApiClient do
+  @moduledoc false
+  @behaviour Swoosh.ApiClient
+
+  @impl true
+  def post(_url, _headers, _body, _email), do: throw({:refused, "THROWN-SECRET"})
+end
+
+defmodule PhoenixKit.MailerFailureModesTest.ThrowingInterceptProvider do
+  @moduledoc false
+  # Tracking whose interceptor throws before anything is handed to a relay.
+  @behaviour PhoenixKit.Email.Provider
+
+  @impl true
+  def intercept_before_send(_email, _opts), do: throw("THROWN-SECRET")
+  @impl true
+  def handle_after_send(_email, _result), do: :ok
+  @impl true
+  def get_aws_region, do: ""
+  @impl true
+  def get_aws_access_key, do: ""
+  @impl true
+  def get_aws_secret_key, do: ""
+  @impl true
+  def aws_configured?, do: false
+  @impl true
+  def send_test_tracking_email(_recipient_email, _user_uuid), do: {:error, :not_supported}
+  @impl true
+  def adapter_to_provider_name(_adapter, default), do: default
+end
+
+defmodule PhoenixKit.MailerFailureModesTest.ThrowingAfterSendProvider do
+  @moduledoc false
+  # Tracking that throws once the relay has answered.
+  @behaviour PhoenixKit.Email.Provider
+
+  @impl true
+  def intercept_before_send(email, _opts), do: email
+  @impl true
+  def handle_after_send(_email, _result), do: throw("THROWN-SECRET")
+  @impl true
+  def get_aws_region, do: ""
+  @impl true
+  def get_aws_access_key, do: ""
+  @impl true
+  def get_aws_secret_key, do: ""
+  @impl true
+  def aws_configured?, do: false
+  @impl true
+  def send_test_tracking_email(_recipient_email, _user_uuid), do: {:error, :not_supported}
+  @impl true
+  def adapter_to_provider_name(_adapter, default), do: default
+end
+
 defmodule PhoenixKit.MailerFailureModesTest.ExitingInterceptProvider do
   @moduledoc false
   # Tracking whose interceptor exits before anything is handed to a relay.
@@ -207,6 +308,9 @@ defmodule PhoenixKit.MailerFailureModesTest do
 
   alias PhoenixKit.Integrations
   alias PhoenixKit.Mailer
+  alias PhoenixKit.MailerFailureModesTest.AnsweringApiClient
+  alias PhoenixKit.MailerFailureModesTest.ClauselessApiClient
+  alias PhoenixKit.MailerFailureModesTest.ClauselessInterceptProvider
   alias PhoenixKit.MailerFailureModesTest.ExitingApiClient
   alias PhoenixKit.MailerFailureModesTest.ExitingInterceptProvider
   alias PhoenixKit.MailerFailureModesTest.NilCallingApiClient
@@ -217,6 +321,9 @@ defmodule PhoenixKit.MailerFailureModesTest do
   alias PhoenixKit.MailerFailureModesTest.RaisingEnqueueProvider
   alias PhoenixKit.MailerFailureModesTest.RaisingInterceptProvider
   alias PhoenixKit.MailerFailureModesTest.RecordingProvider
+  alias PhoenixKit.MailerFailureModesTest.ThrowingAfterSendProvider
+  alias PhoenixKit.MailerFailureModesTest.ThrowingApiClient
+  alias PhoenixKit.MailerFailureModesTest.ThrowingInterceptProvider
   alias PhoenixKit.Notifications.DeliveryWorker
   alias PhoenixKit.Settings
   alias PhoenixKit.Test.Fixtures
@@ -251,6 +358,15 @@ defmodule PhoenixKit.MailerFailureModesTest do
     {:ok, _} = Integrations.save_setup(uuid, %{"api_key" => "xkeysib-test"}, nil, opts)
     uuid
   end
+
+  @doc false
+  def raises, do: raise("relay said no")
+
+  @doc false
+  def exits, do: exit(:relay_gone)
+
+  @doc false
+  def throws, do: throw(:relay_said_no)
 
   defp message do
     new()
@@ -317,14 +433,173 @@ defmodule PhoenixKit.MailerFailureModesTest do
     refute log =~ "SUPERSECRET"
   end
 
+  describe "an adapter that answers with the message, or an exception holding it" do
+    @link "https://site.test/users/magic-link/SIGNIN-TOKEN"
+
+    test "only the struct's name reaches the log, however deep it lies" do
+      put_env(:swoosh, :api_client, AnsweringApiClient)
+      uuid = brevo_connection()
+      email = text_body(message(), "Sign in: " <> @link)
+
+      for {name, answer} <- [
+            {"KeyError", &%KeyError{key: :relay, term: &1}},
+            {"MatchError", &%MatchError{term: &1}},
+            {"FunctionClauseError",
+             &%FunctionClauseError{module: __MODULE__, function: :post, arity: 1, args: [&1]}},
+            {"CaseClauseError", &{:shutdown, %{cause: [%CaseClauseError{term: &1}]}}},
+            {"MatchError", &%Finch.Error{reason: %MatchError{term: &1}}},
+            {"Swoosh.Email", &{:badmatch, &1}},
+            {"Swoosh.Email", &%{request: [&1]}}
+          ] do
+        Process.put(:answer, answer)
+
+        log =
+          capture_log(fn ->
+            assert {:error, _unchanged} = Mailer.deliver_via_integration(email, uuid)
+          end)
+
+        assert log =~ "[PhoenixKit.Mailer] FAILED", name
+        assert log =~ name
+        refute log =~ "SIGNIN-TOKEN", name
+      end
+    end
+  end
+
+  describe "what the log keeps of an adapter that failed" do
+    test "one entry: the exception's name and where, without any argument" do
+      put_env(:swoosh, :api_client, ClauselessApiClient)
+      uuid = brevo_connection()
+      email = text_body(message(), "BODY-MARKER-7f3a")
+
+      log =
+        capture_log(fn ->
+          assert {:error, {:delivery_exception, FunctionClauseError}} =
+                   Mailer.deliver_via_integration(email, uuid)
+        end)
+
+      assert [_before, entry] = String.split(log, "[PhoenixKit.Mailer] send failed: ")
+      assert entry =~ "FunctionClauseError"
+      assert entry =~ "ClauselessApiClient.accept/4"
+      assert entry =~ ~r/mailer_failure_modes_test\.exs:\d+/
+      refute log =~ "xkeysib-test"
+      refute log =~ "BODY-MARKER-7f3a"
+      refute log =~ "to@example.com"
+      refute log =~ "mail not sent"
+    end
+
+    test "one entry for a failure around the adapter, without any argument" do
+      put_env(:phoenix_kit, :email_provider, ClauselessInterceptProvider)
+      email = text_body(message(), "BODY-MARKER-7f3a")
+
+      log =
+        capture_log(fn ->
+          assert {:error, {:not_sent, FunctionClauseError}} = Mailer.deliver_email(email)
+        end)
+
+      assert [_before, entry] = String.split(log, "[PhoenixKit.Mailer] mail not sent: ")
+      assert entry =~ "FunctionClauseError raised"
+      assert entry =~ "ClauselessInterceptProvider.accept/2"
+      assert entry =~ ~r/mailer_failure_modes_test\.exs:\d+/
+      refute log =~ "send failed"
+      refute log =~ "BODY-MARKER-7f3a"
+      refute log =~ "to@example.com"
+    end
+
+    test "not the reason of an exit around the adapter" do
+      put_env(:phoenix_kit, :email_provider, ExitingInterceptProvider)
+
+      log = capture_log(fn -> Mailer.deliver_email(message()) end)
+
+      assert log =~ "[PhoenixKit.Mailer] mail not sent: exit"
+      assert log =~ "ExitingInterceptProvider.intercept_before_send/2"
+      refute log =~ "boom"
+    end
+
+    test "a throw in the adapter reads as maybe sent" do
+      put_env(:swoosh, :api_client, ThrowingApiClient)
+      uuid = brevo_connection()
+
+      log =
+        capture_log(fn ->
+          assert {:error, {:delivery_exception, :throw}} =
+                   Mailer.deliver_via_integration(message(), uuid)
+        end)
+
+      assert [_before, entry] = String.split(log, "[PhoenixKit.Mailer] send failed: ")
+      assert entry =~ "throw"
+      assert entry =~ "ThrowingApiClient.post/4"
+      refute log =~ "mail not sent"
+      refute log =~ "THROWN-SECRET"
+    end
+
+    test "a throw before the handoff reads as not sent" do
+      put_env(:phoenix_kit, :email_provider, ThrowingInterceptProvider)
+
+      log =
+        capture_log(fn ->
+          assert {:error, {:not_sent, :throw}} = Mailer.deliver_email(message())
+        end)
+
+      assert log =~ "[PhoenixKit.Mailer] mail not sent: throw"
+      assert log =~ "ThrowingInterceptProvider.intercept_before_send/2"
+      refute log =~ "THROWN-SECRET"
+    end
+
+    test "a throw after the relay answered keeps the relay's answer" do
+      put_env(:swoosh, :api_client, OkApiClient)
+      put_env(:phoenix_kit, :email_provider, ThrowingAfterSendProvider)
+      uuid = brevo_connection()
+
+      log =
+        capture_log(fn ->
+          assert {:ok, %{id: "test-message-id"}} =
+                   Mailer.deliver_via_integration(message(), uuid)
+        end)
+
+      assert log =~ "handle_after_send/2 threw; result kept"
+      assert log =~ "ThrowingAfterSendProvider.handle_after_send/2"
+      refute log =~ "THROWN-SECRET"
+    end
+
+    test "not the exception's message" do
+      put_env(:swoosh, :api_client, RaisingApiClient)
+      uuid = brevo_connection()
+
+      log = capture_log(fn -> Mailer.deliver_via_integration(message(), uuid) end)
+
+      assert log =~ "[PhoenixKit.Mailer] send failed: RuntimeError"
+      assert log =~ "RaisingApiClient.post/4"
+      refute log =~ "SUPERSECRET"
+    end
+
+    test "not the reason of an exit" do
+      put_env(:swoosh, :api_client, ExitingApiClient)
+      uuid = brevo_connection()
+
+      log =
+        capture_log(fn ->
+          assert {:error, {:delivery_exception, :exit}} =
+                   Mailer.deliver_via_integration(message(), uuid)
+        end)
+
+      assert log =~ "[PhoenixKit.Mailer] send failed: exit"
+      assert log =~ "ExitingApiClient.post/4"
+      refute log =~ "boom"
+    end
+  end
+
   test "tracking that raises after the relay answered keeps the relay's answer" do
     put_env(:swoosh, :api_client, OkApiClient)
     put_env(:phoenix_kit, :email_provider, RaisingAfterSendProvider)
     uuid = brevo_connection()
 
-    capture_log(fn ->
-      assert {:ok, %{id: "test-message-id"}} = Mailer.deliver_via_integration(message(), uuid)
-    end)
+    log =
+      capture_log(fn ->
+        assert {:ok, %{id: "test-message-id"}} = Mailer.deliver_via_integration(message(), uuid)
+      end)
+
+    assert log =~ "handle_after_send/2 raised RuntimeError; result kept"
+    assert log =~ "RaisingAfterSendProvider.handle_after_send/2"
   end
 
   test "the static Amazon SES mailer with a blank region is refused before the adapter" do
@@ -581,6 +856,21 @@ defmodule PhoenixKit.MailerFailureModesTest do
     test "a raise inside the send reaches the caller's guard unchanged" do
       assert_raise RuntimeError, "relay said no", fn ->
         Mailer.within_send_deadline(Swoosh.Adapters.SMTP, fn -> raise "relay said no" end)
+      end
+    end
+
+    test "a raise, an exit or a throw inside the send keeps the stack of where it happened" do
+      for {kind, name} <- [error: :raises, exit: :exits, throw: :throws] do
+        send = Function.capture(__MODULE__, name, 0)
+
+        stack =
+          try do
+            Mailer.within_send_deadline(Swoosh.Adapters.SMTP, send)
+          catch
+            ^kind, _reason -> __STACKTRACE__
+          end
+
+        assert Enum.any?(stack, &match?({__MODULE__, ^name, 0, _}, &1)), "#{kind}: stack lost"
       end
     end
 

@@ -54,6 +54,7 @@ defmodule PhoenixKit.Notifications.DigestWorker do
   alias PhoenixKit.Utils.Date, as: UtilsDate
   alias PhoenixKit.Utils.RecipientLocale
   alias PhoenixKit.Utils.Routes
+  alias PhoenixKit.Utils.Stacktrace
 
   @windows %{"hourly" => 3600, "12h" => 43_200, "daily" => 86_400, "weekly" => 604_800}
 
@@ -83,11 +84,16 @@ defmodule PhoenixKit.Notifications.DigestWorker do
       digest_config(channel_key, config, user, cadence, since, window, types)
     end)
   rescue
-    e -> Logger.warning("[DigestWorker] user #{user.uuid} failed: #{Exception.message(e)}")
+    # The kind of failure only: a message or a reason can quote what was read.
+    e ->
+      Logger.warning(
+        "[DigestWorker] user #{user.uuid} failed: #{inspect(e.__struct__)}\n" <>
+          Stacktrace.format(__STACKTRACE__)
+      )
   catch
     # An exit (dead pool, timeout) must not abort the sweep: an Oban retry
     # would re-send every digest already delivered to earlier users.
-    :exit, reason -> Logger.warning("[DigestWorker] user #{user.uuid} failed: #{inspect(reason)}")
+    :exit, _reason -> Logger.warning("[DigestWorker] user #{user.uuid} failed: exit")
   end
 
   # In-app is a delivery mode too: post one aggregated inbox row.

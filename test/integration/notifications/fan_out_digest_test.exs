@@ -7,6 +7,8 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
 
   use PhoenixKit.DataCase, async: false
 
+  import ExUnit.CaptureLog
+
   alias PhoenixKit.Activity.Recipient
   alias PhoenixKit.ModuleRegistry
   alias PhoenixKit.Notifications
@@ -78,6 +80,24 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
   defp inbox(user), do: Repo.all(from(n in Notification, where: n.recipient_uuid == ^user.uuid))
 
   defp recipients(user), do: Repo.all(from(r in Recipient, where: r.user_uuid == ^user.uuid))
+
+  # The inbox qualifies the user for the sweep; the channel after it holds a
+  # value the sweep cannot read, and the exception's message would quote it.
+  test "a sweep that fails for a user logs the exception's module, not what it was reading" do
+    user =
+      configured!(%{
+        "notification_channel:inapp" => %{"cadences" => %{@type_key => "daily"}},
+        "notification_channel:spec" => %{
+          "types" => "https://site.test/users/magic-link/SIGNIN-TOKEN"
+        }
+      })
+
+    log = capture_log(fn -> assert :ok = DigestWorker.perform(daily_job()) end)
+
+    assert log =~ "[DigestWorker] user #{user.uuid} failed: Protocol.UndefinedError"
+    assert log =~ ~r/failed: Protocol\.UndefinedError\n +\(/
+    refute log =~ "SIGNIN-TOKEN"
+  end
 
   test "a daily inbox gets one summary counting the fanned-out events, and no per-event row" do
     user =

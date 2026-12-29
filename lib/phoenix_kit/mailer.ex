@@ -35,6 +35,7 @@ defmodule PhoenixKit.Mailer do
   alias PhoenixKit.Mailer.SmtpTransport
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.MagicLink
+  alias PhoenixKit.Utils.Stacktrace
 
   require Logger
 
@@ -313,7 +314,8 @@ defmodule PhoenixKit.Mailer do
   # covers the adapter call; this covers everything around it — the tracking
   # interceptor and the queue offer (a provider's own code), the credential
   # read on a database that just went away — so a caller in an auth flow gets
-  # `{:error, _}` whatever failed. Only the exception's module is kept.
+  # `{:error, _}` whatever failed. The caller gets only the exception's module;
+  # the log also gets where it failed, as with `guarded_send/1`.
   #
   # The reason says whether the message can have left: a raise before the
   # message was offered to a queue or handed to an adapter is
@@ -328,16 +330,20 @@ defmodule PhoenixKit.Mailer do
     try do
       send.()
     rescue
-      error -> raised(error.__struct__, "#{inspect(error.__struct__)} raised")
+      error ->
+        raised(error.__struct__, "#{inspect(error.__struct__)} raised", __STACKTRACE__)
     catch
-      :exit, _reason -> raised(:exit, "exit")
+      :exit, _reason -> raised(:exit, "exit", __STACKTRACE__)
+      :throw, _value -> raised(:throw, "throw", __STACKTRACE__)
     after
       restore_handoff(previous)
     end
   end
 
-  defp raised(what, description) do
-    Logger.error("[PhoenixKit.Mailer] mail not sent: #{description}")
+  defp raised(what, description, stacktrace) do
+    Logger.error(
+      "[PhoenixKit.Mailer] mail not sent: #{description}\n#{Stacktrace.format(stacktrace)}"
+    )
 
     if Process.get(@handoff_key) == true,
       do: {:error, {:delivery_exception, what}},
@@ -508,7 +514,8 @@ defmodule PhoenixKit.Mailer do
   # included), a missing API client, a dead relay process. Every caller of
   # `deliver_email/2` expects `{:ok, _} | {:error, _}` — auth flows crash after
   # the user or token was saved otherwise — so a raise becomes an error naming
-  # only the exception's module, never its message.
+  # only the exception's module, never its message. Where it failed goes to the
+  # log, once, without arguments.
   defp guarded_send(send) do
     mark_handed_off()
     send.()
@@ -517,12 +524,23 @@ defmodule PhoenixKit.Mailer do
       if error.module in [nil, false] and error.function == :post and
            not api_client_configured?(),
          do: {:error, :swoosh_api_client_disabled},
-         else: {:error, {:delivery_exception, UndefinedFunctionError}}
+         else: adapter_failed(UndefinedFunctionError, __STACKTRACE__)
 
     error ->
-      {:error, {:delivery_exception, error.__struct__}}
+      adapter_failed(error.__struct__, __STACKTRACE__)
   catch
-    :exit, _reason -> {:error, {:delivery_exception, :exit}}
+    :exit, _reason -> adapter_failed(:exit, __STACKTRACE__)
+    :throw, _value -> adapter_failed(:throw, __STACKTRACE__)
+  end
+
+  # The log gets the kind of failure and the frames. Not the exception's
+  # message, the exit's reason, the thrown value or a frame's arguments: any of
+  # them can quote the message or the connection settings.
+  defp adapter_failed(what, stacktrace) do
+    kind = if what in [:exit, :throw], do: Atom.to_string(what), else: inspect(what)
+    Logger.error("[PhoenixKit.Mailer] send failed: #{kind}\n#{Stacktrace.format(stacktrace)}")
+
+    {:error, {:delivery_exception, what}}
   end
 
   # gen_smtp bounds only the TCP connect with `:timeout`; it then reads every
@@ -558,33 +576,38 @@ defmodule PhoenixKit.Mailer do
         rescue
           error -> {:raised, error, __STACKTRACE__}
         catch
-          :exit, reason -> {:exited, reason}
+          kind, reason -> {:caught, kind, reason, __STACKTRACE__}
         end
       end)
 
     case Task.yield(task, deadline || smtp_send_timeout()) || Task.shutdown(task, :brutal_kill) do
       {:ok, {:returned, result}} -> result
       {:ok, {:raised, error, stacktrace}} -> reraise error, stacktrace
-      {:ok, {:exited, reason}} -> exit(reason)
+      # An exit or a throw, raised again with the task's frames. Uncaught in the
+      # task it would take the caller down with it.
+      {:ok, {:caught, kind, reason, stacktrace}} -> :erlang.raise(kind, reason, stacktrace)
       _timed_out -> {:error, {:delivery_exception, :timeout}}
     end
   end
 
   def within_send_deadline(_adapter, send, nil), do: send.()
 
-  # The relay has already answered by now: a raise in the tracking callback
+  # The relay has already answered by now: a failure in the tracking callback
   # must neither crash the caller nor turn a sent message into an error
   # (an Oban job retrying on it would send the message twice).
   defp after_send(email, result) do
     Provider.current().handle_after_send(email, result)
   rescue
-    error ->
-      Logger.error(
-        "[PhoenixKit.Mailer] handle_after_send/2 raised #{inspect(error.__struct__)}; result kept"
-      )
+    error -> after_send_failed("raised #{inspect(error.__struct__)}", __STACKTRACE__)
   catch
-    :exit, _reason ->
-      Logger.error("[PhoenixKit.Mailer] handle_after_send/2 exited; result kept")
+    :exit, _reason -> after_send_failed("exited", __STACKTRACE__)
+    :throw, _value -> after_send_failed("threw", __STACKTRACE__)
+  end
+
+  defp after_send_failed(what, stacktrace) do
+    Logger.error(
+      "[PhoenixKit.Mailer] handle_after_send/2 #{what}; result kept\n#{Stacktrace.format(stacktrace)}"
+    )
   end
 
   # One line per message handed to an adapter: what it was, who it went to
@@ -1019,7 +1042,11 @@ defmodule PhoenixKit.Mailer do
     error ->
       # Fail open: this gate sits in front of ALL outbound mail (auth
       # included), so a transient DB hiccup must not take delivery down.
-      Logger.error("Recipient blocklist check failed, allowing send: #{inspect(error)}")
+      Logger.error(
+        "Recipient blocklist check failed, allowing send: " <>
+          describe_delivery_error(error) <> "\n" <> Stacktrace.format(__STACKTRACE__)
+      )
+
       :ok
   catch
     # A dead pool EXITS rather than raises (see dev_mailbox_enabled?/0).

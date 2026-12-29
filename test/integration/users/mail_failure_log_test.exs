@@ -57,6 +57,28 @@ defmodule PhoenixKit.Integration.Users.MailFailureLogTest do
     def url, do: exit({:request, [{"api-key", "zz-opaque-4b7e2d\n"}]})
   end
 
+  defmodule ThrowingHostWeb.Endpoint do
+    @moduledoc false
+    def url, do: throw({:request, [{"api-key", "zz-opaque-4b7e2d\n"}]})
+  end
+
+  # The test repo, except that storing a confirmation token raises, with the
+  # link in the exception's message.
+  defmodule RaisingRepo do
+    @moduledoc false
+    alias PhoenixKit.Test.Repo, as: Real
+
+    for {name, arity} <- Real.__info__(:functions), {name, arity} != {:insert!, 2} do
+      args = Macro.generate_arguments(arity, __MODULE__)
+      def unquote(name)(unquote_splicing(args)), do: Real.unquote(name)(unquote_splicing(args))
+    end
+
+    def insert!(%UserToken{context: "confirm"}, _opts),
+      do: raise(ArgumentError, "cannot store https://site.test/users/confirm/SIGNIN-TOKEN")
+
+    def insert!(struct, opts), do: Real.insert!(struct, opts)
+  end
+
   # The test repo, except that storing a confirmation token exits the way a call
   # that dies mid-request does: with its arguments in the reason.
   defmodule ExitingRepo do
@@ -155,6 +177,16 @@ defmodule PhoenixKit.Integration.Users.MailFailureLogTest do
       assert_hidden(log)
     end
 
+    test "building the confirmation email raises", %{view: view} do
+      put_env(:repo, RaisingRepo)
+
+      log = create(view)
+
+      assert log =~ ~r/raised: ArgumentError\n +\S/
+      assert log =~ "mail_failure_log_test.exs:"
+      refute log =~ "SIGNIN-TOKEN"
+    end
+
     test "sending the confirmation email exits", %{view: view} do
       put_env(:repo, ExitingRepo)
 
@@ -226,32 +258,42 @@ defmodule PhoenixKit.Integration.Users.MailFailureLogTest do
 
     # A parent module that is not a module fails the endpoint lookup inside the
     # build, and the exception's message quotes the value.
-    test "a welcome email whose build raises keeps the key out of the log and the job" do
-      put_env(:parent_module, {:password, "zz-opaque-4b7e2d\n"})
+    # A message can quote anything the build was working on, a sign-in link in
+    # no shape that redaction knows among it.
+    test "a welcome email whose build raises is named, without the exception's message" do
+      put_env(:parent_module, {:held, "https://site.test/users/magic-link/SIGNIN-TOKEN"})
       enqueue_welcome()
 
       log = run_jobs()
+      errors = job_errors(WelcomeEmailWorker)
 
-      assert log =~ "String.Chars"
-      assert log =~ "(will retry)"
-      assert_hidden(log)
-      assert_hidden(job_errors(WelcomeEmailWorker))
+      # The line is followed by where it happened.
+      assert log =~ ~r/failed: Protocol\.UndefinedError \(will retry\)\n +\(/
+      assert errors =~ "Protocol.UndefinedError"
+      refute log =~ "SIGNIN-TOKEN"
+      refute errors =~ "SIGNIN-TOKEN"
     end
 
-    test "a welcome email whose build exits keeps the key out of the log and the job" do
-      put_env(
-        :parent_module,
-        Module.concat(PhoenixKit.Integration.Users.MailFailureLogTest, ExitingHost)
-      )
+    for {kind, host} <- [exit: ExitingHost, throw: ThrowingHost] do
+      test "a welcome email whose build ends in #{kind} records only which" do
+        put_env(
+          :parent_module,
+          Module.concat(PhoenixKit.Integration.Users.MailFailureLogTest, unquote(host))
+        )
 
-      enqueue_welcome()
+        enqueue_welcome()
 
-      log = run_jobs()
+        log = run_jobs()
+        errors = job_errors(WelcomeEmailWorker)
 
-      assert log =~ ":request"
-      assert log =~ "(will retry)"
-      assert_hidden(log)
-      assert_hidden(job_errors(WelcomeEmailWorker))
+        assert log =~ "failed: #{unquote(kind)} (will retry)"
+        assert errors =~ "#{unquote(kind)}"
+
+        for text <- [log, errors] do
+          refute text =~ @visible
+          refute text =~ ":request"
+        end
+      end
     end
 
     test "a refused welcome email is retried, with the key out of the log and the job" do
