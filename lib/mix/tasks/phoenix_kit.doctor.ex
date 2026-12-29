@@ -2007,7 +2007,8 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
       {:warn,
        "Oban.Plugins.Pruner deletes finished jobs after #{max_age} s: a notification " <>
          "digest sweep that runs again can send the same digest twice. Set max_age to a " <>
-         "day or more (mix phoenix_kit.update sets 30 days)."}
+         "day or more (mix phoenix_kit.update writes 30 days only to a Pruner with no " <>
+         "options)."}
     else
       {:pass, "Finished jobs are kept for a day or more"}
     end
