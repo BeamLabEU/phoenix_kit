@@ -182,6 +182,39 @@ test("a file sent in full and waiting for the host is not stalled", () => {
   assert.strictEqual(a.state, "uploading");
 });
 
+// A pause or a skip of a resumable transfer keeps its entry on the server. It
+// takes one of the upload's `max_entries` places: a file fed past them is
+// refused, and with a single place it replaces the one held.
+for (const stop of ["pause", "skip"]) {
+  test(`an entry kept by ${stop} counts against max_entries`, () => {
+    const q = new UploadQueue({ cap: 1, limit: 1, resumable: true });
+    const [a, b] = q.add(files(2));
+    q.next(0);
+    q.observe([{ ref: "r1", key: a.key, size: a.size, progress: 40, done: false, error: "" }], 100);
+    q[stop](a.id);
+    assert.deepStrictEqual(q.next(200), [], "its place is taken");
+    assert.strictEqual(b.state, "queued");
+    q.cancel(a.id);
+    assert.deepStrictEqual(q.next(300).map((i) => i.id), [b.id]);
+  });
+}
+
+test("kept entries take places, not transfer slots, while there are places", () => {
+  const q = new UploadQueue({ cap: 2, limit: 3, resumable: true });
+  const [a] = q.add(files(5));
+  q.tune.target = 2;
+  q.next(0);
+  const rows = () => q.items.filter((i) => i.fedAt != null && i.state !== "queued").map((i) => ({
+    ref: `r${i.id}`, key: i.key, size: i.size, progress: 40, done: false, error: ""
+  }));
+  q.observe(rows(), 100);
+  q.pause(a.id);
+  assert.strictEqual(q.next(200).length, 1, "one transfer free, one place free");
+  q.observe(rows(), 300);
+  q.pause(q.items[1].id);
+  assert.deepStrictEqual(q.next(400), [], "a transfer is free but all three places are held");
+});
+
 test("a file LiveView never registers is reported, not waited on forever", () => {
   const q = new UploadQueue({ cap: 3 });
   const [it] = q.add([file("lost.bin", 100)]);

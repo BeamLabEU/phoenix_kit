@@ -10060,6 +10060,8 @@
   function UploadQueue(opts) {
     opts = opts || {};
     this.cap = clamp(opts.cap == null ? 5 : opts.cap, 1, HARD_CAP);
+    // How many entries the upload takes at once (`max_entries`).
+    this.limit = opts.limit == null ? Infinity : clamp(opts.limit, 1, Infinity);
     // Files travel in resumable chunks (see ChunkJob): pausing one keeps its
     // place, and the transfer retries by itself, so the stall watchdog stands
     // down.
@@ -10144,7 +10146,11 @@
       var f = this.items[j];
       if (f.state === "uploading" && !f.started && now - f.fedAt < START_WAIT_MS) return [];
     }
-    var room = this.tune.target - this.count("uploading");
+    var sending = this.count("uploading");
+    // A paused or skipped resumable transfer keeps its entry, and with it one
+    // of the upload's `max_entries` places.
+    var kept = this.items.filter(function(it) { return it.soft; }).length;
+    var room = Math.min(this.tune.target - sending, this.limit - sending - kept);
     var out = [];
     for (var i = 0; i < this.items.length && out.length < room; i++) {
       var it = this.items[i];
@@ -11053,7 +11059,7 @@
       this.cancelTarget = d.cancelTarget || null;
       try { this.labels = JSON.parse(d.labels || "{}"); } catch (_e) { this.labels = {}; }
       this.resumable = d.resumable === "true";
-      this.queue = new UploadQueue({ cap: d.max, resumable: this.resumable });
+      this.queue = new UploadQueue({ cap: d.max, limit: d.maxEntries, resumable: this.resumable });
       if (this.resumable) chunked.register(this.liveSocket || window.liveSocket);
       this.rowTemplate = this.el.querySelector('[data-role="row"]');
       this.list = this.el.querySelector('[data-role="list"]');

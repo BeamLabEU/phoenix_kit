@@ -24271,6 +24271,11 @@ msgstr "Connessione persa. Riprova per continuare."
 msgid "Not allowed to upload"
 msgstr "Caricamento non consentito"
 
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:589
+#, elixir-autogen, elixir-format
+msgid "Could not start the upload"
+msgstr "Impossibile avviare il caricamento"
+
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:578
 #, elixir-autogen
 msgid "Stopped sending"

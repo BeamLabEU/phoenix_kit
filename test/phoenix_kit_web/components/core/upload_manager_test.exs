@@ -61,6 +61,16 @@ defmodule PhoenixKitWeb.Components.Core.UploadManagerTest do
       assert html(%{max_concurrent: nil}) =~ ~s(data-max="5")
     end
 
+    test "no more files are sent at once than the upload takes" do
+      one = %{config() | max_entries: 1}
+
+      assert html(%{upload: one}) =~ ~s(data-max="1")
+      assert html(%{upload: one}) =~ ~s(data-max-entries="1")
+      assert html(%{upload: %{config() | max_entries: 3}}) =~ ~s(data-max="3")
+      assert html(%{max_concurrent: 2}) =~ ~s(data-max="2")
+      assert html(%{}) =~ ~s(data-max-entries="100")
+    end
+
     test "each upload entry is a row with what the script reads" do
       e = entry(%{ref: "3", progress: 55, client_name: "a|b.png"})
       html = html(%{upload: config([e])})
@@ -78,6 +88,20 @@ defmodule PhoenixKitWeb.Components.Core.UploadManagerTest do
       upload = %{config([e]) | errors: [{"4", :too_large}]}
 
       assert html(%{upload: upload}) =~ ~s(data-error="too_large")
+    end
+
+    test "an entry the external uploader turned down carries why" do
+      upload = fn error -> %{config([entry(%{ref: "4"})]) | errors: [{"4", error}]} end
+      failure = fn meta -> upload.({:external_metadata_failure, meta}) end
+
+      assert html(%{upload: failure.(%{reason: "unauthorized"})}) =~
+               ~s(data-error="unauthorized")
+
+      assert html(%{upload: failure.(%{reason: "quota"})}) =~
+               ~s(data-error="external_metadata_failure")
+
+      # A `:validator` of the host's may give any term as its reason.
+      assert html(%{upload: upload.({:too_wide, 4000})}) =~ ~s(data-error="not_accepted")
     end
 
     test "a drop zone and the file input are there by default, and scope is its own" do

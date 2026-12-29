@@ -24350,6 +24350,11 @@ msgstr "Utracono połączenie. Spróbuj ponownie, aby kontynuować."
 msgid "Not allowed to upload"
 msgstr "Brak zgody na przesyłanie"
 
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:589
+#, elixir-autogen, elixir-format
+msgid "Could not start the upload"
+msgstr "Nie udało się rozpocząć przesyłania"
+
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:578
 #, elixir-autogen
 msgid "Stopped sending"

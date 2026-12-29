@@ -24271,6 +24271,11 @@ msgstr "Verbindung verloren. Erneut versuchen, um fortzufahren."
 msgid "Not allowed to upload"
 msgstr "Hochladen nicht erlaubt"
 
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:589
+#, elixir-autogen, elixir-format
+msgid "Could not start the upload"
+msgstr "Hochladen konnte nicht gestartet werden"
+
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:578
 #, elixir-autogen
 msgid "Stopped sending"

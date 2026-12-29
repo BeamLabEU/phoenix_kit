@@ -24281,6 +24281,11 @@ msgstr "Ühendus katkes. Proovi uuesti, et jätkata."
 msgid "Not allowed to upload"
 msgstr "Üleslaadimine pole lubatud"
 
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:589
+#, elixir-autogen, elixir-format
+msgid "Could not start the upload"
+msgstr "Üleslaadimist ei õnnestunud alustada"
+
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:578
 #, elixir-autogen
 msgid "Stopped sending"

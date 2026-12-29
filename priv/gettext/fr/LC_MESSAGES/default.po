@@ -24271,6 +24271,11 @@ msgstr "Connexion perdue. Réessayez pour continuer."
 msgid "Not allowed to upload"
 msgstr "Envoi non autorisé"
 
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:589
+#, elixir-autogen, elixir-format
+msgid "Could not start the upload"
+msgstr "Impossible de démarrer l'envoi"
+
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:578
 #, elixir-autogen
 msgid "Stopped sending"
