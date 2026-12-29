@@ -62,11 +62,12 @@ defmodule PhoenixKitWeb.Components.Core.UploadManagerTest do
     end
 
     test "each upload entry is a row with what the script reads" do
-      e = entry(%{ref: "3", progress: 55, client_name: "a|b.png"})
+      e = entry(%{ref: "3", uuid: "u-3", progress: 55, client_name: "a|b.png"})
       html = html(%{upload: config([e])})
 
       assert html =~ "data-pk-upload-entry"
       assert html =~ ~s(data-ref="3")
+      assert html =~ ~s(data-uuid="u-3")
       assert html =~ ~s(data-key="a|b.png|1234|99")
       assert html =~ ~s(data-size="1234")
       assert html =~ ~s(data-progress="55")

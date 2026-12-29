@@ -148,6 +148,8 @@
         state: "queued",
         bytes: 0,
         ref: null,
+        // Of the entry under `ref`: LiveView's own name for that registration.
+        uuid: null,
         fedAt: null,
         seen: false,
         started: false,
@@ -233,10 +235,20 @@
         if (list[j].ref === it.ref) { matched[it.id] = list.splice(j, 1)[0]; break; }
       }
     });
+    // A file with no entry yet takes one by its key, but not one that another
+    // file holds or that the queue is over with: a second copy of a saved file
+    // would be counted as saved on the strength of the first one's row.
+    var held = {};
+    var stale = this.stale;
+    this.items.forEach(function(it) { if (it.ref) held[it.ref] = true; });
     sending.forEach(function(it) {
       if (matched[it.id] || it.ref) return;
       var list = pool[it.key] || [];
-      if (list.length) matched[it.id] = list.shift();
+      for (var j = 0; j < list.length; j++) {
+        if (held[list[j].ref] || stale[list[j].ref]) continue;
+        matched[it.id] = list.splice(j, 1)[0];
+        break;
+      }
     });
 
     for (i = 0; i < sending.length; i++) {
@@ -245,11 +257,16 @@
       if (item.progressAt == null) item.progressAt = now;
 
       if (row) {
-        // LiveView only ever raises an entry's progress. One back at 0% under
-        // the same ref is a new entry: a form change that still listed the file
-        // reached the server after the host had consumed it. The form's lock
-        // can hide the row ever being gone, so this is all there is to see.
-        var reentered = item.ref === row.ref && item.bytes > 0 && !(row.progress > 0);
+        // Another entry under the ref this file already had: a form change that
+        // still listed the file reached the server after the host had consumed
+        // it, and LiveView registered it anew. The form's lock can hide the row
+        // ever being gone. The new registration has a new uuid; a row without
+        // one gives it away only by falling back to 0%, which LiveView never
+        // does to an entry.
+        var reentered = item.ref === row.ref && (row.uuid && item.uuid
+          ? row.uuid !== item.uuid
+          : item.bytes > 0 && !(row.progress > 0));
+        item.uuid = row.uuid;
         item.seen = true;
         item.ref = row.ref;
         if (row.error) {
@@ -299,13 +316,9 @@
     // file "active" in the browser; over a hundred-file batch those add up to
     // the limit. A cancel can also land while the entry's transfer is only
     // starting, and not take. Either way: cancel it again, a few times.
-    var finished = {};
-    for (i = 0; i < this.items.length; i++) {
-      if (this.items[i].state === "done" && this.items[i].ref) finished[this.items[i].ref] = true;
-    }
     for (i = 0; i < rows.length; i++) {
       var r = rows[i];
-      if (r.done || !(finished[r.ref] || this.stale[r.ref])) continue;
+      if (r.done || !this.stale[r.ref]) continue;
       var seen = this.ghosts[r.ref] || { at: null, tries: 0 };
       if (seen.tries >= GHOST_TRIES) continue;
       if (seen.at == null || now - seen.at > GHOST_RETRY_MS) {
@@ -406,6 +419,8 @@
   };
 
   UploadQueue.prototype._finish = function(item) {
+    // Its entry is over with, and stays so when the item is cleared away.
+    if (item.ref) this.stale[item.ref] = true;
     item.state = "done";
     item.bytes = item.size;
     this.doneBytes += Math.max(0, item.size - item.base);
@@ -1328,6 +1343,7 @@
         var d = nodes[i].dataset;
         out.push({
           ref: d.ref,
+          uuid: d.uuid || "",
           key: d.key,
           size: parseInt(d.size, 10) || 0,
           progress: parseInt(d.progress, 10) || 0,

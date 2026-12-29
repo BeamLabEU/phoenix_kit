@@ -192,6 +192,7 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
           id={"#{@entries_id}-#{entry.ref}"}
           data-pk-upload-entry
           data-ref={entry.ref}
+          data-uuid={entry.uuid}
           data-key={client_key(entry)}
           data-size={entry.client_size}
           data-progress={entry.progress}
