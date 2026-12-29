@@ -16268,6 +16268,11 @@ msgstr "Ootel"
 msgid "Waiting: a paused file holds the place"
 msgstr "Ootel: peatatud fail hoiab kohta"
 
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:577
+#, elixir-autogen, elixir-format
+msgid "Waiting: uploaded files hold every place"
+msgstr "Ootel: üles laaditud failid hoiavad kõiki kohti"
+
 #: lib/modules/storage/web/health_component.ex:207
 #: lib/modules/storage/web/health_component.ex:217
 #, elixir-autogen, elixir-format

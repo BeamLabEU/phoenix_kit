@@ -121,6 +121,8 @@
     this.samples = [];
     this.ghosts = {};
     this.stale = {};
+    // Finished entries the page has not taken yet, which hold their places.
+    this.untaken = 0;
     // Entries the queue is done with that the server has not dropped yet.
     this.lingering = 0;
     this.doneBytes = 0;
@@ -211,6 +213,15 @@
       this.lingering += 1;
     }
     return refs;
+  };
+
+  // What to say of a waiting file: that it waits its turn, or that no place is
+  // left, held by paused files or by uploads the page has not taken.
+  UploadQueue.prototype.waitKey = function() {
+    var paused = this.kept("paused");
+    if (paused >= this.limit) return "st_queued_held";
+    if (this.untaken && paused + this.untaken >= this.limit) return "st_queued_full";
+    return "st_queued";
   };
 
   // The files to hand to LiveView now: as many as the current level has room
@@ -346,11 +357,19 @@
       }
     }
 
-    // One that will not leave, however often cancelled, stops counting.
+    // What holds a place without being on its way. A finished entry the page
+    // has not taken keeps it (a form until it is submitted); with one place
+    // LiveView replaces that entry with the next file. One that will not leave,
+    // however often cancelled, stops counting.
     this.lingering = 0;
+    this.untaken = 0;
     for (i = 0; i < rows.length; i++) {
       var left = rows[i];
-      if (left.done || !this.stale[left.ref]) continue;
+      if (left.done) {
+        if (this.limit > 1) { this.lingering += 1; this.untaken += 1; }
+        continue;
+      }
+      if (!this.stale[left.ref]) continue;
       var tried = this.ghosts[left.ref];
       if (!tried || tried.tries < GHOST_TRIES || now - tried.at <= GHOST_RETRY_MS) this.lingering += 1;
     }
@@ -1665,7 +1684,7 @@
         .sort(function(a, b) { return (rank[a.it.state] - rank[b.it.state]) || (a.at - b.at); })
         .map(function(x) { return x.it; });
 
-      var held = this.queue.kept("paused") >= this.queue.limit;
+      var wait = this.queue.waitKey();
 
       ordered.forEach(function(it) {
         seen[it.id] = true;
@@ -1680,7 +1699,7 @@
 
         var status;
         switch (it.state) {
-          case "queued": status = self._t(held ? "st_queued_held" : "st_queued"); break;
+          case "queued": status = self._t(wait); break;
           case "uploading": {
             var inf = self.resumable && it.ref ? chunked.info(it.ref) : null;
             status = inf && inf.status === "retrying" ? self._t("st_reconnecting") : pct + "% · " + formatBytes(it.size);
@@ -1695,7 +1714,7 @@
         var st = li.querySelector('[data-role="status"]');
         if (st.textContent !== status) st.textContent = status;
         // The row is narrow: the longer wait can be read on hover.
-        var why = held && it.state === "queued" ? status : "";
+        var why = wait !== "st_queued" && it.state === "queued" ? status : "";
         if (st.title !== why) st.title = why;
 
         var prog = li.querySelector('[data-role="progress"]');

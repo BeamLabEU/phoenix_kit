@@ -16267,6 +16267,11 @@ msgstr "En espera"
 msgid "Waiting: a paused file holds the place"
 msgstr "En espera: un archivo en pausa ocupa el sitio"
 
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:577
+#, elixir-autogen, elixir-format
+msgid "Waiting: uploaded files hold every place"
+msgstr "En espera: los archivos subidos ocupan todos los sitios"
+
 #: lib/modules/storage/web/health_component.ex:207
 #: lib/modules/storage/web/health_component.ex:217
 #, elixir-autogen, elixir-format

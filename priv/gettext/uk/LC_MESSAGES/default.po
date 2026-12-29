@@ -16291,6 +16291,11 @@ msgstr "Очікує"
 msgid "Waiting: a paused file holds the place"
 msgstr "Очікує: місце зайняте файлом на паузі"
 
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:577
+#, elixir-autogen, elixir-format
+msgid "Waiting: uploaded files hold every place"
+msgstr "Очікує: місця зайняті завантаженими файлами"
+
 #: lib/modules/storage/web/health_component.ex:207
 #: lib/modules/storage/web/health_component.ex:217
 #, elixir-autogen, elixir-format
