@@ -18,6 +18,16 @@ defmodule PhoenixKit.Mailer do
 
   When delegation is configured, all emails will be sent through your application's
   mailer, allowing you to use a single mailer configuration across your entire application.
+
+  ## gen_smtp's debug log
+
+  gen_smtp's MIME encoder (the `:mimemail` module) writes a message's headers,
+  the subject and the addresses among them, to the log at debug level. When its
+  supervisor starts, PhoenixKit raises that one module to `:info`, unless a
+  level has already been set for it. To see the lines again while debugging, run
+  `Logger.put_module_level(:mimemail, :debug)`: it holds until the node
+  restarts. `Logger.delete_module_level(:mimemail)` brings them back only until
+  PhoenixKit's supervisor restarts.
   """
 
   use Swoosh.Mailer, otp_app: :phoenix_kit
@@ -56,6 +66,15 @@ defmodule PhoenixKit.Mailer do
   # send-profile limits (roadmap Phase 5, per-profile atomic caps) — one
   # limiter, not two competing ones.
   @emails_rate_limiter PhoenixKit.Modules.Emails.RateLimiter
+
+  @doc false
+  # Called at boot. See "gen_smtp's debug log" above.
+  def quiet_mime_debug do
+    if Logger.get_module_level(:mimemail) == [],
+      do: Logger.put_module_level(:mimemail, :info)
+
+    :ok
+  end
 
   @doc """
   Gets the mailer module to use for sending emails.
