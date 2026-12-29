@@ -52,8 +52,8 @@ defmodule PhoenixKit.Notifications.Channels.Telegram do
   alias PhoenixKit.Integrations
   alias PhoenixKit.Integrations.Telegram, as: Client
   alias PhoenixKit.Integrations.Telegram.SiteBot
-  alias PhoenixKit.Settings
   alias PhoenixKit.Notifications.Messages
+  alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
 
   @impl true

@@ -15,6 +15,7 @@ defmodule PhoenixKit.Integration.Notifications.PushTest do
   alias PhoenixKit.Notifications.Push
   alias PhoenixKit.Notifications.Push.{Binding, GroupWorker, Installation, SendWorker, WebPush}
   alias PhoenixKit.Settings
+  alias PhoenixKit.Test.Repo
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Utils.Routes
 
@@ -29,9 +30,7 @@ defmodule PhoenixKit.Integration.Notifications.PushTest do
       Application.delete_env(:phoenix_kit, :push_req_options)
     end)
 
-    start_supervised!(
-      {Oban, name: Oban, repo: PhoenixKit.Test.Repo, testing: :manual, queues: [], plugins: []}
-    )
+    start_supervised!({Oban, name: Oban, repo: Repo, testing: :manual, queues: [], plugins: []})
 
     # The first account of a fresh database becomes Owner; these must not.
     _seed = user!()
@@ -281,7 +280,7 @@ defmodule PhoenixKit.Integration.Notifications.PushTest do
     test "the devices are not read as none" do
       user = user!()
       # Rolled back with the test.
-      PhoenixKit.Test.Repo.query!(
+      Repo.query!(
         "ALTER TABLE phoenix_kit_push_bindings RENAME TO phoenix_kit_push_bindings_away"
       )
 

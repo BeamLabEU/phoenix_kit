@@ -108,6 +108,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   use Mix.Task
 
   alias PhoenixKit.Install.ChildOrder
+  alias PhoenixKit.Install.ConfigSplice
   alias PhoenixKit.Install.ConsoleHandover
   alias PhoenixKit.Install.CoreCronWorkers
   alias PhoenixKit.Install.PrefixConfig
@@ -2035,7 +2036,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   defp pruner_max_age(module) when is_atom(module), do: pruner_max_age({module, []})
   defp pruner_max_age(_plugin), do: nil
 
-  defp pruner?(module), do: PhoenixKit.Install.ConfigSplice.service(module) == Oban.Pruner
+  defp pruner?(module), do: ConfigSplice.service(module) == Oban.Pruner
 
   # `max_age` in seconds, or Oban's `{6, :hours}`.
   @period_units %{second: 1, minute: 60, hour: 3600, day: 86_400, week: 604_800, month: 2_592_000}
