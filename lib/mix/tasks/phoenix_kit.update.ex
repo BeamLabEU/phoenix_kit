@@ -92,7 +92,8 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     `--migrate-only` starts only the repo (`Ecto.Migrator.with_repo/3`): it
     refuses a database below the floor, writes the PhoenixKit step-up
     migration from the version the database reports, writes an Oban schema
-    step-up when one is due, runs `mix ecto.migrate`, then writes and runs the
+    step-up when this database is behind (never one for other databases, which
+    a deploy would write again each time), runs `mix ecto.migrate`, then writes and runs the
     installed modules' migrations and checks their versions. No project file
     other than those migrations is touched, and nothing is prompted. The
     default (no flag) is unchanged, and `--no-start` keeps its meaning. A repo
@@ -1558,10 +1559,10 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     def staged_oban_note([]), do: ""
 
     def staged_oban_note(staged) do
-      steps = Enum.map_join(staged, ", ", &"#{&1.prefix} v#{&1.from} → v#{&1.to}")
+      steps = Enum.map_join(staged, ", ", &"#{&1.prefix} to v#{&1.to}")
 
-      "\n  An Oban schema migration is written too (#{steps}); until it runs, " <>
-        "unique Oban inserts fail."
+      "\n  An Oban schema migration is written too (#{steps}); on a database still on " <>
+        "an older schema, unique Oban inserts on Oban's default states fail until it runs."
     end
 
     # Raising here aborts the task BEFORE `run_module_migrations/1` runs, so a
@@ -1968,7 +1969,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     # core's prefix, and at the host Oban config's prefix on the repo that
     # config names (see PhoenixKit.ObanSchema.targets/3). Returns the steps
     # that have a migration file waiting to run.
-    defp stage_oban_schema_migrations(prefix) do
+    defp stage_oban_schema_migrations(prefix, stage_opts \\ []) do
       case resolve_host_repo_module() do
         nil ->
           []
@@ -1981,7 +1982,8 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
           |> ObanSchema.stage(
             ObanSchema.targets(repo, prefix, oban_config),
             dir,
-            &unique_timestamp(dir, &1)
+            &unique_timestamp(dir, &1),
+            stage_opts
           )
           |> Enum.flat_map(&report_oban_schema(&1, repo))
       end
@@ -2014,7 +2016,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         :not_generatable ->
           Mix.shell().info(
             "⚠️  Not generating a migration for this schema name; add one by hand:\n" <>
-              "    #{oban_up_call(entry.prefix, to)}"
+              "    #{ObanSchema.up_call(entry.prefix, to)}"
           )
 
           []
@@ -2051,7 +2053,8 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
 
     defp report_oban_schema(%{status: {:current, _} = status} = entry, host_repo) do
       Mix.shell().info(
-        "✅ Oban schema at #{oban_schema_where(entry, host_repo)}: #{ObanSchema.describe(status)}"
+        "✅ Oban schema at #{oban_schema_where(entry, host_repo)}: #{ObanSchema.describe(status)}" <>
+          no_step_note(entry)
       )
 
       []
@@ -2088,6 +2091,20 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       []
     end
 
+    # This database is there, and no file was written for one that is not.
+    defp no_step_note(%{file: :not_written}),
+      do:
+        "\n     No migration of the project takes an older database there: run " <>
+          "mix phoenix_kit.update in development and commit the file it writes."
+
+    defp no_step_note(%{file: file, repo: repo, prefix: prefix, status: {:current, version}})
+         when file in [:other_repo, :not_generatable] do
+      "\n     No migration of #{inspect(repo)} takes an older database there. If one is " <>
+        "older, add: #{ObanSchema.up_call(prefix, version)}"
+    end
+
+    defp no_step_note(_entry), do: ""
+
     defp oban_schema_where(%{repo: repo, prefix: prefix}, host_repo),
       do: inspect(ObanSchema.label({repo, prefix}, host_repo))
 
@@ -2098,16 +2115,13 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         if ObanSchema.generatable_prefix?(prefix) do
           ObanSchema.migration_source(ObanSchema.migrations_namespace(repo), prefix, from, to)
         else
-          oban_up_call(prefix, to)
+          ObanSchema.up_call(prefix, to)
         end
 
       "⚠️  Your Oban config runs on #{inspect(repo)}, not #{inspect(host_repo)} (where this " <>
         "task writes migrations), so no file was written. Add this to #{inspect(repo)}'s " <>
         "migrations and run them:\n\n" <> indent(source)
     end
-
-    defp oban_up_call(prefix, to),
-      do: "Oban.Migration.up(version: #{to}, prefix: #{inspect(prefix)}, create_schema: false)"
 
     defp indent(text) do
       text
@@ -2454,7 +2468,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         with_repo: &with_host_repo/1,
         installation_status: &Common.check_installation_status/1,
         core_migration: &write_core_migration_file/2,
-        stage_oban: &stage_oban_schema_migrations/1,
+        stage_oban: &stage_oban_schema_migrations(&1, write_current: false),
         migrate: fn -> migrate_host_repo() end,
         # The repo is up (inside `with_repo`), so the version reads directly.
         verify_core: &verify_core_migrated(Common.check_installation_status(&1), &1),

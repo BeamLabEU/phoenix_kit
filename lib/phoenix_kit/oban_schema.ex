@@ -292,12 +292,22 @@ defmodule PhoenixKit.ObanSchema do
         else: []
 
     called =
-      case Code.string_to_quoted(source) do
-        {:ok, ast} -> ast |> Macro.prewalker() |> Enum.flat_map(&up_call_version(&1, prefix))
+      case Code.string_to_quoted(source, emit_warnings: false) do
+        {:ok, ast} -> ast |> without_down() |> Enum.flat_map(&up_call_version(&1, prefix))
         _ -> []
       end
 
     Enum.max(noted ++ called, fn -> 0 end)
+  end
+
+  # Every node outside `def down`: a rollback that goes up again is not a step.
+  defp without_down(ast) do
+    ast
+    |> Macro.prewalk(fn
+      {:def, _, [{:down, _, _}, _]} -> nil
+      node -> node
+    end)
+    |> Macro.prewalker()
   end
 
   defp up_call_version({{:., _, [{:__aliases__, _, [:Oban, module]}, :up]}, _, [opts]}, prefix)
@@ -338,6 +348,11 @@ defmodule PhoenixKit.ObanSchema do
       # chain. Written by mix phoenix_kit.update: brings the schema at
       # "#{prefix}" to Oban version #{to}, which the installed Oban expects. On
       # a database already there it does nothing.
+      #
+      # If this fails with "worker_length ... already exists", oban_jobs has
+      # lost its version comment and Oban is starting over. Set the version the
+      # schema really is at, then run the migrations again:
+      #   COMMENT ON TABLE "#{prefix}".oban_jobs IS '<version>';
 
       def up do
         Oban.Migration.up(version: #{to}, prefix: "#{prefix}", create_schema: false)
@@ -384,7 +399,8 @@ defmodule PhoenixKit.ObanSchema do
   One checked target, as `stage/4` returns it. `file` is what happened to the
   migration: written, found from an earlier run, refused (a schema name that
   cannot go into a filename, or a schema on another repo than the one the
-  migrations are written for), failed to write, or `nil` when nothing was due.
+  migrations are written for), held back (`write_current: false`), failed to
+  write, or `nil` when nothing was due.
   """
   @type staged :: %{
           repo: module(),
@@ -394,6 +410,7 @@ defmodule PhoenixKit.ObanSchema do
             {:created, Path.t()}
             | {:exists, Path.t()}
             | :not_generatable
+            | :not_written
             | :other_repo
             | {:error, String.t()}
             | nil
@@ -408,13 +425,21 @@ defmodule PhoenixKit.ObanSchema do
   anything to do.
 
   A behind schema on another repo gets no file (`:other_repo`): it would be
-  applied to `host_repo`'s database. `timestamp` is called with the entry's
-  index for each file written. A failed write is returned, not raised, so one
-  schema cannot take the rest of the update down with it.
+  applied to `host_repo`'s database. So does one there at version
+  #{@first_required} or later that the migrations of that repo take no other
+  database to. `timestamp` is called with the entry's index for each file
+  written. A failed write is returned, not raised, so one schema cannot take
+  the rest of the update down with it.
+
+  With `write_current: false` (a deploy) a schema that is already there gets no
+  file (`:not_written`): the file is for the project to commit, and a deploy
+  would write it again every time.
   """
-  @spec stage(module(), [target()], Path.t(), (non_neg_integer() -> String.t())) :: [staged()]
-  def stage(host_repo, targets, dir, timestamp) do
+  @spec stage(module(), [target()], Path.t(), (non_neg_integer() -> String.t()), keyword()) ::
+          [staged()]
+  def stage(host_repo, targets, dir, timestamp, opts \\ []) do
     namespace = migrations_namespace(host_repo)
+    write_current? = Keyword.get(opts, :write_current, true)
 
     targets
     |> Enum.with_index()
@@ -422,9 +447,11 @@ defmodule PhoenixKit.ObanSchema do
       status = check(repo, prefix)
 
       file =
-        if repo == host_repo,
-          do: stage_file(status, prefix, dir, namespace, timestamp, index),
-          else: other_repo_file(status)
+        cond do
+          repo != host_repo -> other_repo_file(status, repo, prefix)
+          not write_current? and match?({:current, _}, status) -> held_back(status, prefix, dir)
+          true -> stage_file(status, prefix, dir, namespace, timestamp, index)
+        end
 
       %{repo: repo, prefix: prefix, status: status, file: file}
     end)
@@ -459,8 +486,31 @@ defmodule PhoenixKit.ObanSchema do
       else: :not_generatable
   end
 
-  defp other_repo_file({:behind, _from, _to}), do: :other_repo
-  defp other_repo_file(_status), do: nil
+  defp held_back({:current, to}, prefix, dir) when is_integer(to) and to >= @first_required do
+    case stepped_to(dir, prefix, true) do
+      {version, _path} when version >= to -> nil
+      _ -> if generatable_prefix?(prefix), do: :not_written, else: :not_generatable
+    end
+  rescue
+    error -> {:error, Exception.message(error)}
+  end
+
+  defp held_back(_status, _prefix, _dir), do: nil
+
+  defp other_repo_file({:behind, _from, _to}, _repo, _prefix), do: :other_repo
+
+  defp other_repo_file({:current, to}, repo, prefix)
+       when is_integer(to) and to >= @first_required do
+    case stepped_to(Ecto.Migrator.migrations_path(repo), prefix, false) do
+      {version, _path} when version >= to -> nil
+      _ -> :other_repo
+    end
+  rescue
+    # A repo whose migrations cannot be located is one with no step found.
+    _ -> :other_repo
+  end
+
+  defp other_repo_file(_status, _repo, _prefix), do: nil
 
   @doc """
   The module namespace for a repo's migrations, as `mix ecto.gen.migration`
@@ -536,7 +586,7 @@ defmodule PhoenixKit.ObanSchema do
            Oban.config(oban_name),
          status = check(repo, prefix),
          true <- boot_reportable?(status) do
-      Logger.error(boot_warning(prefix, status))
+      Logger.error(boot_warning(prefix, status, repo))
     else
       _ -> :ok
     end
@@ -553,18 +603,25 @@ defmodule PhoenixKit.ObanSchema do
   defp boot_reportable?(_status), do: false
 
   @doc false
-  @spec boot_warning(String.t(), status()) :: String.t()
-  def boot_warning(prefix, {:behind, _migrated, _expected} = status) do
-    "[PhoenixKit] Oban #{describe(status)} at prefix #{inspect(prefix)} — unique job " <>
-      "inserts on Oban's default states fail, cron's included, until it is migrated. " <>
-      "Run `mix phoenix_kit.update`."
+  @spec boot_warning(String.t(), status(), module()) :: String.t()
+  def boot_warning(prefix, {:behind, _migrated, expected} = status, repo) do
+    "[PhoenixKit] Oban #{describe(status)} at prefix #{inspect(prefix)} on " <>
+      "#{inspect(repo)} — unique job inserts on Oban's default states fail, cron's " <>
+      "included, until it is migrated. Run `mix phoenix_kit.update`; where it writes no " <>
+      "migration (another repo, or a schema name it cannot put into a file), add one " <>
+      "calling #{up_call(prefix, expected)}."
   end
 
-  def boot_warning(prefix, {:unversioned, _comment} = status) do
+  def boot_warning(prefix, {:unversioned, _comment} = status, _repo) do
     "[PhoenixKit] #{describe(status)} at prefix #{inspect(prefix)} — on a schema older " <>
       "than version 14 unique job inserts on Oban's default states fail. Check it with " <>
       "`mix phoenix_kit.doctor`."
   end
+
+  @doc false
+  # The call for a migration written by hand.
+  def up_call(prefix, version),
+    do: "Oban.Migration.up(version: #{version}, prefix: #{inspect(prefix)}, create_schema: false)"
 
   # The prefix goes in verbatim: `Macro.camelize/1` folds distinct schema
   # names together ("a_1b" and "a1b" both become "A1b"), and two migrations

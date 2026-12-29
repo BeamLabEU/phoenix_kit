@@ -211,8 +211,11 @@ defmodule Mix.Tasks.PhoenixKit.UpdateObanSchemaTest do
 
     test "names each step and what it costs until it runs" do
       note = Update.staged_oban_note(@staged)
-      assert note =~ "public v13 → v14"
-      assert note =~ "unique Oban inserts fail"
+      # The developer's database may be at v14 already: the file is for the ones
+      # that are not.
+      assert note =~ "public to v14"
+      refute note =~ "v13"
+      assert note =~ "still on an older schema"
     end
   end
 end
