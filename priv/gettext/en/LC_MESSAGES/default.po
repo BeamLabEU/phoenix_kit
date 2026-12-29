@@ -16248,6 +16248,16 @@ msgstr ""
 msgid "Waiting"
 msgstr ""
 
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:577
+#, elixir-autogen, elixir-format
+msgid "Waiting: a paused file holds the place"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:577
+#, elixir-autogen, elixir-format
+msgid "Waiting: uploaded files hold every place"
+msgstr ""
+
 #: lib/modules/storage/web/health_component.ex:207
 #: lib/modules/storage/web/health_component.ex:217
 #, elixir-autogen, elixir-format
@@ -24263,6 +24273,11 @@ msgstr ""
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:580
 #, elixir-autogen
 msgid "Not allowed to upload"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:589
+#, elixir-autogen, elixir-format
+msgid "Could not start the upload"
 msgstr ""
 
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:578

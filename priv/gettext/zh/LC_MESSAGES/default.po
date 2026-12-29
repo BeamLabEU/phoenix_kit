@@ -16206,6 +16206,16 @@ msgstr "用户可以为自己的库选择它"
 msgid "Waiting"
 msgstr "等待中"
 
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:577
+#, elixir-autogen, elixir-format
+msgid "Waiting: a paused file holds the place"
+msgstr "等待中：暂停的文件占着名额"
+
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:577
+#, elixir-autogen, elixir-format
+msgid "Waiting: uploaded files hold every place"
+msgstr "等待中：已上传的文件占着名额"
+
 #: lib/modules/storage/web/health_component.ex:207
 #: lib/modules/storage/web/health_component.ex:217
 #, elixir-autogen, elixir-format
@@ -24251,6 +24261,11 @@ msgstr "连接已断开。请重试以继续。"
 #, elixir-autogen
 msgid "Not allowed to upload"
 msgstr "不允许上传"
+
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:589
+#, elixir-autogen, elixir-format
+msgid "Could not start the upload"
+msgstr "无法开始上传"
 
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:578
 #, elixir-autogen

@@ -15,10 +15,12 @@ const SOURCE = path.join(
 function load() {
   const window = {};
   new Function("window", "document", fs.readFileSync(SOURCE, "utf8"))(window, {});
-  return window.PhoenixKitUploadManager;
+  return window;
 }
 
-const { UploadQueue, fileKey, formatBytes, formatDuration } = load();
+const win = load();
+const { UploadQueue, fileKey, formatBytes, formatDuration } = win.PhoenixKitUploadManager;
+const Hook = win.PhoenixKitHooks.UploadManager;
 
 const file = (name, size, lastModified = 1) => ({ name, size, lastModified });
 const files = (n, size = 5_000_000) => Array.from({ length: n }, (_, i) => file(`f${i}.bin`, size, i));
@@ -269,6 +271,149 @@ test("a file sent in full and waiting for the host is not stalled", () => {
   assert.strictEqual(a.state, "uploading");
 });
 
+// A pause or a skip of a resumable transfer keeps its entry on the server. It
+// takes one of the upload's `max_entries` places: a file fed past them is
+// refused, and with a single place it replaces the one held.
+for (const stop of ["pause", "skip"]) {
+  test(`an entry kept by ${stop} counts against max_entries`, () => {
+    const q = new UploadQueue({ cap: 1, limit: 1, resumable: true });
+    const [a, b] = q.add(files(2));
+    q.next(0);
+    q.observe([{ ref: "r1", key: a.key, size: a.size, progress: 40, done: false, error: "" }], 100);
+    q[stop](a.id);
+    assert.deepStrictEqual(q.next(200), [], "its place is taken");
+    assert.strictEqual(b.state, "queued");
+    q.cancel(a.id);
+    assert.deepStrictEqual(q.next(300).map((i) => i.id), [b.id]);
+  });
+}
+
+test("kept entries take places, not transfer slots, while there are places", () => {
+  const q = new UploadQueue({ cap: 2, limit: 3, resumable: true });
+  const [a] = q.add(files(5));
+  q.tune.target = 2;
+  q.next(0);
+  const rows = () => q.items.filter((i) => i.fedAt != null && i.state !== "queued").map((i) => ({
+    ref: `r${i.id}`, key: i.key, size: i.size, progress: 40, done: false, error: ""
+  }));
+  q.observe(rows(), 100);
+  q.pause(a.id);
+  assert.strictEqual(q.next(200).length, 1, "one transfer free, one place free");
+  q.observe(rows(), 300);
+  q.pause(q.items[1].id);
+  assert.deepStrictEqual(q.next(400), [], "a transfer is free but all three places are held");
+});
+
+// The next file must not reach the server while the entry of a stopped one is
+// still there: with a single place LiveView replaces it, and calls an upload
+// channel that is just closing, which takes the LiveView down.
+test("after a cancel the next file waits for the entry to leave", () => {
+  const q = new UploadQueue({ cap: 1, limit: 1 });
+  const [a, b] = q.add(files(2));
+  const row = { ref: "r1", key: a.key, size: a.size, progress: 30, done: false, error: "" };
+  q.next(0);
+  q.observe([row], 100);
+  assert.strictEqual(q.cancel(a.id), "r1");
+  q.observe([row], 110);
+  assert.deepStrictEqual(q.next(110), [], "the server has not dropped it yet");
+  q.observe([], 200);
+  assert.deepStrictEqual(q.next(200).map((i) => i.id), [b.id]);
+});
+
+test("an entry that will not leave stops holding the queue", () => {
+  const q = new UploadQueue({ cap: 1, limit: 1 });
+  const [a, b] = q.add(files(2));
+  const row = { ref: "r1", key: a.key, size: a.size, progress: 30, done: false, error: "" };
+  q.next(0);
+  q.observe([row], 100);
+  q.cancel(a.id);
+  const fed = [];
+  for (let t = 1000; t <= 30000 && !fed.length; t += 1000) {
+    q.observe([row], t);
+    fed.push(...q.next(t));
+  }
+  assert.deepStrictEqual(fed.map((i) => i.id), [b.id]);
+});
+
+// A skip says "go on with the next one". A resumable skip keeps its entry to
+// carry on from, which it can only afford while there is a place to spare.
+test("a skip that would hold the last place gives the entry up", () => {
+  const q = new UploadQueue({ cap: 1, limit: 1, resumable: true });
+  const [a, b] = q.add(files(2));
+  const row = { ref: "r1", key: a.key, size: a.size, progress: 40, done: false, error: "" };
+  q.next(0);
+  q.observe([row], 100);
+  q.skip(a.id);
+  assert.deepStrictEqual(q.release(), ["r1"]);
+  assert.deepStrictEqual([a.state, a.soft, a.ref], ["skipped", false, null]);
+  assert.deepStrictEqual(q.next(100), [], "not before the entry has left");
+  q.observe([], 200);
+  assert.deepStrictEqual(q.next(200).map((i) => i.id), [b.id]);
+
+  q.restore(a.id);
+  assert.strictEqual(a.state, "queued", "added back, it is sent again");
+});
+
+test("with a place to spare, or nothing waiting, a skip keeps its entry", () => {
+  for (const [limit, count] of [[3, 3], [1, 1]]) {
+    const q = new UploadQueue({ cap: 1, limit, resumable: true });
+    const [a] = q.add(files(count));
+    q.next(0);
+    q.observe([{ ref: "r1", key: a.key, size: a.size, progress: 40, done: false, error: "" }], 100);
+    q.skip(a.id);
+    assert.deepStrictEqual(q.release(), []);
+    assert.strictEqual(a.soft, true);
+  }
+});
+
+test("a pause keeps the last place, and takes the one a skip was holding", () => {
+  const q = new UploadQueue({ cap: 2, limit: 2, resumable: true });
+  const [a, b, c] = q.add(files(3));
+  q.tune.target = 2;
+  q.next(0);
+  const rows = [a, b].map((it, at) => (
+    { ref: `r${at + 1}`, key: it.key, size: it.size, progress: 40, done: false, error: "" }
+  ));
+  q.observe(rows, 100);
+  q.pause(a.id);
+  q.observe(rows, 200);
+  assert.deepStrictEqual(q.release(), [], "a paused file is never given up");
+
+  q.resume(a.id);
+  q.tune.target = 1;
+  q.skip(a.id);
+  assert.deepStrictEqual(q.release(), [], "b has the one transfer: nothing waits for a's place yet");
+  q.pause(b.id);
+  assert.deepStrictEqual(q.release(), ["r1"]);
+  assert.strictEqual(b.soft, true);
+  assert.strictEqual(c.state, "queued");
+});
+
+test("the hook cancels what a skip gives up, and only then sends the next", () => {
+  const h = Object.create(Hook);
+  const cancelled = [];
+  const fed = [];
+  let rows = [];
+  h.queue = new UploadQueue({ cap: 1, limit: 1, resumable: true });
+  h.resumable = true;
+  h._rows = () => rows;
+  h._cancelEntry = (ref) => cancelled.push(ref);
+  h._feed = (items) => fed.push(...items.map((i) => i.name));
+  h._announce = h._saveLeftovers = h.render = () => {};
+
+  const [a] = h.queue.add(files(2));
+  h.sync();
+  rows = [{ ref: "r1", key: a.key, size: a.size, progress: 40, done: false, error: "" }];
+  h.sync();
+  h.queue.skip(a.id);
+  h.sync();
+  assert.ok(cancelled.includes("r1"));
+  assert.deepStrictEqual(fed, ["f0.bin"], "the next one waits for the entry to leave");
+  rows = [];
+  h.sync();
+  assert.deepStrictEqual(fed, ["f0.bin", "f1.bin"]);
+});
+
 test("a file LiveView never registers is reported, not waited on forever", () => {
   const q = new UploadQueue({ cap: 3 });
   const [it] = q.add([file("lost.bin", 100)]);
@@ -343,6 +488,43 @@ test("a finished file's entry that is legitimately still listed as done is left 
   assert.strictEqual(a.state, "done");
   const row = [{ ref: "r1", key: a.key, size: 100, progress: 100, done: true, error: "" }];
   assert.deepStrictEqual(q.observe(row, 300), []);
+});
+
+const doneRow = (ref, item) => (
+  { ref, key: item.key, size: item.size, progress: 100, done: true, error: "" }
+);
+
+test("a finished entry the page has not taken keeps its place under the limit", () => {
+  const q = new UploadQueue({ cap: 3, limit: 2 });
+  const [a, b, c] = q.add(files(3, 100));
+  q.tune.target = 3;
+  assert.strictEqual(q.next(0).length, 2);
+  const held = [doneRow("r1", a), doneRow("r2", b)];
+  q.observe(held, 100);
+  assert.strictEqual(a.state, "done");
+  assert.deepStrictEqual(q.next(200), []);
+  assert.strictEqual(q.waitKey(), "st_queued_full");
+  // The page takes one.
+  q.observe([held[1]], 300);
+  assert.deepStrictEqual(q.next(400).map((it) => it.name), [c.name]);
+});
+
+test("with one place LiveView replaces the finished entry, so the next file goes", () => {
+  const q = new UploadQueue({ cap: 3, limit: 1 });
+  const [a, b] = q.add(files(2, 100));
+  q.next(0);
+  q.observe([doneRow("r1", a)], 100);
+  assert.deepStrictEqual(q.next(200).map((it) => it.name), [b.name]);
+});
+
+test("a waiting file says what holds the places", () => {
+  const q = new UploadQueue({ cap: 3, limit: 2 });
+  const [a] = q.add(files(3, 100));
+  assert.strictEqual(q.waitKey(), "st_queued");
+  q.tune.target = 3;
+  q.next(0);
+  q.observe([doneRow("r1", a)], 100);
+  assert.strictEqual(q.waitKey(), "st_queued");
 });
 
 test("entries that are not this queue's are never cancelled", () => {
@@ -513,7 +695,7 @@ test("dismiss on a finished batch leaves an empty, reset queue", () => {
   assert.strictEqual(q.tune.target, 1, "the next batch probes again");
 });
 
-const { panelAfter } = load();
+const { panelAfter } = win.PhoenixKitUploadManager;
 const counts = (o) => ({ queued: 0, uploading: 0, paused: 0, skipped: 0, done: 0, failed: 0, cancelled: 0, ...o });
 
 test("a new batch opens a minimised panel", () => {
@@ -538,7 +720,7 @@ test("paused files keep the panel live", () => {
 });
 
 // -- What the page hears about, and what it remembers across a reload --------
-const { unfinishedOf, mergeUnfinished, withoutPicked } = load();
+const { unfinishedOf, mergeUnfinished, withoutPicked } = win.PhoenixKitUploadManager;
 
 function item(q, state, f) {
   const [it] = q.add([f]);

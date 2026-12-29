@@ -16257,6 +16257,16 @@ msgstr "Kasutajad võivad seda oma kogude jaoks valida"
 msgid "Waiting"
 msgstr "Ootel"
 
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:577
+#, elixir-autogen, elixir-format
+msgid "Waiting: a paused file holds the place"
+msgstr "Ootel: peatatud fail hoiab kohta"
+
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:577
+#, elixir-autogen, elixir-format
+msgid "Waiting: uploaded files hold every place"
+msgstr "Ootel: üles laaditud failid hoiavad kõiki kohti"
+
 #: lib/modules/storage/web/health_component.ex:207
 #: lib/modules/storage/web/health_component.ex:217
 #, elixir-autogen, elixir-format
@@ -24274,6 +24284,11 @@ msgstr "Ühendus katkes. Proovi uuesti, et jätkata."
 #, elixir-autogen
 msgid "Not allowed to upload"
 msgstr "Üleslaadimine pole lubatud"
+
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:589
+#, elixir-autogen, elixir-format
+msgid "Could not start the upload"
+msgstr "Üleslaadimist ei õnnestunud alustada"
 
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:578
 #, elixir-autogen

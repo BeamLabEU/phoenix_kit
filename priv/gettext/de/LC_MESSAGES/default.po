@@ -16248,6 +16248,16 @@ msgstr "Benutzer können es für ihre eigenen Bibliotheken wählen"
 msgid "Waiting"
 msgstr "Wartend"
 
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:577
+#, elixir-autogen, elixir-format
+msgid "Waiting: a paused file holds the place"
+msgstr "Wartet: pausierte Datei belegt den Platz"
+
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:577
+#, elixir-autogen, elixir-format
+msgid "Waiting: uploaded files hold every place"
+msgstr "Wartet: hochgeladene Dateien belegen alle Plätze"
+
 #: lib/modules/storage/web/health_component.ex:207
 #: lib/modules/storage/web/health_component.ex:217
 #, elixir-autogen, elixir-format
@@ -24264,6 +24274,11 @@ msgstr "Verbindung verloren. Erneut versuchen, um fortzufahren."
 #, elixir-autogen
 msgid "Not allowed to upload"
 msgstr "Hochladen nicht erlaubt"
+
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:589
+#, elixir-autogen, elixir-format
+msgid "Could not start the upload"
+msgstr "Hochladen konnte nicht gestartet werden"
 
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:578
 #, elixir-autogen
