@@ -123,6 +123,9 @@
     this.samples = [];
     this.ghosts = {};
     this.stale = {};
+    // Files stopped before their entry showed up: {key, at}. LiveView
+    // registers the entry all the same, so it is let go of when it appears.
+    this.unborn = [];
     // Entries the queue is done with that the server has not dropped yet.
     this.lingering = 0;
     this.doneBytes = 0;
@@ -281,6 +284,20 @@
     var held = {};
     var stale = this.stale;
     this.items.forEach(function(it) { if (it.ref) held[it.ref] = true; });
+    // The entry of a file stopped before it showed up is the first of its key
+    // that nobody holds: it goes with the other ghosts. One that never shows
+    // (LiveView refused the file) is forgotten after a while.
+    var offline = this.offline;
+    this.unborn = this.unborn.filter(function(u) {
+      if (u.at == null) u.at = now;
+      var list = pool[u.key] || [];
+      for (var j = 0; j < list.length; j++) {
+        if (held[list[j].ref] || stale[list[j].ref]) continue;
+        stale[list[j].ref] = true;
+        return false;
+      }
+      return offline || now - u.at <= UNSEEN_GRACE_MS;
+    });
     sending.forEach(function(it) {
       if (matched[it.id] || it.ref) return;
       var list = pool[it.key] || [];
@@ -372,7 +389,7 @@
     }
 
     // One that will not leave, however often cancelled, stops counting.
-    this.lingering = 0;
+    this.lingering = this.unborn.length;
     for (i = 0; i < rows.length; i++) {
       var left = rows[i];
       if (left.done || !this.stale[left.ref]) continue;
@@ -395,6 +412,8 @@
   UploadQueue.prototype.requeueUnseen = function() {
     var since = this.offlineSince;
     this.offlineSince = null;
+    // An entry still to show up is waited for afresh on the new connection.
+    this.unborn.forEach(function(u) { u.at = null; });
     for (var i = 0; i < this.items.length; i++) {
       var it = this.items[i];
       it.rejoined = true;
@@ -677,6 +696,7 @@
     }
     var ref = (it.state === "uploading" || it.soft) ? it.ref : null;
     if (ref) this.stale[ref] = true;
+    else if (it.state === "uploading") this.unborn.push({ key: it.key, at: it.fedAt });
     it.soft = false;
     it.base = 0;
     it.state = state;
@@ -1429,7 +1449,12 @@
         });
       }
       var cancels = this.queue.observe(this._rows(), now);
-      for (var i = 0; i < cancels.length; i++) this._cancelEntry(cancels[i]);
+      for (var i = 0; i < cancels.length; i++) {
+        // An entry on its way out may not have its job yet (one stopped before
+        // it showed up): the job starts paused, and sends and reports nothing.
+        if (this.resumable && !this.queue.offline) chunked.pause(cancels[i]);
+        this._cancelEntry(cancels[i]);
+      }
 
       this.queue.autoTune(now);
       var given = this.queue.release();

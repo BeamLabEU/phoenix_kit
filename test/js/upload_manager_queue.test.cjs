@@ -780,3 +780,82 @@ test("picking a remembered file again takes it off the list", () => {
   ];
   assert.deepStrictEqual(withoutPicked(remembered, [file("a.bin", 1, 1), file("other.bin", 5, 5)]).map((f) => f.name), ["b.bin"]);
 });
+
+// A click can come before the entry shows: LiveView has the file, the page
+// does not list it yet.
+const row = (ref, it, progress = 0) => ({ ref, key: it.key, size: it.size, progress, done: false, error: "" });
+
+test("a file cancelled before its entry showed is cancelled when it does", () => {
+  const q = new UploadQueue({ cap: 5 });
+  const [a] = q.add(files(1));
+  q.next(0);
+  assert.strictEqual(q.cancel(a.id), null, "there is no entry to name yet");
+  assert.deepStrictEqual(q.observe([row("r1", a)], 100), ["r1"]);
+  assert.strictEqual(a.state, "cancelled");
+});
+
+test("pause and skip before the entry showed let it go too, and the file is handed over again", () => {
+  for (const [stop, back] of [["pause", "resume"], ["skip", "restore"]]) {
+    for (const resumable of [false, true]) {
+      const q = new UploadQueue({ cap: 5, resumable });
+      const [a] = q.add(files(1));
+      q.next(0);
+      q[stop](a.id);
+      assert.deepStrictEqual(q.observe([row("r1", a)], 100), ["r1"], `${stop}, resumable ${resumable}`);
+      q[back](a.id);
+      assert.strictEqual(q.next(200).length, 1);
+      q.observe([row("r1", a), row("r2", a, 10)], 300);
+      assert.strictEqual(a.ref, "r2");
+    }
+  }
+});
+
+test("of two files alike, one cancelled before the entries showed leaves the other its own", () => {
+  const q = new UploadQueue({ cap: 5 });
+  const [a, b] = q.add([file("same.bin", 100), file("same.bin", 100)]);
+  q.tune.target = 2;
+  assert.strictEqual(q.next(0).length, 2);
+  q.cancel(a.id);
+  assert.deepStrictEqual(q.observe([row("r1", a), row("r2", b)], 100), ["r1"]);
+  assert.strictEqual(b.ref, "r2");
+});
+
+test("a file stopped before its entry showed keeps its place until the entry is gone", () => {
+  const q = new UploadQueue({ cap: 5, limit: 1 });
+  const [a] = q.add(files(2));
+  q.next(0);
+  q.cancel(a.id);
+  q.observe([], 100);
+  assert.deepStrictEqual(q.next(200), [], "LiveView still has the first");
+  q.observe([row("r1", a)], 300);
+  assert.deepStrictEqual(q.next(400), []);
+  q.observe([], 500);
+  assert.strictEqual(q.next(600).length, 1);
+});
+
+test("an entry that never shows is forgotten, and the same file added again keeps its own", () => {
+  const q = new UploadQueue({ cap: 5 });
+  const [a] = q.add(files(1));
+  q.next(0);
+  q.cancel(a.id);
+  q.observe([], 100);
+  q.observe([], 8200);
+  const [again] = q.add(files(1));
+  q.next(9000);
+  assert.deepStrictEqual(q.observe([row("r2", again)], 9100), []);
+  assert.strictEqual(again.ref, "r2");
+});
+
+test("a file cancelled before its entry showed stays cancelled across a reconnect", () => {
+  const q = new UploadQueue({ cap: 5 });
+  const [a] = q.add(files(1));
+  q.next(0);
+  q.cancel(a.id);
+  q.offline = true;
+  q.observe([], 20000); // a long drop does not run the wait out
+  q.requeueSeen();
+  q.offline = false;
+  q.requeueUnseen();
+  q.observe([], 30000);
+  assert.deepStrictEqual(q.observe([row("r1", a)], 31000), ["r1"]);
+});

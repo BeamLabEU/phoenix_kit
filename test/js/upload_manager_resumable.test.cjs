@@ -24,7 +24,7 @@ function load(env = {}) {
   };
   new Function("window", "document", "setTimeout", "XMLHttpRequest", "navigator",
     fs.readFileSync(SOURCE, "utf8"))(window, {}, fake.setTimeout, fake.XMLHttpRequest, fake.navigator);
-  return window.PhoenixKitUploadManager;
+  return { ...window.PhoenixKitUploadManager, Hook: window.PhoenixKitHooks.UploadManager };
 }
 
 // ---------------------------------------------------------------- queue ----
@@ -804,4 +804,33 @@ test("a token that stops being good part way fails the entry and sends no more",
 
   assert.strictEqual(entry.err, "unauthorized");
   assert.ok(server.held < data.length);
+});
+
+test("a file cancelled before its entry showed: the job made for the entry sends nothing", async () => {
+  const data = bytes(262144);
+  const server = makeServer(data.length);
+  const { UploadQueue, ChunkJob, Hook } = setup(server);
+  const q = new UploadQueue({ resumable: true });
+  const [item] = q.add([new File([data], "f.bin", { lastModified: 7 })]);
+  q.next(0);
+  q.cancel(item.id);
+  const entry = makeEntry(data, server);
+  const cancelled = [];
+  const hook = Object.assign(Object.create(Hook), {
+    resumable: true,
+    queue: q,
+    _rows: () => [{ ref: entry.ref, key: item.key, size: data.length, progress: 0, done: false, error: "" }],
+    _cancelEntry: (ref) => cancelled.push(ref),
+    _announce() {},
+    _saveLeftovers() {},
+    render() {}
+  });
+  hook.sync();
+  assert.deepStrictEqual(cancelled, [entry.ref]);
+
+  const job = new ChunkJob(entry);
+  job.run();
+  for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r));
+  assert.strictEqual(server.log.length, 0, "nothing is asked of the server");
+  job.stop(); // the cancel lands
 });
