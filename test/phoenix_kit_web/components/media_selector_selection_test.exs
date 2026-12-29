@@ -12,6 +12,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
 
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.File, as: StorageFile
+  alias PhoenixKit.Users.Auth
   alias PhoenixKitWeb.Live.Components.MediaSelectorModal
 
   defmodule Host do
@@ -27,7 +28,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
          lock: session["lock"] || false,
          filter: String.to_existing_atom(session["filter"] || "image"),
          show: Map.get(session, "show", true),
-         user: session["user"] && PhoenixKit.Users.Auth.get_user(session["user"]),
+         user: session["user"] && Auth.get_user(session["user"]),
          browse: Map.get(session, "browse", true)
        )}
     end
@@ -444,7 +445,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
     # server assembles it and how much of it is there already.
     defp resumable_meta(name, content) do
       entry = %{client_name: name, client_size: byte_size(content), client_last_modified: 1}
-      user = PhoenixKit.Users.Auth.get_user(Process.get(:owner_uuid))
+      user = Auth.get_user(Process.get(:owner_uuid))
 
       socket = %Phoenix.LiveView.Socket{
         endpoint: PhoenixKitWeb.Endpoint,

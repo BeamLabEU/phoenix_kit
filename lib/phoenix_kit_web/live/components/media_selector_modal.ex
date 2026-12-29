@@ -127,6 +127,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
   require Logger
 
   alias Phoenix.LiveView.JS
+  alias Phoenix.LiveView.UploadConfig
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.{File, FileInstance, Folder, FolderLink, Libraries, URLSigner}
   alias PhoenixKit.Users.Auth
@@ -305,7 +306,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
   # `allow_upload/3` takes a `:validator` from LiveView 1.2.14 on. Asked of the
   # library itself: its upload config has a field for it.
   @doc false
-  def upload_validator_supported?(config \\ Phoenix.LiveView.UploadConfig.__struct__()),
+  def upload_validator_supported?(config \\ UploadConfig.__struct__()),
     do: Map.has_key?(config, :validator)
 
   # The validator is given to `allow_upload/3` once and only gets the entry, so
