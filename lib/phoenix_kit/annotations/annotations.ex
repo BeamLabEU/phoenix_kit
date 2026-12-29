@@ -133,13 +133,13 @@ defmodule PhoenixKit.Annotations do
     end
   end
 
-  @doc "List annotations for a file, ordered by `position` then insertion time."
+  @doc "List annotations for a file, ordered by `position`, insertion time, then uuid."
   @spec list_for_file(uuid()) :: [Annotation.t()]
   def list_for_file(file_uuid) do
     RepoHelper.all(
       from a in Annotation,
         where: a.file_uuid == ^file_uuid,
-        order_by: [asc: a.position, asc: a.inserted_at]
+        order_by: [asc: a.position, asc: a.inserted_at, asc: a.uuid]
     )
   end
 

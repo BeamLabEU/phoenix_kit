@@ -44,6 +44,8 @@ defmodule PhoenixKit.Modules.Storage.AnnotationThumbnail do
   alias PhoenixKit.Settings
 
   @variant_name "thumbnail_annotated"
+  # How often one refresh draws before it gives up on shapes that keep changing.
+  @max_rounds 3
   # Square size of the baked thumbnail (px).
   @size 400
   # Media setting gating the whole feature (baking + display). Off by default.
@@ -125,6 +127,10 @@ defmodule PhoenixKit.Modules.Storage.AnnotationThumbnail do
   Returns `{:ok, instance}` when (re)generated, `{:ok, :removed}` when there's
   nothing to draw, or `{:error, reason}` — `{:error, :managed}` for a file of a
   managed library (`Libraries.managed?/1`), which this never writes to.
+
+  The shapes are read again after publishing or removing, and drawn again when
+  they changed meanwhile; `{:error, :annotations_changed}` when they were still
+  changing after the third time.
   """
   def refresh(file_uuid) when is_binary(file_uuid) do
     case Storage.get_file(file_uuid) do
@@ -147,22 +153,36 @@ defmodule PhoenixKit.Modules.Storage.AnnotationThumbnail do
 
   defp do_refresh(file, file_uuid) do
     if enabled_for_file?(file) do
-      annotations = Annotations.list_for_file(file_uuid)
-
-      case draw_args(annotations, file) do
-        [] ->
-          remove_variant(file)
-          {:ok, :removed}
-
-        draw_args ->
-          generate(file, draw_args)
-      end
+      bake(file, file_uuid, current_draw_args(file, file_uuid), @max_rounds)
     else
       # Feature toggled off — drop any stale baked variant.
       remove_variant(file)
       {:ok, :removed}
     end
   end
+
+  # A render takes a while, and another one may have run meanwhile: what this
+  # one publishes can be older than the shapes, so they are read again after it.
+  # No lock is held over the render.
+  defp bake(file, file_uuid, drawn, rounds) do
+    with {:ok, _} = result <- publish(file, drawn) do
+      case current_draw_args(file, file_uuid) do
+        ^drawn -> result
+        latest when rounds > 1 -> bake(file, file_uuid, latest, rounds - 1)
+        _ -> {:error, :annotations_changed}
+      end
+    end
+  end
+
+  defp current_draw_args(file, file_uuid),
+    do: draw_args(Annotations.list_for_file(file_uuid), file)
+
+  defp publish(file, []) do
+    remove_variant(file)
+    {:ok, :removed}
+  end
+
+  defp publish(file, draw_args), do: generate(file, draw_args)
 
   defp generate(file, draw_args) do
     with {:ok, original_path, file, source} <- Storage.retrieve_original(file.uuid) do
