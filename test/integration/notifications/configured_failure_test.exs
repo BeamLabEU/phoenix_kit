@@ -124,7 +124,7 @@ defmodule PhoenixKit.Integration.Notifications.ConfiguredFailureTest do
     end)
   end
 
-  test "a channel that fails in configured?/2 is not deliverable in the digest and spares the rest" do
+  test "a channel that fails in configured?/2 is left to the delivery job, and spares the rest" do
     failing = routed_user(["raising"], "hourly")
     working = routed_user(["spec"], "hourly")
     reply_entry(failing)
@@ -136,6 +136,10 @@ defmodule PhoenixKit.Integration.Notifications.ConfiguredFailureTest do
     assert_received {:spec_delivered, %{recipient_uuid: recipient}}
     assert recipient == working.uuid
     refute_received {:spec_delivered, _}
+
+    # Its job asks again, and Oban retries it.
+    assert [%{state: "retryable"}] =
+             Enum.filter(PhoenixKit.Test.Repo.all(Oban.Job), &(&1.args["channel"] == "raising"))
   end
 
   test "the same user's healthy channel is delivered after a channel that fails in configured?/2" do

@@ -335,8 +335,8 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
     log = capture_log(fn -> assert :ok = sweep(daily_job()) end)
 
     assert [%Notification{activity_uuid: nil}] = inbox(user)
-    assert log =~ "[DigestWorker] user #{thrown.uuid} failed: throw"
-    assert log =~ ~r/throw on channel "spec"\n +\(/
+    assert log =~ "[DigestDeliveryWorker]"
+    assert log =~ "throw"
     refute log =~ "SIGNIN-TOKEN"
   end
 

@@ -218,6 +218,26 @@ defmodule Mix.Tasks.PhoenixKit.DoctorTest do
     end
   end
 
+  describe "check_pruner_max_age/1 — how long a finished job's row is kept" do
+    defp pruner(plugin), do: DoctorTask.check_pruner_max_age(plugins: [plugin])
+
+    test "warns when rows are gone within a day" do
+      assert {:warn, message} = pruner({Oban.Plugins.Pruner, max_age: 3600})
+      assert message =~ "digest"
+
+      # Oban's own default is one minute.
+      assert {:warn, _} = pruner({Oban.Plugins.Pruner, []})
+      assert {:warn, _} = pruner(Oban.Plugins.Pruner)
+    end
+
+    test "passes a day or more, and a host that prunes nothing" do
+      assert {:pass, _} = pruner({Oban.Plugins.Pruner, max_age: 86_400})
+      assert {:pass, _} = DoctorTask.check_pruner_max_age(plugins: [])
+      assert {:pass, _} = DoctorTask.check_pruner_max_age(plugins: false)
+      assert {:pass, _} = DoctorTask.check_pruner_max_age(nil)
+    end
+  end
+
   describe "check_cron_queues/1 — a crontab entry with no queue to run it" do
     test "warns when a crontab worker's queue is not configured" do
       # PhoenixKit's own 2025-12-28 → 1.7.63 bug, reproduced: the entry fires

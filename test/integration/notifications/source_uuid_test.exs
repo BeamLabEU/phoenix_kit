@@ -169,19 +169,15 @@ defmodule PhoenixKit.Integration.Notifications.SourceUuidTest do
       assert one.recipient_uuid == user.uuid
 
       assert :ok = sweep(digest_job("hourly", first, retried))
-      assert_received {:spec_delivered, again}
-
       # The retry that Oban reschedules over the next hour is still the first window's digest.
       assert :ok = sweep(digest_job("hourly", first, next_hour))
-      assert_received {:spec_delivered, rescheduled}
+      refute_received {:spec_delivered, _}
 
       assert :ok = sweep(digest_job("hourly", next_hour))
       assert_received {:spec_delivered, later}
 
       assert is_binary(one.source_uuid)
       assert {:ok, _} = Ecto.UUID.cast(one.source_uuid)
-      assert again.source_uuid == one.source_uuid
-      assert rescheduled.source_uuid == one.source_uuid
       assert later.source_uuid != one.source_uuid
     end
 
