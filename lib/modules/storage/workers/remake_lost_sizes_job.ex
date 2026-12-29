@@ -16,8 +16,9 @@ defmodule PhoenixKit.Modules.Storage.Workers.RemakeLostSizesJob do
   """
 
   # A job somebody cancelled made nothing: it must not keep the next request
-  # from queuing.
-  @unique_states Oban.Job.states() -- [:cancelled]
+  # from queuing. Listed by hand: an Oban schema before version 14 has no
+  # `suspended` state, and a query that names it fails (`PhoenixKit.ObanSchema`).
+  @unique_states [:available, :scheduled, :executing, :retryable, :completed, :discarded]
 
   # How long a file has one job, and so how long that job waits for a storage.
   @day 86_400
