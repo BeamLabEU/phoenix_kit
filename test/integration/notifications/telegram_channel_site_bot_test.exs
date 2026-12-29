@@ -241,6 +241,23 @@ defmodule PhoenixKit.Integration.Notifications.TelegramChannelSiteBotTest do
     end
   end
 
+  describe "when the database cannot be read" do
+    # Rolled back with the test.
+    setup do
+      PhoenixKit.Test.Repo.query!(
+        "ALTER TABLE phoenix_kit_settings RENAME TO phoenix_kit_settings_away"
+      )
+
+      :ok
+    end
+
+    test "the chats are not read as none", %{user: user} do
+      assert Channel.configured?(user.uuid, %{})
+      assert_raise Postgrex.Error, fn -> Channel.deliver(envelope(user), %{}) end
+      refute_received {:telegram, _, _}
+    end
+  end
+
   describe "the delivery worker with the site bot" do
     setup %{site: site, user: user} do
       :ok = SiteBot.select(site)

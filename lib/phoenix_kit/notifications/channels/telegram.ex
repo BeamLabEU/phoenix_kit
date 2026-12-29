@@ -65,7 +65,13 @@ defmodule PhoenixKit.Notifications.Channels.Telegram do
   def icon, do: "hero-paper-airplane"
 
   @impl true
-  def configured?(user_uuid, config), do: targets(user_uuid, config) != []
+  def configured?(user_uuid, config) do
+    targets(user_uuid, config) != []
+  rescue
+    # Cannot tell. "Yes" keeps the delivery, which reads again and is retried
+    # if the database still cannot be read; routing has no guard of its own.
+    _ in [DBConnection.ConnectionError, Postgrex.Error] -> true
+  end
 
   # Linked from the settings table while the site has a bot to link to: the
   # Telegram card on the person's profile settings.
@@ -107,6 +113,9 @@ defmodule PhoenixKit.Notifications.Channels.Telegram do
       Enum.map(chat_ids_of(data), &{uuid, &1, {:user, user_uuid}})
     end)
   rescue
+    # A database that cannot be read is not "no chat": that would lose the
+    # message and switch the channel off as never set up.
+    e in [DBConnection.ConnectionError, Postgrex.Error] -> reraise e, __STACKTRACE__
     _ -> []
   end
 
@@ -121,6 +130,9 @@ defmodule PhoenixKit.Notifications.Channels.Telegram do
       _ -> []
     end
   rescue
+    # A database that cannot be read is not "no chat": that would lose the
+    # message and switch the channel off as never set up.
+    e in [DBConnection.ConnectionError, Postgrex.Error] -> reraise e, __STACKTRACE__
     _ -> []
   end
 
