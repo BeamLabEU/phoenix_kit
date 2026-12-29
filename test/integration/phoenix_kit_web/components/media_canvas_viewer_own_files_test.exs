@@ -14,6 +14,8 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewerOwnFilesTest do
 
   alias PhoenixKit.Annotations
   alias PhoenixKit.Modules.Storage
+  alias PhoenixKit.Settings
+  alias PhoenixKit.Test.Repo
   alias PhoenixKit.Users.Auth
   alias PhoenixKitWeb.Components.MediaCanvasViewer
 
@@ -299,6 +301,54 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewerOwnFilesTest do
 
       assert titles(ctx.mine) == ["Original"]
     end
+  end
+
+  # The title is drawn on the annotated thumbnail, so editing it is a change
+  # of what that picture shows.
+  describe "a title edited from the thread, with annotated thumbnails on" do
+    setup do
+      start_supervised!(
+        {Oban, name: Oban, repo: PhoenixKit.Test.Repo, testing: :manual, queues: [], plugins: []}
+      )
+
+      {:ok, _} =
+        Settings.update_boolean_setting("storage_annotated_thumbnails_enabled", true)
+
+      me = user!()
+      mine = file!(me)
+      {:ok, me: me, mine: mine, shape: shape!(mine)}
+    end
+
+    test "queues a new thumbnail", ctx do
+      retitle(ctx.shape, "Renamed", socket(ctx.mine, ctx.me, ctx.me.uuid))
+
+      assert [%{args: %{"file_uuid" => file_uuid}}] = thumbnail_jobs()
+      assert file_uuid == ctx.mine.uuid
+    end
+
+    test "queues none when the edit is refused", ctx do
+      stranger = user!()
+      retitle(ctx.shape, "Hijacked", socket(ctx.mine, stranger, stranger.uuid))
+
+      assert thumbnail_jobs() == []
+    end
+  end
+
+  defp retitle(shape, label, socket) do
+    assert {:ok, _} =
+             MediaCanvasViewer.update(
+               %{
+                 action: :annotation_title_updated,
+                 metadata_value: to_string(shape.uuid),
+                 label: label
+               },
+               socket
+             )
+  end
+
+  defp thumbnail_jobs do
+    worker = inspect(PhoenixKit.Modules.Storage.AnnotationThumbnailJob)
+    Enum.filter(Repo.all(Oban.Job), &(&1.worker == worker))
   end
 
   describe "without own_files_only" do
