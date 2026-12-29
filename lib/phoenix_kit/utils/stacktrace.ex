@@ -14,4 +14,13 @@ defmodule PhoenixKit.Utils.Stacktrace do
     do: {fun, length(arguments), location}
 
   def without_arguments(frame), do: frame
+
+  @doc false
+  # Module, function, arity, file and line of each frame.
+  def format(stacktrace) do
+    stacktrace
+    |> Enum.map(&without_arguments/1)
+    |> Exception.format_stacktrace()
+    |> String.trim_trailing()
+  end
 end

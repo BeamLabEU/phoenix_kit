@@ -14,16 +14,21 @@ defmodule PhoenixKit.Mailer.Redaction do
   alias PhoenixKit.API.Auth
   alias PhoenixKit.Mailer
 
-  # The HTTP clients' own errors say why a request failed. Any other exception
-  # can hold what it was working on, the message and its sign-in link among it.
+  # The HTTP clients' own errors say why a request failed, and the Mua
+  # adapter's are how a relay refuses a message (code, reply lines, host
+  # names). Any other exception can hold what it was working on, the message and
+  # its sign-in link among it.
   @client_errors [
     Finch.Error,
     Finch.HTTPError,
     Finch.TransportError,
     Mint.HTTPError,
     Mint.TransportError,
+    Mua.SMTPError,
+    Mua.TransportError,
     Req.HTTPError,
-    Req.TransportError
+    Req.TransportError,
+    Swoosh.Adapters.Mua.MultihostError
   ]
 
   @filtered "[FILTERED]"

@@ -95,6 +95,7 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
     log = capture_log(fn -> assert :ok = DigestWorker.perform(daily_job()) end)
 
     assert log =~ "[DigestWorker] user #{user.uuid} failed: Protocol.UndefinedError"
+    assert log =~ ~r/failed: Protocol\.UndefinedError\n +\(/
     refute log =~ "SIGNIN-TOKEN"
   end
 

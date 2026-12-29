@@ -341,7 +341,9 @@ defmodule PhoenixKit.Mailer do
   end
 
   defp raised(what, description, stacktrace) do
-    Logger.error("[PhoenixKit.Mailer] mail not sent: #{description}\n#{frames(stacktrace)}")
+    Logger.error(
+      "[PhoenixKit.Mailer] mail not sent: #{description}\n#{Stacktrace.format(stacktrace)}"
+    )
 
     if Process.get(@handoff_key) == true,
       do: {:error, {:delivery_exception, what}},
@@ -536,17 +538,9 @@ defmodule PhoenixKit.Mailer do
   # them can quote the message or the connection settings.
   defp adapter_failed(what, stacktrace) do
     kind = if what in [:exit, :throw], do: Atom.to_string(what), else: inspect(what)
-    Logger.error("[PhoenixKit.Mailer] send failed: #{kind}\n#{frames(stacktrace)}")
+    Logger.error("[PhoenixKit.Mailer] send failed: #{kind}\n#{Stacktrace.format(stacktrace)}")
 
     {:error, {:delivery_exception, what}}
-  end
-
-  # Module, function, arity, file and line of each frame.
-  defp frames(stacktrace) do
-    stacktrace
-    |> Enum.map(&Stacktrace.without_arguments/1)
-    |> Exception.format_stacktrace()
-    |> String.trim_trailing()
   end
 
   # gen_smtp bounds only the TCP connect with `:timeout`; it then reads every
@@ -612,7 +606,7 @@ defmodule PhoenixKit.Mailer do
 
   defp after_send_failed(what, stacktrace) do
     Logger.error(
-      "[PhoenixKit.Mailer] handle_after_send/2 #{what}; result kept\n#{frames(stacktrace)}"
+      "[PhoenixKit.Mailer] handle_after_send/2 #{what}; result kept\n#{Stacktrace.format(stacktrace)}"
     )
   end
 
@@ -1048,7 +1042,11 @@ defmodule PhoenixKit.Mailer do
     error ->
       # Fail open: this gate sits in front of ALL outbound mail (auth
       # included), so a transient DB hiccup must not take delivery down.
-      Logger.error("Recipient blocklist check failed, allowing send: #{inspect(error)}")
+      Logger.error(
+        "Recipient blocklist check failed, allowing send: " <>
+          describe_delivery_error(error) <> "\n" <> Stacktrace.format(__STACKTRACE__)
+      )
+
       :ok
   catch
     # A dead pool EXITS rather than raises (see dev_mailbox_enabled?/0).

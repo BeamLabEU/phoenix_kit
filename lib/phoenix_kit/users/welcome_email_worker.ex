@@ -48,6 +48,7 @@ defmodule PhoenixKit.Users.WelcomeEmailWorker do
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.Auth.UserNotifier
   alias PhoenixKit.Users.WelcomeEmail
+  alias PhoenixKit.Utils.Stacktrace
 
   # Past the mailer's SMTP deadline (`PhoenixKit.Mailer.smtp_send_timeout/0`),
   # so a stalled send ends as the mailer's own timeout result first; this only
@@ -90,8 +91,8 @@ defmodule PhoenixKit.Users.WelcomeEmailWorker do
       {:ok, email} ->
         send_built(user, email, retry?)
 
-      {:error, reason} ->
-        not_sent(user, reason, retry?)
+      {:error, reason, frames} ->
+        not_sent(user, reason, retry?, frames)
     end
   end
 
@@ -101,9 +102,9 @@ defmodule PhoenixKit.Users.WelcomeEmailWorker do
   defp build(user) do
     {:ok, UserNotifier.build_welcome(user)}
   rescue
-    error -> {:error, inspect(error.__struct__)}
+    error -> {:error, inspect(error.__struct__), "\n" <> Stacktrace.format(__STACKTRACE__)}
   catch
-    kind, reason -> {:error, Mailer.describe_delivery_error({kind, reason})}
+    kind, _reason -> {:error, Atom.to_string(kind), ""}
   end
 
   defp send_built(user, email, retry?) do
@@ -120,22 +121,25 @@ defmodule PhoenixKit.Users.WelcomeEmailWorker do
         not_sent(user, Mailer.describe_delivery_error(reason), retry?)
     end
   rescue
-    error -> unknown(user, inspect(error.__struct__))
+    error ->
+      unknown(user, inspect(error.__struct__), "\n" <> Stacktrace.format(__STACKTRACE__))
   catch
-    kind, reason -> unknown(user, Mailer.describe_delivery_error({kind, reason}))
+    kind, _reason -> unknown(user, Atom.to_string(kind))
   end
 
   # Known not to have gone out: clear the mark so a retry, or a later
   # confirmation, can send it.
-  defp not_sent(user, reason, retry?) do
+  # `frames` says where, for the log only; the job error keeps the reason.
+  defp not_sent(user, reason, retry?, frames \\ "") do
     release(user.uuid)
-    log_failure(user.uuid, reason <> if(retry?, do: " (will retry)", else: " (giving up)"))
+    next = if(retry?, do: " (will retry)", else: " (giving up)")
+    log_failure(user.uuid, reason <> next <> frames)
     {:error, reason}
   end
 
   # It may have gone out: keep the mark, do not retry.
-  defp unknown(user, reason) do
-    log_failure(user.uuid, reason <> " (it may have been sent; not retried)")
+  defp unknown(user, reason, frames \\ "") do
+    log_failure(user.uuid, reason <> " (it may have been sent; not retried)" <> frames)
     {:cancel, reason}
   end
 

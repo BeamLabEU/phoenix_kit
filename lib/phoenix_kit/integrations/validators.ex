@@ -39,6 +39,7 @@ defmodule PhoenixKit.Integrations.Validators do
   alias PhoenixKit.Modules.Storage.Endpoint
   alias PhoenixKit.Modules.Storage.Providers.S3Request
   alias PhoenixKit.Utils.Number
+  alias PhoenixKit.Utils.Stacktrace
 
   @http_timeout 15_000
 
@@ -375,13 +376,18 @@ defmodule PhoenixKit.Integrations.Validators do
     # FunctionClauseError from anywhere else must not vanish as "incomplete".
     error in FunctionClauseError ->
       Logger.warning(
-        "SMTP connection check raised FunctionClauseError: #{Mailer.describe_delivery_error(error)}"
+        "SMTP connection check raised FunctionClauseError: " <>
+          Mailer.describe_delivery_error(error) <> "\n" <> Stacktrace.format(__STACKTRACE__)
       )
 
       {:error, gettext("Incomplete SMTP settings")}
 
     error ->
-      Logger.warning("SMTP connection check failed: #{Mailer.describe_delivery_error(error)}")
+      Logger.warning(
+        "SMTP connection check failed: " <>
+          Mailer.describe_delivery_error(error) <> "\n" <> Stacktrace.format(__STACKTRACE__)
+      )
+
       {:error, gettext("Could not reach the SMTP server")}
   catch
     :exit, reason ->
@@ -483,7 +489,11 @@ defmodule PhoenixKit.Integrations.Validators do
     end
   rescue
     error ->
-      Logger.warning("SES connection check failed: #{Mailer.describe_delivery_error(error)}")
+      Logger.warning(
+        "SES connection check failed: " <>
+          Mailer.describe_delivery_error(error) <> "\n" <> Stacktrace.format(__STACKTRACE__)
+      )
+
       {:error, gettext("Could not reach AWS SES")}
   catch
     # hackney reaches its connection pool through GenServer.call, which exits
@@ -689,7 +699,8 @@ defmodule PhoenixKit.Integrations.Validators do
   rescue
     error ->
       Logger.warning(
-        "Object storage connection check failed: #{Mailer.describe_delivery_error(error)}"
+        "Object storage connection check failed: " <>
+          Mailer.describe_delivery_error(error) <> "\n" <> Stacktrace.format(__STACKTRACE__)
       )
 
       {:error, gettext("Could not reach the storage endpoint")}
