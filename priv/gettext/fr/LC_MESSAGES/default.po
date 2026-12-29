@@ -6639,12 +6639,6 @@ msgstr "Téléverser des médias"
 msgid "Upload Media Files"
 msgstr "Téléverser des fichiers médias"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8209
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:811
-#, elixir-autogen, elixir-format
-msgid "Upload failed: No storage buckets configured. Please configure at least one storage bucket before uploading files."
-msgstr "Échec du téléversement : aucun bucket de stockage configuré. Veuillez configurer au moins un bucket de stockage avant de téléverser des fichiers."
-
 #: lib/phoenix_kit_web/components/media_browser.ex:8195
 #, elixir-autogen, elixir-format
 msgid "Upload processed"
@@ -6728,8 +6722,8 @@ msgstr "FICHIER"
 
 #: lib/phoenix_kit_web/components/media_browser.ex:8219
 #, elixir-autogen, elixir-format
-msgid "Partially successful: %{uploaded}, %{failed} due to missing storage buckets."
-msgstr "Partiellement réussi : %{uploaded}, %{failed} en raison de compartiments de stockage manquants."
+msgid "Partially successful: %{uploaded}, %{failed}."
+msgstr "Partiellement réussi : %{uploaded}, %{failed}."
 
 #: lib/phoenix_kit_web/components/media_browser.ex:8255
 #, elixir-autogen, elixir-format
@@ -10299,11 +10293,6 @@ msgstr "Supprimer définitivement %{files} et %{folders} (y compris tout le cont
 #, elixir-autogen, elixir-format
 msgid "Permanently delete '%{name}' and all its contents? This cannot be undone."
 msgstr "Supprimer définitivement « %{name} » et tout son contenu ? Cette action est irréversible."
-
-#: lib/phoenix_kit_web/live/users/media_selector.ex:240
-#, elixir-autogen, elixir-format
-msgid "Upload failed. Check that at least one storage bucket is configured."
-msgstr "Échec de l'envoi. Vérifiez qu'au moins un bucket de stockage est configuré."
 
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:514
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:38

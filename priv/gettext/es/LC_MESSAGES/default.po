@@ -6646,12 +6646,6 @@ msgstr "Subir medios"
 msgid "Upload Media Files"
 msgstr "Subir archivos de medios"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8209
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:811
-#, elixir-autogen, elixir-format
-msgid "Upload failed: No storage buckets configured. Please configure at least one storage bucket before uploading files."
-msgstr "La subida falló: no hay buckets de almacenamiento configurados. Configure al menos un bucket antes de subir archivos."
-
 #: lib/phoenix_kit_web/components/media_browser.ex:8195
 #, elixir-autogen, elixir-format
 msgid "Upload processed"
@@ -6735,8 +6729,8 @@ msgstr "ARCHIVO"
 
 #: lib/phoenix_kit_web/components/media_browser.ex:8219
 #, elixir-autogen, elixir-format
-msgid "Partially successful: %{uploaded}, %{failed} due to missing storage buckets."
-msgstr "Parcialmente correcto: %{uploaded}, %{failed} por falta de buckets de almacenamiento."
+msgid "Partially successful: %{uploaded}, %{failed}."
+msgstr "Parcialmente correcto: %{uploaded}, %{failed}."
 
 #: lib/phoenix_kit_web/components/media_browser.ex:8255
 #, elixir-autogen, elixir-format
@@ -10307,11 +10301,6 @@ msgstr "¿Eliminar permanentemente %{files} y %{folders} (incluido todo el conte
 #, elixir-autogen, elixir-format
 msgid "Permanently delete '%{name}' and all its contents? This cannot be undone."
 msgstr "¿Eliminar permanentemente «%{name}» y todo su contenido? Esta acción no se puede deshacer."
-
-#: lib/phoenix_kit_web/live/users/media_selector.ex:240
-#, elixir-autogen, elixir-format
-msgid "Upload failed. Check that at least one storage bucket is configured."
-msgstr "La subida falló. Compruebe que haya al menos un bucket de almacenamiento configurado."
 
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:514
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:38

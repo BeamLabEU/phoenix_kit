@@ -8161,7 +8161,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   end
 
   defp upload_flash(uploaded_files) do
-    error_count = Enum.count(uploaded_files, &match?({:postpone, _}, &1))
+    failures = for {:postpone, reason} <- uploaded_files, do: reason
     successful_uploads = Enum.reject(uploaded_files, &match?({:postpone, _}, &1))
 
     duplicate_count =
@@ -8171,16 +8171,18 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
       end)
 
     new_count = length(successful_uploads) - duplicate_count
-    build_flash_from_counts(error_count, new_count, duplicate_count)
+    build_flash_from_counts(failures, new_count, duplicate_count)
   end
 
-  defp build_flash_from_counts(error_count, new_count, duplicate_count) do
+  defp build_flash_from_counts(failures, new_count, duplicate_count) do
+    error_count = length(failures)
+
     cond do
       all_failed?(error_count, new_count, duplicate_count) ->
-        build_all_failed_message()
+        build_all_failed_message(failures)
 
       partial_success?(error_count, new_count) ->
-        build_partial_success_message(new_count, error_count)
+        build_partial_success_message(new_count, failures)
 
       only_duplicates?(duplicate_count, new_count) ->
         build_only_duplicates_message(duplicate_count)
@@ -8204,23 +8206,23 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   defp new_files_only?(new_count, duplicate_count), do: new_count > 0 && duplicate_count == 0
   defp new_and_duplicates?(new_count, duplicate_count), do: new_count > 0 && duplicate_count > 0
 
-  defp build_all_failed_message do
-    {:error,
-     gettext(
-       "Upload failed: No storage buckets configured. Please configure at least one storage bucket before uploading files."
-     )}
-  end
+  # Each cause once, in the words of the upload problems panel.
+  defp failure_reasons(failures),
+    do: failures |> Enum.map(&describe_upload_failure/1) |> Enum.uniq() |> Enum.join(" ")
 
-  defp build_partial_success_message(new_count, error_count) do
+  defp build_all_failed_message(failures), do: {:error, failure_reasons(failures)}
+
+  defp build_partial_success_message(new_count, failures) do
     uploaded = ngettext("%{count} file uploaded", "%{count} files uploaded", new_count)
-    failed = ngettext("%{count} failed", "%{count} failed", error_count)
+    failed = ngettext("%{count} failed", "%{count} failed", length(failures))
 
-    {:warning,
-     gettext(
-       "Partially successful: %{uploaded}, %{failed} due to missing storage buckets.",
-       uploaded: uploaded,
-       failed: failed
-     )}
+    summary =
+      gettext("Partially successful: %{uploaded}, %{failed}.",
+        uploaded: uploaded,
+        failed: failed
+      )
+
+    {:warning, summary <> " " <> failure_reasons(failures)}
   end
 
   defp build_only_duplicates_message(duplicate_count) do

@@ -284,6 +284,62 @@ defmodule PhoenixKitWeb.Live.Users.MediaUploadProblemsTest do
       assert UploadInbox.list(user.uuid) == []
     end
 
+    test "with no storage, the flash says that", %{conn: conn, user: user} do
+      view = open(conn, user)
+      storage_off()
+      render_upload(drop(view, files(["receipt.png"])), "receipt.png")
+      settle(view)
+
+      assert has_element?(view, "#flash-error", "No storage is set up to receive files.")
+    end
+
+    test "a write that fails is not blamed on missing storage", %{conn: conn, user: user} do
+      # A plain file where the bucket expects its folder: every write fails.
+      blocked = Path.join(System.tmp_dir!(), "pk_blocked_#{System.unique_integer([:positive])}")
+      File.write!(blocked, "")
+      on_exit(fn -> File.rm(blocked) end)
+      Repo.update_all(Storage.Bucket, set: [endpoint: blocked])
+      :persistent_term.erase(@buckets_cache)
+
+      view = open(conn, user)
+      render_upload(drop(view, files(["receipt.png"])), "receipt.png")
+      settle(view)
+
+      assert has_element?(view, "#flash-error", "The server could not save it.")
+      refute render(view) =~ "No storage buckets configured"
+    end
+
+    test "when some are stored, the flash counts the rest and gives their reason", %{
+      conn: conn,
+      user: user
+    } do
+      src = Path.join(System.tmp_dir!(), "pk_partial_#{System.unique_integer([:positive])}")
+      File.write!(src, "kept bytes #{System.unique_integer()}")
+      on_exit(fn -> File.rm(src) end)
+
+      [_good, path] =
+        for name <- ["good.png", "cursed.png"] do
+          {:ok, item, path} =
+            UploadInbox.put(user.uuid, src, %{client_name: name, client_size: 1})
+
+          UploadInbox.fail(user.uuid, item.id, "first try failed")
+          path
+        end
+
+      # Bytes that cannot be read: the hash in the store raises on a directory.
+      File.rm!(path)
+      File.mkdir_p!(path)
+
+      view = open(conn, user)
+      view |> element("button[phx-click=retry_all_uploads]") |> render_click()
+      settle(view)
+
+      assert has_element?(view, "#flash-warning", "1 file uploaded")
+      assert has_element?(view, "#flash-warning", "1 failed")
+      assert has_element?(view, "#flash-warning", "The server ran into an error while saving it.")
+      refute render(view) =~ "missing storage buckets"
+    end
+
     test "Discard lets go of the kept bytes", %{conn: conn, user: user} do
       view = open(conn, user)
       storage_off()
