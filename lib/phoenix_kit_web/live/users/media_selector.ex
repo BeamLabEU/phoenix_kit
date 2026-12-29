@@ -248,22 +248,28 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelector do
             |> reset_to_first_page()
 
           {:error, reason} ->
-            # Not saved, and the entry is still in the upload, where the panel
-            # would count it as uploaded. A resumable upload keeps its bytes.
-            message = MediaBrowser.describe_upload_failure(reason)
+            # The same file sent twice at once: the other entry saved it.
+            if reason == :incomplete_upload and
+                 ResumableUpload.taken_by_another_entry?(socket, entry) do
+              socket
+            else
+              # Not saved, and the entry is still in the upload, where the panel
+              # would count it as uploaded. A resumable upload keeps its bytes.
+              message = MediaBrowser.describe_upload_failure(reason)
 
-            refused =
-              UploadManager.list_refused(
-                socket.assigns.refused_uploads,
-                entry,
-                "not_saved",
-                message
-              )
+              refused =
+                UploadManager.list_refused(
+                  socket.assigns.refused_uploads,
+                  entry,
+                  "not_saved",
+                  message
+                )
 
-            socket
-            |> assign(:refused_uploads, refused)
-            |> UploadManager.safe_cancel(:media_files, entry.ref)
-            |> put_flash(:error, message)
+              socket
+              |> assign(:refused_uploads, refused)
+              |> UploadManager.safe_cancel(:media_files, entry.ref)
+              |> put_flash(:error, message)
+            end
         end
 
       {:noreply, socket}

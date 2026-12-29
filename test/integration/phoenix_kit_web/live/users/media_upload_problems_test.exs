@@ -340,6 +340,40 @@ defmodule PhoenixKitWeb.Live.Users.MediaUploadProblemsTest do
       refute render(view) =~ "missing storage buckets"
     end
 
+    test "with only duplicates stored, a failure is still counted and given its reason", %{
+      conn: conn,
+      user: user
+    } do
+      content = "kept bytes #{System.unique_integer()}"
+      view = open(conn, user)
+      twin = %{name: "same.png", content: content, type: "image/png"}
+      render_upload(drop(view, [twin]), "same.png")
+      settle(view)
+
+      [_twin, path] =
+        for name <- ["same.png", "cursed.png"] do
+          src = Path.join(System.tmp_dir!(), "pk_dup_#{System.unique_integer([:positive])}")
+          File.write!(src, content)
+
+          {:ok, item, path} =
+            UploadInbox.put(user.uuid, src, %{client_name: name, client_size: byte_size(content)})
+
+          UploadInbox.fail(user.uuid, item.id, "first try failed")
+          path
+        end
+
+      File.rm!(path)
+      File.mkdir_p!(path)
+
+      view = open(build_conn(), user)
+      view |> element("button[phx-click=retry_all_uploads]") |> render_click()
+      settle(view)
+
+      assert has_element?(view, "#flash-warning", "1 duplicate file")
+      assert has_element?(view, "#flash-warning", "1 failed")
+      assert has_element?(view, "#flash-warning", "The server ran into an error while saving it.")
+    end
+
     test "Discard lets go of the kept bytes", %{conn: conn, user: user} do
       view = open(conn, user)
       storage_off()

@@ -932,21 +932,31 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
               |> assign(:selected_uuids, selected_uuids)
 
             {:error, reason} ->
-              # Upload failed - show error message. The consume postponed, so
-              # a resumable upload keeps the bytes it received; the entry is
-              # cancelled rather than left in the upload.
-              message = MediaBrowser.describe_upload_failure(reason)
-
-              socket
-              |> list_failed(entry, "not_saved", message)
-              |> drop_upload_entry(entry.ref)
-              |> put_flash(:error, message)
+              upload_failed(socket, entry, reason)
           end
 
         {:noreply, forget_chosen_filter(socket, entry.ref)}
 
       true ->
         {:noreply, socket}
+    end
+  end
+
+  # The same file sent twice at once: the other entry saved it, and there is
+  # nothing to say. Anything else was not saved: show the error message. The
+  # consume postponed, so a resumable upload keeps the bytes it received; the
+  # entry is cancelled rather than left in the upload.
+  defp upload_failed(socket, entry, reason) do
+    if reason == :incomplete_upload and
+         ResumableUpload.taken_by_another_entry?(socket, entry) do
+      socket
+    else
+      message = MediaBrowser.describe_upload_failure(reason)
+
+      socket
+      |> list_failed(entry, "not_saved", message)
+      |> drop_upload_entry(entry.ref)
+      |> put_flash(:error, message)
     end
   end
 

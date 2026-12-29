@@ -359,6 +359,18 @@ defmodule PhoenixKitWeb.ResumableUpload do
 
   def external?(_fun), do: false
 
+  @doc """
+  Whether an entry `consume/3` answered `{:error, :incomplete_upload}` for lost
+  nothing: the same file was handed over twice and the other entry took it
+  (`taken?/3`, for the signed-in user). There is nothing to tell them then.
+  """
+  def taken_by_another_entry?(socket, entry) do
+    case socket.assigns[:phoenix_kit_current_user] do
+      %{uuid: owner} -> taken?(owner, entry)
+      _ -> false
+    end
+  end
+
   # A marker, not a copy: kept for as long as the browser may keep its own.
   defp mark_taken(%{uploader: @uploader, id: id}) when is_binary(id) do
     with :ok <- File.mkdir_p(dir()),

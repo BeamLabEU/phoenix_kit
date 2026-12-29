@@ -2985,16 +2985,14 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   # the other entry took them and there is nothing to say. Otherwise nothing was
   # received: say so, and leave the browser its copy.
   defp incomplete_upload(socket, entry, upload_name) do
-    with %{uuid: owner} <- socket.assigns[:phoenix_kit_current_user],
-         true <- ResumableUpload.taken?(owner, entry) do
+    if ResumableUpload.taken_by_another_entry?(socket, entry) do
       ack_received(socket, [entry], upload_name)
     else
-      _ ->
-        Phoenix.LiveView.put_flash(
-          socket,
-          :error,
-          "#{entry.client_name}: #{describe_upload_failure(:incomplete_upload)}"
-        )
+      Phoenix.LiveView.put_flash(
+        socket,
+        :error,
+        "#{entry.client_name}: #{describe_upload_failure(:incomplete_upload)}"
+      )
     end
   end
 
@@ -8175,7 +8173,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
         build_partial_success_message(new_count, failures)
 
       only_duplicates?(duplicate_count, new_count) ->
-        build_only_duplicates_message(duplicate_count)
+        build_only_duplicates_message(duplicate_count, failures)
 
       new_files_only?(new_count, duplicate_count) ->
         build_new_files_only_message(new_count)
@@ -8215,13 +8213,22 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     {:warning, summary <> " " <> failure_reasons(failures)}
   end
 
-  defp build_only_duplicates_message(duplicate_count) do
-    {:info,
-     ngettext(
-       "Already have %{count} duplicate file. No new files were added.",
-       "Already have %{count} duplicate files. No new files were added.",
-       duplicate_count
-     )}
+  defp build_only_duplicates_message(duplicate_count, failures) do
+    duplicates =
+      ngettext(
+        "Already have %{count} duplicate file. No new files were added.",
+        "Already have %{count} duplicate files. No new files were added.",
+        duplicate_count
+      )
+
+    case failures do
+      [] ->
+        {:info, duplicates}
+
+      _ ->
+        failed = ngettext("%{count} failed", "%{count} failed", length(failures))
+        {:warning, "#{duplicates} #{failed}. #{failure_reasons(failures)}"}
+    end
   end
 
   defp build_new_files_only_message(new_count) do
