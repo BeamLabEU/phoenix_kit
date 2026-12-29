@@ -908,8 +908,11 @@ defmodule PhoenixKitWeb.Components.MultilangForm do
     * `class` — additional CSS class(es) for the input element. Default: nil
     * `pattern` — HTML pattern attribute for input validation. Default: nil
     * `title` — HTML title attribute (for pattern validation message). Default: nil
-    * `hint` — hint text shown below the field. Default: nil
-    * `secondary_hint` — hint text shown only on secondary language tabs. Default: nil
+    * `hint` — hint text shown below the field; a long one wraps. Default: nil
+    * `secondary_hint` — hint text shown only on secondary language tabs; a long
+      one wraps. Default: nil
+    * `wrap_label` — let a long field label wrap (daisyUI's `.label` does not
+      wrap), as on `<.input>`. Default: false
     * `secondary_name` — override the secondary tab input name. Default: `"form_prefix[lang_field_name]"`
     * `lang_data_key` — key to look up in `lang_data` for secondary value.
       Default: `"_field_name"`. Set to `"field_name"` for settings translations.
@@ -944,6 +947,11 @@ defmodule PhoenixKitWeb.Components.MultilangForm do
 
   attr :hint, :string, default: nil
   attr :secondary_hint, :string, default: nil
+
+  attr :wrap_label, :boolean,
+    default: false,
+    doc:
+      "let a long label wrap inside its column (daisyUI's `.label` does not wrap): for fields in a grid or a narrow dialog, whose labels can be longer in another language"
 
   attr :rest, :global,
     doc: """
@@ -1044,7 +1052,7 @@ defmodule PhoenixKitWeb.Components.MultilangForm do
            span is then byte-identical to Input's. Its grid/gap were already
            overridden by `flex`/`gap-1`; only 0.25rem of padding-block goes
            with it. --%>
-      <label for={@input_id} class="label">
+      <label for={@input_id} class={if @wrap_label, do: "label whitespace-normal", else: "label"}>
         <span class="font-semibold">
           {@label}
           <%= if @required && @is_primary do %>
@@ -1115,10 +1123,12 @@ defmodule PhoenixKitWeb.Components.MultilangForm do
         <% end %>
       <% end %>
       <.error :for={msg <- @errors}>{msg}</.error>
-      <label :if={@hint && @is_primary && @errors == []} class="label">
+      <%!-- A hint is a sentence, not a caption: `.label` must not keep it on
+           one line. --%>
+      <label :if={@hint && @is_primary && @errors == []} class="label whitespace-normal">
         <span class="fieldset-label">{@hint}</span>
       </label>
-      <label :if={@secondary_hint && !@is_primary} class="label">
+      <label :if={@secondary_hint && !@is_primary} class="label whitespace-normal">
         <span class="fieldset-label">{@secondary_hint}</span>
       </label>
     </div>

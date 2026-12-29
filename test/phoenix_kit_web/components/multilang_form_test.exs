@@ -111,6 +111,57 @@ defmodule PhoenixKitWeb.Components.MultilangFormTest do
     end
   end
 
+  describe "translatable_field wrapping" do
+    defp field_labels(overrides) do
+      assigns =
+        Map.merge(
+          %{lang: "en", wrap: false, hint: nil, secondary_hint: nil, changeset: make_changeset()},
+          Map.new(overrides)
+        )
+
+      doc =
+        ~H"""
+        <.translatable_field
+          field_name="title"
+          form_prefix="record"
+          changeset={@changeset}
+          schema_field={:title}
+          multilang_enabled={true}
+          current_lang={@lang}
+          primary_language="en"
+          lang_data={%{}}
+          label="A long label"
+          hint={@hint}
+          secondary_hint={@secondary_hint}
+          wrap_label={@wrap}
+        />
+        """
+        |> html()
+        |> LazyHTML.from_fragment()
+
+      %{
+        caption: doc |> LazyHTML.query("label[for]") |> LazyHTML.attribute("class"),
+        hints: doc |> LazyHTML.query("label:not([for])") |> LazyHTML.attribute("class")
+      }
+    end
+
+    test "the field's label stays as it was by default" do
+      assert field_labels([]).caption == ["label"]
+    end
+
+    test "wrap_label lets the field's label wrap, on either tab" do
+      assert field_labels(wrap: true).caption == ["label whitespace-normal"]
+      assert field_labels(wrap: true, lang: "fr").caption == ["label whitespace-normal"]
+    end
+
+    test "a hint is an explanation, not a caption: it always wraps" do
+      assert field_labels(hint: "A long hint").hints == ["label whitespace-normal"]
+
+      assert field_labels(lang: "fr", secondary_hint: "A long hint").hints ==
+               ["label whitespace-normal"]
+    end
+  end
+
   describe "translatable_field debounce" do
     test "defaults to the 300ms every caller used to hardcode" do
       changeset = make_changeset(%{title: "Hello"})

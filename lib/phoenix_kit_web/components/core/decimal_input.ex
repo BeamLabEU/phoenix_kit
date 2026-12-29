@@ -124,6 +124,11 @@ defmodule PhoenixKitWeb.Components.Core.DecimalInput do
 
   attr :errors, :list, default: []
 
+  attr :wrap_label, :boolean,
+    default: false,
+    doc:
+      "let a long label wrap inside its column (daisyUI's `.label` does not wrap): for fields in a grid or a narrow dialog, whose labels can be longer in another language. No effect on a `bare` control, which has no visible label"
+
   attr :bare, :boolean,
     default: false,
     doc:
@@ -174,7 +179,11 @@ defmodule PhoenixKitWeb.Components.Core.DecimalInput do
   defp layout(assigns) do
     ~H"""
     <div phx-feedback-for={@name} class={@wrapper_class}>
-      <label :if={@label && @label != ""} class="label mb-2" for={@id}>
+      <label
+        :if={@label && @label != ""}
+        class={if @wrap_label, do: "label mb-2 whitespace-normal", else: "label mb-2"}
+        for={@id}
+      >
         <span class="font-semibold">{@label}</span>
         <span :if={@rest[:required]} class="text-error ml-0.5" aria-hidden="true">*</span>
       </label>
