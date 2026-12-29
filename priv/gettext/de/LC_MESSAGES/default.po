@@ -4611,6 +4611,11 @@ msgstr "Größer als das Upload-Limit"
 msgid "Not accepted"
 msgstr "Nicht akzeptiert"
 
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:595
+#, elixir-autogen, elixir-format
+msgid "Could not be saved"
+msgstr "Konnte nicht gespeichert werden"
+
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:576
 #, elixir-autogen, elixir-format
 msgid "Too many files at once"

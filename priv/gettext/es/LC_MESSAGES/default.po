@@ -4618,6 +4618,11 @@ msgstr "Mayor que el límite de subida"
 msgid "Not accepted"
 msgstr "No aceptado"
 
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:595
+#, elixir-autogen, elixir-format
+msgid "Could not be saved"
+msgstr "No se pudo guardar"
+
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:576
 #, elixir-autogen, elixir-format
 msgid "Too many files at once"

@@ -935,6 +935,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
               # a resumable upload keeps the bytes it received; the entry is
               # cancelled rather than left in the upload.
               socket
+              |> list_failed(entry, "not_saved")
               |> drop_upload_entry(entry.ref)
               |> put_flash(
                 :error,
@@ -951,16 +952,26 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
     end
   end
 
-  # Cancels a file which is already being sent. The upload panel reads an entry
-  # that has vanished as saved, so it is told otherwise.
+  # Cancels a file which is already being sent.
   defp refuse_upload(socket, entry) do
-    file = %{ref: entry.ref, key: UploadManager.client_key(entry), size: entry.client_size}
+    socket
+    |> drop_upload_entry(entry.ref)
+    |> list_failed(entry, "not_accepted")
+  end
+
+  # The upload panel reads an entry that has vanished as saved, so it is told
+  # otherwise. One row per entry, even when a cancel did not go through.
+  defp list_failed(socket, entry, error) do
+    file = %{
+      ref: entry.ref,
+      key: UploadManager.client_key(entry),
+      size: entry.client_size,
+      error: error
+    }
 
     others = Enum.reject(socket.assigns.refused_uploads, &(&1.ref == entry.ref))
 
-    socket
-    |> drop_upload_entry(entry.ref)
-    |> assign(:refused_uploads, others ++ [file])
+    assign(socket, :refused_uploads, others ++ [file])
   end
 
   # A file handed over again is a new entry: the refusal of the old one is over.

@@ -416,13 +416,36 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
       assert eventually(fn -> not (render(view) =~ "data-pk-upload-entry") end)
     end
 
-    test "a file that could not be saved leaves the upload", %{conn: conn, scope: scope} do
-      {:ok, view, _html} = open(conn, scope)
+    test "a file that could not be stored is listed as failed and can be sent again",
+         %{conn: conn, scope: scope} do
+      store_jobs!()
+      break_storage!()
+      {:ok, view, _html} = open(conn, scope, user: Process.get(:owner_uuid))
+      failed = "[data-pk-upload-entry][data-error=not_saved]"
 
-      view |> input("orphan.png", "image/png", "fake png bytes") |> render_upload("orphan.png")
+      view |> input("kept.png", "image/png", "kept bytes") |> render_upload("kept.png")
 
-      assert eventually(fn -> not (render(view) =~ "data-pk-upload-entry") end)
-      refute Repo.get_by(StorageFile, original_file_name: "orphan.png")
+      assert has_element?(view, failed)
+      refute Repo.get_by(StorageFile, original_file_name: "kept.png")
+
+      point_buckets_at(Path.join(System.tmp_dir!(), "pk_selector_accept"))
+      [ref] = view |> render() |> refs(failed)
+
+      view
+      |> with_target("#media-selector-modal-backdrop-picker")
+      |> render_hook("cancel_upload", %{"ref" => ref})
+
+      view |> input("kept.png", "image/png", "kept bytes") |> render_upload("kept.png")
+
+      refute has_element?(view, failed)
+      assert Repo.get_by(StorageFile, original_file_name: "kept.png")
+    end
+
+    defp refs(html, selector) do
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query(selector)
+      |> LazyHTML.attribute("data-ref")
     end
 
     # A plain file where the local bucket expects its folder: every write fails.
@@ -489,7 +512,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
 
       refute Repo.get_by(StorageFile, original_file_name: "big.png")
       assert File.read!(path) == content
-      refute render(view) =~ "data-pk-upload-entry"
+      assert has_element?(view, "[data-pk-upload-entry][data-error=not_saved]")
 
       point_buckets_at(Path.join(System.tmp_dir!(), "pk_selector_accept"))
       # Sent again: the server answers that it holds every byte already.

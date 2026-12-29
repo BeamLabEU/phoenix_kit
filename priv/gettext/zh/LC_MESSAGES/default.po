@@ -4605,6 +4605,11 @@ msgstr "超过上传限制"
 msgid "Not accepted"
 msgstr "不接受"
 
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:595
+#, elixir-autogen, elixir-format
+msgid "Could not be saved"
+msgstr "无法保存"
+
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:576
 #, elixir-autogen, elixir-format
 msgid "Too many files at once"

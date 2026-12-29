@@ -143,7 +143,7 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
   attr :refused, :list,
     default: [],
     doc:
-      "files you cancelled while they were sending, as `%{ref:, key:, size:}` (`key` from `client_key/1`). The panel lists each as not accepted; without this it takes a vanished file for a saved one. Drop one when its cancel event arrives"
+      "files you dropped or could not save while they were sending, as `%{ref:, key:, size:}` (`key` from `client_key/1`) with an optional `error:`, `\"not_accepted\"` (the default) or `\"not_saved\"`. The panel lists each as failed; without this it takes a vanished file for a saved one. Drop one when its cancel event arrives"
 
   attr :accept_description, :string, default: nil
   attr :max_size_description, :string, default: nil
@@ -204,7 +204,7 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
           data-size={file.size}
           data-progress="0"
           data-done="false"
-          data-error="not_accepted"
+          data-error={Map.get(file, :error, "not_accepted")}
         ></span>
         <span
           :for={entry <- @upload.entries}
@@ -592,6 +592,7 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
       st_reconnecting: gettext("Reconnecting…"),
       err_too_large: gettext("Larger than the upload limit"),
       err_not_accepted: gettext("Not accepted"),
+      err_not_saved: gettext("Could not be saved"),
       err_too_many_files: gettext("Too many files at once"),
       err_no_input: gettext("Nowhere to upload to"),
       err_stalled: gettext("Stopped sending"),
