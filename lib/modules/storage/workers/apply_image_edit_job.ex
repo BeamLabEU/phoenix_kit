@@ -26,7 +26,9 @@ defmodule PhoenixKit.Modules.Storage.ApplyImageEditJob do
   folder, `edited_from_uuid` set).
   """
 
-  @unique_states Oban.Job.states() -- [:executing, :completed, :cancelled, :discarded]
+  # Written out, without `:suspended`: an Oban schema older than version 14 has
+  # no such state and the insert would fail (`PhoenixKit.ObanSchema`).
+  @unique_states [:available, :scheduled, :retryable]
   @max_rounds 5
 
   use Oban.Worker,

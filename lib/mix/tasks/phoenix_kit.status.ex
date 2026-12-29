@@ -64,7 +64,8 @@ defmodule Mix.Tasks.PhoenixKit.Status do
 
   The `Oban schema` row is the version on `oban_jobs` against the one the
   installed Oban library expects. Oban's schema follows the Oban library, not
-  PhoenixKit's chain, and a schema left behind fails every unique insert — so
+  PhoenixKit's chain, and a schema left behind fails unique inserts on Oban's
+  default states — so
   a behind schema turns `Next` into `mix phoenix_kit.update`, which steps it up:
 
       ├── Installed: V208 ✅

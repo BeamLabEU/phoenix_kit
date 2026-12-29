@@ -70,13 +70,16 @@ configuration it depends on; `mix phoenix_kit.status` and
 
 **Oban's schema follows the Oban library, not PhoenixKit's migrations.**
 PhoenixKit creates Oban's tables once, at the version the Oban of that day
-shipped; a newer Oban can need a newer schema (Oban 2.24's version 14 —
-without it every unique job insert fails, cron included).
+shipped; a newer Oban can need a newer schema (version 14: without it a
+unique job insert on Oban's default states fails, cron's included — PhoenixKit's
+own jobs name their states, your modules' and your app's may not).
 `mix phoenix_kit.update` compares the version on `oban_jobs` with what the
 installed Oban expects and, when it is behind, adds a
 `phoenix_kit_update_oban_vNN_to_vMM` migration that runs with the rest —
-even when PhoenixKit itself is already current. `status` shows the version,
-`doctor` warns when it is behind, and the application logs one warning at boot.
+even when PhoenixKit itself is already current. It adds the same step when your
+own database is already there and nothing in the project takes another one
+there. `status` shows the version, `doctor` warns when it is behind, and the
+application logs an error at boot.
 If your Oban config runs on a different repo than the first of `:ecto_repos`
 (`repo:` in `config :my_app, Oban`), the update checks that repo too but
 writes no file for it — it prints the migration to add to that repo instead.

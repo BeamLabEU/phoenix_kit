@@ -14,13 +14,12 @@ defmodule PhoenixKit.Modules.Storage.AnnotationThumbnailJob do
   silently drop edits made inside that window — the symptom being "my new shape
   didn't show up until I drew another one.")
   """
-  # The "incomplete" (not-yet-finished) states, computed from the *installed*
-  # Oban so the list stays valid across versions — `:suspended` exists in some
-  # Oban releases (2.23) but not others (2.20), and naming the wrong set is a
-  # hard compile error in the host app. Excluding the terminal states (above
-  # all `:completed`) is the whole point: a finished regen must never dedup the
-  # next edit's enqueue.
-  @unique_states Oban.Job.states() -- [:completed, :cancelled, :discarded]
+  # The not-yet-finished states. Leaving the finished ones out (above all
+  # `:completed`) is the whole point: a finished regen must never dedup the next
+  # edit's enqueue. Written out, without `:suspended`: an Oban schema older than
+  # version 14 has no such state and the insert would fail
+  # (`PhoenixKit.ObanSchema`).
+  @unique_states [:available, :scheduled, :executing, :retryable]
 
   use Oban.Worker,
     queue: :file_processing,

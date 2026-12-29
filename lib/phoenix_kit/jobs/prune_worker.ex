@@ -11,7 +11,12 @@ defmodule PhoenixKit.Jobs.PruneWorker do
   (`activity_prune_enabled`).
   """
 
-  use Oban.Worker, queue: :default, max_attempts: 1, unique: [period: 3600]
+  # Written out, without `:suspended`: an Oban schema older than version 14 has
+  # no such state and the insert would fail (`PhoenixKit.ObanSchema`).
+  use Oban.Worker,
+    queue: :default,
+    max_attempts: 1,
+    unique: [period: 3600, states: [:available, :scheduled, :executing, :retryable, :completed]]
 
   import Ecto.Query
 

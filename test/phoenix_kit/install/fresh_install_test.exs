@@ -14,6 +14,7 @@ defmodule PhoenixKit.Install.FreshInstallTest do
   alias PhoenixKit.Install.FreshInstall
   alias PhoenixKit.Install.InstallDefaults
   alias PhoenixKit.Install.MigrationStrategy
+  alias PhoenixKit.ObanSchema
 
   @config "import Config\n"
 
@@ -115,6 +116,25 @@ defmodule PhoenixKit.Install.FreshInstallTest do
     refute Enum.any?(Rewrite.sources(igniter.rewrite), fn source ->
              String.ends_with?(Rewrite.Source.get(source, :path), "_add_phoenix_kit_tables.exs")
            end)
+  end
+
+  # So that `mix phoenix_kit.update` writes no Oban step for a project that
+  # never had an older schema.
+  test "a new installation's migration notes the Oban schema it leaves" do
+    igniter =
+      project()
+      |> FreshInstall.assign("public", status({:not_installed}))
+      |> MigrationStrategy.create_phoenix_kit_migration_only([])
+
+    source =
+      igniter.rewrite
+      |> Rewrite.sources()
+      |> Enum.find(
+        &String.ends_with?(Rewrite.Source.get(&1, :path), "_add_phoenix_kit_tables.exs")
+      )
+
+    note = ObanSchema.install_note("public", ObanSchema.installed_version())
+    assert Rewrite.Source.get(source, :content) =~ note
   end
 
   describe "the installer's new-install-only defaults" do

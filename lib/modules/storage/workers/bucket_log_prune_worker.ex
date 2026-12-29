@@ -12,7 +12,12 @@ defmodule PhoenixKit.Modules.Storage.Workers.BucketLogPruneWorker do
   number of distinct failures, not by requests.
   """
 
-  use Oban.Worker, queue: :default, max_attempts: 1, unique: [period: 3600]
+  # Written out, without `:suspended`: an Oban schema older than version 14 has
+  # no such state and the insert would fail (`PhoenixKit.ObanSchema`).
+  use Oban.Worker,
+    queue: :default,
+    max_attempts: 1,
+    unique: [period: 3600, states: [:available, :scheduled, :executing, :retryable, :completed]]
 
   alias PhoenixKit.Modules.Storage.BucketLog
   alias PhoenixKit.Settings

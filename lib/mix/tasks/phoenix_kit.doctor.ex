@@ -70,8 +70,8 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
    17. **Oban Cron Queues** — Does every crontab worker have its queue configured?
    18. **Oban Schema** — Is Oban's schema (the version on `oban_jobs`) the one the
        installed Oban library expects? Checked at PhoenixKit's prefix and at the
-       Oban config's prefix (on the repo that config names) when that differs. Behind is a warning — every unique
-       insert fails until `mix phoenix_kit.update` steps it up; newer than the
+       Oban config's prefix (on the repo that config names) when that differs. Behind is a warning — unique inserts on
+       Oban's default states fail until `mix phoenix_kit.update` steps it up; newer than the
        library is reported, not warned.
    19. **PhoenixKit Supervisor** — What's running (update_mode vs full)?
    20. **Child Start Order** — Does the Repo start before PhoenixKit/Oban in application.ex?
@@ -1866,8 +1866,8 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
 
   # Oban's schema follows the Oban library, not PhoenixKit's chain: core
   # installs it once, and a host that later moves to a newer Oban is left on
-  # the old schema. Since Oban 2.24 (schema v14) that makes every unique insert
-  # fail — cron's included, which rolls back the whole minute's batch.
+  # the old schema. Without v14 a unique insert on Oban's default states fails —
+  # cron's included, which rolls back the whole minute's batch.
   defp check_oban_schema(prefix, oban_config) do
     repo = get_repo!()
 
@@ -1892,7 +1892,8 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
       Enum.any?(reported, fn {_, status} -> match?({:behind, _, _}, status) end) ->
         {:warn,
          lines <>
-           "\n       Unique Oban inserts (cron included) fail until it is migrated — " <>
+           "\n       Unique inserts on Oban's default states (cron's included) fail until " <>
+           "it is migrated — " <>
            "run `mix phoenix_kit.update`."}
 
       Enum.any?(reported, fn {_, status} -> oban_schema_unknown?(status) end) ->

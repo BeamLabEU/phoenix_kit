@@ -197,9 +197,9 @@ defmodule PhoenixKit.Install.StatusReport do
   `oban` is a list of `{prefix, PhoenixKit.ObanSchema.status()}`, or
   `:not_queried`. Oban's schema is not part of PhoenixKit's chain, but
   `mix phoenix_kit.update` is what steps it up — so a host whose core is
-  current and whose Oban schema is behind is not "Ready": every unique insert
-  fails. States that need a person first (install, connection, an unreadable
-  version) keep their action.
+  current and whose Oban schema is behind is not "Ready": unique inserts on
+  Oban's default states fail. States that need a person first (install,
+  connection, an unreadable version) keep their action.
 
   An Oban version that could not be read (`{:unversioned, _}` — Oban itself
   would read it as 0 — or `{:error, _}`) is not "Ready" either, for the same

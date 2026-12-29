@@ -50,7 +50,12 @@ defmodule PhoenixKit.Jobs.SweepWorker do
   would bury the Activity feed.
   """
 
-  use Oban.Worker, queue: :default, max_attempts: 1, unique: [period: 60]
+  # Written out, without `:suspended`: an Oban schema older than version 14 has
+  # no such state and the insert would fail (`PhoenixKit.ObanSchema`).
+  use Oban.Worker,
+    queue: :default,
+    max_attempts: 1,
+    unique: [period: 60, states: [:available, :scheduled, :executing, :retryable, :completed]]
 
   import Ecto.Query
 
