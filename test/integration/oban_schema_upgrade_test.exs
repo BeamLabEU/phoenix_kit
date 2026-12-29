@@ -41,10 +41,10 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
   @moduletag :tmp_dir
 
   # Scratch schemas: one left at Oban v13, one at the library's version, one
-  # with no Oban tables at all. Plain names, so the generated file is too.
-  @behind "pk_oban_v13_probe"
-  @current "pk_oban_cur_probe"
-  @empty "pk_oban_none_probe"
+  # with no Oban tables at all. Every test gets names of its own (`setup`): a
+  # schema dropped and made again under one name has a new enum type, while a
+  # pooled connection still holds the insert it prepared for the old one.
+  # Plain names, so the generated file is too.
 
   @migrated_at 13
 
@@ -99,11 +99,16 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
   end
 
   setup do
+    n = System.unique_integer([:positive])
+    behind = "pk_oban_v13_probe_#{n}"
+    current = "pk_oban_cur_probe_#{n}"
+    empty = "pk_oban_none_probe_#{n}"
+
     Sandbox.mode(Repo, :auto)
 
     on_exit(fn ->
       try do
-        for schema <- [@behind, @current, @empty] do
+        for schema <- [behind, current, empty] do
           Repo.query!("DROP SCHEMA IF EXISTS #{schema} CASCADE")
         end
       after
@@ -111,7 +116,7 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
       end
     end)
 
-    for schema <- [@behind, @current, @empty] do
+    for schema <- [behind, current, empty] do
       Repo.query!("DROP SCHEMA IF EXISTS #{schema} CASCADE")
       Repo.query!("CREATE SCHEMA #{schema}")
     end
@@ -122,12 +127,12 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
     # today's library would not reproduce anything. V01 skips creating the type
     # when one exists, so give it the old shape first.
     Repo.query!("""
-    CREATE TYPE #{@behind}.oban_job_state AS ENUM
+    CREATE TYPE #{behind}.oban_job_state AS ENUM
       ('available', 'scheduled', 'executing', 'retryable', 'completed', 'discarded')
     """)
 
-    run_change(ObanToV13, @behind)
-    run_change(ObanToCurrent, @current)
+    run_change(ObanToV13, behind)
+    run_change(ObanToCurrent, current)
 
     expected = Oban.Migration.current_version(repo: Repo)
 
@@ -137,34 +142,39 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
            "Oban #{Application.spec(:oban, :vsn)} expects schema v#{expected}; " <>
              "this test needs a library past v#{@migrated_at}"
 
-    %{expected: expected}
+    %{expected: expected, behind: behind, current: current, empty: empty}
   end
 
   describe "detection — per prefix, read from the comment on oban_jobs" do
-    test "each prefix reports its own version", %{expected: expected} do
-      assert ObanSchema.check(Repo, @behind) == {:behind, @migrated_at, expected}
-      assert ObanSchema.check(Repo, @current) == {:current, expected}
-      assert ObanSchema.check(Repo, @empty) == :no_table
+    test "each prefix reports its own version", %{
+      behind: behind,
+      current: current,
+      empty: empty,
+      expected: expected
+    } do
+      assert ObanSchema.check(Repo, behind) == {:behind, @migrated_at, expected}
+      assert ObanSchema.check(Repo, current) == {:current, expected}
+      assert ObanSchema.check(Repo, empty) == :no_table
       assert ObanSchema.check(Repo, "pk_oban_no_such_schema") == :no_table
     end
 
-    test "the version is the table comment, nothing else", %{expected: expected} do
-      Repo.query!("COMMENT ON TABLE #{@current}.oban_jobs IS NULL")
-      assert ObanSchema.check(Repo, @current) == {:unversioned, nil}
+    test "the version is the table comment, nothing else", %{current: current, expected: expected} do
+      Repo.query!("COMMENT ON TABLE #{current}.oban_jobs IS NULL")
+      assert ObanSchema.check(Repo, current) == {:unversioned, nil}
 
-      Repo.query!("COMMENT ON TABLE #{@current}.oban_jobs IS '#{expected + 1}'")
-      assert ObanSchema.check(Repo, @current) == {:ahead, expected + 1, expected}
+      Repo.query!("COMMENT ON TABLE #{current}.oban_jobs IS '#{expected + 1}'")
+      assert ObanSchema.check(Repo, current) == {:ahead, expected + 1, expected}
 
-      Repo.query!("COMMENT ON TABLE #{@current}.oban_jobs IS '#{@migrated_at}'")
-      assert ObanSchema.check(Repo, @current) == {:behind, @migrated_at, expected}
+      Repo.query!("COMMENT ON TABLE #{current}.oban_jobs IS '#{@migrated_at}'")
+      assert ObanSchema.check(Repo, current) == {:behind, @migrated_at, expected}
     end
   end
 
   describe "a schema behind the library" do
     # The kit's own unique workers name their states, so their jobs go in on a
     # schema that has not been migrated yet.
-    test "still takes the kit's unique jobs" do
-      oban = start_oban(@behind)
+    test "still takes the kit's unique jobs", %{behind: behind} do
+      oban = start_oban(behind)
       uuid = Ecto.UUID.generate()
 
       for changeset <- [
@@ -189,8 +199,10 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
       end
     end
 
-    test "fails a unique insert on default states, and a cron-style batch with it" do
-      oban = start_oban(@behind)
+    test "fails a unique insert on default states, and a cron-style batch with it", %{
+      behind: behind
+    } do
+      oban = start_oban(behind)
 
       # The plain insert works — the schema is not broken, only behind.
       assert {:ok, %Oban.Job{}} = Oban.insert(oban, PlainWorker.new(%{}))
@@ -199,7 +211,7 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
         assert_raise Postgrex.Error, fn -> Oban.insert(oban, UniqueWorker.new(%{})) end
 
       assert Exception.message(error) =~
-               ~s(invalid input value for enum #{@behind}.oban_job_state: "suspended")
+               ~s(invalid input value for enum #{behind}.oban_job_state: "suspended")
 
       # Only uniqueness that looks in `suspended` fails: Oban's default states,
       # the `:incomplete` group and `Oban.Job.states()` all include it; an
@@ -215,7 +227,7 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
 
       # Oban.Cron inserts one minute's jobs in a single transaction with
       # `Oban.insert!`: the unique one takes every other job down with it.
-      before = count_jobs(@behind)
+      before = count_jobs(behind)
 
       # Inside the outer transaction Oban's own insert transaction is nested,
       # so the failed query surfaces as `{:error, :rollback}` and `insert!`
@@ -232,51 +244,54 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
 
       assert {:raised, %RuntimeError{} = exception} = batch
       assert Exception.message(exception) =~ "rollback"
-      assert count_jobs(@behind) == before
+      assert count_jobs(behind) == before
     end
 
-    test "is named at boot by the running instance's own repo and prefix" do
-      oban = start_oban(@behind)
+    test "is named at boot by the running instance's own repo and prefix", %{
+      behind: behind,
+      current: current
+    } do
+      oban = start_oban(behind)
       log = capture_log(fn -> assert ObanSchema.warn_if_behind(oban: oban) == :ok end)
 
       assert log =~ "Oban schema v13, Oban expects v"
-      assert log =~ ~s(prefix "#{@behind}")
+      assert log =~ ~s(prefix "#{behind}")
       assert log =~ "mix phoenix_kit.update"
 
-      on_current = start_oban(@current)
+      on_current = start_oban(current)
       assert capture_log(fn -> ObanSchema.warn_if_behind(oban: on_current) end) == ""
     end
   end
 
   describe "the generated migration, as mix phoenix_kit.update writes it" do
     test "core current and Oban behind: written once, applied, and unique inserts work",
-         %{tmp_dir: dir, expected: expected} do
+         %{behind: behind, current: current, empty: empty, tmp_dir: dir, expected: expected} do
       # The host case: PhoenixKit's own chain has nothing to do, so no core
       # update migration is generated — the Oban step must not depend on one.
       assert Postgres.migrated_version_runtime(%{prefix: "public", escaped_prefix: "public"}) ==
                Postgres.current_version()
 
-      targets = [{Repo, @current}, {Repo, @behind}, {Repo, @empty}]
+      targets = [{Repo, current}, {Repo, behind}, {Repo, empty}]
       timestamp = fn index -> "2026100412000#{index}" end
 
       staged = ObanSchema.stage(Repo, targets, dir, timestamp)
 
       assert [
-               %{prefix: @current, status: {:current, ^expected}, file: {:created, current}},
-               %{prefix: @behind, status: {:behind, 13, ^expected}, file: {:created, path}},
-               %{prefix: @empty, status: :no_table, file: nil}
+               %{prefix: ^current, status: {:current, ^expected}, file: {:created, current_file}},
+               %{prefix: ^behind, status: {:behind, 13, ^expected}, file: {:created, path}},
+               %{prefix: ^empty, status: :no_table, file: nil}
              ] = staged
 
       assert Path.basename(path) ==
-               "20261004120001_phoenix_kit_update_oban_#{@behind}_v13_to_v#{expected}.exs"
+               "20261004120001_phoenix_kit_update_oban_#{behind}_v13_to_v#{expected}.exs"
 
       source = File.read!(path)
 
       assert source =~
-               "defmodule PhoenixKit.Test.Repo.Migrations.PhoenixKitUpdateOban_#{@behind}_V13ToV#{expected} do"
+               "defmodule PhoenixKit.Test.Repo.Migrations.PhoenixKitUpdateOban_#{behind}_V13ToV#{expected} do"
 
       assert source =~
-               ~s|Oban.Migration.up(version: #{expected}, prefix: "#{@behind}", create_schema: false)|
+               ~s|Oban.Migration.up(version: #{expected}, prefix: "#{behind}", create_schema: false)|
 
       assert source =~ "def down, do: :ok"
 
@@ -284,7 +299,7 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
       assert [%{file: nil}, %{file: {:exists, ^path}}, _] =
                ObanSchema.stage(Repo, targets, dir, timestamp)
 
-      files = Enum.sort([Path.basename(current), Path.basename(path)])
+      files = Enum.sort([Path.basename(current_file), Path.basename(path)])
       assert Enum.sort(File.ls!(dir)) == files
 
       [{migration, _}] = Code.compile_file(path)
@@ -293,10 +308,10 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
       # Ecto.Migrator wraps the migration in its DDL transaction, exactly as
       # `mix ecto.migrate` does; `prefix:` keeps its bookkeeping table inside
       # the scratch schema.
-      assert :ok = Ecto.Migrator.up(Repo, version, migration, prefix: @behind, log: false)
-      assert ObanSchema.check(Repo, @behind) == {:current, expected}
+      assert :ok = Ecto.Migrator.up(Repo, version, migration, prefix: behind, log: false)
+      assert ObanSchema.check(Repo, behind) == {:current, expected}
 
-      oban = start_oban(@behind)
+      oban = start_oban(behind)
       assert {:ok, %Oban.Job{id: id}} = Oban.insert(oban, UniqueWorker.new(%{}))
       assert {:ok, %Oban.Job{id: ^id, conflict?: true}} = Oban.insert(oban, UniqueWorker.new(%{}))
 
@@ -307,87 +322,91 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
       assert Enum.sort(File.ls!(dir)) == files
 
       # Down leaves the schema: this database may have been there before.
-      assert :ok = Ecto.Migrator.down(Repo, version, migration, prefix: @behind, log: false)
-      assert ObanSchema.check(Repo, @behind) == {:current, expected}
+      assert :ok = Ecto.Migrator.down(Repo, version, migration, prefix: behind, log: false)
+      assert ObanSchema.check(Repo, behind) == {:current, expected}
     end
 
     test "written from a database already there, it steps up one that is behind",
-         %{tmp_dir: dir, expected: expected} do
+         %{behind: behind, current: current, tmp_dir: dir, expected: expected} do
       # The developer's database is current (a fresh one), production's is not.
       assert [%{file: {:created, path}}] =
-               ObanSchema.stage(Repo, [{Repo, @current}], dir, fn _ -> "20261004140000" end)
+               ObanSchema.stage(Repo, [{Repo, current}], dir, fn _ -> "20261004140000" end)
 
       source =
         path
         |> File.read!()
-        |> String.replace(~s("#{@current}"), ~s("#{@behind}"))
-        |> String.replace("_#{@current}_", "_#{@behind}_")
+        |> String.replace(~s("#{current}"), ~s("#{behind}"))
+        |> String.replace("_#{current}_", "_#{behind}_")
 
       [{migration, _}] = Code.compile_string(source)
 
       assert :ok =
-               Ecto.Migrator.up(Repo, 20_261_004_140_000, migration, prefix: @behind, log: false)
+               Ecto.Migrator.up(Repo, 20_261_004_140_000, migration, prefix: behind, log: false)
 
-      assert ObanSchema.check(Repo, @behind) == {:current, expected}
+      assert ObanSchema.check(Repo, behind) == {:current, expected}
     end
 
     # A deploy (`--migrate-only`) writes only what its own database needs: a file
     # for a database already there would be written again on every deploy.
-    test "without write_current, a database already there gets no file", %{tmp_dir: dir} do
+    test "without write_current, a database already there gets no file", %{
+      behind: behind,
+      current: current,
+      tmp_dir: dir
+    } do
       assert [%{file: :not_written}] =
-               ObanSchema.stage(Repo, [{Repo, @current}], dir, fn _ -> "1" end,
+               ObanSchema.stage(Repo, [{Repo, current}], dir, fn _ -> "1" end,
                  write_current: false
                )
 
       assert File.ls!(dir) == []
 
       assert [%{status: {:behind, 13, _}, file: {:created, _}}] =
-               ObanSchema.stage(Repo, [{Repo, @behind}], dir, fn _ -> "2" end,
+               ObanSchema.stage(Repo, [{Repo, behind}], dir, fn _ -> "2" end,
                  write_current: false
                )
     end
 
     test "nothing is written where the project steps the prefix up by hand",
-         %{tmp_dir: dir, expected: expected} do
+         %{current: current, tmp_dir: dir, expected: expected} do
       File.write!(Path.join(dir, "1_oban.exs"), """
       defmodule MyApp.Repo.Migrations.Oban do
         use Ecto.Migration
-        def up, do: Oban.Migration.up(version: #{expected}, prefix: "#{@current}")
+        def up, do: Oban.Migration.up(version: #{expected}, prefix: "#{current}")
       end
       """)
 
-      assert [%{file: nil}] = ObanSchema.stage(Repo, [{Repo, @current}], dir, fn _ -> "2" end)
+      assert [%{file: nil}] = ObanSchema.stage(Repo, [{Repo, current}], dir, fn _ -> "2" end)
       assert File.ls!(dir) == ["1_oban.exs"]
     end
 
     test "a fresh install, noted by the installer, gets no step",
-         %{tmp_dir: dir, expected: expected} do
+         %{current: current, tmp_dir: dir, expected: expected} do
       File.write!(Path.join(dir, "1_add_phoenix_kit_tables.exs"), """
       defmodule MyApp.Repo.Migrations.AddPhoenixKitTables do
         use Ecto.Migration
-        #{ObanSchema.install_note(@current, expected)}
+        #{ObanSchema.install_note(current, expected)}
       end
       """)
 
-      assert [%{file: nil}] = ObanSchema.stage(Repo, [{Repo, @current}], dir, fn _ -> "2" end)
+      assert [%{file: nil}] = ObanSchema.stage(Repo, [{Repo, current}], dir, fn _ -> "2" end)
       assert File.ls!(dir) == ["1_add_phoenix_kit_tables.exs"]
     end
 
-    test "nothing is written for a prefix with no Oban tables", %{tmp_dir: dir} do
-      staged = ObanSchema.stage(Repo, [{Repo, @empty}], dir, fn _ -> "1" end)
+    test "nothing is written for a prefix with no Oban tables", %{empty: empty, tmp_dir: dir} do
+      staged = ObanSchema.stage(Repo, [{Repo, empty}], dir, fn _ -> "1" end)
 
       assert Enum.all?(staged, &is_nil(&1.file))
       assert File.ls!(dir) == []
     end
 
     test "Oban on another repo: checked there, but no file is written for it",
-         %{tmp_dir: dir, expected: expected} do
+         %{behind: behind, tmp_dir: dir, expected: expected} do
       # The host's Oban config names `repo: OtherRepo` (not the first of
       # :ecto_repos). The behind schema is found on that repo — and a file in
       # the host repo's migrations would run against the host repo's
       # database, so none is written.
-      assert [{Repo, "public"}, {OtherRepo, @behind}] =
-               targets = ObanSchema.targets(Repo, "public", repo: OtherRepo, prefix: @behind)
+      assert [{Repo, "public"}, {OtherRepo, ^behind}] =
+               targets = ObanSchema.targets(Repo, "public", repo: OtherRepo, prefix: behind)
 
       assert [
                %{repo: Repo, prefix: "public", file: {:created, own}},
@@ -400,11 +419,11 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
       assert [{"public", _}, {label, {:behind, 13, ^expected}}] =
                ObanSchema.check_all(Repo, targets)
 
-      assert label == "#{inspect(OtherRepo)} #{@behind}"
+      assert label == "#{inspect(OtherRepo)} #{behind}"
     end
 
     test "Oban on another repo, at version 14: told when its migrations have no step",
-         %{tmp_dir: dir, expected: expected} do
+         %{current: current, tmp_dir: dir, expected: expected} do
       migrations = Path.join(dir, "other/migrations")
       File.mkdir_p!(migrations)
 
@@ -413,7 +432,7 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
       Process.put(OtherRepo, Path.join(ups ++ tl(Path.split(Path.join(dir, "other")))))
 
       stage = fn ->
-        ObanSchema.stage(Repo, [{OtherRepo, @current}], Path.join(dir, "host"), fn _ -> "1" end)
+        ObanSchema.stage(Repo, [{OtherRepo, current}], Path.join(dir, "host"), fn _ -> "1" end)
       end
 
       assert [%{status: {:current, ^expected}, file: :other_repo}] = stage.()
@@ -421,7 +440,7 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
       File.write!(Path.join(migrations, "1_oban.exs"), """
       defmodule MyApp.JobsRepo.Migrations.Oban do
         use Ecto.Migration
-        def up, do: Oban.Migration.up(version: #{expected}, prefix: "#{@current}")
+        def up, do: Oban.Migration.up(version: #{expected}, prefix: "#{current}")
       end
       """)
 
@@ -431,8 +450,10 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
 
   describe "the boot check" do
     # Jobs are being lost, so it is an error and not a warning.
-    test "the supervisor's delayed Oban check names a schema behind the library" do
-      oban = start_oban(@behind)
+    test "the supervisor's delayed Oban check names a schema behind the library", %{
+      behind: behind
+    } do
+      oban = start_oban(behind)
 
       log =
         capture_log([level: :error], fn ->
@@ -442,9 +463,9 @@ defmodule PhoenixKit.Integration.ObanSchemaUpgradeTest do
       assert log =~ "Oban schema v13, Oban expects v"
     end
 
-    test "reports a schema whose version cannot be read" do
-      Repo.query!("COMMENT ON TABLE #{@behind}.oban_jobs IS NULL")
-      oban = start_oban(@behind)
+    test "reports a schema whose version cannot be read", %{behind: behind} do
+      Repo.query!("COMMENT ON TABLE #{behind}.oban_jobs IS NULL")
+      oban = start_oban(behind)
 
       log =
         capture_log([level: :error], fn ->
