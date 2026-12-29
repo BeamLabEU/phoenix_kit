@@ -10187,14 +10187,14 @@
     return "st_queued";
   };
 
-  // The files to hand to LiveView now: as many as the current level has room
-  // for, in queue order. Marks them as sent.
   // Whether the entry of a stopped file with this key may still show up. The
   // same file sent now would be taken for it and cancelled.
   UploadQueue.prototype._awaited = function(key) {
     return this.unborn.some(function(u) { return u.key === key; });
   };
 
+  // The files to hand to LiveView now: as many as the current level has room
+  // for, in queue order. Marks them as sent.
   UploadQueue.prototype.next = function(now) {
     if (this.paused || this.offline) return [];
     // One batch at a time: wait for the last one to start moving.
