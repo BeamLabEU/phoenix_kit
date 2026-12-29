@@ -3261,34 +3261,6 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     end
   end
 
-  @doc false
-  def handle_progress(:media_files, entry, socket) do
-    socket =
-      if entry.done? do
-        result =
-          ResumableUpload.consume(socket, entry, fn %{path: path} ->
-            process_single_upload(socket, path, entry)
-          end)
-
-        {flash_type, flash_msg} = build_upload_flash_message([result])
-
-        new_uuids =
-          case result do
-            {:ok, %{file_uuid: uuid}} -> [uuid | socket.assigns.last_uploaded_file_uuids]
-            _ -> socket.assigns.last_uploaded_file_uuids
-          end
-
-        socket
-        |> reload_current_page()
-        |> Phoenix.LiveView.put_flash(flash_type, flash_msg)
-        |> assign(:last_uploaded_file_uuids, new_uuids)
-      else
-        socket
-      end
-
-    {:noreply, socket}
-  end
-
   # ──────────────────────────────────────────────────────────────
   # Event handlers
   # ──────────────────────────────────────────────────────────────
@@ -5785,7 +5757,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   end
 
   def handle_event("validate", _params, socket) do
-    # Upload progress is handled via the progress: &handle_progress/3 callback.
+    # Upload progress runs on the host's socket: `parent_progress/3`.
     {:noreply, socket}
   end
 
@@ -5870,10 +5842,6 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   end
 
   def handle_event("upload_resume_available", _params, socket), do: {:noreply, socket}
-
-  def handle_event("cancel_upload", %{"ref" => ref}, socket) do
-    {:noreply, cancel_upload(socket, socket.assigns.upload_name, ref)}
-  end
 
   # The picker's "Include subfolders" switch. Local state: a controlled
   # browser applies it here too, the listing it reloads is the folder it
