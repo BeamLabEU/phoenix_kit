@@ -2797,7 +2797,12 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
     if socket.assigns[:can_annotate] != false and
          annotation_file_writable?(socket.assigns[:file], socket.assigns) and
          find_viewer_annotation(socket, annotation_uuid) do
-      persist_annotation_title(annotation_uuid, normalize_annotation_title(title))
+      # The title is drawn on the annotated thumbnail too.
+      with :ok <-
+             persist_annotation_title(annotation_uuid, normalize_annotation_title(title)),
+           uuid when is_binary(uuid) <- file_uuid do
+        Storage.AnnotationThumbnailJob.enqueue(uuid)
+      end
     end
 
     fresh = if file_uuid, do: load_annotations(socket, "file", file_uuid), else: []
@@ -2837,6 +2842,8 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
         Logger.warning(
           "Failed to update annotation #{annotation_uuid} title from comments sidebar: #{inspect(reason)}"
         )
+
+        :error
     end
   end
 
