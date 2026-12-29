@@ -71,16 +71,24 @@ defmodule PhoenixKit.Modules.Storage.Workers.RemakeLostSizesJob do
     end
   end
 
+  # A retry waits a minute whatever came before it: before Oban 2.24 a snooze
+  # added to the attempts, and the default pause grows with them.
+  @impl Oban.Worker
+  def backoff(_job), do: 60
+
   # A storage that does not answer may be back in minutes, or never. The one job
-  # waits, and while it is scheduled no request queues another. Its age is read
-  # from `inserted_at`: a snooze does not count as an attempt.
-  defp wait(%Oban.Job{inserted_at: inserted_at}, file_uuid) do
+  # waits, and while it is scheduled no request queues another. The pause goes by
+  # how far the job has been put off (`scheduled_at` from `inserted_at`), so a
+  # first run that was kept waiting still asks again soon; the day is counted
+  # from `inserted_at`.
+  defp wait(%Oban.Job{inserted_at: inserted_at, scheduled_at: scheduled_at}, file_uuid) do
+    put_off = DateTime.diff(scheduled_at, inserted_at)
     age = DateTime.diff(DateTime.utc_now(), inserted_at)
 
     pause =
       cond do
-        age < 300 -> 300
-        age < 1200 -> 900
+        put_off < 300 -> 300
+        put_off < 1200 -> 900
         true -> 3600
       end
 
@@ -124,8 +132,11 @@ defmodule PhoenixKit.Modules.Storage.Workers.RemakeLostSizesJob do
     gone = for {size, :gone} <- sizes, do: size
     unanswered? = Enum.any?(sizes, &match?({_size, :unknown}, &1))
 
-    with :ok <- make(file, gone) do
-      if unanswered?, do: :unanswered, else: :ok
+    case make(file, gone) do
+      # Nothing can be made of it, so there is nothing to wait for either.
+      :no_original -> :ok
+      :ok when unanswered? -> :unanswered
+      result -> result
     end
   end
 
@@ -145,6 +156,8 @@ defmodule PhoenixKit.Modules.Storage.Workers.RemakeLostSizesJob do
           "Storage: the lost sizes of file #{file.uuid} cannot be made again: " <>
             "no bucket has its original"
         )
+
+        :no_original
 
       :unknown ->
         :unanswered

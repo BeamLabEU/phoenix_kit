@@ -98,11 +98,15 @@ defmodule PhoenixKit.Integration.Storage.LostSizeRequeueTest do
   defp queued,
     do: Enum.filter(Repo.all(Oban.Job), &(&1.worker =~ "RemakeLostSizesJob"))
 
-  # `age` is how many seconds ago the job was queued.
-  defp run(file, age \\ 0) do
+  # `put_off` is how many seconds after it was queued the job was due this
+  # time, `age` how many have passed since it was queued.
+  defp run(file, put_off \\ 0, age \\ nil) do
+    inserted_at = DateTime.add(DateTime.utc_now(), -(age || put_off))
+
     RemakeLostSizesJob.perform(%Oban.Job{
       args: %{"file_uuid" => file.uuid},
-      inserted_at: DateTime.add(DateTime.utc_now(), -age)
+      inserted_at: inserted_at,
+      scheduled_at: DateTime.add(inserted_at, put_off)
     })
   end
 
@@ -239,6 +243,24 @@ defmodule PhoenixKit.Integration.Storage.LostSizeRequeueTest do
       assert size(ctx.photo, "small").file_name == small.file_name
     end
 
+    test "ends at once when no bucket has the original, whatever else cannot say", ctx do
+      small = size(ctx.photo, "small")
+      lose!(ctx, "small")
+      record_in!(small, silent_bucket!(ctx))
+      lose!(ctx, "thumbnail")
+      lose!(ctx, "original")
+
+      log = capture_log(fn -> assert run(ctx.photo) == :ok end)
+
+      assert log =~ "no bucket has its original"
+    end
+
+    # Before Oban 2.24 a snooze added to the attempts, and the default pause
+    # grows with them.
+    test "retries a failure after a minute, however long it waited before" do
+      assert RemakeLostSizesJob.backoff(%Oban.Job{attempt: 30, max_attempts: 32}) == 60
+    end
+
     test "writes nothing while the original's bucket cannot say", ctx do
       before = size(ctx.photo, "thumbnail")
       original = size(ctx.photo, "original")
@@ -352,6 +374,10 @@ defmodule PhoenixKit.Integration.Storage.LostSizeRequeueTest do
       end)
     end
 
+    test "is asked again soon when the queue kept the first run waiting", ctx do
+      capture_log(fn -> assert run(ctx.photo, 0, 7200) == {:snooze, 300} end)
+    end
+
     # It ends inside the day the job is unique for, so the next one waits for
     # the day to be over.
     test "is given up on before a day has passed, with one line", ctx do
@@ -360,6 +386,11 @@ defmodule PhoenixKit.Integration.Storage.LostSizeRequeueTest do
 
       earlier = capture_log(fn -> assert run(ctx.photo, 600) == {:snooze, 900} end)
       refute earlier =~ "gave up"
+
+      # The day is counted from when the job was queued, however little it was
+      # put off.
+      late = capture_log(fn -> assert run(ctx.photo, 0, 86_400 - 60) == :ok end)
+      assert late =~ "gave up"
     end
   end
 end
