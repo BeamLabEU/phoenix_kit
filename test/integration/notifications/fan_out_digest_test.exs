@@ -30,6 +30,10 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
   end
 
   setup do
+    start_supervised!(
+      {Oban, name: Oban, repo: PhoenixKit.Test.Repo, testing: :manual, queues: [], plugins: []}
+    )
+
     Settings.update_boolean_setting("notifications_enabled", true)
     ModuleRegistry.register(ChannelsModule)
 
@@ -43,6 +47,13 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
     end)
 
     :ok
+  end
+
+  # Delivery runs in jobs of its own: the sweep, then what it queued.
+  defp sweep(job) do
+    result = DigestWorker.perform(job)
+    Oban.drain_queue(queue: :notifications)
+    result
   end
 
   defp register!(label) do
@@ -99,7 +110,7 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
         }
       })
 
-    log = capture_log(fn -> assert :ok = DigestWorker.perform(daily_job()) end)
+    log = capture_log(fn -> assert :ok = sweep(daily_job()) end)
 
     assert log =~ "[DigestWorker] user #{user.uuid} failed: Protocol.UndefinedError"
     assert log =~ ~r/Protocol\.UndefinedError on channel "spec"\n +\(/
@@ -119,7 +130,7 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
     assert inbox(user) == []
     assert [%{channel: "inapp"}, %{channel: "inapp"}] = recipients(user)
 
-    assert :ok = DigestWorker.perform(daily_job())
+    assert :ok = sweep(daily_job())
     assert [%Notification{activity_uuid: nil} = summary] = inbox(user)
     assert summary.metadata["notification_text"] =~ "You have 2 new"
   end
@@ -142,7 +153,7 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
     assert [%{channel: "spec"}] = recipients(user)
     refute_received {:spec_delivered, _}
 
-    assert :ok = DigestWorker.perform(daily_job())
+    assert :ok = sweep(daily_job())
     assert_received {:spec_delivered, envelope}
     assert envelope.text =~ "You have 1 new"
     refute_received {:spec_delivered, _}
@@ -164,7 +175,7 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
     assert [recipient] = recipients(user)
     assert DateTime.diff(DateTime.utc_now(), recipient.inserted_at, :second) < 60
 
-    assert :ok = DigestWorker.perform(daily_job())
+    assert :ok = sweep(daily_job())
     assert [%Notification{activity_uuid: nil} = summary] = inbox(user)
     assert summary.metadata["notification_text"] =~ "You have 1 new"
   end
@@ -204,7 +215,7 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
       set: [is_active: false]
     )
 
-    assert :ok = DigestWorker.perform(daily_job())
+    assert :ok = sweep(daily_job())
     assert inbox(user) == []
   end
 
@@ -239,7 +250,7 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
     assert [{:ok, %Notification{}}] =
              Notifications.fan_out_from_activity(entry!(actor), [user.uuid])
 
-    assert :ok = DigestWorker.perform(daily_job())
+    assert :ok = sweep(daily_job())
 
     reloaded = Repo.get!(PhoenixKit.Users.Auth.User, user.uuid)
     cfg = reloaded.custom_fields["notification_channel:perm_fail_digest"]
@@ -279,7 +290,7 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
     actor = register!("fan-actor")
     assert [{:ok, :skipped}] = Notifications.fan_out_from_activity(entry!(actor), [user.uuid])
 
-    log = capture_log(fn -> assert :ok = DigestWorker.perform(daily_job()) end)
+    log = capture_log(fn -> assert :ok = sweep(daily_job()) end)
 
     assert [%Notification{activity_uuid: nil} = summary] = inbox(user)
     assert summary.metadata["notification_text"] =~ "You have 1 new"
@@ -321,7 +332,7 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
     Notifications.fan_out_from_activity(entry!(actor), [thrown.uuid, user.uuid])
 
     Application.put_env(:phoenix_kit, :parent_module, __MODULE__.ThrowingHost)
-    log = capture_log(fn -> assert :ok = DigestWorker.perform(daily_job()) end)
+    log = capture_log(fn -> assert :ok = sweep(daily_job()) end)
 
     assert [%Notification{activity_uuid: nil}] = inbox(user)
     assert log =~ "[DigestWorker] user #{thrown.uuid} failed: throw"
@@ -343,7 +354,7 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
 
     actor = register!("fan-actor")
     Notifications.fan_out_from_activity(entry!(actor), Enum.map(users, &elem(&1, 1).uuid))
-    log = capture_log(fn -> assert :ok = DigestWorker.perform(daily_job()) end)
+    log = capture_log(fn -> assert :ok = sweep(daily_job()) end)
 
     for {broken, user} <- users do
       assert [%Notification{activity_uuid: nil}] = inbox(user)

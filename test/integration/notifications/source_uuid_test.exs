@@ -17,6 +17,10 @@ defmodule PhoenixKit.Integration.Notifications.SourceUuidTest do
   alias PhoenixKit.Users.Auth
 
   setup do
+    start_supervised!(
+      {Oban, name: Oban, repo: PhoenixKit.Test.Repo, testing: :manual, queues: [], plugins: []}
+    )
+
     Settings.update_boolean_setting("notifications_enabled", true)
     ModuleRegistry.register(ChannelsModule)
 
@@ -30,6 +34,13 @@ defmodule PhoenixKit.Integration.Notifications.SourceUuidTest do
     end)
 
     :ok
+  end
+
+  # Delivery runs in jobs of its own: the sweep, then what it queued.
+  defp sweep(job) do
+    result = DigestWorker.perform(job)
+    Oban.drain_queue(queue: :notifications)
+    result
   end
 
   defp register!(label) do
@@ -153,18 +164,18 @@ defmodule PhoenixKit.Integration.Notifications.SourceUuidTest do
         set: [inserted_at: DateTime.add(first, 60, :second)]
       )
 
-      assert :ok = DigestWorker.perform(digest_job("hourly", first))
+      assert :ok = sweep(digest_job("hourly", first))
       assert_received {:spec_delivered, one}
       assert one.recipient_uuid == user.uuid
 
-      assert :ok = DigestWorker.perform(digest_job("hourly", first, retried))
+      assert :ok = sweep(digest_job("hourly", first, retried))
       assert_received {:spec_delivered, again}
 
       # The retry that Oban reschedules over the next hour is still the first window's digest.
-      assert :ok = DigestWorker.perform(digest_job("hourly", first, next_hour))
+      assert :ok = sweep(digest_job("hourly", first, next_hour))
       assert_received {:spec_delivered, rescheduled}
 
-      assert :ok = DigestWorker.perform(digest_job("hourly", next_hour))
+      assert :ok = sweep(digest_job("hourly", next_hour))
       assert_received {:spec_delivered, later}
 
       assert is_binary(one.source_uuid)
@@ -194,7 +205,7 @@ defmodule PhoenixKit.Integration.Notifications.SourceUuidTest do
 
       # Executed seven minutes late (`scheduled_at` moved by a retry).
       assert :ok =
-               DigestWorker.perform(digest_job("hourly", tick, DateTime.add(tick, 420, :second)))
+               sweep(digest_job("hourly", tick, DateTime.add(tick, 420, :second)))
 
       assert_received {:spec_delivered, envelope}
       # Only the reply logged in setup.

@@ -23,6 +23,10 @@ defmodule PhoenixKit.Integration.Notifications.ConfiguredFailureTest do
   alias PhoenixKit.Users.Auth
 
   setup do
+    start_supervised!(
+      {Oban, name: Oban, repo: PhoenixKit.Test.Repo, testing: :manual, queues: [], plugins: []}
+    )
+
     Settings.update_boolean_setting("notifications_enabled", true)
     Channels.reset_warnings()
     ModuleRegistry.register(ChannelsModule)
@@ -115,6 +119,8 @@ defmodule PhoenixKit.Integration.Notifications.ConfiguredFailureTest do
                  inserted_at: DateTime.add(DateTime.utc_now(), 60, :second),
                  scheduled_at: DateTime.utc_now()
                })
+
+      Oban.drain_queue(queue: :notifications)
     end)
   end
 
