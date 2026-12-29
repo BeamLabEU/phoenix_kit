@@ -110,6 +110,8 @@
     // place, and the transfer retries by itself, so the stall watchdog stands
     // down.
     this.resumable = !!opts.resumable;
+    // Whether a transfer was ever started for an entry ref.
+    this.asked = opts.asked || function() { return true; };
     this.items = [];
     this.nextId = 1;
     this.paused = false;
@@ -121,6 +123,9 @@
     this.samples = [];
     this.ghosts = {};
     this.stale = {};
+    // Files stopped before their entry showed up: {key, at}. LiveView
+    // registers the entry all the same, so it is let go of when it appears.
+    this.unborn = [];
     // Finished entries the page has not taken yet, which hold their places.
     this.untaken = 0;
     // Entries the queue is done with that the server has not dropped yet.
@@ -228,6 +233,12 @@
 
   // The files to hand to LiveView now: as many as the current level has room
   // for, in queue order. Marks them as sent.
+  // Whether the entry of a stopped file with this key may still show up. The
+  // same file sent now would be taken for it and cancelled.
+  UploadQueue.prototype._awaited = function(key) {
+    return this.unborn.some(function(u) { return u.key === key; });
+  };
+
   UploadQueue.prototype.next = function(now) {
     if (this.paused || this.offline) return [];
     // One batch at a time: wait for the last one to start moving.
@@ -243,7 +254,7 @@
     var out = [];
     for (var i = 0; i < this.items.length && out.length < room; i++) {
       var it = this.items[i];
-      if (it.state !== "queued") continue;
+      if (it.state !== "queued" || this._awaited(it.key)) continue;
       it.state = "uploading";
       it.attempts += 1;
       it.feeds += 1;
@@ -290,6 +301,20 @@
     var held = {};
     var stale = this.stale;
     this.items.forEach(function(it) { if (it.ref) held[it.ref] = true; });
+    // The entry of a file stopped before it showed up is the first of its key
+    // that nobody holds: it goes with the other ghosts. One that never shows
+    // (LiveView refused the file) is forgotten after a while.
+    var offline = this.offline;
+    this.unborn = this.unborn.filter(function(u) {
+      if (u.at == null) u.at = now;
+      var list = pool[u.key] || [];
+      for (var j = 0; j < list.length; j++) {
+        if (held[list[j].ref] || stale[list[j].ref]) continue;
+        stale[list[j].ref] = true;
+        return false;
+      }
+      return offline || now - u.at <= UNSEEN_GRACE_MS;
+    });
     sending.forEach(function(it) {
       if (matched[it.id] || it.ref) return;
       var list = pool[it.key] || [];
@@ -350,7 +375,11 @@
         if (this.offline) item.progressAt = now;
         var waited = now - item.progressAt;
         var limit = item.bytes > 0 ? STALL_MS : START_WAIT_MS;
-        if (item.seen && waited > limit && !this.resumable) {
+        // A resumable transfer retries by itself, but only one that exists.
+        // Right after a reconnect LiveView can swap the file input under a
+        // file just handed to it: the entry is registered and never sent.
+        var silent = !this.resumable || (item.rejoined && !this.asked(item.ref));
+        if (item.seen && waited > limit && silent) {
           if (item.ref) cancel.push(item.ref);
           this._stalled(item);
         }
@@ -381,7 +410,7 @@
     // has not taken keeps it (a form until it is submitted); with one place
     // LiveView replaces that entry with the next file. One that will not leave,
     // however often cancelled, stops counting.
-    this.lingering = 0;
+    this.lingering = this.unborn.length;
     this.untaken = 0;
     for (i = 0; i < rows.length; i++) {
       var left = rows[i];
@@ -409,8 +438,11 @@
   UploadQueue.prototype.requeueUnseen = function() {
     var since = this.offlineSince;
     this.offlineSince = null;
+    // An entry still to show up is waited for afresh on the new connection.
+    this.unborn.forEach(function(u) { u.at = null; });
     for (var i = 0; i < this.items.length; i++) {
       var it = this.items[i];
+      it.rejoined = true;
       if (it.seen) continue;
       var lost = it.state === "failed" && it.error === "not_accepted" &&
         since != null && it.fedAt != null && it.fedAt >= since - DROP_LOOKBACK_MS;
@@ -690,6 +722,7 @@
     }
     var ref = (it.state === "uploading" || it.soft) ? it.ref : null;
     if (ref) this.stale[ref] = true;
+    else if (it.state === "uploading") this.unborn.push({ key: it.key, at: it.fedAt });
     it.soft = false;
     it.base = 0;
     it.state = state;
@@ -910,6 +943,9 @@
   var CHUNK_RETRY_MS = [1000, 2000, 4000, 8000, 15000, 30000];
   var CHUNK_TIMEOUT_MS = 120000;
   var jobs = {};
+  var asked = {};
+  // Paused before LiveView asked for the entry: its job starts paused.
+  var waitingPaused = {};
 
   function sleep(ms) { return new Promise(function(resolve) { setTimeout(resolve, ms); }); }
 
@@ -933,11 +969,14 @@
     this.sentEmpty = false;
     this.paused = false;
     this.stopped = false;
+    this.muted = false;
     this.failures = 0;
     this.status = "starting";
     this.xhr = null;
     this.waiters = [];
     jobs[entry.ref] = this;
+    asked[entry.ref] = true;
+    if (waitingPaused[entry.ref]) this.pause();
   }
 
   // One request. Resolves {status, offset}; rejects {aborted} / {network}.
@@ -1008,7 +1047,7 @@
   };
 
   ChunkJob.prototype.report = function() {
-    if (!this.size || this.stopped || this.cancelledByLiveView()) return;
+    if (!this.size || this.muted || this.stopped || this.cancelledByLiveView()) return;
     var sent = Math.min(this.size, this.offset + this.inflight);
     // 100 is the server's to hear, once the last chunk is acknowledged.
     this.entry.progress(Math.min(99, Math.floor(sent / this.size * 100)));
@@ -1138,14 +1177,14 @@
       }
     }
 
-    if (finished && !this.stopped && !this.cancelledByLiveView()) this.entry.progress(100);
+    if (finished && !this.muted && !this.stopped && !this.cancelledByLiveView()) this.entry.progress(100);
     this.stop();
   };
 
   ChunkJob.prototype.fail = function(reason) {
     var entry = this.entry;
     this.stop();
-    entry.error(reason);
+    if (!this.muted) entry.error(reason);
   };
 
   function chunkedUploader(entries) {
@@ -1154,11 +1193,13 @@
 
   // The manager's handle on the jobs, by entry ref.
   var chunked = {
-    pause: function(ref) { if (jobs[ref]) jobs[ref].pause(); },
-    resume: function(ref) { if (jobs[ref]) jobs[ref].resume(); },
+    pause: function(ref) { if (jobs[ref]) jobs[ref].pause(); else waitingPaused[ref] = true; },
+    resume: function(ref) { delete waitingPaused[ref]; if (jobs[ref]) jobs[ref].resume(); },
     discard: function(ref) { if (jobs[ref]) jobs[ref].discard(); },
     // Let go of the transfer but leave the partial file on the server.
     stop: function(ref) { if (jobs[ref]) jobs[ref].stop(); },
+    asked: function(ref) { return asked[ref] === true; },
+    mute: function(ref) { if (jobs[ref]) jobs[ref].muted = true; },
     info: function(ref) {
       var j = jobs[ref];
       return j ? { status: j.status, start: j.start } : null;
@@ -1185,7 +1226,7 @@
       this.cancelTarget = d.cancelTarget || null;
       try { this.labels = JSON.parse(d.labels || "{}"); } catch (_e) { this.labels = {}; }
       this.resumable = d.resumable === "true";
-      this.queue = new UploadQueue({ cap: d.max, limit: d.maxEntries, resumable: this.resumable });
+      this.queue = new UploadQueue({ cap: d.max, limit: d.maxEntries, resumable: this.resumable, asked: chunked.asked });
       if (this.resumable) chunked.register(this.liveSocket || window.liveSocket);
       this.rowTemplate = this.el.querySelector('[data-role="row"]');
       this.list = this.el.querySelector('[data-role="list"]');
@@ -1245,6 +1286,9 @@
     disconnected: function() {
       if (!this.queue.offline) this.queue.offlineSince = Date.now();
       this.queue.offline = true;
+      // The rejoined LiveView knows none of these entries, and a report from a
+      // transfer still running takes the new process down. It sends on, unheard.
+      if (this.resumable) this.queue.items.forEach(function(it) { if (it.ref) chunked.mute(it.ref); });
     },
 
     reconnected: function() {
@@ -1436,7 +1480,12 @@
         });
       }
       var cancels = this.queue.observe(this._rows(), now);
-      for (var i = 0; i < cancels.length; i++) this._cancelEntry(cancels[i]);
+      for (var i = 0; i < cancels.length; i++) {
+        // An entry on its way out may not have its job yet (one stopped before
+        // it showed up): the job starts paused, and sends and reports nothing.
+        if (this.resumable && !this.queue.offline) chunked.pause(cancels[i]);
+        this._cancelEntry(cancels[i]);
+      }
 
       this.queue.autoTune(now);
       var given = this.queue.release();

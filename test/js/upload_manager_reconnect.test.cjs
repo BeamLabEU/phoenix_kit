@@ -281,6 +281,29 @@ test("without a noticed drop no verdict is undone", () => {
   assert.strictEqual(item.state, "failed");
 });
 
+test("a drop silences the transfers, so that none reports to the rejoined process", () => {
+  const q = new UploadQueue({ resumable: true });
+  const [item] = q.add([photo()]);
+  q.next(0);
+  q.observe([{ ref: "drop-1", key: item.key, size: item.size, progress: 30, done: false, error: "" }], 100);
+  const told = [];
+  const job = new ChunkJob({
+    ref: "drop-1", file: item.file, meta: {},
+    progress(p) { told.push(p); },
+    error(r) { told.push(r); }
+  });
+  job.offset = 500;
+  job.report();
+  assert.strictEqual(told.length, 1, "it reports while the connection is up");
+
+  Hook.disconnected.call({ queue: q, resumable: true });
+  assert.strictEqual(job.stopped, false, "it goes on sending");
+  job.offset = 1000;
+  job.report();
+  job.fail("network");
+  assert.strictEqual(told.length, 1, "neither progress nor failure is passed on");
+});
+
 test("the hook notes when the drop was noticed, and the reconnect uses it once", () => {
   const q = new UploadQueue();
   const ctx = { queue: q, sync() {} };

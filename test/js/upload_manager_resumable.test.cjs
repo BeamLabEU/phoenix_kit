@@ -24,7 +24,7 @@ function load(env = {}) {
   };
   new Function("window", "document", "setTimeout", "XMLHttpRequest", "navigator",
     fs.readFileSync(SOURCE, "utf8"))(window, {}, fake.setTimeout, fake.XMLHttpRequest, fake.navigator);
-  return window.PhoenixKitUploadManager;
+  return { ...window.PhoenixKitUploadManager, Hook: window.PhoenixKitHooks.UploadManager };
 }
 
 // ---------------------------------------------------------------- queue ----
@@ -121,6 +121,135 @@ test("resumable: a quiet file is not cancelled by the stall watchdog", () => {
 
   assert.deepStrictEqual(cancels, []);
   assert.strictEqual(item.state, "uploading");
+});
+
+// A drop, then the file handed over again and registered, with no byte sent.
+function rejoined(asked, drop = true) {
+  const q = new UploadQueue({ resumable: true, asked: () => asked });
+  const [item] = q.add([file("a.bin", 1000)]);
+  q.next(0);
+  if (drop) q.requeueUnseen();
+  else item.state = "queued";
+  q.next(1000);
+  const row = { ref: "r2", key: item.key, size: 1000, progress: 0, done: false, error: "" };
+  q.observe([row], 1100);
+  return { q, item, row };
+}
+
+test("resumable: after a reconnect, an entry LiveView never asked to send is sent again", () => {
+  const { q, item, row } = rejoined(false);
+  assert.deepStrictEqual(q.observe([row], 1000 + 5000), [], "not before the start wait");
+  assert.deepStrictEqual(q.observe([row], 1000 + 7000), ["r2"]);
+  assert.strictEqual(item.state, "queued");
+});
+
+test("resumable: after a reconnect, a transfer that was asked for retries by itself", () => {
+  const { q, item, row } = rejoined(true);
+  assert.deepStrictEqual(q.observe([row], 1000 + 120000), []);
+  assert.strictEqual(item.state, "uploading");
+});
+
+test("resumable: with no drop, an entry not yet asked for is left alone", () => {
+  const { q, item, row } = rejoined(false, false);
+  assert.deepStrictEqual(q.observe([row], 1000 + 120000), []);
+  assert.strictEqual(item.state, "uploading");
+});
+
+test("resumable: a file that was still waiting at the drop is watched too", () => {
+  const q = new UploadQueue({ resumable: true, asked: () => false });
+  const [, waiting] = q.add([file("a.bin", 1000), file("b.bin", 1000, 2)]);
+  q.next(0);
+  q.requeueUnseen();
+  assert.strictEqual(waiting.rejoined, true);
+});
+
+// The same start, with LiveView's answer to the file under the test's hand.
+function waiting() {
+  const lv = { asked: false };
+  const q = new UploadQueue({ resumable: true, asked: () => lv.asked });
+  const [item] = q.add([new File(["x".repeat(1000)], "a.bin", { lastModified: 1 })]);
+  q.next(0);
+  q.requeueUnseen(); // the drop
+  q.next(1000);
+  const row = (ref, progress = 0) => ({ ref, key: item.key, size: 1000, progress, done: false, error: "" });
+  q.observe([row("r2")], 1100);
+  return { q, item, row, lv };
+}
+
+// The connection drops again and comes back.
+function dropAgain(q, at) {
+  q.offline = true;
+  q.observe([], at);
+  const lost = q.requeueSeen();
+  q.offline = false;
+  q.requeueUnseen();
+  return lost;
+}
+
+test("resumable: an answer that comes within the start wait does not send the file twice", () => {
+  const { q, item, row, lv } = waiting();
+  assert.deepStrictEqual(q.observe([row("r2")], 6000), []);
+  lv.asked = true;
+  assert.deepStrictEqual(q.observe([row("r2")], 60000), []);
+  assert.deepStrictEqual(q.next(60000), [], "not handed over again");
+  q.observe([row("r2", 100)], 61000);
+  q.observe([], 61100);
+  assert.strictEqual(item.state, "done");
+  assert.strictEqual(item.feeds, 2);
+});
+
+test("resumable: an entry given up on cannot stand for the file sent again", () => {
+  const { q, item, row } = waiting();
+  assert.deepStrictEqual(q.observe([row("r2")], 8000), ["r2"]);
+  q.next(8000);
+  const late = q.observe([row("r2", 100)], 10000);
+  assert.strictEqual(item.ref, null, "the old entry is not taken up again");
+  assert.strictEqual(item.state, "uploading");
+  assert.ok(!late.includes("r3"));
+});
+
+test("resumable: a second drop during the wait starts the wait over, at no cost in attempts", () => {
+  const { q, item, row } = waiting();
+  assert.deepStrictEqual(dropAgain(q, 4000), ["r2"]);
+  assert.strictEqual(item.state, "queued");
+  q.next(5000);
+  assert.strictEqual(item.attempts, 1);
+  q.observe([row("r3")], 5100);
+  assert.deepStrictEqual(q.observe([row("r3")], 10000), [], "six seconds from the new feed");
+  assert.deepStrictEqual(q.observe([row("r3")], 12000), ["r3"]);
+  assert.strictEqual(item.state, "queued", "and one more try left");
+});
+
+test("resumable: a file cancelled during the wait is not sent by itself", () => {
+  const { q, item, row } = waiting();
+  assert.strictEqual(q.cancel(item.id), "r2");
+  q.observe([row("r2")], 60000);
+  assert.deepStrictEqual(q.next(60000), []);
+  dropAgain(q, 61000);
+  assert.deepStrictEqual(q.next(62000), []);
+  assert.strictEqual(item.state, "cancelled");
+});
+
+test("resumable: a file paused during the wait is not sent by itself", () => {
+  const { q, item, row } = waiting();
+  q.pause(item.id);
+  assert.deepStrictEqual(q.observe([row("r2")], 60000), []);
+  assert.deepStrictEqual(q.next(60000), []);
+  dropAgain(q, 61000);
+  assert.deepStrictEqual(q.next(62000), []);
+  assert.strictEqual(item.state, "paused");
+  q.resume(item.id);
+  assert.deepStrictEqual(q.next(63000).map((i) => i.id), [item.id], "the person's word sends it");
+});
+
+test("resumable: a file resumed on an entry that was never asked for goes out again", () => {
+  const { q, item, row } = waiting();
+  q.pause(item.id);
+  q.observe([row("r2")], 60000);
+  q.resume(item.id);
+  assert.deepStrictEqual(q.observe([row("r2")], 61000), [], "the wait runs from the resume");
+  assert.deepStrictEqual(q.observe([row("r2")], 68000), ["r2"]);
+  assert.strictEqual(item.state, "queued");
 });
 
 test("not resumable: the same quiet file is cancelled and sent again", () => {
@@ -576,6 +705,79 @@ test("LiveView 1.2 (onCancel): isCancelled is not asked; only the callback cance
   assert.strictEqual(entry.pct[entry.pct.length - 1], 100);
 });
 
+test("the manager remembers which entries were handed to a job", () => {
+  const server = makeServer(10);
+  const { ChunkJob, chunked } = setup(server);
+  const entry = makeEntry(bytes(10), server);
+  assert.strictEqual(chunked.asked(entry.ref), false);
+  const job = new ChunkJob(entry);
+  assert.strictEqual(chunked.asked(entry.ref), true);
+  job.stop();
+  assert.strictEqual(chunked.asked(entry.ref), true, "it was asked for, finished or not");
+});
+
+test("a pause that comes before the job holds it from the start", async () => {
+  const data = bytes(262144);
+  const server = makeServer(data.length);
+  const { ChunkJob, chunked } = setup(server);
+  const entry = makeEntry(data, server);
+  chunked.pause(entry.ref);
+  const job = new ChunkJob(entry);
+  const running = job.run();
+  for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r));
+  assert.strictEqual(server.log.length, 0, "nothing is asked of the server");
+  chunked.resume(entry.ref);
+  await running;
+  assert.ok(server.body.equals(data));
+});
+
+test("a pause taken back before the job leaves it running", async () => {
+  const data = bytes(1000);
+  const server = makeServer(data.length);
+  const { ChunkJob, chunked } = setup(server);
+  const entry = makeEntry(data, server);
+  chunked.pause(entry.ref);
+  chunked.resume(entry.ref);
+  await new ChunkJob(entry).run();
+  assert.ok(server.body.equals(data));
+});
+
+test("after a drop the file handed over again goes on from what the server has", async () => {
+  const data = bytes(262144);
+  const server = makeServer(data.length);
+  const { UploadQueue, ChunkJob, chunked } = setup(server);
+  const q = new UploadQueue({ resumable: true, asked: chunked.asked });
+  const [item] = q.add([new File([data], "f.bin", { lastModified: 7 })]);
+  q.next(0);
+  const first = makeEntry(data, server);
+  first.ref = "d1";
+  first.file = q.fileToFeed(item);
+  q.observe([{ ref: "d1", key: item.key, size: data.length, progress: 0, done: false, error: "" }], 100);
+  server.hold = null;
+  const job = new ChunkJob(first);
+  const running = job.run();
+  await until(() => server.held >= 131072);
+  chunked.mute("d1"); // the socket is down
+  for (const ref of dropAgain(q, 200)) chunked.stop(ref); // and back
+  await running;
+  const held = server.held;
+  assert.ok(held > 0 && held < data.length, "a part is there: " + held);
+
+  q.next(300);
+  const second = makeEntry(data, server);
+  second.ref = "d2";
+  second.file = q.fileToFeed(item);
+  assert.notStrictEqual(second.file, first.file);
+  assert.strictEqual(second.file.lastModified, 7, "the server knows it for the same file");
+  const before = server.log.length;
+  await new ChunkJob(second).run();
+  const sent = server.log.slice(before);
+  assert.strictEqual(sent[0].method, "GET");
+  assert.strictEqual(sent[1].method, "PATCH");
+  assert.strictEqual(Number(sent[1].offset), held, "from where it stopped");
+  assert.ok(server.body.equals(data));
+});
+
 test("the manager can ask how a job is doing", async () => {
   const data = bytes(262144);
   const server = makeServer(data.length, { held: 65536 });
@@ -602,4 +804,33 @@ test("a token that stops being good part way fails the entry and sends no more",
 
   assert.strictEqual(entry.err, "unauthorized");
   assert.ok(server.held < data.length);
+});
+
+test("a file cancelled before its entry showed: the job made for the entry sends nothing", async () => {
+  const data = bytes(262144);
+  const server = makeServer(data.length);
+  const { UploadQueue, ChunkJob, Hook } = setup(server);
+  const q = new UploadQueue({ resumable: true });
+  const [item] = q.add([new File([data], "f.bin", { lastModified: 7 })]);
+  q.next(0);
+  q.cancel(item.id);
+  const entry = makeEntry(data, server);
+  const cancelled = [];
+  const hook = Object.assign(Object.create(Hook), {
+    resumable: true,
+    queue: q,
+    _rows: () => [{ ref: entry.ref, key: item.key, size: data.length, progress: 0, done: false, error: "" }],
+    _cancelEntry: (ref) => cancelled.push(ref),
+    _announce() {},
+    _saveLeftovers() {},
+    render() {}
+  });
+  hook.sync();
+  assert.deepStrictEqual(cancelled, [entry.ref]);
+
+  const job = new ChunkJob(entry);
+  job.run();
+  for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r));
+  assert.strictEqual(server.log.length, 0, "nothing is asked of the server");
+  job.stop(); // the cancel lands
 });
