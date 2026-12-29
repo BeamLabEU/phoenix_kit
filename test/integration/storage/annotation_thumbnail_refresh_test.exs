@@ -84,7 +84,7 @@ defmodule PhoenixKit.Modules.Storage.AnnotationThumbnailRefreshTest do
     render = start_render(file)
 
     held!(dir, 1)
-    {:ok, _} = Annotations.delete(shape.uuid)
+    :ok = Annotations.delete(shape.uuid)
     release!(dir)
 
     assert {:ok, :removed} = Task.await(render, 30_000)
