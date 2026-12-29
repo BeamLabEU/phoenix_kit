@@ -44,7 +44,6 @@ defmodule PhoenixKit.Users.WelcomeEmailWorker do
   require Logger
 
   alias PhoenixKit.Mailer
-  alias PhoenixKit.Mailer.Redaction
   alias PhoenixKit.RepoHelper, as: Repo
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.Auth.UserNotifier
@@ -96,11 +95,13 @@ defmodule PhoenixKit.Users.WelcomeEmailWorker do
     end
   end
 
-  # Before the mailer: whatever goes wrong here, nothing was sent.
+  # Before the mailer: whatever goes wrong here, nothing was sent. An exception
+  # is named and not quoted, here and after the send: its message can hold what
+  # the email was being made of.
   defp build(user) do
     {:ok, UserNotifier.build_welcome(user)}
   rescue
-    error -> {:error, Redaction.text(Exception.message(error))}
+    error -> {:error, inspect(error.__struct__)}
   catch
     kind, reason -> {:error, Mailer.describe_delivery_error({kind, reason})}
   end
@@ -119,7 +120,7 @@ defmodule PhoenixKit.Users.WelcomeEmailWorker do
         not_sent(user, Mailer.describe_delivery_error(reason), retry?)
     end
   rescue
-    error -> unknown(user, Redaction.text(Exception.message(error)))
+    error -> unknown(user, inspect(error.__struct__))
   catch
     kind, reason -> unknown(user, Mailer.describe_delivery_error({kind, reason}))
   end

@@ -1,8 +1,8 @@
 defmodule PhoenixKit.Mailer.Redaction do
   @moduledoc false
   # What a delivery error loses before it reaches a log or a page: addresses are
-  # masked, credentials are replaced by `[FILTERED]`, and an exception that is
-  # not an HTTP client's is reduced to its module.
+  # masked, credentials are replaced by `[FILTERED]`, and a message or an
+  # exception that is not an HTTP client's is reduced to its struct's name.
   #
   # An error term is whatever an adapter, an HTTP client or a relay answered.
   # Credentials are recognised two ways: by the shape of the term (the value of
@@ -217,6 +217,9 @@ defmodule PhoenixKit.Mailer.Redaction do
 
   defp walk(%URI{userinfo: userinfo} = uri) when is_binary(userinfo),
     do: walk_struct(Map.merge(uri, %{userinfo: @filtered, authority: nil}))
+
+  # A message carries what it was sent to say, a sign-in link among it.
+  defp walk(%Swoosh.Email{}), do: Swoosh.Email
 
   defp walk(%{__struct__: module, __exception__: true} = error) when module in @client_errors,
     do: walk_struct(error)
