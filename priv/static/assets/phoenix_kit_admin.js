@@ -11606,9 +11606,9 @@
           case "failed": status = it.errorText || (self._t("err_" + it.error) !== "err_" + it.error ? self._t("err_" + it.error) : (it.error || self._t("st_failed"))); break;
         }
         var st = li.querySelector('[data-role="status"]');
-        if (st.textContent !== status) st.textContent = status;
         // Why a file failed is a sentence: wrapped, not cut off on a phone.
         st.classList.toggle("truncate", it.state !== "failed");
+        if (st.textContent !== status) st.textContent = status;
 
         var prog = li.querySelector('[data-role="progress"]');
         prog.hidden = !(it.state === "uploading" || it.state === "done" || (it.soft && pct > 0));
