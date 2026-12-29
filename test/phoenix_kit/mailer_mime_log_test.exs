@@ -24,9 +24,14 @@ defmodule PhoenixKit.MailerMimeLogTest do
 
   # What the SMTP and SES adapters do with a message before it leaves.
   defp encode do
+    headers = [
+      {"From", "site@example.org"},
+      {"Subject", "Sign in to your account"},
+      {"To", "person@example.org"}
+    ]
+
     :mimemail.encode(
-      {"text", "plain", [{"Subject", "Sign in to your account"}, {"To", "person@example.org"}],
-       %{content_type_params: [{"charset", "utf-8"}]}, "body"}
+      {"text", "plain", headers, %{content_type_params: [{"charset", "utf-8"}]}, "body"}
     )
   end
 

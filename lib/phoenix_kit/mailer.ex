@@ -25,7 +25,9 @@ defmodule PhoenixKit.Mailer do
   the subject and the addresses among them, to the log at debug level. When its
   supervisor starts, PhoenixKit raises that one module to `:info`, unless a
   level has already been set for it. To see the lines again while debugging, run
-  `Logger.put_module_level(:mimemail, :debug)` after PhoenixKit has started.
+  `Logger.put_module_level(:mimemail, :debug)`: it holds until the node
+  restarts. `Logger.delete_module_level(:mimemail)` brings them back only until
+  PhoenixKit's supervisor restarts.
   """
 
   use Swoosh.Mailer, otp_app: :phoenix_kit
