@@ -538,7 +538,8 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
       store_jobs!()
       {:ok, view, _html} = open(conn, scope, user: Process.get(:owner_uuid))
 
-      content = "resumable bytes #{System.unique_integer()}"
+      # An even length: the test client sends it in two exact halves.
+      content = String.pad_trailing("resumable bytes #{System.unique_integer()}", 100, "x")
       %{path: path} = resumable_meta("twice.png", content)
       File.mkdir_p!(Path.dirname(path))
       File.write!(path, content)

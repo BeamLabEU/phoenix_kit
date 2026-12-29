@@ -158,7 +158,8 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelectorSaveFailureTest do
     end)
 
     {:ok, view, _html} = conn |> log_in_user(user) |> live("#{@path}?return_to=%2Fadmin")
-    content = "resumable bytes #{System.unique_integer()}"
+    # An even length: the test client sends it in two exact halves.
+    content = String.pad_trailing("resumable bytes #{System.unique_integer()}", 100, "x")
     put_parts!(user, "twice.png", content)
 
     pick = fn ->
