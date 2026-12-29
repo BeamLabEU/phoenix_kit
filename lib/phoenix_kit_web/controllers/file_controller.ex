@@ -25,6 +25,7 @@ defmodule PhoenixKitWeb.FileController do
     VariantSets
   }
 
+  alias PhoenixKit.Modules.Storage.Workers.RemakeLostSizesJob
   alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Utils.Routes
@@ -108,6 +109,14 @@ defmodule PhoenixKitWeb.FileController do
     end
   end
 
+  # A size with a row and no object is made again (`RemakeLostSizesJob`). The
+  # original, a stand-in and a trashed file are left alone.
+  defp request_lost_size(%{status: status} = file, %{variant_name: name}, :exact)
+       when status != "trashed" and name != "original",
+       do: RemakeLostSizesJob.request(file.uuid)
+
+  defp request_lost_size(_file, _instance, _freshness), do: :ok
+
   # A denial of `/file/:uuid/...` must not be cached. The URL is the same for
   # every caller, and a trashed file is a 404 for everyone except a "media"
   # holder — a shared cache that stores the 404 (Varnish does, for two
@@ -189,6 +198,8 @@ defmodule PhoenixKitWeb.FileController do
           proxy_remote_file(conn, file, instance, file_name, cache, download?)
 
         {:error, :not_found} ->
+          request_lost_size(file, instance, freshness)
+
           conn
           |> put_status(:not_found)
           |> text("File or variant not found")

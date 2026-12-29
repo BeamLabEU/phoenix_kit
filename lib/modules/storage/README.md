@@ -695,7 +695,8 @@ the object key (`path`). `Storage.Locations` is the lookup.
   as that only when records say the bucket holds files (one without records
   was never written to). The risk left: a disk that holds only objects stored
   before location records, unmounted during the walk, reads as not having
-  them.
+  them. That miss stays recorded after the disk is back, so such an object is
+  not served until "Fix all issues" on its file finds it.
 - **A bucket that still holds files cannot be deleted** (the location FK is
   `RESTRICT`); disable it instead. Bucket edits apply at once (the manager's
   bucket cache is cleared on every change).
@@ -970,6 +971,14 @@ is not there (`Manager.object_status/2`). A bucket that was refused,
 unreachable or failed gives **Could not check**: a repair writes nothing over
 such a copy and gives no object up as lost while such a bucket may hold it.
 A size is still made again from an intact original: it takes a new key.
+
+A request for a size whose object is gone queues `RemakeLostSizesJob`, behind
+everything else in its queue. It makes only the sizes that the buckets
+recording them answer they do not have. There is at most one a day per file, as
+long as the host keeps finished jobs for a day (Oban's Pruner); a job that a
+storage did not answer is cancelled and can be queued again after five minutes.
+A size a page takes straight from a public bucket or a CDN never reaches the
+route, so it is not made again by itself.
 
 - **S3 keys need the right to list the bucket.** Without it S3 refuses a
   missing object (403) the same way it refuses any other, so a lost file in
