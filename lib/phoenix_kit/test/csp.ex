@@ -81,7 +81,8 @@ defmodule PhoenixKit.Test.CSP do
   The nonce the policy allows inline tags of `kind` with, or `nil` when it names none.
 
   Read from the directive a browser asks for such a tag: `script-src-elem`, else `script-src`,
-  else `default-src` (and the same for `:style`).
+  else `default-src` (and the same for `:style`). Of several nonces in it this is the first, and
+  `assert_nonced/1` accepts that one only.
 
   ## Examples
 
