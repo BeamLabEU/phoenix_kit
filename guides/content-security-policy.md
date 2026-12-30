@@ -253,6 +253,22 @@ A provider's picture is not copied: its address is kept as the provider gave it,
 an avatar is shown. A provider can move its pictures to another host, so when one is missing,
 look at that value. A person who uploads a picture of their own is shown that one instead.
 
+## Checking your own pages in a test
+
+A forgotten nonce shows only in a browser: the page renders, and a test that reads its text
+passes. `PhoenixKit.Test.CSP` fails the test instead, with the list of the inline tags the
+policy of the response would refuse:
+
+```elixir
+test "every inline tag of the page is allowed by the policy", %{conn: conn} do
+  conn |> get(~p"/") |> PhoenixKit.Test.CSP.assert_nonced()
+end
+```
+
+`assert_nonced/2` takes HTML and a nonce, for the connected render of a LiveView;
+`directives/1` gives the policy as a map, to assert on the rest of it. Inline event handlers,
+`style="…"` attributes and what a script inserts later still need a browser.
+
 ## What was checked in a browser
 
 Headless Chromium, with the policy of Option 1 and the bundles of this repository: an otherwise

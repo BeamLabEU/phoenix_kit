@@ -1,0 +1,161 @@
+defmodule PhoenixKit.TestCSPTest do
+  @moduledoc """
+  `PhoenixKit.Test.CSP`, the check a host runs over its own pages: what it reads as an inline tag
+  and what it says about one the policy would refuse.
+  """
+  use ExUnit.Case, async: true
+
+  alias PhoenixKit.Test.CSP
+
+  doctest CSP
+
+  defp page(policy, body) do
+    conn = Plug.Test.conn(:get, "/")
+
+    conn =
+      if policy, do: Plug.Conn.put_resp_header(conn, "content-security-policy", policy), else: conn
+
+    Plug.Conn.send_resp(conn, 200, body)
+  end
+
+  describe "directives/1" do
+    test "reads a conn and a header value the same way" do
+      policy = "default-src 'self'; Script-Src 'self'  'nonce-abc' ;; upgrade-insecure-requests"
+
+      expected = %{
+        "default-src" => ["'self'"],
+        "script-src" => ["'self'", "'nonce-abc'"],
+        "upgrade-insecure-requests" => []
+      }
+
+      assert CSP.directives(policy) == expected
+      assert CSP.directives(page(policy, "")) == expected
+    end
+
+    test "keeps the first of a directive written twice, and is empty without a header" do
+      assert CSP.directives("img-src 'self'; img-src *") == %{"img-src" => ["'self'"]}
+      assert CSP.directives(page(nil, "")) == %{}
+    end
+
+    test "raises for a response with several policies" do
+      conn =
+        Plug.Test.conn(:get, "/")
+        |> Plug.Conn.prepend_resp_headers([
+          {"content-security-policy", "default-src 'self'"},
+          {"content-security-policy", "img-src *"}
+        ])
+
+      assert_raise RuntimeError, ~r/several/, fn -> CSP.directives(conn) end
+    end
+  end
+
+  test "nonce/2 reads the directive a browser asks: -elem, the kind's own, default-src" do
+    assert CSP.nonce("default-src 'nonce-d'") == "d"
+    assert CSP.nonce("default-src 'nonce-d'; style-src 'nonce-s'", :style) == "s"
+    assert CSP.nonce("script-src 'nonce-a'; script-src-elem 'nonce-e'") == "e"
+    # The kind has a directive of its own, so `default-src` is not asked.
+    assert CSP.nonce("default-src 'nonce-d'; script-src 'self'") == nil
+    assert CSP.nonce("img-src 'self'") == nil
+    assert CSP.nonce(page(nil, "")) == nil
+  end
+
+  describe "inline_tags/1" do
+    test "finds a tag over several lines, in capitals and with a `>` in an attribute" do
+      html = """
+      <script
+        nonce="a"
+      >1</script>
+      <STYLE>p {}</STYLE>
+      <script data-x="a > b">2</script>
+      """
+
+      assert CSP.inline_tags(html) == [
+               ~s(<script\n  nonce="a"\n>),
+               "<STYLE>",
+               ~s(<script data-x="a > b">)
+             ]
+    end
+
+    test "leaves out what no policy refuses as an inline tag" do
+      html = """
+      <script defer src="/app.js"></script>
+      <script type="application/ld+json">{}</script>
+      <!-- <script>old()</script> -->
+      <scripted-element></scripted-element>
+      <script type="module">document.write("<style>")</script>
+      """
+
+      assert CSP.inline_tags(html) == [~s(<script type="module">)]
+    end
+
+    # `data-src` is not `src`: the script is inline.
+    test "reads attributes by their whole name" do
+      assert CSP.inline_tags(~s(<script data-src="/a.js">1</script>)) ==
+               [~s(<script data-src="/a.js">)]
+    end
+  end
+
+  describe "assert_nonced/1" do
+    @policy "script-src 'self' 'nonce-abc'; style-src 'nonce-def'"
+
+    test "passes a page whose tags carry the nonce of their kind, and returns the conn" do
+      conn =
+        page(@policy, ~s(<style nonce="def">p {}</style><script nonce='abc'>1</script>))
+
+      assert CSP.assert_nonced(conn) == conn
+    end
+
+    test "names each refused tag and why" do
+      conn =
+        page(@policy, """
+        <script nonce="abc">1</script>
+        <script id="forgotten">2</script>
+        <style nonce="abc">p {}</style>
+        """)
+
+      error = assert_raise RuntimeError, fn -> CSP.assert_nonced(conn) end
+
+      assert error.message =~ ~s(<script id="forgotten">\n    it has no nonce)
+      assert error.message =~ ~s(<style nonce="abc">\n    its nonce is not the one of the policy)
+      refute error.message =~ ~s(<script nonce="abc">)
+    end
+
+    test "a `data-nonce` is no nonce" do
+      conn = page(@policy, ~s(<script data-nonce="abc">1</script>))
+      assert_raise RuntimeError, ~r/it has no nonce/, fn -> CSP.assert_nonced(conn) end
+    end
+
+    test "refuses an inline tag under a policy that names no nonce" do
+      conn = page("default-src 'self'", "<script>1</script>")
+      assert_raise RuntimeError, ~r/names no nonce/, fn -> CSP.assert_nonced(conn) end
+    end
+
+    test "does not check a kind the policy lets through whole" do
+      html = "<style>p {}</style>"
+
+      assert CSP.assert_nonced(page("script-src 'nonce-abc'", html))
+      assert CSP.assert_nonced(page("style-src 'unsafe-inline'", html))
+
+      # A browser ignores 'unsafe-inline' beside a nonce.
+      assert_raise RuntimeError, ~r/it has no nonce/, fn ->
+        CSP.assert_nonced(page("style-src 'unsafe-inline' 'nonce-abc'", html))
+      end
+    end
+
+    test "a response without a policy is an error, not a pass" do
+      assert_raise RuntimeError, ~r/no content-security-policy header/, fn ->
+        CSP.assert_nonced(page(nil, "<p>nothing inline</p>"))
+      end
+    end
+  end
+
+  test "assert_nonced/2 takes one nonce, or one per kind" do
+    html = ~s(<script nonce="a">1</script><style nonce="b">p {}</style>)
+
+    assert CSP.assert_nonced(html, %{script: "a", style: "b"}) == html
+    assert CSP.assert_nonced(html, %{script: "a"}) == html
+    assert_raise RuntimeError, ~r/<style nonce="b">/, fn -> CSP.assert_nonced(html, "a") end
+    # A nonce that was looked up and not found must not let everything through.
+    assert_raise RuntimeError, ~r/names no nonce/, fn -> CSP.assert_nonced(html, nil) end
+  end
+end

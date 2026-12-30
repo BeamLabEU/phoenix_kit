@@ -7,6 +7,7 @@ defmodule PhoenixKitWeb.CSPNoncePagesTest do
 
   import Phoenix.LiveViewTest
 
+  alias PhoenixKit.Test.CSP
   alias PhoenixKit.Utils.Routes
 
   @nonce "n0nceForThisPage"
@@ -19,27 +20,18 @@ defmodule PhoenixKitWeb.CSPNoncePagesTest do
   # What the host's own plug does, ahead of the kit's in the `:browser` pipeline.
   defp with_nonce(conn), do: Plug.Conn.assign(conn, :csp_nonce, @nonce)
 
-  defp inline_tags(html) do
-    ~r/<(?:script|style)\b[^>]*>/
-    |> Regex.scan(html)
-    |> List.flatten()
-    |> Enum.reject(&(&1 =~ "src="))
-  end
-
   test "every inline tag of the sign-in page has the nonce", %{conn: conn} do
     html = conn |> with_nonce() |> get(Routes.path("/users/log-in")) |> html_response(200)
 
-    tags = inline_tags(html)
-    assert tags != []
-    assert Enum.reject(tags, &(&1 =~ ~s(nonce="#{@nonce}"))) == []
+    assert CSP.inline_tags(html) != []
+    CSP.assert_nonced(html, @nonce)
   end
 
   test "the connected render keeps it", %{conn: conn} do
     {:ok, _view, html} = conn |> with_nonce() |> live(Routes.path("/users/log-in"))
 
-    tags = inline_tags(html)
-    assert tags != []
-    assert Enum.reject(tags, &(&1 =~ ~s(nonce="#{@nonce}"))) == []
+    assert CSP.inline_tags(html) != []
+    CSP.assert_nonced(html, @nonce)
   end
 
   test "no attribute is rendered for a host that names no assign", %{conn: conn} do
