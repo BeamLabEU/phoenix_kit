@@ -160,4 +160,51 @@ defmodule PhoenixKit.Notifications.TypeOptionsTest do
       assert Types.shown() == Types.active()
     end
   end
+
+  describe "the host's order (`:notification_type_order`)" do
+    setup do
+      on_exit(fn -> Application.delete_env(:phoenix_kit, :notification_type_order) end)
+    end
+
+    defp order(keys), do: Application.put_env(:phoenix_kit, :notification_type_order, keys)
+    defp names(types), do: Enum.map(types, & &1.key)
+
+    test "named types come first, and the rest keep their order after them" do
+      before = names(Types.shown())
+      order(["stock", "comments", "nothing-like-this", "orders.late"])
+
+      assert names(Types.shown()) == ["stock", "comments"] ++ (before -- ["stock", "comments"])
+      assert ["stock", "comments" | _] = names(Types.shown(nil))
+    end
+
+    test "`:rest` puts what follows it last" do
+      before = names(Types.shown())
+      order(["orders", :rest, "account", "orders", "security"])
+
+      assert names(Types.shown()) ==
+               ["orders"] ++
+                 (before -- ["orders", "account", "security"]) ++ ["account", "security"]
+    end
+
+    test "sub-types keep the order they are declared in" do
+      order(["orders", "orders.late"])
+      assert [%{key: "orders", sub_types: subs} | _] = Types.shown()
+      assert names(subs) == ["orders.confirmed", "orders.late"]
+    end
+
+    test "which type owns an action does not change" do
+      TypedModule.put([
+        %{key: "aa", label: "Aa", actions: ["both.claim"]},
+        %{key: "zz", label: "Zz", actions: ["both.claim"]}
+      ])
+
+      list = names(Types.list())
+      owner = Types.key_for_action("both.claim")
+      order(["zz", :rest, "aa"])
+
+      assert List.first(names(Types.shown())) == "zz"
+      assert Types.key_for_action("both.claim") == owner
+      assert names(Types.list()) == list
+    end
+  end
 end

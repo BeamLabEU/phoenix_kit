@@ -79,6 +79,11 @@ sub-type; the reference is the moduledoc of `Types`:
 for screens; delivery code uses `Types.active/0`, which keeps them, so a digest
 someone chose before still arrives.
 
+**Their order**: `config :phoenix_kit, :notification_type_order, ["orders", :rest,
+"account"]`, applied by `Types.in_order/1` in `shown/0,1` and on Settings →
+Notification messages. Never apply it to `list/0`: an action two types claim
+belongs to the first one there.
+
 **Which line sent it** (2026-11-19): every notification names its line and
 links to it — `Render.reason(notification, recipient, locale)` →
 `%{key, label, text, link}` ("You get this because “Projects › Comments” is

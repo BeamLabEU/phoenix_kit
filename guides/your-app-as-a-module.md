@@ -163,6 +163,14 @@ Types your site has no use for can be taken off the settings screens, core's too
 config :phoenix_kit, :hidden_notification_types, ["posts", "comments.reactions"]
 ```
 
+And the types can be put in the order your users need them. `:rest` is where every
+type you do not name goes:
+
+```elixir
+config :phoenix_kit, :notification_type_order,
+  ["orders", "comments", :rest, "account", "security"]
+```
+
 ## Keeping preferences in `custom_fields`
 
 If your per-user preferences live in the user's `custom_fields` JSONB column,

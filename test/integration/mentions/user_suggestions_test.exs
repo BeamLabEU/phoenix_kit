@@ -79,4 +79,37 @@ defmodule PhoenixKit.Mentions.UserSuggestionsTest do
     assert is_nil(r.avatar.url)
     refute (r.subtitle || "") =~ "@example.com"
   end
+
+  describe "a list of the only people to offer" do
+    setup do
+      {boris, _} = create_admin_user()
+      {admin, _} = create_admin_user()
+      %{boris: boris, opts: [scope: Scope.for_user(admin), user_uuid: admin.uuid]}
+    end
+
+    test "nobody else is found, by an empty query or a typed one", ctx do
+      only = [only: [ctx.anna.uuid]] ++ ctx.opts
+      assert [%{uuid: uuid}] = Mentions.search(:user, "", only)
+      assert uuid == ctx.anna.uuid
+      assert row(Mentions.search(:user, ctx.boris.email, ctx.opts), ctx.boris.uuid)
+      assert [] = Mentions.search(:user, ctx.boris.email, only)
+    end
+
+    test "an empty, broken or malformed list offers nobody", ctx do
+      for only <- [[], nil, "all", ["not-a-uuid"]] do
+        assert [] = Mentions.search(:user, "", [only: only] ++ ctx.opts)
+      end
+
+      assert [_ | _] = Mentions.search(:user, "", [only: :all] ++ ctx.opts)
+    end
+
+    test "a component's answer holds to the list and to the kinds it offers", ctx do
+      opts = [only: [ctx.anna.uuid], kinds: [:user]] ++ ctx.opts
+      params = %{"kind" => "user", "query" => "", "seq" => 7}
+
+      assert %{seq: 7, results: [%{token: token}]} = Mentions.Live.answer(params, opts)
+      assert token == "@[user:#{ctx.anna.uuid}|Anna Kask]"
+      assert %{results: []} = Mentions.Live.answer(%{params | "kind" => "resource"}, opts)
+    end
+  end
 end

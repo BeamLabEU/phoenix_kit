@@ -16,12 +16,12 @@ msgstr ""
 msgid "OAuth authentication is not available. Please install the required dependencies (ueberauth, ueberauth_%{provider}) and configure your application. See PhoenixKit documentation for details."
 msgstr "OAuth 认证不可用。请安装所需依赖（ueberauth、ueberauth_%{provider}）并配置您的应用程序。详情请参阅 PhoenixKit 文档。"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:402
+#: lib/phoenix_kit_web/live/notifications/settings.ex:431
 #, elixir-autogen, elixir-format
 msgid "Paused after a delivery failed for good: %{reason}"
 msgstr "某次投递永久失败后已暂停：%{reason}"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:407
+#: lib/phoenix_kit_web/live/notifications/settings.ex:436
 #, elixir-autogen, elixir-format
 msgid "Paused · Turn back on"
 msgstr "已暂停 · 重新开启"
@@ -69,7 +69,7 @@ msgstr "系统信息"
 #: lib/phoenix_kit_web/live/users/roles.html.heex:199
 #: lib/phoenix_kit_web/live/users/user_details.ex:121
 #: lib/phoenix_kit_web/live/users/users.ex:118
-#: lib/phoenix_kit_web/users/user_form.ex:96
+#: lib/phoenix_kit_web/users/user_form.ex:97
 #, elixir-autogen
 msgid "Users"
 msgstr "用户"
@@ -132,10 +132,10 @@ msgstr "添加用户"
 msgid "Create new account"
 msgstr "创建新账户"
 
-#: lib/phoenix_kit/notifications/channels/email.ex:44
+#: lib/phoenix_kit/notifications/channels/email.ex:71
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:200
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2705
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:491
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:494
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:245
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:737
 #: lib/phoenix_kit_web/live/users/users.html.heex:328
@@ -505,8 +505,8 @@ msgid "Accept All"
 msgstr "全部接受"
 
 #: lib/phoenix_kit/integrations/integrations.ex:1572
-#: lib/phoenix_kit/integrations/validators.ex:913
-#: lib/phoenix_kit/integrations/validators.ex:1287
+#: lib/phoenix_kit/integrations/validators.ex:924
+#: lib/phoenix_kit/integrations/validators.ex:1298
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:185
 #: lib/phoenix_kit_web/live/activity/index.ex:72
 #: lib/phoenix_kit_web/live/activity/show.ex:64
@@ -677,7 +677,7 @@ msgstr "项目符号列表"
 #: lib/modules/storage/web/library_page.html.heex:77
 #: lib/modules/storage/web/profiles_component.ex:559
 #: lib/modules/storage/web/renditions_component.ex:397
-#: lib/phoenix_kit/mentions/live.ex:260
+#: lib/phoenix_kit/mentions/live.ex:280
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:41
 #: lib/phoenix_kit_web/components/account_menu.ex:611
 #: lib/phoenix_kit_web/components/annotation_composer.ex:686
@@ -687,8 +687,8 @@ msgstr "项目符号列表"
 #: lib/phoenix_kit_web/components/core/form_actions.ex:126
 #: lib/phoenix_kit_web/components/core/modal.ex:443
 #: lib/phoenix_kit_web/components/core/reorder_modal.ex:92
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:397
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:398
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:419
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:420
 #: lib/phoenix_kit_web/components/image_editor.ex:1050
 #: lib/phoenix_kit_web/components/image_editor.ex:1074
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:109
@@ -727,7 +727,7 @@ msgstr "项目符号列表"
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1468
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1721
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:170
-#: lib/phoenix_kit_web/live/notifications/settings.ex:674
+#: lib/phoenix_kit_web/live/notifications/settings.ex:748
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1058
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1177
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1281
@@ -788,7 +788,7 @@ msgstr "无法断开 %{provider}。这是您唯一的登录方式。请先设置
 msgid "City"
 msgstr "城市"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:514
+#: lib/phoenix_kit_web/live/settings/organization.ex:578
 #, elixir-autogen, elixir-format
 msgid "City is required"
 msgstr "城市为必填项"
@@ -800,7 +800,7 @@ msgstr "点击任意对勾或叉号图标即可切换该角色的权限。所有
 
 #: lib/modules/sitemap/web/settings.html.heex:896
 #: lib/modules/storage/web/libraries_component.ex:327
-#: lib/phoenix_kit/mentions/live.ex:276
+#: lib/phoenix_kit/mentions/live.ex:296
 #: lib/phoenix_kit_web/components/account_menu.ex:633
 #: lib/phoenix_kit_web/components/core/column_settings.ex:196
 #: lib/phoenix_kit_web/components/core/photo_gallery.ex:293
@@ -821,7 +821,7 @@ msgstr "点击任意对勾或叉号图标即可切换该角色的权限。所有
 msgid "Close"
 msgstr "关闭"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:73
+#: lib/phoenix_kit_web/live/settings/organization.ex:76
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "Company Information"
@@ -832,12 +832,12 @@ msgstr "公司信息"
 msgid "Company Name"
 msgstr "公司名称"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:50
+#: lib/phoenix_kit_web/live/settings/organization.ex:53
 #, elixir-autogen, elixir-format
 msgid "Company information shared across Legal and Billing modules"
 msgstr "法律和计费模块共享的公司信息"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:507
+#: lib/phoenix_kit_web/live/settings/organization.ex:571
 #, elixir-autogen, elixir-format
 msgid "Company name is required"
 msgstr "公司名称为必填项"
@@ -929,7 +929,7 @@ msgstr "核心板块"
 msgid "Country"
 msgstr "国家/地区"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:508
+#: lib/phoenix_kit_web/live/settings/organization.ex:572
 #, elixir-autogen, elixir-format
 msgid "Country is required"
 msgstr "国家/地区为必填项"
@@ -1150,7 +1150,7 @@ msgstr "编辑备注"
 msgid "Edit Role"
 msgstr "编辑角色"
 
-#: lib/phoenix_kit_web/live/settings/organization.html.heex:584
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:615
 #, elixir-autogen, elixir-format
 msgid "Edit in General"
 msgstr "在常规设置中编辑"
@@ -1555,7 +1555,7 @@ msgstr "未认证"
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:575
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:269
 #: lib/phoenix_kit_web/live/settings/integrations.ex:349
-#: lib/phoenix_kit_web/live/settings/organization.html.heex:602
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:633
 #, elixir-autogen, elixir-format
 msgid "Not configured"
 msgstr "未配置"
@@ -1604,8 +1604,8 @@ msgstr "只有所有者可以编辑管理员权限"
 
 #: lib/modules/storage/web/libraries_component.ex:637
 #: lib/phoenix_kit/email/core_templates.ex:251
-#: lib/phoenix_kit/notifications/channels/email.ex:149
-#: lib/phoenix_kit/notifications/channels/telegram.ex:215
+#: lib/phoenix_kit/notifications/channels/email.ex:261
+#: lib/phoenix_kit/notifications/channels/telegram.ex:266
 #: lib/phoenix_kit/notifications/messages.ex:219
 #: lib/phoenix_kit_web/components/core/preview_card.ex:318
 #: lib/phoenix_kit_web/components/core/preview_card.ex:371
@@ -1639,7 +1639,7 @@ msgstr "选项"
 msgid "Or continue with"
 msgstr "或继续使用"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:252
+#: lib/phoenix_kit_web/live/settings/organization.ex:291
 #, elixir-autogen, elixir-format
 msgid "Organization information saved"
 msgstr "组织信息已保存"
@@ -1721,8 +1721,8 @@ msgstr "PhoenixKit 版本"
 msgid "Please enable Publishing module first"
 msgstr "请先启用发布模块"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:741
-#: lib/phoenix_kit_web/live/settings/organization.ex:742
+#: lib/phoenix_kit_web/live/settings/organization.ex:805
+#: lib/phoenix_kit_web/live/settings/organization.ex:806
 #, elixir-autogen, elixir-format
 msgid "Postal Code"
 msgstr "邮政编码"
@@ -1960,15 +1960,15 @@ msgstr "SWIFT/BIC"
 #: lib/phoenix_kit_web/live/components/push_notifications_card.ex:272
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:437
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1687
-#: lib/phoenix_kit_web/live/notifications/settings.ex:676
+#: lib/phoenix_kit_web/live/notifications/settings.ex:750
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1180
 #: lib/phoenix_kit_web/live/settings/cleanup.ex:264
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:256
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:306
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:365
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:419
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:661
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:739
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:664
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:755
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:143
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:316
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:375
@@ -2006,7 +2006,7 @@ msgstr "保存偏好设置"
 #: lib/phoenix_kit_web/components/core/save_button.ex:64
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:888
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:494
-#: lib/phoenix_kit_web/live/notifications/settings.ex:373
+#: lib/phoenix_kit_web/live/notifications/settings.ex:395
 #: lib/phoenix_kit_web/live/settings/integration_form.ex:910
 #, elixir-autogen, elixir-format
 msgid "Saved"
@@ -2061,7 +2061,7 @@ msgstr "选择此角色可以访问的板块和模块。您只能授予您自己
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:8
 #: lib/phoenix_kit_web/live/settings/integrations.ex:44
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:64
-#: lib/phoenix_kit_web/live/settings/organization.ex:52
+#: lib/phoenix_kit_web/live/settings/organization.ex:55
 #: lib/phoenix_kit_web/live/settings/overview.ex:34
 #: lib/phoenix_kit_web/live/settings/sections.ex:356
 #: lib/phoenix_kit_web/live/settings/send_profile_form.ex:23
@@ -2075,7 +2075,7 @@ msgstr "选择此角色可以访问的板块和模块。您只能授予您自己
 msgid "Settings"
 msgstr "设置"
 
-#: lib/phoenix_kit_web/live/settings/organization.html.heex:614
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:645
 #, elixir-autogen, elixir-format
 msgid "Shared across modules"
 msgstr "跨模块共享"
@@ -2087,8 +2087,8 @@ msgid "Sign in"
 msgstr "登录"
 
 #: lib/modules/sitemap/web/settings.html.heex:556
-#: lib/phoenix_kit_web/live/settings/organization.ex:77
-#: lib/phoenix_kit_web/live/settings/organization.html.heex:573
+#: lib/phoenix_kit_web/live/settings/organization.ex:80
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:604
 #, elixir-autogen, elixir-format
 msgid "Site URL"
 msgstr "网站 URL"
@@ -2098,8 +2098,8 @@ msgstr "网站 URL"
 msgid "Start by creating your first custom role."
 msgstr "先创建您的第一个自定义角色。"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:723
-#: lib/phoenix_kit_web/live/settings/organization.ex:724
+#: lib/phoenix_kit_web/live/settings/organization.ex:787
+#: lib/phoenix_kit_web/live/settings/organization.ex:788
 #, elixir-autogen, elixir-format
 msgid "State/Province"
 msgstr "州/省"
@@ -2146,7 +2146,7 @@ msgstr "状态"
 msgid "Street Address"
 msgstr "街道地址"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:513
+#: lib/phoenix_kit_web/live/settings/organization.ex:577
 #, elixir-autogen, elixir-format
 msgid "Street address is required"
 msgstr "街道地址为必填项"
@@ -2191,9 +2191,9 @@ msgstr "系统角色无法编辑"
 msgid "Tax & Registration"
 msgstr "税务与注册"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:737
-#: lib/phoenix_kit_web/live/settings/organization.ex:738
-#: lib/phoenix_kit_web/live/settings/organization.ex:752
+#: lib/phoenix_kit_web/live/settings/organization.ex:801
+#: lib/phoenix_kit_web/live/settings/organization.ex:802
+#: lib/phoenix_kit_web/live/settings/organization.ex:816
 #, elixir-autogen, elixir-format
 msgid "Tax ID"
 msgstr "税号"
@@ -2298,7 +2298,7 @@ msgstr "更新角色"
 msgid "Used in legal documents and invoices"
 msgstr "用于法律文件和发票"
 
-#: lib/phoenix_kit_web/live/settings/organization.html.heex:588
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:619
 #, elixir-autogen, elixir-format
 msgid "Used in legal documents and sitemap generation"
 msgstr "用于法律文件和站点地图生成"
@@ -2457,7 +2457,7 @@ msgid "All Types"
 msgstr "所有类型"
 
 #: lib/phoenix_kit_web/components/core/reorder_modal.ex:100
-#: lib/phoenix_kit_web/live/settings/organization.html.heex:550
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:581
 #, elixir-autogen, elixir-format
 msgid "Apply"
 msgstr "应用"
@@ -3415,7 +3415,7 @@ msgstr "安全提示：默认状态为未激活"
 msgid "Select"
 msgstr "选择"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:324
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:428
 #: lib/phoenix_kit_web/live/settings.html.heex:157
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:131
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:197
@@ -3837,7 +3837,7 @@ msgstr "API 密钥"
 msgid "Accept"
 msgstr "接受"
 
-#: lib/phoenix_kit/notifications/types.ex:318
+#: lib/phoenix_kit/notifications/types.ex:501
 #: lib/phoenix_kit/users/table_columns.ex:314
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:349
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:249
@@ -3998,7 +3998,7 @@ msgstr "点击 **创建密钥**"
 msgid "Click **Save**, then **Connect Account**"
 msgstr "点击 **保存**，然后点击 **连接账户**"
 
-#: lib/phoenix_kit_web/live/settings/organization.html.heex:616
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:647
 #, elixir-autogen, elixir-format
 msgid "Company info, tax settings, and bank details are shared across Legal, Billing, and Shop modules."
 msgstr "公司信息、税务设置和银行详情由法律、计费和商店模块共享。"
@@ -4162,7 +4162,7 @@ msgstr "拒绝"
 msgid "Default Tab Title"
 msgstr "默认标签页标题"
 
-#: lib/phoenix_kit_web/live/settings/organization.html.heex:517
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:554
 #, elixir-autogen, elixir-format
 msgid "Default Tax Rate"
 msgstr "默认税率"
@@ -4206,7 +4206,7 @@ msgstr "Drive API 负责文件列表、创建、复制和 PDF 导出。Docs API 
 msgid "EU format: %{country}123456789"
 msgstr "欧盟格式：%{country}123456789"
 
-#: lib/phoenix_kit_web/live/settings/organization.html.heex:511
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:548
 #, elixir-autogen, elixir-format
 msgid "Enable Tax"
 msgstr "启用税费"
@@ -4247,7 +4247,7 @@ msgstr "预计恢复时间："
 msgid "Failed to accept invitation. Please try again."
 msgstr "接受邀请失败，请重试。"
 
-#: lib/phoenix_kit_web/users/user_form.ex:401
+#: lib/phoenix_kit_web/users/user_form.ex:402
 #, elixir-autogen, elixir-format
 msgid "Failed to add member"
 msgstr "添加成员失败"
@@ -4257,7 +4257,7 @@ msgstr "添加成员失败"
 msgid "Failed to build authorization URL"
 msgstr "构建授权 URL 失败"
 
-#: lib/phoenix_kit_web/users/user_form.ex:463
+#: lib/phoenix_kit_web/users/user_form.ex:464
 #, elixir-autogen, elixir-format
 msgid "Failed to cancel invitation"
 msgstr "取消邀请失败"
@@ -4273,7 +4273,7 @@ msgid "Failed to decline invitation. Please try again."
 msgstr "拒绝邀请失败，请重试。"
 
 #: lib/phoenix_kit_web/live/users/user_details.ex:649
-#: lib/phoenix_kit_web/users/user_form.ex:577
+#: lib/phoenix_kit_web/users/user_form.ex:578
 #, elixir-autogen, elixir-format
 msgid "Failed to remove member"
 msgstr "移除成员失败"
@@ -4284,7 +4284,7 @@ msgstr "移除成员失败"
 msgid "Failed to save notification preferences."
 msgstr "保存通知偏好设置失败。"
 
-#: lib/phoenix_kit_web/users/user_form.ex:439
+#: lib/phoenix_kit_web/users/user_form.ex:440
 #, elixir-autogen, elixir-format
 msgid "Failed to send invitation"
 msgstr "发送邀请失败"
@@ -4409,15 +4409,15 @@ msgid "Integrations"
 msgstr "集成"
 
 #: lib/phoenix_kit/integrations/integrations.ex:1571
-#: lib/phoenix_kit/integrations/validators.ex:212
-#: lib/phoenix_kit/integrations/validators.ex:404
-#: lib/phoenix_kit/integrations/validators.ex:438
-#: lib/phoenix_kit/integrations/validators.ex:673
-#: lib/phoenix_kit/integrations/validators.ex:841
-#: lib/phoenix_kit/integrations/validators.ex:911
-#: lib/phoenix_kit/integrations/validators.ex:1229
-#: lib/phoenix_kit/integrations/validators.ex:1277
-#: lib/phoenix_kit/integrations/validators.ex:1286
+#: lib/phoenix_kit/integrations/validators.ex:213
+#: lib/phoenix_kit/integrations/validators.ex:410
+#: lib/phoenix_kit/integrations/validators.ex:444
+#: lib/phoenix_kit/integrations/validators.ex:683
+#: lib/phoenix_kit/integrations/validators.ex:852
+#: lib/phoenix_kit/integrations/validators.ex:922
+#: lib/phoenix_kit/integrations/validators.ex:1240
+#: lib/phoenix_kit/integrations/validators.ex:1288
+#: lib/phoenix_kit/integrations/validators.ex:1297
 #, elixir-autogen, elixir-format
 msgid "Invalid credentials"
 msgstr "凭据无效"
@@ -4428,7 +4428,7 @@ msgid "Invalid integration URL"
 msgstr "集成 URL 无效"
 
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:154
-#: lib/phoenix_kit_web/users/user_form.ex:455
+#: lib/phoenix_kit_web/users/user_form.ex:456
 #, elixir-autogen, elixir-format
 msgid "Invitation cancelled"
 msgstr "邀请已取消"
@@ -4438,7 +4438,7 @@ msgstr "邀请已取消"
 msgid "Invitation declined."
 msgstr "邀请已拒绝。"
 
-#: lib/phoenix_kit_web/users/user_form.ex:425
+#: lib/phoenix_kit_web/users/user_form.ex:426
 #, elixir-autogen, elixir-format
 msgid "Invitation sent to %{email}"
 msgstr "邀请已发送至 %{email}"
@@ -4505,117 +4505,117 @@ msgstr "最大并发上传数"
 msgid "The most files sent at the same time (1 to %{max}). The upload manager measures the connection and uses as many as help, up to this; 1 sends one file at a time."
 msgstr "同时发送的最大文件数（1 到 %{max}）。上传管理器会检测网络连接，并在此上限内使用有帮助的数量；设为 1 则一次发送一个文件。"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:257
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:258
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:279
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:280
 #, elixir-autogen, elixir-format
 msgid "Show or hide the list"
 msgstr "显示或隐藏列表"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:297
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:319
 #, elixir-autogen, elixir-format
 msgid "Pause all"
 msgstr "全部暂停"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:300
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:322
 #, elixir-autogen, elixir-format
 msgid "Resume all"
 msgstr "全部继续"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:303
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:325
 #, elixir-autogen, elixir-format
 msgid "Retry failed"
 msgstr "重试失败项"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:311
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:333
 #, elixir-autogen, elixir-format
 msgid "Cancel all"
 msgstr "全部取消"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:314
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:336
 #, elixir-autogen, elixir-format
 msgid "Clear finished"
 msgstr "清除已完成"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:343
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:344
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:365
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:366
 #, elixir-autogen, elixir-format
 msgid "Upload this next"
 msgstr "下一个上传此项"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:370
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:371
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:392
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:393
 #, elixir-autogen, elixir-format
 msgid "Skip"
 msgstr "跳过"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:379
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:380
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:401
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:402
 #, elixir-autogen, elixir-format
 msgid "Add back"
 msgstr "重新添加"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:549
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:551
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:604
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:606
 #, elixir-autogen, elixir-format
 msgid "%{done} of %{total} uploaded"
 msgstr "已上传 %{done} / %{total}"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:561
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:616
 #, elixir-autogen, elixir-format
 msgid "%{count} at once"
 msgstr "同时 %{count} 个"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:562
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:617
 #, elixir-autogen, elixir-format
 msgid "%{time} left"
 msgstr "剩余 %{time}"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:563
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:618
 #, elixir-autogen, elixir-format
 msgid "measuring speed…"
 msgstr "正在检测速度…"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:564
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:619
 #, elixir-autogen, elixir-format
 msgid "auto, up to %{max}"
 msgstr "自动，最多 %{max}"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:565
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:620
 #, elixir-autogen, elixir-format
 msgid "paused"
 msgstr "已暂停"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:566
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:621
 #, elixir-autogen, elixir-format
 msgid "Failed: %{count}"
 msgstr "失败：%{count}"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:569
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:626
 #, elixir-autogen, elixir-format
 msgid "Skipped"
 msgstr "已跳过"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:574
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:631
 #, elixir-autogen, elixir-format
 msgid "Larger than the upload limit"
 msgstr "超过上传限制"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:575
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:632
 #, elixir-autogen, elixir-format
 msgid "Not accepted"
 msgstr "不接受"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:595
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:633
 #, elixir-autogen, elixir-format
 msgid "Could not be saved"
 msgstr "无法保存"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:576
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:634
 #, elixir-autogen, elixir-format
 msgid "Too many files at once"
 msgstr "一次文件过多"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:577
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:635
 #, elixir-autogen, elixir-format
 msgid "Nowhere to upload to"
 msgstr "没有可上传的位置"
@@ -4670,13 +4670,13 @@ msgstr "媒体配置"
 msgid "Media Stats"
 msgstr "媒体统计"
 
-#: lib/phoenix_kit_web/users/user_form.ex:390
+#: lib/phoenix_kit_web/users/user_form.ex:391
 #, elixir-autogen, elixir-format
 msgid "Member added to organization"
 msgstr "成员已添加到组织"
 
 #: lib/phoenix_kit_web/live/users/user_details.ex:638
-#: lib/phoenix_kit_web/users/user_form.ex:569
+#: lib/phoenix_kit_web/users/user_form.ex:570
 #, elixir-autogen, elixir-format
 msgid "Member removed from organization"
 msgstr "成员已从组织中移除"
@@ -4722,11 +4722,11 @@ msgstr "无访问令牌"
 
 #: lib/phoenix_kit/integrations/integrations.ex:1408
 #: lib/phoenix_kit/integrations/integrations.ex:1470
-#: lib/phoenix_kit/integrations/validators.ex:177
-#: lib/phoenix_kit/integrations/validators.ex:836
-#: lib/phoenix_kit/integrations/validators.ex:1056
-#: lib/phoenix_kit/integrations/validators.ex:1228
-#: lib/phoenix_kit/integrations/validators.ex:1310
+#: lib/phoenix_kit/integrations/validators.ex:178
+#: lib/phoenix_kit/integrations/validators.ex:847
+#: lib/phoenix_kit/integrations/validators.ex:1067
+#: lib/phoenix_kit/integrations/validators.ex:1239
+#: lib/phoenix_kit/integrations/validators.ex:1321
 #, elixir-autogen, elixir-format
 msgid "No credentials configured"
 msgstr "未配置凭据"
@@ -4816,7 +4816,7 @@ msgid "Org"
 msgstr "组织"
 
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:443
-#: lib/phoenix_kit_web/live/settings/organization.ex:47
+#: lib/phoenix_kit_web/live/settings/organization.ex:50
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:62
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:242
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:276
@@ -4920,7 +4920,7 @@ msgstr "修复媒体模块"
 msgid "Save Bucket"
 msgstr "保存存储桶"
 
-#: lib/phoenix_kit_web/live/settings/organization.html.heex:558
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:589
 #, elixir-autogen, elixir-format
 msgid "Save Tax Settings"
 msgstr "保存税务设置"
@@ -4966,7 +4966,7 @@ msgid "Service"
 msgstr "服务"
 
 #: lib/phoenix_kit/integrations/integrations.ex:1573
-#: lib/phoenix_kit/integrations/validators.ex:1290
+#: lib/phoenix_kit/integrations/validators.ex:1301
 #, elixir-autogen, elixir-format
 msgid "Service error %{status}"
 msgstr "服务错误 %{status}"
@@ -4986,7 +4986,7 @@ msgstr "尺寸配置"
 msgid "Some models are free, but most require credits"
 msgstr "部分模型免费，但大多数需要额度"
 
-#: lib/phoenix_kit_web/live/settings/organization.html.heex:541
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:572
 #, elixir-autogen, elixir-format
 msgid "Standard rate for your country: %{rate}%"
 msgstr "您所在国家的标准税率：%{rate}%"
@@ -5006,13 +5006,13 @@ msgstr "第 2 步"
 msgid "Still on Audience — while the app is in **Testing** status, add the Google account you will connect as a **Test user** (this must be the same account whose Drive will store your files)"
 msgstr "仍在“受众群体”页面——当应用处于 **测试** 状态时，请将您要连接的 Google 账户添加为 **测试用户**（该账户必须与用于存储文件的 Drive 所属账户相同）"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:76
+#: lib/phoenix_kit_web/live/settings/organization.ex:79
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:500
 #, elixir-autogen, elixir-format
 msgid "Tax Settings"
 msgstr "税务设置"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:807
+#: lib/phoenix_kit_web/live/settings/organization.ex:887
 #, elixir-autogen, elixir-format
 msgid "Tax settings saved"
 msgstr "税务设置已保存"
@@ -5107,7 +5107,7 @@ msgstr "欢迎来到您的个人仪表板"
 msgid "When on, users receive a bell notification whenever an activity targets them (e.g., their post is liked)."
 msgstr "开启后，每当有动态以用户为对象时（例如其帖子被点赞），用户会收到铃铛通知。"
 
-#: lib/phoenix_kit_web/users/user_form.ex:433
+#: lib/phoenix_kit_web/users/user_form.ex:434
 #, elixir-autogen, elixir-format
 msgid "You cannot invite yourself"
 msgstr "您不能邀请自己"
@@ -5552,8 +5552,8 @@ msgstr "可用"
 msgid "Body Saved"
 msgstr "正文已保存"
 
-#: lib/phoenix_kit/notifications/types.ex:361
-#: lib/phoenix_kit/notifications/types.ex:385
+#: lib/phoenix_kit/notifications/types.ex:544
+#: lib/phoenix_kit/notifications/types.ex:568
 #: lib/phoenix_kit/users/auth.ex:4756
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:1100
 #: lib/phoenix_kit_web/live/modules.ex:244
@@ -5967,7 +5967,7 @@ msgstr "实体"
 
 #: lib/modules/sitemap/web/settings.html.heex:174
 #: lib/modules/sitemap/web/settings.html.heex:354
-#: lib/phoenix_kit/notifications/types.ex:345
+#: lib/phoenix_kit/notifications/types.ex:528
 #: lib/phoenix_kit/users/auth.ex:4754
 #: lib/phoenix_kit_web/live/modules.ex:256
 #, elixir-autogen
@@ -6158,7 +6158,7 @@ msgid "48 hours"
 msgstr "48 小时"
 
 #: lib/modules/sitemap/web/settings.html.heex:660
-#: lib/phoenix_kit_web/live/notifications/settings.ex:686
+#: lib/phoenix_kit_web/live/notifications/settings.ex:760
 #, elixir-autogen
 msgid "Weekly"
 msgstr "每周"
@@ -6203,14 +6203,14 @@ msgstr "站点地图源"
 msgid "Open in Browser"
 msgstr "在浏览器中打开"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5672
+#: lib/phoenix_kit_web/components/media_browser.ex:5664
 #, elixir-autogen, elixir-format
 msgid "%{count} file permanently deleted"
 msgid_plural "%{count} files permanently deleted"
 msgstr[0] "已永久删除 %{count} 个文件"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5126
-#: lib/phoenix_kit_web/components/media_browser.ex:6665
+#: lib/phoenix_kit_web/components/media_browser.ex:5118
+#: lib/phoenix_kit_web/components/media_browser.ex:6653
 #, elixir-autogen, elixir-format
 msgid "%{count} item moved"
 msgid_plural "%{count} items moved"
@@ -6220,7 +6220,7 @@ msgstr[0] "已移动 %{count} 项"
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:516
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:554
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:43
-#: lib/phoenix_kit_web/live/users/media_selector.ex:490
+#: lib/phoenix_kit_web/live/users/media_selector.ex:521
 #, elixir-autogen, elixir-format
 msgid "%{count} selected"
 msgid_plural "%{count} selected"
@@ -6234,8 +6234,8 @@ msgstr "添加媒体"
 
 #: lib/phoenix_kit_web/components/folder_explorer.ex:371
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:424
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:305
-#: lib/phoenix_kit_web/live/users/media_selector.html.heex:110
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:314
+#: lib/phoenix_kit_web/live/users/media_selector.html.heex:114
 #, elixir-autogen, elixir-format
 msgid "All Files"
 msgstr "所有文件"
@@ -6245,35 +6245,35 @@ msgstr "所有文件"
 msgid "All file types supported"
 msgstr "支持所有文件类型"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8228
+#: lib/phoenix_kit_web/components/media_browser.ex:8218
 #, elixir-autogen, elixir-format
 msgid "Already have %{count} duplicate file. No new files were added."
 msgid_plural "Already have %{count} duplicate files. No new files were added."
 msgstr[0] "已有 %{count} 个重复文件，未添加新文件。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4627
+#: lib/phoenix_kit_web/components/media_browser.ex:4619
 #, elixir-autogen, elixir-format
 msgid "Cannot change folder outside the allowed scope"
 msgstr "无法更改允许范围之外的文件夹"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3736
+#: lib/phoenix_kit_web/components/media_browser.ex:3728
 #, elixir-autogen, elixir-format
 msgid "Cannot create folder outside the allowed scope"
 msgstr "无法在允许范围之外创建文件夹"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3793
+#: lib/phoenix_kit_web/components/media_browser.ex:3785
 #, elixir-autogen, elixir-format
 msgid "Cannot delete folder outside the allowed scope"
 msgstr "无法删除允许范围之外的文件夹"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3898
-#: lib/phoenix_kit_web/components/media_browser.ex:3972
-#: lib/phoenix_kit_web/components/media_browser.ex:6628
+#: lib/phoenix_kit_web/components/media_browser.ex:3890
+#: lib/phoenix_kit_web/components/media_browser.ex:3964
+#: lib/phoenix_kit_web/components/media_browser.ex:6616
 #, elixir-autogen, elixir-format
 msgid "Cannot move file outside the allowed scope"
 msgstr "无法移动允许范围之外的文件"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4350
+#: lib/phoenix_kit_web/components/media_browser.ex:4342
 #, elixir-autogen, elixir-format
 msgid "Cannot rename folder outside the allowed scope"
 msgstr "无法重命名允许范围之外的文件夹"
@@ -6354,31 +6354,31 @@ msgstr "将文件拖放到此处，或点击“添加媒体”进行上传"
 msgid "Empty Trash"
 msgstr "清空回收站"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4630
+#: lib/phoenix_kit_web/components/media_browser.ex:4622
 #, elixir-autogen, elixir-format
 msgid "Failed to change color"
 msgstr "更改颜色失败"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3739
+#: lib/phoenix_kit_web/components/media_browser.ex:3731
 #, elixir-autogen, elixir-format
 msgid "Failed to create folder"
 msgstr "创建文件夹失败"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3901
-#: lib/phoenix_kit_web/components/media_browser.ex:6630
-#: lib/phoenix_kit_web/components/media_browser.ex:7189
+#: lib/phoenix_kit_web/components/media_browser.ex:3893
+#: lib/phoenix_kit_web/components/media_browser.ex:6618
+#: lib/phoenix_kit_web/components/media_browser.ex:7177
 #: lib/phoenix_kit_web/components/media_gallery.ex:657
 #, elixir-autogen, elixir-format
 msgid "Failed to move file"
 msgstr "移动文件失败"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4353
+#: lib/phoenix_kit_web/components/media_browser.ex:4345
 #, elixir-autogen, elixir-format
 msgid "Failed to rename folder"
 msgstr "重命名文件夹失败"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3849
-#: lib/phoenix_kit_web/components/media_browser.ex:3894
+#: lib/phoenix_kit_web/components/media_browser.ex:3841
+#: lib/phoenix_kit_web/components/media_browser.ex:3886
 #, elixir-autogen, elixir-format
 msgid "File moved"
 msgstr "文件已移动"
@@ -6388,11 +6388,11 @@ msgstr "文件已移动"
 msgid "Folder not accessible — showing root"
 msgstr "无法访问该文件夹——显示根目录"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3824
-#: lib/phoenix_kit_web/components/media_browser.ex:3925
-#: lib/phoenix_kit_web/components/media_browser.ex:4002
-#: lib/phoenix_kit_web/components/media_browser.ex:6629
-#: lib/phoenix_kit_web/components/media_browser.ex:8684
+#: lib/phoenix_kit_web/components/media_browser.ex:3816
+#: lib/phoenix_kit_web/components/media_browser.ex:3917
+#: lib/phoenix_kit_web/components/media_browser.ex:3994
+#: lib/phoenix_kit_web/components/media_browser.ex:6617
+#: lib/phoenix_kit_web/components/media_browser.ex:8683
 #, elixir-autogen, elixir-format
 msgid "Folder not found"
 msgstr "未找到文件夹"
@@ -6622,12 +6622,12 @@ msgstr "上传媒体"
 msgid "Upload Media Files"
 msgstr "上传媒体文件"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8195
+#: lib/phoenix_kit_web/components/media_browser.ex:8185
 #, elixir-autogen, elixir-format
 msgid "Upload processed"
 msgstr "上传已处理"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8237
+#: lib/phoenix_kit_web/components/media_browser.ex:8236
 #, elixir-autogen, elixir-format
 msgid "Upload successful! %{count} new file processed"
 msgid_plural "Upload successful! %{count} new files processed"
@@ -6643,7 +6643,8 @@ msgstr "上传时间："
 msgid "Your browser does not support the video tag."
 msgstr "您的浏览器不支持 video 标签。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8216
+#: lib/phoenix_kit_web/components/media_browser.ex:8205
+#: lib/phoenix_kit_web/components/media_browser.ex:8229
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:325
 #, elixir-autogen, elixir-format
 msgid "%{count} failed"
@@ -6658,19 +6659,19 @@ msgstr[0] "%{count} 个失败"
 #: lib/phoenix_kit_web/components/media_browser/removal_modal.ex:191
 #: lib/phoenix_kit_web/live/components/library_activity.ex:81
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1104
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:368
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:378
 #, elixir-autogen, elixir-format
 msgid "%{count} file"
 msgid_plural "%{count} files"
 msgstr[0] "%{count} 个文件"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8215
+#: lib/phoenix_kit_web/components/media_browser.ex:8204
 #, elixir-autogen, elixir-format
 msgid "%{count} file uploaded"
 msgid_plural "%{count} files uploaded"
 msgstr[0] "已上传 %{count} 个文件"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8248
+#: lib/phoenix_kit_web/components/media_browser.ex:8247
 #, elixir-autogen, elixir-format
 msgid "%{count} file was already uploaded"
 msgid_plural "%{count} files were already uploaded"
@@ -6684,7 +6685,7 @@ msgid "%{count} folder"
 msgid_plural "%{count} folders"
 msgstr[0] "%{count} 个文件夹"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8245
+#: lib/phoenix_kit_web/components/media_browser.ex:8244
 #, elixir-autogen, elixir-format
 msgid "%{count} new file added"
 msgid_plural "%{count} new files added"
@@ -6696,12 +6697,12 @@ msgstr[0] "已添加 %{count} 个新文件"
 msgid "FILE"
 msgstr "文件"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8219
+#: lib/phoenix_kit_web/components/media_browser.ex:8208
 #, elixir-autogen, elixir-format
 msgid "Partially successful: %{uploaded}, %{failed}."
 msgstr "部分成功：%{uploaded}，%{failed}。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8255
+#: lib/phoenix_kit_web/components/media_browser.ex:8254
 #, elixir-autogen, elixir-format
 msgid "Upload successful! %{added}. %{duplicates}."
 msgstr "上传成功！%{added}。%{duplicates}。"
@@ -6930,7 +6931,7 @@ msgstr "回复"
 msgid "Are you sure you want to delete this comment?"
 msgstr "您确定要删除这条评论吗？"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5648
+#: lib/phoenix_kit_web/components/media_browser.ex:5640
 #, elixir-autogen, elixir-format
 msgid "%{count} item restored"
 msgid_plural "%{count} items restored"
@@ -6956,24 +6957,24 @@ msgstr "附件已停用"
 msgid "Auth failed"
 msgstr "认证失败"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8765
+#: lib/phoenix_kit_web/components/media_browser.ex:8764
 #, elixir-autogen, elixir-format
 msgid "Cannot create folders in the all-files view"
 msgstr "无法在“所有文件”视图中创建文件夹"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8762
+#: lib/phoenix_kit_web/components/media_browser.ex:8761
 #, elixir-autogen, elixir-format
 msgid "Cannot create folders in trash"
 msgstr "无法在回收站中创建文件夹"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3942
+#: lib/phoenix_kit_web/components/media_browser.ex:3934
 #, elixir-autogen, elixir-format
 msgid "Cannot move a folder into its own descendant"
 msgstr "无法将文件夹移动到其自身的子级中"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3938
-#: lib/phoenix_kit_web/components/media_browser.ex:4006
-#: lib/phoenix_kit_web/components/media_browser.ex:4019
+#: lib/phoenix_kit_web/components/media_browser.ex:3930
+#: lib/phoenix_kit_web/components/media_browser.ex:3998
+#: lib/phoenix_kit_web/components/media_browser.ex:4011
 #, elixir-autogen, elixir-format
 msgid "Cannot move folder outside the allowed scope"
 msgstr "无法移动允许范围之外的文件夹"
@@ -7002,12 +7003,12 @@ msgstr "正在删除…"
 msgid "Disconnecting…"
 msgstr "正在断开连接…"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3945
+#: lib/phoenix_kit_web/components/media_browser.ex:3937
 #, elixir-autogen, elixir-format
 msgid "Failed to move folder"
 msgstr "移动文件夹失败"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4022
+#: lib/phoenix_kit_web/components/media_browser.ex:4014
 #, elixir-autogen, elixir-format
 msgid "Failed to move folder to trash"
 msgstr "将文件夹移到回收站失败"
@@ -7017,26 +7018,26 @@ msgstr "将文件夹移到回收站失败"
 msgid "File / Image"
 msgstr "文件 / 图片"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7187
+#: lib/phoenix_kit_web/components/media_browser.ex:7175
 #, elixir-autogen, elixir-format
 msgid "File moved to trash"
 msgstr "文件已移到回收站"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7188
+#: lib/phoenix_kit_web/components/media_browser.ex:7176
 #, elixir-autogen, elixir-format
 msgid "File removed from this folder"
 msgstr "文件已从此文件夹中移除"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3968
-#: lib/phoenix_kit_web/components/media_browser.ex:8685
+#: lib/phoenix_kit_web/components/media_browser.ex:3960
+#: lib/phoenix_kit_web/components/media_browser.ex:8684
 #: lib/phoenix_kit_web/components/media_viewer.html.heex:47
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:682
 #, elixir-autogen, elixir-format
 msgid "File not found"
 msgstr "未找到文件"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7164
-#: lib/phoenix_kit_web/components/media_browser.ex:7166
+#: lib/phoenix_kit_web/components/media_browser.ex:7152
+#: lib/phoenix_kit_web/components/media_browser.ex:7154
 #, elixir-autogen, elixir-format
 msgid "File permanently deleted"
 msgstr "文件已永久删除"
@@ -7057,23 +7058,23 @@ msgstr "不允许的文件类型"
 msgid "Folder"
 msgstr "文件夹"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3732
+#: lib/phoenix_kit_web/components/media_browser.ex:3724
 #, elixir-autogen, elixir-format
 msgid "Folder \"%{name}\" created"
 msgstr "已创建文件夹“%{name}”"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3932
+#: lib/phoenix_kit_web/components/media_browser.ex:3924
 #, elixir-autogen, elixir-format
 msgid "Folder moved"
 msgstr "文件夹已移动"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3783
-#: lib/phoenix_kit_web/components/media_browser.ex:4013
+#: lib/phoenix_kit_web/components/media_browser.ex:3775
+#: lib/phoenix_kit_web/components/media_browser.ex:4005
 #, elixir-autogen, elixir-format
 msgid "Folder moved to trash"
 msgstr "文件夹已移到回收站"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3782
+#: lib/phoenix_kit_web/components/media_browser.ex:3774
 #, elixir-autogen, elixir-format
 msgid "Folder permanently deleted"
 msgstr "文件夹已永久删除"
@@ -7109,23 +7110,23 @@ msgstr[0] "在文件夹中创建 %{count} 个文件的链接"
 msgid "Nothing is copied: the folder gets a link to the same file. Deleting from that folder removes only the link."
 msgstr "不会复制任何内容：文件夹中会添加指向同一文件的链接。从该文件夹删除只会移除链接。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7382
+#: lib/phoenix_kit_web/components/media_browser.ex:7370
 #, elixir-autogen, elixir-format
 msgid "%{count} file duplicated as a link"
 msgid_plural "%{count} files duplicated as links"
 msgstr[0] "已将 %{count} 个文件以链接形式添加到文件夹"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7387
+#: lib/phoenix_kit_web/components/media_browser.ex:7375
 #, elixir-autogen, elixir-format
 msgid "already in that folder: %{count}"
 msgstr "已在该文件夹中：%{count}"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7388
+#: lib/phoenix_kit_web/components/media_browser.ex:7376
 #, elixir-autogen, elixir-format
 msgid "not duplicated: %{count}"
 msgstr "未添加：%{count}"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7393
+#: lib/phoenix_kit_web/components/media_browser.ex:7381
 #, elixir-autogen, elixir-format
 msgid "Nothing was duplicated"
 msgstr "未创建任何链接"
@@ -7213,7 +7214,7 @@ msgstr "写下关于此标注的备注…"
 msgid "e.g. Main, Personal, My Company Drive"
 msgstr "例如：主账户、个人、我的公司云端硬盘"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8773
+#: lib/phoenix_kit_web/components/media_browser.ex:8772
 #, elixir-autogen, elixir-format
 msgid "untitled"
 msgstr "无标题"
@@ -7225,37 +7226,37 @@ msgstr "无标题"
 msgid "Cancel upload"
 msgstr "取消上传"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:369
-#: lib/phoenix_kit_web/live/users/media_selector.ex:484
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:473
+#: lib/phoenix_kit_web/live/users/media_selector.ex:515
 #, elixir-autogen, elixir-format
 msgid "Click on an image to select it"
 msgstr "点击图片即可选择"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:241
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:247
 #, elixir-autogen, elixir-format
 msgid "Configure storage buckets to enable uploads"
 msgstr "请配置存储桶以启用上传"
 
 #: lib/phoenix_kit_web/components/core/file_upload.ex:205
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:172
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:178
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:202
 #, elixir-autogen, elixir-format
 msgid "Drag files here or click to browse"
 msgstr "将文件拖到此处，或点击浏览"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:306
-#: lib/phoenix_kit_web/live/users/media_selector.html.heex:111
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:315
+#: lib/phoenix_kit_web/live/users/media_selector.html.heex:115
 #, elixir-autogen, elixir-format
 msgid "Images Only"
 msgstr "仅图片"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:381
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:485
 #: lib/phoenix_kit_web/live/users/media_selector.html.heex:50
 #, elixir-autogen, elixir-format
 msgid "Images, videos, or documents"
 msgstr "图片、视频或文档"
 
-#: lib/phoenix_kit_web/live/users/media_selector.html.heex:126
+#: lib/phoenix_kit_web/live/users/media_selector.html.heex:131
 #, elixir-autogen, elixir-format
 msgid "No media files found"
 msgstr "未找到媒体文件"
@@ -7265,7 +7266,7 @@ msgstr "未找到媒体文件"
 #: lib/phoenix_kit_web/components/media_gallery.html.heex:58
 #: lib/phoenix_kit_web/components/media_gallery.html.heex:59
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:232
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:745
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:761
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:383
 #, elixir-autogen, elixir-format
 msgid "Preview"
@@ -7285,22 +7286,22 @@ msgstr "预览"
 msgid "Previous"
 msgstr "上一页"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:275
-#: lib/phoenix_kit_web/live/users/media_selector.html.heex:91
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:281
+#: lib/phoenix_kit_web/live/users/media_selector.html.heex:93
 #, elixir-autogen, elixir-format
 msgid "Search by filename..."
 msgstr "按文件名搜索…"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:330
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:334
-#: lib/phoenix_kit_web/live/users/media_selector.ex:88
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:434
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:438
+#: lib/phoenix_kit_web/live/users/media_selector.ex:89
 #, elixir-autogen, elixir-format
 msgid "Select Media"
 msgstr "选择媒体"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:373
-#: lib/phoenix_kit_web/live/users/media_selector.ex:486
-#: lib/phoenix_kit_web/live/users/media_selector.ex:489
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:477
+#: lib/phoenix_kit_web/live/users/media_selector.ex:517
+#: lib/phoenix_kit_web/live/users/media_selector.ex:520
 #, elixir-autogen, elixir-format
 msgid "Select one or more images"
 msgstr "选择一张或多张图片"
@@ -7311,18 +7312,18 @@ msgstr "选择一张或多张图片"
 msgid "Upload New Files"
 msgstr "上传新文件"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:238
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:244
 #, elixir-autogen, elixir-format
 msgid "Upload disabled"
 msgstr "上传已停用"
 
-#: lib/phoenix_kit_web/live/users/media_selector.html.heex:128
+#: lib/phoenix_kit_web/live/users/media_selector.html.heex:133
 #, elixir-autogen, elixir-format
 msgid "Upload files using the area above or adjust your search filters"
 msgstr "请使用上方区域上传文件，或调整搜索筛选条件"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:307
-#: lib/phoenix_kit_web/live/users/media_selector.html.heex:112
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:316
+#: lib/phoenix_kit_web/live/users/media_selector.html.heex:116
 #, elixir-autogen, elixir-format
 msgid "Videos Only"
 msgstr "仅视频"
@@ -7795,8 +7796,8 @@ msgstr "人员"
 #: lib/phoenix_kit_web/live/activity/show.html.heex:112
 #: lib/phoenix_kit_web/live/settings/email_preview.ex:165
 #: lib/phoenix_kit_web/live/settings/email_preview.html.heex:76
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:501
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:753
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:504
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:769
 #, elixir-autogen, elixir-format
 msgid "Subject"
 msgstr "主题"
@@ -8179,7 +8180,7 @@ msgstr "无法修改您自己的确认状态"
 #: lib/phoenix_kit_web/live/users/users.ex:327
 #: lib/phoenix_kit_web/live/users/users.ex:355
 #: lib/phoenix_kit_web/live/users/users.ex:855
-#: lib/phoenix_kit_web/users/user_form.ex:1078
+#: lib/phoenix_kit_web/users/user_form.ex:1079
 #, elixir-autogen, elixir-format
 msgid "Cannot modify your own roles"
 msgstr "无法修改您自己的角色"
@@ -8635,34 +8636,34 @@ msgstr "已切换到 %{email}。"
 msgid "When on, any signed-in user can add other accounts (with their password) and switch between them from the user menu."
 msgstr "开启后，任何已登录的用户都可以添加其他账户（需输入其密码），并通过用户菜单在账户间切换。"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:372
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:476
 #, elixir-autogen, elixir-format
 msgid "Click on a file to select it"
 msgstr "点击文件即可选择"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:370
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:474
 #, elixir-autogen, elixir-format
 msgid "Click on a video to select it"
 msgstr "点击视频即可选择"
 
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:694
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:378
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:482
 #, elixir-autogen, elixir-format
 msgid "Images"
 msgstr "图片"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:376
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:480
 #, elixir-autogen, elixir-format
 msgid "Select one or more files"
 msgstr "选择一个或多个文件"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:374
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:478
 #, elixir-autogen, elixir-format
 msgid "Select one or more videos"
 msgstr "选择一个或多个视频"
 
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:695
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:379
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:483
 #, elixir-autogen, elixir-format
 msgid "Videos"
 msgstr "视频"
@@ -8688,19 +8689,19 @@ msgid "Manage available languages for your application"
 msgstr "管理应用程序的可用语言"
 
 #: lib/phoenix_kit_web/components/media_browser.ex:1837
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:398
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:513
 #, elixir-autogen, elixir-format
 msgid "Only image files can be added here."
 msgstr "此处只能添加图片文件。"
 
 #: lib/phoenix_kit_web/components/media_browser.ex:1838
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:399
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:514
 #, elixir-autogen, elixir-format
 msgid "Only video files can be added here."
 msgstr "此处只能添加视频文件。"
 
 #: lib/phoenix_kit_web/components/media_browser.ex:1840
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:401
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:516
 #, elixir-autogen, elixir-format
 msgid "Only the allowed file types can be added here."
 msgstr "此处只能添加允许的文件类型。"
@@ -8780,14 +8781,14 @@ msgstr "将 Etcher 标注形状（矩形、标记笔画等）烘焙到文件的�
 msgid "Browse files no longer attached to any record (orphaned media) so you can review or delete them."
 msgstr "浏览不再附属于任何记录的文件（孤立媒体），以便您查看或删除。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4438
-#: lib/phoenix_kit_web/components/media_browser.ex:7528
+#: lib/phoenix_kit_web/components/media_browser.ex:4430
+#: lib/phoenix_kit_web/components/media_browser.ex:7516
 #, elixir-autogen, elixir-format
 msgid "Cannot edit a folder outside the allowed scope"
 msgstr "无法编辑允许范围之外的文件夹"
 
 #: lib/phoenix_kit/email/core_templates.ex:252
-#: lib/phoenix_kit/notifications/channels/email.ex:157
+#: lib/phoenix_kit/notifications/channels/email.ex:269
 #: lib/phoenix_kit/notifications/messages.ex:219
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:260
 #: lib/phoenix_kit_web/components/tree_picker.ex:253
@@ -8901,12 +8902,12 @@ msgstr "其他全部"
 msgid "Exit selection"
 msgstr "退出选择"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4442
+#: lib/phoenix_kit_web/components/media_browser.ex:4434
 #, elixir-autogen, elixir-format
 msgid "Failed to save folder description"
 msgstr "保存文件夹描述失败"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7531
+#: lib/phoenix_kit_web/components/media_browser.ex:7519
 #, elixir-autogen, elixir-format
 msgid "Failed to save folder header"
 msgstr "保存文件夹页眉失败"
@@ -8932,7 +8933,7 @@ msgstr "查找孤立文件"
 msgid "Folder name"
 msgstr "文件夹名称"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4597
+#: lib/phoenix_kit_web/components/media_browser.ex:4589
 #, elixir-autogen, elixir-format
 msgid "Folder name can't be blank"
 msgstr "文件夹名称不能为空"
@@ -9009,7 +9010,7 @@ msgstr "如果您的账户属于多个组织，密钥的作用范围限定于创
 #: lib/phoenix_kit_web/components/account_menu.ex:354
 #: lib/phoenix_kit_web/components/core/file_details_fields.ex:61
 #: lib/phoenix_kit_web/live/settings/email_preview.html.heex:48
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:572
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:575
 #: lib/phoenix_kit_web/oauth/pages.ex:409
 #, elixir-autogen, elixir-format
 msgid "Language"
@@ -10267,7 +10268,7 @@ msgstr "永久删除“%{name}”及其所有内容？此操作无法撤销。"
 msgid "%{count} of %{max} selected"
 msgstr "已选择 %{count} / %{max}"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:700
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:819
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:54
 #, elixir-autogen, elixir-format
 msgid "Maximum %{count} files"
@@ -10288,14 +10289,14 @@ msgstr "请尝试其他关键词或清除搜索"
 msgid "Add Storage Bucket"
 msgstr "添加存储桶"
 
-#: lib/phoenix_kit_web/users/user_form.ex:1222
+#: lib/phoenix_kit_web/users/user_form.ex:1223
 #: lib/phoenix_kit_web/users/user_form.html.heex:716
 #, elixir-autogen, elixir-format
 msgid "Create User"
 msgstr "创建用户"
 
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:126
-#: lib/phoenix_kit_web/users/user_form.ex:1223
+#: lib/phoenix_kit_web/users/user_form.ex:1224
 #, elixir-autogen, elixir-format
 msgid "Edit User"
 msgstr "编辑用户"
@@ -10352,22 +10353,22 @@ msgstr "%{n} 分钟前"
 msgid "%{provider} settings"
 msgstr "%{provider} 设置"
 
-#: lib/phoenix_kit/integrations/validators.ex:961
+#: lib/phoenix_kit/integrations/validators.ex:972
 #, elixir-autogen, elixir-format
 msgid "%{text} · resets %{date}"
 msgstr "%{text} · 重置于 %{date}"
 
-#: lib/phoenix_kit/integrations/validators.ex:950
+#: lib/phoenix_kit/integrations/validators.ex:961
 #, elixir-autogen, elixir-format
 msgid "%{type} · %{credits} credits left"
 msgstr "%{type} · 剩余 %{credits} 点额度"
 
-#: lib/phoenix_kit/integrations/validators.ex:537
+#: lib/phoenix_kit/integrations/validators.ex:547
 #, elixir-autogen, elixir-format
 msgid "AWS SES error: %{code}"
 msgstr "AWS SES 错误：%{code}"
 
-#: lib/phoenix_kit/integrations/validators.ex:512
+#: lib/phoenix_kit/integrations/validators.ex:522
 #, elixir-autogen, elixir-format
 msgid "AWS SES is busy — try again in a moment"
 msgstr "AWS SES 繁忙，请稍后重试"
@@ -10392,8 +10393,8 @@ msgstr "登录后路径"
 msgid "After-registration path"
 msgstr "注册后路径"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:445
-#: lib/phoenix_kit_web/live/notifications/settings.ex:551
+#: lib/phoenix_kit_web/live/notifications/settings.ex:477
+#: lib/phoenix_kit_web/live/notifications/settings.ex:595
 #, elixir-autogen, elixir-format
 msgid "Aggregation"
 msgstr "汇总"
@@ -10433,7 +10434,7 @@ msgstr "自动（根据端口）"
 msgid "Auto follows the port: 465 means implicit TLS, anything else STARTTLS (required when a login is set). Choose explicitly for a relay that ignores that convention."
 msgstr "“自动”根据端口判断：465 表示隐式 TLS，其他端口使用 STARTTLS（设置登录名时必须）。如果中继不遵循此约定，请明确选择。"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:654
+#: lib/phoenix_kit_web/live/notifications/settings.ex:728
 #, elixir-autogen, elixir-format
 msgid "Batch high-volume types into periodic summaries — set a cadence per delivery mode."
 msgstr "将高频类型批量合并为定期摘要，并为每种送达方式设置频率。"
@@ -10455,7 +10456,7 @@ msgstr "机器人令牌"
 msgid "BotFather replies with an HTTP API token like `123456789:ABCdef...` — copy it"
 msgstr "BotFather 会回复一个类似 `123456789:ABCdef...` 的 HTTP API 令牌，请复制它"
 
-#: lib/phoenix_kit/integrations/validators.ex:925
+#: lib/phoenix_kit/integrations/validators.ex:936
 #, elixir-autogen, elixir-format
 msgid "Brevo error %{status}"
 msgstr "Brevo 错误 %{status}"
@@ -10480,7 +10481,7 @@ msgstr "证书验证"
 msgid "Check it by default (users can still untick it)"
 msgstr "默认勾选（用户仍可取消勾选）"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:349
+#: lib/phoenix_kit_web/live/notifications/settings.ex:363
 #, elixir-autogen, elixir-format
 msgid "Choose which notifications you receive, and where"
 msgstr "选择您接收哪些通知以及接收渠道"
@@ -10510,7 +10511,7 @@ msgstr "已配置"
 msgid "Connect your own API keys and services. Only you can see these."
 msgstr "连接您自己的 API 密钥和服务。仅您本人可见。"
 
-#: lib/phoenix_kit/integrations/validators.ex:1013
+#: lib/phoenix_kit/integrations/validators.ex:1024
 #, elixir-autogen, elixir-format
 msgid "Connected as @%{username}"
 msgstr "已连接为 @%{username}"
@@ -10538,31 +10539,31 @@ msgstr "复制机器人令牌"
 msgid "Could not add integration"
 msgstr "无法添加集成"
 
-#: lib/phoenix_kit/integrations/validators.ex:487
-#: lib/phoenix_kit/integrations/validators.ex:493
-#: lib/phoenix_kit/integrations/validators.ex:534
-#: lib/phoenix_kit/integrations/validators.ex:541
+#: lib/phoenix_kit/integrations/validators.ex:497
+#: lib/phoenix_kit/integrations/validators.ex:503
+#: lib/phoenix_kit/integrations/validators.ex:544
+#: lib/phoenix_kit/integrations/validators.ex:551
 #, elixir-autogen, elixir-format
 msgid "Could not reach AWS SES"
 msgstr "无法连接 AWS SES"
 
-#: lib/phoenix_kit/integrations/validators.ex:876
+#: lib/phoenix_kit/integrations/validators.ex:887
 #, elixir-autogen, elixir-format
 msgid "Could not reach Brevo"
 msgstr "无法连接 Brevo"
 
-#: lib/phoenix_kit/integrations/validators.ex:1026
+#: lib/phoenix_kit/integrations/validators.ex:1037
 #, elixir-autogen, elixir-format
 msgid "Could not reach Telegram"
 msgstr "无法连接 Telegram"
 
-#: lib/phoenix_kit/integrations/validators.ex:385
-#: lib/phoenix_kit/integrations/validators.ex:410
+#: lib/phoenix_kit/integrations/validators.ex:391
+#: lib/phoenix_kit/integrations/validators.ex:416
 #, elixir-autogen, elixir-format
 msgid "Could not reach the SMTP server"
 msgstr "无法连接 SMTP 服务器"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5371
+#: lib/phoenix_kit_web/components/media_browser.ex:5363
 #, elixir-autogen, elixir-format
 msgid "Could not rotate the image."
 msgstr "无法旋转图片。"
@@ -10633,7 +10634,7 @@ msgstr "创建第一个发送配置"
 msgid "Create send profile"
 msgstr "创建发送配置"
 
-#: lib/phoenix_kit/integrations/validators.ex:528
+#: lib/phoenix_kit/integrations/validators.ex:538
 #, elixir-autogen, elixir-format
 msgid "Credentials are valid, but not authorised for GetSendQuota — sending was not verified"
 msgstr "凭据有效，但无权调用 GetSendQuota，未验证发送能力"
@@ -10643,7 +10644,7 @@ msgstr "凭据有效，但无权调用 GetSendQuota，未验证发送能力"
 msgid "Currently effective:"
 msgstr "当前生效："
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:685
+#: lib/phoenix_kit_web/live/notifications/settings.ex:759
 #, elixir-autogen, elixir-format
 msgid "Daily"
 msgstr "每天"
@@ -10680,8 +10681,8 @@ msgid "Disabled profiles are never used to send, not even as the default."
 msgstr "已停用的配置绝不会用于发送，即使它是默认配置。"
 
 #: lib/phoenix_kit_web/components/core/library_load_notice.ex:86
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:267
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:268
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:289
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:290
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:348
 #: lib/phoenix_kit_web/live/notifications/inbox.ex:405
 #, elixir-autogen, elixir-format
@@ -10728,7 +10729,7 @@ msgstr "加密"
 msgid "Enter a recipient email address"
 msgstr "请输入收件人邮箱地址"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:684
+#: lib/phoenix_kit_web/live/notifications/settings.ex:758
 #, elixir-autogen, elixir-format
 msgid "Every 12 hours"
 msgstr "每 12 小时"
@@ -10771,7 +10772,7 @@ msgstr "发件人名称"
 msgid "Full Access"
 msgstr "完全访问"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:683
+#: lib/phoenix_kit_web/live/notifications/settings.ex:757
 #, elixir-autogen, elixir-format
 msgid "Hourly"
 msgstr "每小时"
@@ -10781,7 +10782,7 @@ msgstr "每小时"
 msgid "If offered (default)"
 msgstr "如果支持（默认）"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:682
+#: lib/phoenix_kit_web/live/notifications/settings.ex:756
 #, elixir-autogen, elixir-format
 msgid "Immediate"
 msgstr "立即"
@@ -10791,21 +10792,23 @@ msgstr "立即"
 msgid "Implicit TLS / SMTPS"
 msgstr "隐式 TLS / SMTPS"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:387
-#: lib/phoenix_kit_web/live/notifications/settings.ex:647
+#: lib/phoenix_kit_web/live/notifications/settings.ex:409
+#: lib/phoenix_kit_web/live/notifications/settings.ex:483
+#: lib/phoenix_kit_web/live/notifications/settings.ex:528
+#: lib/phoenix_kit_web/live/notifications/settings.ex:721
 #, elixir-autogen, elixir-format
 msgid "In-app"
 msgstr "应用内"
 
-#: lib/phoenix_kit/integrations/validators.ex:381
-#: lib/phoenix_kit/integrations/validators.ex:394
+#: lib/phoenix_kit/integrations/validators.ex:383
+#: lib/phoenix_kit/integrations/validators.ex:400
 #, elixir-autogen, elixir-format
 msgid "Incomplete SMTP settings"
 msgstr "SMTP 设置不完整"
 
 #: lib/phoenix_kit/integrations/bunny_cdn.ex:105
-#: lib/phoenix_kit/integrations/validators.ex:95
-#: lib/phoenix_kit/integrations/validators.ex:624
+#: lib/phoenix_kit/integrations/validators.ex:96
+#: lib/phoenix_kit/integrations/validators.ex:634
 #, elixir-autogen, elixir-format
 msgid "Incomplete credentials"
 msgstr "凭据不完整"
@@ -10830,32 +10833,32 @@ msgstr "集成已添加"
 msgid "Integration removed"
 msgstr "集成已移除"
 
-#: lib/phoenix_kit/integrations/validators.ex:301
+#: lib/phoenix_kit/integrations/validators.ex:302
 #, elixir-autogen, elixir-format
 msgid "Invalid %{setting}: %{value}"
 msgstr "无效的 %{setting}：%{value}"
 
-#: lib/phoenix_kit/integrations/validators.ex:396
+#: lib/phoenix_kit/integrations/validators.ex:402
 #, elixir-autogen, elixir-format
 msgid "Invalid SMTP settings"
 msgstr "无效的 SMTP 设置"
 
-#: lib/phoenix_kit/integrations/validators.ex:311
+#: lib/phoenix_kit/integrations/validators.ex:312
 #, elixir-autogen, elixir-format
 msgid "Invalid SMTP settings: %{reason}"
 msgstr "无效的 SMTP 设置：%{reason}"
 
-#: lib/phoenix_kit/integrations/validators.ex:1018
+#: lib/phoenix_kit/integrations/validators.ex:1029
 #, elixir-autogen, elixir-format
 msgid "Invalid bot token"
 msgstr "无效的机器人令牌"
 
-#: lib/phoenix_kit/integrations/validators.ex:283
+#: lib/phoenix_kit/integrations/validators.ex:284
 #, elixir-autogen, elixir-format
 msgid "Invalid port: %{port}"
 msgstr "无效的端口：%{port}"
 
-#: lib/phoenix_kit/integrations/validators.ex:296
+#: lib/phoenix_kit/integrations/validators.ex:297
 #, elixir-autogen, elixir-format
 msgid "Invalid timeout: %{value}"
 msgstr "无效的超时：%{value}"
@@ -10926,7 +10929,7 @@ msgid "My Notifications"
 msgstr "我的通知"
 
 #: lib/phoenix_kit_web/live/notifications/settings.ex:50
-#: lib/phoenix_kit_web/live/notifications/settings.ex:348
+#: lib/phoenix_kit_web/live/notifications/settings.ex:362
 #, elixir-autogen, elixir-format
 msgid "My Settings"
 msgstr "我的设置"
@@ -10937,7 +10940,7 @@ msgstr "我的设置"
 msgid "New send profile"
 msgstr "新建发送配置"
 
-#: lib/phoenix_kit/integrations/validators.ex:1000
+#: lib/phoenix_kit/integrations/validators.ex:1011
 #, elixir-autogen, elixir-format
 msgid "No bot token configured"
 msgstr "未配置机器人令牌"
@@ -10962,7 +10965,7 @@ msgstr "还没有个人集成"
 msgid "No send profiles yet"
 msgstr "还没有发送配置"
 
-#: lib/phoenix_kit/integrations/validators.ex:287
+#: lib/phoenix_kit/integrations/validators.ex:288
 #, elixir-autogen, elixir-format
 msgid "No system CA certificates found, so the relay's certificate cannot be verified"
 msgstr "未找到系统 CA 证书，因此无法验证中继的证书"
@@ -11027,7 +11030,7 @@ msgstr "发送间隔（秒）"
 msgid "Persistent sessions last 60 days. Magic-link and social logins have no checkbox to tick, so they follow the default above. Turning the first option off hides the checkbox everywhere and keeps every login to the browser session."
 msgstr "持久会话持续 60 天。魔法链接和社交登录没有可勾选的复选框，因此遵循上面的默认值。关闭第一个选项会在所有位置隐藏该复选框，并使所有登录仅在浏览器会话内有效。"
 
-#: lib/phoenix_kit/integrations/validators.ex:934
+#: lib/phoenix_kit/integrations/validators.ex:945
 #, elixir-autogen, elixir-format
 msgid "Plan: %{entries}"
 msgstr "计划：%{entries}"
@@ -11047,7 +11050,7 @@ msgstr "登录后重定向"
 msgid "Profile Details"
 msgstr "个人资料详情"
 
-#: lib/phoenix_kit/integrations/validators.ex:568
+#: lib/phoenix_kit/integrations/validators.ex:578
 #, elixir-autogen, elixir-format
 msgid "Quota: %{sent} / %{max} sent last 24h · max %{rate}/s"
 msgstr "配额：过去 24 小时已发送 %{sent} / %{max} · 最大 %{rate}/秒"
@@ -11068,8 +11071,8 @@ msgstr "每日速率"
 msgid "Rate per hour"
 msgstr "每小时速率"
 
-#: lib/phoenix_kit/integrations/validators.ex:101
-#: lib/phoenix_kit/integrations/validators.ex:180
+#: lib/phoenix_kit/integrations/validators.ex:102
+#: lib/phoenix_kit/integrations/validators.ex:181
 #, elixir-autogen, elixir-format
 msgid "Region is required"
 msgstr "区域为必填项"
@@ -11131,7 +11134,7 @@ msgstr "应用于此配置每次发送的 SES 配置集，它决定退信/投诉
 msgid "SMTP has no per-profile provider settings — relay, port and TLS come from the integration itself."
 msgstr "SMTP 没有按配置的提供商设置，中继、端口和 TLS 均来自集成本身。"
 
-#: lib/phoenix_kit/integrations/validators.ex:413
+#: lib/phoenix_kit/integrations/validators.ex:419
 #, elixir-autogen, elixir-format
 msgid "SMTP server rejected the connection"
 msgstr "SMTP 服务器拒绝了连接"
@@ -11245,7 +11248,7 @@ msgstr "静态邮件发送器：PhoenixKit 内置邮件发送器"
 msgid "Static mailer: parent app mailer (%{module})"
 msgstr "静态邮件发送器：上级应用的邮件发送器（%{module}）"
 
-#: lib/phoenix_kit/integrations/validators.ex:407
+#: lib/phoenix_kit/integrations/validators.ex:413
 #, elixir-autogen, elixir-format
 msgid "TLS handshake failed"
 msgstr "TLS 握手失败"
@@ -11257,14 +11260,14 @@ msgid "Tags"
 msgstr "标签"
 
 #: lib/phoenix_kit/integrations/providers.ex:1715
-#: lib/phoenix_kit/notifications/channels/telegram.ex:62
+#: lib/phoenix_kit/notifications/channels/telegram.ex:63
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:341
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:492
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:495
 #, elixir-autogen, elixir-format
 msgid "Telegram"
 msgstr "Telegram"
 
-#: lib/phoenix_kit/integrations/validators.ex:1021
+#: lib/phoenix_kit/integrations/validators.ex:1032
 #, elixir-autogen, elixir-format
 msgid "Telegram error %{status}"
 msgstr "Telegram 错误 %{status}"
@@ -11300,7 +11303,7 @@ msgstr "该账户已停用。"
 msgid "That is already your account."
 msgstr "这已经是您的账户。"
 
-#: lib/phoenix_kit/integrations/validators.ex:291
+#: lib/phoenix_kit/integrations/validators.ex:292
 #, elixir-autogen, elixir-format
 msgid "The CA certificate is not a valid PEM bundle (expected a -----BEGIN CERTIFICATE----- block)"
 msgstr "该 CA 证书不是有效的 PEM 证书包（应包含 -----BEGIN CERTIFICATE----- 块）"
@@ -11459,7 +11462,7 @@ msgstr "在线"
 msgid "status unknown"
 msgstr "状态未知"
 
-#: lib/phoenix_kit/integrations/validators.ex:566
+#: lib/phoenix_kit/integrations/validators.ex:576
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:204
 #, elixir-autogen, elixir-format
 msgid "unlimited"
@@ -11470,28 +11473,28 @@ msgstr "无限制"
 msgid "warning"
 msgstr "警告"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:308
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:317
 #, elixir-autogen, elixir-format
 msgid "Audio Only"
 msgstr "仅音频"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:380
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:484
 #, elixir-autogen, elixir-format
 msgid "Audio files"
 msgstr "音频文件"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:371
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:475
 #, elixir-autogen, elixir-format
 msgid "Click on an audio file to select it"
 msgstr "点击音频文件即可选择"
 
 #: lib/phoenix_kit_web/components/media_browser.ex:1839
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:400
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:515
 #, elixir-autogen, elixir-format
 msgid "Only audio files can be added here."
 msgstr "此处只能添加音频文件。"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:375
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:479
 #, elixir-autogen, elixir-format
 msgid "Select one or more audio files"
 msgstr "选择一个或多个音频文件"
@@ -11607,7 +11610,7 @@ msgstr "添加这些"
 msgid "Based on your country: %{countries}"
 msgstr "根据您所在的国家/地区：%{countries}"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:647
+#: lib/phoenix_kit_web/live/settings/organization.ex:711
 #, elixir-autogen, elixir-format
 msgid "Main countries could not be saved"
 msgstr "无法保存主要国家/地区"
@@ -11661,7 +11664,7 @@ msgstr "您无权更改此用户的确认状态"
 
 #: lib/phoenix_kit_web/live/users/user_details.ex:808
 #: lib/phoenix_kit_web/live/users/users.ex:549
-#: lib/phoenix_kit_web/users/user_form.ex:475
+#: lib/phoenix_kit_web/users/user_form.ex:476
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to change this user's status"
 msgstr "您无权更改此用户的状态"
@@ -11671,7 +11674,7 @@ msgstr "您无权更改此用户的状态"
 msgid "You don't have permission to delete this user"
 msgstr "您无权删除此用户"
 
-#: lib/phoenix_kit_web/users/user_form.ex:596
+#: lib/phoenix_kit_web/users/user_form.ex:597
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to manage this user's credentials"
 msgstr "您无权管理此用户的凭据"
@@ -11696,7 +11699,7 @@ msgstr "AWS 控制台 → Amazon Bedrock → API keys（长期密钥）"
 msgid "Access requested."
 msgstr "已请求访问。"
 
-#: lib/phoenix_kit/integrations/validators.ex:156
+#: lib/phoenix_kit/integrations/validators.ex:157
 #, elixir-autogen, elixir-format
 msgid "Account %{id}"
 msgstr "账户 %{id}"
@@ -11731,7 +11734,7 @@ msgstr "身份验证邮件包含一次性令牌，而 /dev/mailbox 没有身份�
 msgid "Bedrock API key"
 msgstr "Bedrock API 密钥"
 
-#: lib/phoenix_kit/integrations/validators.ex:226
+#: lib/phoenix_kit/integrations/validators.ex:227
 #, elixir-autogen, elixir-format
 msgid "Bedrock error %{status}"
 msgstr "Bedrock 错误 %{status}"
@@ -11772,7 +11775,7 @@ msgstr "复制密钥（仅显示一次，形如 `ABSK…`）并粘贴到上方�
 msgid "Copy the token and paste it into the form above"
 msgstr "复制令牌并粘贴到上方表单中"
 
-#: lib/phoenix_kit/integrations/validators.ex:230
+#: lib/phoenix_kit/integrations/validators.ex:231
 #, elixir-autogen, elixir-format
 msgid "Could not reach Bedrock in %{region}"
 msgstr "无法连接 %{region} 的 Bedrock"
@@ -11880,13 +11883,13 @@ msgid "In the AI module, create an endpoint pointing at this connection with a `
 msgstr "在 AI 模块中，创建一个指向此连接的端点，使用 `gpt-oss` 模型，且基础 URL 与此密钥处于同一区域"
 
 #: lib/phoenix_kit/aws/infrastructure_setup.ex:351
-#: lib/phoenix_kit/integrations/validators.ex:105
-#: lib/phoenix_kit/integrations/validators.ex:184
+#: lib/phoenix_kit/integrations/validators.ex:106
+#: lib/phoenix_kit/integrations/validators.ex:185
 #, elixir-autogen, elixir-format
 msgid "Invalid region format (expected e.g. eu-central-1)"
 msgstr "区域格式无效（应类似 eu-central-1）"
 
-#: lib/phoenix_kit/integrations/validators.ex:220
+#: lib/phoenix_kit/integrations/validators.ex:221
 #, elixir-autogen, elixir-format
 msgid "Key authenticated but not authorised in %{region} — allow bedrock:CallWithBearerToken (and ListFoundationModels) on its IAM identity, or check the key was issued for this region"
 msgstr "密钥已通过身份验证，但在 %{region} 中未获授权，请在其 IAM 身份上允许 bedrock:CallWithBearerToken（以及 ListFoundationModels），或检查该密钥是否为此区域签发"
@@ -11916,7 +11919,7 @@ msgstr "本地邮箱已启用，身份验证邮件中的令牌现在可在 /dev/
 msgid "Mentions and record links"
 msgstr "提及和记录链接"
 
-#: lib/phoenix_kit/integrations/validators.ex:244
+#: lib/phoenix_kit/integrations/validators.ex:245
 #, elixir-autogen, elixir-format
 msgid "Model catalog in %{region}: %{count} (grants are configured separately)"
 msgstr "%{region} 的模型目录：%{count}（授权需单独配置）"
@@ -11941,7 +11944,7 @@ msgstr "未找到 priv/static/robots.txt。没有它，爬虫会认为一切都�
 msgid "Not shown on this page"
 msgstr "未在此页面显示"
 
-#: lib/phoenix_kit/mentions/live.ex:248
+#: lib/phoenix_kit/mentions/live.ex:268
 #, elixir-autogen, elixir-format
 msgid "Note (optional)"
 msgstr "备注（可选）"
@@ -11991,7 +11994,7 @@ msgstr "所提供文件的预览："
 msgid "Repository access: **Public repositories (read-only)** — no extra permissions needed for public-org statistics"
 msgstr "仓库访问：**Public repositories (read-only)**，公开组织的统计无需额外权限"
 
-#: lib/phoenix_kit/mentions/live.ex:238
+#: lib/phoenix_kit/mentions/live.ex:258
 #, elixir-autogen, elixir-format
 msgid "Request access"
 msgstr "请求访问"
@@ -12001,12 +12004,12 @@ msgstr "请求访问"
 msgid "Search engine verification"
 msgstr "搜索引擎验证"
 
-#: lib/phoenix_kit/mentions/live.ex:267
+#: lib/phoenix_kit/mentions/live.ex:287
 #, elixir-autogen, elixir-format
 msgid "Send request"
 msgstr "发送请求"
 
-#: lib/phoenix_kit/mentions/live.ex:265
+#: lib/phoenix_kit/mentions/live.ex:285
 #: lib/phoenix_kit_web/components/core/audio_recorder.ex:516
 #, elixir-autogen, elixir-format
 msgid "Sending…"
@@ -12042,9 +12045,9 @@ msgstr "noindex 开关和 robots.txt 是两种独立的机制：noindex 是每�
 msgid "The other half of bot policy: a markdown summary telling AI assistants what this site is about, served at"
 msgstr "机器人策略的另一半：一份告诉 AI 助手本站内容的 Markdown 摘要，提供于"
 
-#: lib/phoenix_kit/mentions/live.ex:217
+#: lib/phoenix_kit/mentions/live.ex:237
 #: lib/phoenix_kit_web/components/core/textarea.ex:94
-#: lib/phoenix_kit_web/components/multilang_form.ex:1083
+#: lib/phoenix_kit_web/components/multilang_form.ex:1096
 #, elixir-autogen, elixir-format
 msgid "Type @ to mention someone, # to link a record."
 msgstr "输入 @ 提及某人，输入 # 链接记录。"
@@ -12077,7 +12080,7 @@ msgstr "验证标签已保存。"
 msgid "Verify a sender in SES"
 msgstr "在 SES 中验证发件人"
 
-#: lib/phoenix_kit/mentions/live.ex:254
+#: lib/phoenix_kit/mentions/live.ex:274
 #, elixir-autogen, elixir-format
 msgid "What do you need it for?"
 msgstr "您需要用它做什么？"
@@ -12097,7 +12100,7 @@ msgstr "谁可以抓取本站"
 msgid "You don't have access to this"
 msgstr "您没有权限访问此内容"
 
-#: lib/phoenix_kit/mentions/live.ex:240
+#: lib/phoenix_kit/mentions/live.ex:260
 #, elixir-autogen, elixir-format
 msgid "You don't have access to this %{kind}. Ask the people who own it, and say why if it helps."
 msgstr "您没有权限访问此%{kind}。请联系其所有者，如有帮助可说明原因。"
@@ -12132,33 +12135,33 @@ msgstr "私有项目"
 msgid "while this module is enabled. The heading comes from your project title; everything below it is yours."
 msgstr "在此模块启用期间提供。标题来自您的项目标题，其下的所有内容由您自行决定。"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:285
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:336
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:291
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:346
 #, elixir-autogen, elixir-format
 msgid "Clear search"
 msgstr "清除搜索"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:360
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:464
 #, elixir-autogen, elixir-format
 msgid "No audio files yet"
 msgstr "还没有音频文件"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:358
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:462
 #, elixir-autogen, elixir-format
 msgid "No images yet"
 msgstr "还没有图片"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:361
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:465
 #, elixir-autogen, elixir-format
 msgid "No media files yet"
 msgstr "还没有媒体文件"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:328
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:338
 #, elixir-autogen, elixir-format
 msgid "No results for “%{query}”"
 msgstr "没有“%{query}”的结果"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:359
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:463
 #, elixir-autogen, elixir-format
 msgid "No videos yet"
 msgstr "还没有视频"
@@ -12169,8 +12172,8 @@ msgstr "还没有视频"
 msgid "Processing on server…"
 msgstr "正在服务器上处理…"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:326
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:329
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:430
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:433
 #, elixir-autogen, elixir-format
 msgid "Select Audio"
 msgstr "选择音频"
@@ -12191,7 +12194,7 @@ msgstr "选择背景图片"
 msgid "Select Cover Image"
 msgstr "选择封面图片"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:327
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:431
 #, elixir-autogen, elixir-format
 msgid "Select Images"
 msgstr "选择图片"
@@ -12208,17 +12211,17 @@ msgstr "选择徽标"
 msgid "Select Site Icon"
 msgstr "选择站点图标"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:325
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:429
 #, elixir-autogen, elixir-format
 msgid "Select Video"
 msgstr "选择视频"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:328
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:432
 #, elixir-autogen, elixir-format
 msgid "Select Videos"
 msgstr "选择视频"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:347
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:357
 #, elixir-autogen, elixir-format
 msgid "Upload your first one using the area above"
 msgstr "请使用上方区域上传第一个"
@@ -12234,13 +12237,13 @@ msgid "Upload Files"
 msgstr "上传文件"
 
 #: lib/phoenix_kit_web/components/core/file_upload.ex:211
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:175
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:181
 #, elixir-autogen
 msgid "Drop your files to upload"
 msgstr "拖放文件以上传"
 
 #: lib/phoenix_kit_web/components/core/file_upload.ex:225
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:183
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:189
 #, elixir-autogen
 msgid "Maximum file size: %{size}"
 msgstr "最大文件大小：%{size}"
@@ -12366,10 +12369,10 @@ msgstr "无法移除您的主账户。"
 msgid "Context switching is not enabled"
 msgstr "未启用上下文切换"
 
-#: lib/phoenix_kit/integrations/validators.ex:695
-#: lib/phoenix_kit/integrations/validators.ex:705
-#: lib/phoenix_kit/integrations/validators.ex:807
-#: lib/phoenix_kit/integrations/validators.ex:815
+#: lib/phoenix_kit/integrations/validators.ex:706
+#: lib/phoenix_kit/integrations/validators.ex:716
+#: lib/phoenix_kit/integrations/validators.ex:818
+#: lib/phoenix_kit/integrations/validators.ex:826
 #, elixir-autogen, elixir-format
 msgid "Could not reach the storage endpoint"
 msgstr "无法连接存储端点"
@@ -12384,7 +12387,7 @@ msgstr "无法移除账户。"
 msgid "Could not switch account."
 msgstr "无法切换账户。"
 
-#: lib/phoenix_kit/integrations/validators.ex:793
+#: lib/phoenix_kit/integrations/validators.ex:804
 #, elixir-autogen, elixir-format
 msgid "Credentials are valid, but not allowed to list buckets — bucket access was not verified"
 msgstr "凭据有效，但无权列出存储桶，未验证存储桶访问权限"
@@ -12576,12 +12579,12 @@ msgstr "站点地图豁免"
 msgid "Something went wrong"
 msgstr "出了点问题"
 
-#: lib/phoenix_kit/integrations/validators.ex:810
+#: lib/phoenix_kit/integrations/validators.ex:821
 #, elixir-autogen, elixir-format
 msgid "Storage error: %{code}"
 msgstr "存储错误：%{code}"
 
-#: lib/phoenix_kit/integrations/validators.ex:804
+#: lib/phoenix_kit/integrations/validators.ex:815
 #, elixir-autogen, elixir-format
 msgid "Storage service is busy — try again in a moment"
 msgstr "存储服务繁忙，请稍后重试"
@@ -13024,27 +13027,27 @@ msgstr "由 secret_key_base 派生"
 msgid "unrecognised key state"
 msgstr "无法识别的密钥状态"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:417
+#: lib/phoenix_kit/notifications/digest_worker.ex:503
 #, elixir-autogen, elixir-format
 msgid "You have %{count} new %{label} %{period}."
 msgstr "%{period}您有 %{count} 条新的%{label}。"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:428
+#: lib/phoenix_kit/notifications/digest_worker.ex:514
 #, elixir-autogen, elixir-format
 msgid "in the last 12 hours"
 msgstr "过去 12 小时内"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:431
+#: lib/phoenix_kit/notifications/digest_worker.ex:517
 #, elixir-autogen, elixir-format
 msgid "in the last day"
 msgstr "过去一天内"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:425
+#: lib/phoenix_kit/notifications/digest_worker.ex:511
 #, elixir-autogen, elixir-format
 msgid "in the last hour"
 msgstr "过去一小时内"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:434
+#: lib/phoenix_kit/notifications/digest_worker.ex:520
 #, elixir-autogen, elixir-format
 msgid "in the last week"
 msgstr "过去一周内"
@@ -13702,17 +13705,17 @@ msgstr "截止于（%{zone}）"
 msgid "for (minutes)"
 msgstr "持续（分钟）"
 
-#: lib/phoenix_kit/notifications/render.ex:351
+#: lib/phoenix_kit/notifications/render.ex:404
 #, elixir-autogen, elixir-format
 msgid "An admin added a note on your account."
 msgstr "管理员在您的账户上添加了备注。"
 
-#: lib/phoenix_kit/notifications/render.ex:359
+#: lib/phoenix_kit/notifications/render.ex:412
 #, elixir-autogen, elixir-format
 msgid "An admin removed a note from your account."
 msgstr "管理员移除了您账户上的一条备注。"
 
-#: lib/phoenix_kit/notifications/render.ex:384
+#: lib/phoenix_kit/notifications/render.ex:437
 #, elixir-autogen, elixir-format
 msgid "An administrator signed in to your account for support."
 msgstr "管理员为提供支持登录了您的账户。"
@@ -13738,7 +13741,7 @@ msgstr "确认您的邮箱更改"
 msgid "New login to your account"
 msgstr "您的账户有新的登录"
 
-#: lib/phoenix_kit/notifications/render.ex:435
+#: lib/phoenix_kit/notifications/render.ex:488
 #, elixir-autogen, elixir-format
 msgid "New notification."
 msgstr "新通知。"
@@ -13748,32 +13751,32 @@ msgstr "新通知。"
 msgid "Reset your password"
 msgstr "重置您的密码"
 
-#: lib/phoenix_kit/notifications/render.ex:367
+#: lib/phoenix_kit/notifications/render.ex:420
 #, elixir-autogen, elixir-format
 msgid "Someone commented on your post."
 msgstr "有人评论了您的帖子。"
 
-#: lib/phoenix_kit/notifications/render.ex:371
+#: lib/phoenix_kit/notifications/render.ex:424
 #, elixir-autogen, elixir-format
 msgid "Someone liked your comment."
 msgstr "有人赞了您的评论。"
 
-#: lib/phoenix_kit/notifications/render.ex:363
+#: lib/phoenix_kit/notifications/render.ex:416
 #, elixir-autogen, elixir-format
 msgid "Someone liked your post."
 msgstr "有人赞了您的帖子。"
 
-#: lib/phoenix_kit/notifications/render.ex:375
+#: lib/phoenix_kit/notifications/render.ex:428
 #, elixir-autogen, elixir-format
 msgid "Someone started following you."
 msgstr "有人开始关注您。"
 
-#: lib/phoenix_kit/notifications/render.ex:346
+#: lib/phoenix_kit/notifications/render.ex:399
 #, elixir-autogen, elixir-format
 msgid "You appear to be in %{zone}, which is not your saved timezone."
 msgstr "您似乎位于 %{zone}，这与您保存的时区不一致。"
 
-#: lib/phoenix_kit/notifications/render.ex:93
+#: lib/phoenix_kit/notifications/render.ex:142
 #, elixir-autogen, elixir-format
 msgid "You have a new notification."
 msgstr "您有一条新通知。"
@@ -13784,67 +13787,67 @@ msgstr "您有一条新通知。"
 msgid "You've been invited to join {{organization_name}}"
 msgstr "您已被邀请加入 {{organization_name}}"
 
-#: lib/phoenix_kit/notifications/render.ex:272
+#: lib/phoenix_kit/notifications/render.ex:325
 #, elixir-autogen, elixir-format
 msgid "Your account status was updated to %{status}."
 msgstr "您的账户状态已更新为 %{status}。"
 
-#: lib/phoenix_kit/notifications/render.ex:270
+#: lib/phoenix_kit/notifications/render.ex:323
 #, elixir-autogen, elixir-format
 msgid "Your account status was updated."
 msgstr "您的账户状态已更新。"
 
-#: lib/phoenix_kit/notifications/render.ex:415
+#: lib/phoenix_kit/notifications/render.ex:468
 #, elixir-autogen, elixir-format
 msgid "Your account was added to another sign-in session."
 msgstr "您的账户已添加到另一个登录会话。"
 
-#: lib/phoenix_kit/notifications/render.ex:311
+#: lib/phoenix_kit/notifications/render.ex:364
 #, elixir-autogen, elixir-format
 msgid "Your avatar was updated."
 msgstr "您的头像已更新。"
 
-#: lib/phoenix_kit/notifications/render.ex:304
+#: lib/phoenix_kit/notifications/render.ex:357
 #, elixir-autogen, elixir-format
 msgid "Your email is no longer confirmed."
 msgstr "您的邮箱已不再处于已确认状态。"
 
-#: lib/phoenix_kit/notifications/render.ex:293
+#: lib/phoenix_kit/notifications/render.ex:346
 #, elixir-autogen, elixir-format
 msgid "Your email was changed to %{email}."
 msgstr "您的邮箱已更改为 %{email}。"
 
-#: lib/phoenix_kit/notifications/render.ex:291
+#: lib/phoenix_kit/notifications/render.ex:344
 #, elixir-autogen, elixir-format
 msgid "Your email was changed."
 msgstr "您的邮箱已更改。"
 
-#: lib/phoenix_kit/notifications/render.ex:300
+#: lib/phoenix_kit/notifications/render.ex:353
 #, elixir-autogen, elixir-format
 msgid "Your email was confirmed."
 msgstr "您的邮箱已确认。"
 
-#: lib/phoenix_kit/notifications/render.ex:279
+#: lib/phoenix_kit/notifications/render.ex:332
 #, elixir-autogen, elixir-format
 msgid "Your password was changed by an administrator."
 msgstr "您的密码已被管理员更改。"
 
-#: lib/phoenix_kit/notifications/render.ex:283
+#: lib/phoenix_kit/notifications/render.ex:336
 #, elixir-autogen, elixir-format
 msgid "Your password was reset."
 msgstr "您的密码已重置。"
 
-#: lib/phoenix_kit/notifications/render.ex:315
+#: lib/phoenix_kit/notifications/render.ex:368
 #, elixir-autogen, elixir-format
 msgid "Your profile was updated."
 msgstr "您的个人资料已更新。"
 
-#: lib/phoenix_kit/notifications/render.ex:259
+#: lib/phoenix_kit/notifications/render.ex:312
 #, elixir-autogen, elixir-format
 msgid "Your roles were updated (added: %{roles})."
 msgstr "您的角色已更新（新增：%{roles}）。"
 
-#: lib/phoenix_kit/notifications/render.ex:257
+#: lib/phoenix_kit/notifications/render.ex:310
 #, elixir-autogen, elixir-format
 msgid "Your roles were updated."
 msgstr "您的角色已更新。"
@@ -13854,7 +13857,7 @@ msgstr "您的角色已更新。"
 msgid "Your secure login link"
 msgstr "您的安全登录链接"
 
-#: lib/phoenix_kit/notifications/render.ex:342
+#: lib/phoenix_kit/notifications/render.ex:395
 #, elixir-autogen, elixir-format
 msgid "Your timezone looks wrong for where you are."
 msgstr "您的时区与您所在的位置似乎不符。"
@@ -13895,13 +13898,13 @@ msgstr "您无权访问集成。"
 msgid "Your own API keys and bot connections — only you can see or use these."
 msgstr "您自己的 API 密钥和机器人连接，只有您能查看或使用。"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:531
-#: lib/phoenix_kit_web/live/settings/organization.ex:564
+#: lib/phoenix_kit_web/live/settings/organization.ex:595
+#: lib/phoenix_kit_web/live/settings/organization.ex:628
 #, elixir-autogen, elixir-format
 msgid "%{label} %{msg}"
 msgstr "%{label} %{msg}"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:546
+#: lib/phoenix_kit_web/live/settings/organization.ex:610
 #, elixir-autogen, elixir-format
 msgid "%{label} is not valid for %{country}"
 msgstr "%{label} 对 %{country} 无效"
@@ -13917,23 +13920,23 @@ msgstr "添加账户"
 msgid "Add Bank Account"
 msgstr "添加银行账户"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:75
+#: lib/phoenix_kit_web/live/settings/organization.ex:78
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:322
 #, elixir-autogen, elixir-format
 msgid "Bank Accounts"
 msgstr "银行账户"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:413
+#: lib/phoenix_kit_web/live/settings/organization.ex:477
 #, elixir-autogen, elixir-format
 msgid "Bank account removed"
 msgstr "银行账户已移除"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:396
+#: lib/phoenix_kit_web/live/settings/organization.ex:460
 #, elixir-autogen, elixir-format
 msgid "Bank account saved"
 msgstr "银行账户已保存"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:371
+#: lib/phoenix_kit_web/live/settings/organization.ex:435
 #, elixir-autogen, elixir-format
 msgid "Bank name is required"
 msgstr "银行名称为必填项"
@@ -13998,7 +14001,7 @@ msgstr "llms.txt"
 msgid "robots.txt"
 msgstr "robots.txt"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:74
+#: lib/phoenix_kit_web/live/settings/organization.ex:77
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:208
 #, elixir-autogen, elixir-format
 msgid "Main Countries"
@@ -14014,7 +14017,7 @@ msgstr "企业注册号"
 msgid "Optional — VAT/tax-ID registration is threshold-based or opt-in in most countries. Leave blank if you don't have one."
 msgstr "可选：在大多数国家，增值税/税号登记取决于营业额门槛或自愿办理。如果没有，请留空。"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:515
+#: lib/phoenix_kit_web/live/settings/organization.ex:579
 #, elixir-autogen, elixir-format
 msgid "Registration number is required"
 msgstr "注册号为必填项"
@@ -14507,12 +14510,12 @@ msgstr "已从数据库重新加载 OAuth 配置"
 msgid "Added By"
 msgstr "添加者"
 
-#: lib/phoenix_kit_web/users/user_form.ex:682
+#: lib/phoenix_kit_web/users/user_form.ex:683
 #, elixir-autogen, elixir-format
 msgid "User created, but the confirmation email could not be sent."
 msgstr "用户已创建，但无法发送确认邮件。"
 
-#: lib/phoenix_kit_web/users/user_form.ex:679
+#: lib/phoenix_kit_web/users/user_form.ex:680
 #, elixir-autogen, elixir-format
 msgid "User created. A confirmation email was sent."
 msgstr "用户已创建，已发送确认邮件。"
@@ -14873,12 +14876,12 @@ msgstr "API 登录名"
 msgid "API password"
 msgstr "API 密码"
 
-#: lib/phoenix_kit/integrations/validators.ex:1139
+#: lib/phoenix_kit/integrations/validators.ex:1150
 #, elixir-autogen, elixir-format
 msgid "Balance: $%{amount}"
 msgstr "余额：$%{amount}"
 
-#: lib/phoenix_kit/integrations/validators.ex:1143
+#: lib/phoenix_kit/integrations/validators.ex:1154
 #, elixir-autogen, elixir-format
 msgid "Balance: $%{amount} — add funds before running searches"
 msgstr "余额：$%{amount}，运行搜索前请先充值"
@@ -14888,12 +14891,12 @@ msgstr "余额：$%{amount}，运行搜索前请先充值"
 msgid "Copy the key from [API Key](https://serpapi.com/manage-api-key) and paste it into the form above"
 msgstr "从 [API Key](https://serpapi.com/manage-api-key) 复制密钥，并粘贴到上方表单中"
 
-#: lib/phoenix_kit/integrations/validators.ex:1085
+#: lib/phoenix_kit/integrations/validators.ex:1096
 #, elixir-autogen, elixir-format
 msgid "Could not reach DataForSEO"
 msgstr "无法连接到 DataForSEO"
 
-#: lib/phoenix_kit/integrations/validators.ex:1340
+#: lib/phoenix_kit/integrations/validators.ex:1351
 #, elixir-autogen, elixir-format
 msgid "Could not reach SerpApi"
 msgstr "无法连接到 SerpApi"
@@ -14908,22 +14911,22 @@ msgstr "在 [DataForSEO](https://app.dataforseo.com/register) 创建账户，新
 msgid "DataForSEO"
 msgstr "DataForSEO"
 
-#: lib/phoenix_kit/integrations/validators.ex:1209
+#: lib/phoenix_kit/integrations/validators.ex:1220
 #, elixir-autogen, elixir-format
 msgid "DataForSEO error %{code}"
 msgstr "DataForSEO 错误 %{code}"
 
-#: lib/phoenix_kit/integrations/validators.ex:1202
+#: lib/phoenix_kit/integrations/validators.ex:1213
 #, elixir-autogen, elixir-format
 msgid "DataForSEO error %{code}: %{message}"
 msgstr "DataForSEO 错误 %{code}：%{message}"
 
-#: lib/phoenix_kit/integrations/validators.ex:1127
+#: lib/phoenix_kit/integrations/validators.ex:1138
 #, elixir-autogen, elixir-format
 msgid "DataForSEO error %{status}"
 msgstr "DataForSEO 错误 %{status}"
 
-#: lib/phoenix_kit/integrations/validators.ex:1185
+#: lib/phoenix_kit/integrations/validators.ex:1196
 #, elixir-autogen, elixir-format
 msgid "DataForSEO has paused this account — contact their support"
 msgstr "DataForSEO 已暂停此账户，请联系其支持团队"
@@ -14943,12 +14946,12 @@ msgstr "获取您的 API 密钥"
 msgid "Get your API login and password"
 msgstr "获取您的 API 登录名和密码"
 
-#: lib/phoenix_kit/integrations/validators.ex:1361
+#: lib/phoenix_kit/integrations/validators.ex:1372
 #, elixir-autogen, elixir-format
 msgid "Invalid API key"
 msgstr "API 密钥无效"
 
-#: lib/phoenix_kit/integrations/validators.ex:1173
+#: lib/phoenix_kit/integrations/validators.ex:1184
 #, elixir-autogen, elixir-format
 msgid "Invalid API login or password — use the API password from the API Access page, not the one you sign in with"
 msgstr "API 登录名或密码无效：请使用 API Access 页面上的 API 密码，而不是登录密码"
@@ -14978,17 +14981,17 @@ msgstr "搜索引擎结果、关键词和 SEO 数据：按请求付费"
 msgid "SerpApi"
 msgstr "SerpApi"
 
-#: lib/phoenix_kit/integrations/validators.ex:1372
+#: lib/phoenix_kit/integrations/validators.ex:1383
 #, elixir-autogen, elixir-format
 msgid "SerpApi error %{status}"
 msgstr "SerpApi 错误 %{status}"
 
-#: lib/phoenix_kit/integrations/validators.ex:1365
+#: lib/phoenix_kit/integrations/validators.ex:1376
 #, elixir-autogen, elixir-format
 msgid "SerpApi error %{status}: %{message}"
 msgstr "SerpApi 错误 %{status}：%{message}"
 
-#: lib/phoenix_kit/integrations/validators.ex:1352
+#: lib/phoenix_kit/integrations/validators.ex:1363
 #, elixir-autogen, elixir-format
 msgid "SerpApi error: %{message}"
 msgstr "SerpApi 错误：%{message}"
@@ -15013,30 +15016,30 @@ msgstr "API 密码由系统为您生成，与您的登录密码不同。第一�
 msgid "The e-mail address of your DataForSEO account"
 msgstr "您的 DataForSEO 账户的邮箱地址"
 
-#: lib/phoenix_kit/integrations/validators.ex:1179
+#: lib/phoenix_kit/integrations/validators.ex:1190
 #, elixir-autogen, elixir-format
 msgid "This DataForSEO account is not verified yet"
 msgstr "此 DataForSEO 账户尚未验证"
 
-#: lib/phoenix_kit/integrations/validators.ex:1182
+#: lib/phoenix_kit/integrations/validators.ex:1193
 #, elixir-autogen, elixir-format
 msgid "This DataForSEO account needs funds — top up the balance"
 msgstr "此 DataForSEO 账户需要充值，请为余额充值"
 
-#: lib/phoenix_kit/integrations/validators.ex:1188
+#: lib/phoenix_kit/integrations/validators.ex:1199
 #, elixir-autogen, elixir-format
 msgid "Too many requests to DataForSEO — try again in a minute"
 msgstr "对 DataForSEO 的请求过多，请一分钟后重试"
 
-#: lib/phoenix_kit/integrations/validators.ex:1086
-#: lib/phoenix_kit/integrations/validators.ex:1124
+#: lib/phoenix_kit/integrations/validators.ex:1097
+#: lib/phoenix_kit/integrations/validators.ex:1135
 #, elixir-autogen, elixir-format
 msgid "Unexpected answer from DataForSEO"
 msgstr "来自 DataForSEO 的响应异常"
 
-#: lib/phoenix_kit/integrations/validators.ex:1341
-#: lib/phoenix_kit/integrations/validators.ex:1355
-#: lib/phoenix_kit/integrations/validators.ex:1359
+#: lib/phoenix_kit/integrations/validators.ex:1352
+#: lib/phoenix_kit/integrations/validators.ex:1366
+#: lib/phoenix_kit/integrations/validators.ex:1370
 #, elixir-autogen, elixir-format
 msgid "Unexpected answer from SerpApi"
 msgstr "来自 SerpApi 的响应异常"
@@ -15051,27 +15054,27 @@ msgstr "来自 serpapi.com/manage-api-key"
 msgid "Test Connection does not use up a search. It shows your plan and how many searches are left."
 msgstr "测试连接不会消耗搜索次数。它会显示您的套餐以及剩余搜索次数。"
 
-#: lib/phoenix_kit/integrations/validators.ex:1384
+#: lib/phoenix_kit/integrations/validators.ex:1395
 #, elixir-autogen, elixir-format
 msgid "Account status: %{status}"
 msgstr "账户状态：%{status}"
 
-#: lib/phoenix_kit/integrations/validators.ex:1405
+#: lib/phoenix_kit/integrations/validators.ex:1416
 #, elixir-autogen, elixir-format
 msgid "No searches left"
 msgstr "没有剩余搜索次数"
 
-#: lib/phoenix_kit/integrations/validators.ex:1404
+#: lib/phoenix_kit/integrations/validators.ex:1415
 #, elixir-autogen, elixir-format
 msgid "Searches left: %{left}"
 msgstr "剩余搜索次数：%{left}"
 
-#: lib/phoenix_kit/integrations/validators.ex:1192
+#: lib/phoenix_kit/integrations/validators.ex:1203
 #, elixir-autogen, elixir-format
 msgid "This DataForSEO account has reached its daily spending limit — raise it on app.dataforseo.com"
 msgstr "此 DataForSEO 账户已达到每日消费上限，请到 app.dataforseo.com 提高上限"
 
-#: lib/phoenix_kit/integrations/validators.ex:1198
+#: lib/phoenix_kit/integrations/validators.ex:1209
 #, elixir-autogen, elixir-format
 msgid "Too many requests to DataForSEO at once — try again shortly"
 msgstr "同时向 DataForSEO 发出的请求过多，请稍后重试"
@@ -15684,7 +15687,7 @@ msgstr "库已重命名为“%{name}”"
 msgid "Only an empty library can be deleted."
 msgstr "只能删除空库。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8148
+#: lib/phoenix_kit_web/components/media_browser.ex:8136
 #, elixir-autogen, elixir-format
 msgid "%{count} file is already in another library, so it was not added here."
 msgid_plural "%{count} files are already in another library, so they were not added here."
@@ -15841,7 +15844,7 @@ msgstr "私有链接有效期（小时）"
 msgid "Role changed"
 msgstr "角色已更改"
 
-#: lib/phoenix_kit/notifications/types.ex:301
+#: lib/phoenix_kit/notifications/types.ex:484
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:350
 #, elixir-autogen, elixir-format
 msgid "Security"
@@ -15852,7 +15855,7 @@ msgstr "安全"
 msgid "Shared with me"
 msgstr "与我共享"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8688
+#: lib/phoenix_kit_web/components/media_browser.ex:8687
 #, elixir-autogen, elixir-format
 msgid "That is not in this library"
 msgstr "该内容不在此库中"
@@ -15953,7 +15956,7 @@ msgstr "您无权将此库移至回收站"
 msgid "Other users' libraries"
 msgstr "其他用户的库"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5735
+#: lib/phoenix_kit_web/components/media_browser.ex:5727
 #, elixir-autogen, elixir-format
 msgid "%{count} orphaned file will be moved to the trash"
 msgid_plural "%{count} orphaned files will be moved to the trash"
@@ -15997,7 +16000,7 @@ msgstr "库“%{name}”已恢复"
 msgid "The library could not be restored"
 msgstr "无法恢复该库"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3511
+#: lib/phoenix_kit_web/components/media_browser.ex:3503
 #, elixir-autogen, elixir-format
 msgid "You can only change files you uploaded"
 msgstr "您只能更改自己上传的文件"
@@ -16201,17 +16204,17 @@ msgstr "用户可以为自己的库选择它"
 #: lib/modules/storage/web/health_component.ex:129
 #: lib/modules/storage/web/library_page.ex:377
 #: lib/modules/storage/web/library_sync.ex:113
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:567
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:622
 #, elixir-autogen, elixir-format
 msgid "Waiting"
 msgstr "等待中"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:577
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:623
 #, elixir-autogen, elixir-format
 msgid "Waiting: a paused file holds the place"
 msgstr "等待中：暂停的文件占着名额"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:577
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:624
 #, elixir-autogen, elixir-format
 msgid "Waiting: uploaded files hold every place"
 msgstr "等待中：已上传的文件占着名额"
@@ -16228,23 +16231,23 @@ msgstr "正在等待"
 msgid "standard"
 msgstr "标准"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5581
-#: lib/phoenix_kit_web/components/media_browser.ex:5584
+#: lib/phoenix_kit_web/components/media_browser.ex:5573
+#: lib/phoenix_kit_web/components/media_browser.ex:5576
 #, elixir-autogen, elixir-format
 msgid "Failed to restore file"
 msgstr "恢复文件失败"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5604
+#: lib/phoenix_kit_web/components/media_browser.ex:5596
 #, elixir-autogen, elixir-format
 msgid "Failed to restore folder"
 msgstr "恢复文件夹失败"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5575
+#: lib/phoenix_kit_web/components/media_browser.ex:5567
 #, elixir-autogen, elixir-format
 msgid "File restored"
 msgstr "文件已恢复"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5600
+#: lib/phoenix_kit_web/components/media_browser.ex:5592
 #, elixir-autogen, elixir-format
 msgid "Folder restored"
 msgstr "文件夹已恢复"
@@ -16363,13 +16366,13 @@ msgid "lowered the Default profile to %{count} copy"
 msgid_plural "lowered the Default profile to %{count} copies"
 msgstr[0] "已将默认配置降低到 %{count} 个副本"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:377
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:387
 #, elixir-autogen, elixir-format
 msgid "continued"
 msgstr "已继续"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5431
-#: lib/phoenix_kit_web/components/media_browser.ex:7185
+#: lib/phoenix_kit_web/components/media_browser.ex:5423
+#: lib/phoenix_kit_web/components/media_browser.ex:7173
 #, elixir-autogen, elixir-format
 msgid "Failed to remove file"
 msgstr "移除文件失败"
@@ -16379,7 +16382,7 @@ msgstr "移除文件失败"
 msgid "Registration is currently disabled. Contact an administrator for access."
 msgstr "注册当前已停用。请联系管理员获取访问权限。"
 
-#: lib/phoenix_kit_web/users/user_form.ex:830
+#: lib/phoenix_kit_web/users/user_form.ex:831
 #, elixir-autogen, elixir-format
 msgid "Saved, but the password, email and username were not changed — you don't have permission to manage this user's credentials."
 msgstr "已保存，但密码、邮箱和用户名未更改：您无权管理此用户的凭据。"
@@ -16494,17 +16497,17 @@ msgstr "该存储桶可读取、写入和删除"
 msgid "The bucket's r2.dev or custom domain. Without one, files are served through this server."
 msgstr "存储桶的 r2.dev 或自定义域名。若未设置，文件将通过此服务器提供。"
 
-#: lib/phoenix_kit/integrations/validators.ex:643
+#: lib/phoenix_kit/integrations/validators.ex:653
 #, elixir-autogen, elixir-format
 msgid "The endpoint is not a usable host or URL"
 msgstr "该端点不是可用的主机或 URL"
 
-#: lib/phoenix_kit/integrations/validators.ex:649
+#: lib/phoenix_kit/integrations/validators.ex:659
 #, elixir-autogen, elixir-format
 msgid "The endpoint must not be a local, private or metadata address"
 msgstr "端点不得是本地、私有或元数据地址"
 
-#: lib/phoenix_kit/integrations/validators.ex:646
+#: lib/phoenix_kit/integrations/validators.ex:656
 #, elixir-autogen, elixir-format
 msgid "The endpoint must use https"
 msgstr "端点必须使用 https"
@@ -16649,7 +16652,7 @@ msgstr "我的"
 msgid "Site"
 msgstr "站点"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3474
+#: lib/phoenix_kit_web/components/media_browser.ex:3466
 #, elixir-autogen, elixir-format
 msgid "That is not yours"
 msgstr "这不属于您"
@@ -16864,7 +16867,7 @@ msgid "HTML body"
 msgstr "HTML 正文"
 
 #: lib/phoenix_kit_web/live/settings/email_preview.html.heex:91
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:764
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:780
 #, elixir-autogen, elixir-format
 msgid "HTML version of the email"
 msgstr "邮件的 HTML 版本"
@@ -17046,7 +17049,7 @@ msgstr "来源"
 
 #: lib/modules/storage/web/renditions_component.ex:528
 #: lib/phoenix_kit_web/live/settings/email_preview.html.heex:101
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:503
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:506
 #, elixir-autogen, elixir-format
 msgid "Text"
 msgstr "文本"
@@ -17411,7 +17414,7 @@ msgstr "已请求取消——当前批次正在完成"
 msgid "Cancel this job? A batch that is working finishes first, and what it did is kept."
 msgstr "取消此任务？正在处理的批次会先完成，其已完成的工作将保留。"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:571
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:628
 #: lib/phoenix_kit_web/live/components/library_activity.ex:284
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:39
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:300
@@ -17431,7 +17434,7 @@ msgid "Duration"
 msgstr "耗时"
 
 #: lib/modules/storage/web/bucket_page.html.heex:535
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:572
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:629
 #: lib/phoenix_kit_web/components/media_canvas_viewer.ex:1037
 #: lib/phoenix_kit_web/live/approvals.ex:330
 #: lib/phoenix_kit_web/live/components/library_activity.ex:285
@@ -17498,8 +17501,8 @@ msgid "Page %{page} of %{pages}"
 msgstr "第 %{page} 页，共 %{pages} 页"
 
 #: lib/modules/storage/web/library_sync.ex:60
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:352
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:353
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:374
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:375
 #: lib/phoenix_kit_web/live/components/library_activity.ex:289
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:137
 #, elixir-autogen, elixir-format
@@ -17520,7 +17523,7 @@ msgstr "已请求暂停——当前批次正在完成"
 #: lib/modules/storage/web/library_page.ex:376
 #: lib/modules/storage/web/library_sync.ex:112
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:183
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:568
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:625
 #: lib/phoenix_kit_web/live/components/library_activity.ex:282
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:296
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:350
@@ -17564,8 +17567,8 @@ msgid "Rescues"
 msgstr "救回次数"
 
 #: lib/modules/storage/web/library_sync.ex:71
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:361
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:362
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:383
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:384
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:338
 #: lib/phoenix_kit_web/live/components/library_activity.ex:290
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:147
@@ -17578,8 +17581,8 @@ msgstr "继续"
 msgid "Resumed"
 msgstr "已继续"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:388
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:389
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:410
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:411
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:338
 #: lib/phoenix_kit_web/live/components/library_activity.ex:292
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:157
@@ -19248,7 +19251,7 @@ msgstr "放弃此列表中的所有文件？它们将不会被上传。"
 msgid "Larger than the %{mb} MB upload limit."
 msgstr "超过 %{mb} MB 的上传限制。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7979
+#: lib/phoenix_kit_web/components/media_browser.ex:7967
 #, elixir-autogen, elixir-format
 msgid "No storage is set up to receive files."
 msgstr "尚未设置用于接收文件的存储。"
@@ -19264,12 +19267,12 @@ msgid "Saving was interrupted before it finished — the page was closed or refr
 msgstr "保存在完成前被中断——页面已被关闭或刷新。"
 
 #: lib/phoenix_kit_web/components/media_browser.ex:1394
-#: lib/phoenix_kit_web/components/media_browser.ex:7991
+#: lib/phoenix_kit_web/components/media_browser.ex:7979
 #, elixir-autogen, elixir-format
 msgid "The server could not save it."
 msgstr "服务器无法保存。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7985
+#: lib/phoenix_kit_web/components/media_browser.ex:7973
 #, elixir-autogen, elixir-format
 msgid "The server ran into an error while saving it."
 msgstr "服务器在保存时遇到错误。"
@@ -19294,7 +19297,7 @@ msgstr "上传被中断，且文件太大，无法保留副本。请重新添加
 msgid "The upload was cut short, and the browser no longer has a copy of the file. Add it again."
 msgstr "上传被中断，且浏览器已没有该文件的副本。请重新添加。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7988
+#: lib/phoenix_kit_web/components/media_browser.ex:7976
 #, elixir-autogen, elixir-format
 msgid "The uploaded file went missing on the server before it could be saved."
 msgstr "上传的文件在保存前于服务器上丢失。"
@@ -19915,7 +19918,7 @@ msgstr "此图片已被编辑。其未编辑的原始文件已保留，可下载
 msgid "Unnamed file"
 msgstr "未命名文件"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:570
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:627
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:93
 #, elixir-autogen, elixir-format
 msgid "Uploaded"
@@ -20642,10 +20645,10 @@ msgstr "AI 助手和其他程序无需密钥即可使用网站提供的内容。
 msgid "Some of the chosen scopes are not available to that owner."
 msgstr "所选范围中有些对该所有者不可用。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3420
-#: lib/phoenix_kit_web/components/media_browser.ex:3439
-#: lib/phoenix_kit_web/components/media_browser.ex:5033
-#: lib/phoenix_kit_web/components/media_browser.ex:5174
+#: lib/phoenix_kit_web/components/media_browser.ex:3412
+#: lib/phoenix_kit_web/components/media_browser.ex:3431
+#: lib/phoenix_kit_web/components/media_browser.ex:5025
+#: lib/phoenix_kit_web/components/media_browser.ex:5166
 #: lib/phoenix_kit_web/live/approvals.ex:122
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:170
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:148
@@ -22005,73 +22008,73 @@ msgstr "审批与限制"
 msgid "The connection check gave an unexpected answer"
 msgstr "连接检查返回了意外的结果"
 
-#: lib/phoenix_kit/notifications/types.ex:320
+#: lib/phoenix_kit/notifications/types.ex:503
 #, elixir-autogen, elixir-format
 msgid "Password, email, role, timezone and profile changes made to your account"
 msgstr "对您账户所做的密码、邮箱、角色、时区和个人资料更改"
 
-#: lib/phoenix_kit/notifications/types.ex:346
+#: lib/phoenix_kit/notifications/types.ex:529
 #, elixir-autogen, elixir-format
 msgid "Likes, comments, mentions, and shares on your posts"
 msgstr "您的帖子收到的点赞、评论、提及和分享"
 
-#: lib/phoenix_kit/notifications/types.ex:354
+#: lib/phoenix_kit/notifications/types.ex:537
 #, elixir-autogen, elixir-format
 msgid "Likes"
 msgstr "点赞"
 
-#: lib/phoenix_kit/notifications/types.ex:355
+#: lib/phoenix_kit/notifications/types.ex:538
 #, elixir-autogen, elixir-format
 msgid "Likes on your posts"
 msgstr "您的帖子收到的点赞"
 
-#: lib/phoenix_kit/notifications/types.ex:362
+#: lib/phoenix_kit/notifications/types.ex:545
 #, elixir-autogen, elixir-format
 msgid "Comments on your posts"
 msgstr "您的帖子收到的评论"
 
-#: lib/phoenix_kit/notifications/types.ex:369
-#: lib/phoenix_kit/notifications/types.ex:413
+#: lib/phoenix_kit/notifications/types.ex:552
+#: lib/phoenix_kit/notifications/types.ex:596
 #, elixir-autogen, elixir-format
 msgid "Mentions"
 msgstr "提及"
 
-#: lib/phoenix_kit/notifications/types.ex:370
+#: lib/phoenix_kit/notifications/types.ex:553
 #, elixir-autogen, elixir-format
 msgid "Mentions of you in posts"
 msgstr "帖子中对您的提及"
 
-#: lib/phoenix_kit/notifications/types.ex:376
+#: lib/phoenix_kit/notifications/types.ex:559
 #, elixir-autogen, elixir-format
 msgid "Shares"
 msgstr "分享"
 
-#: lib/phoenix_kit/notifications/types.ex:377
+#: lib/phoenix_kit/notifications/types.ex:560
 #, elixir-autogen, elixir-format
 msgid "Shares of your posts"
 msgstr "您的帖子被分享"
 
-#: lib/phoenix_kit/notifications/types.ex:386
+#: lib/phoenix_kit/notifications/types.ex:569
 #, elixir-autogen, elixir-format
 msgid "Replies and reactions to your comments"
 msgstr "对您评论的回复和回应"
 
-#: lib/phoenix_kit/notifications/types.ex:392
+#: lib/phoenix_kit/notifications/types.ex:575
 #, elixir-autogen, elixir-format
 msgid "Replies"
 msgstr "回复"
 
-#: lib/phoenix_kit/notifications/types.ex:393
+#: lib/phoenix_kit/notifications/types.ex:576
 #, elixir-autogen, elixir-format
 msgid "Replies to your comments"
 msgstr "对您评论的回复"
 
-#: lib/phoenix_kit/notifications/types.ex:400
+#: lib/phoenix_kit/notifications/types.ex:583
 #, elixir-autogen, elixir-format
 msgid "Reactions"
 msgstr "回应"
 
-#: lib/phoenix_kit/notifications/types.ex:401
+#: lib/phoenix_kit/notifications/types.ex:584
 #, elixir-autogen, elixir-format
 msgid "Likes and reactions to your comments"
 msgstr "对您评论的点赞和回应"
@@ -22099,7 +22102,7 @@ msgstr "您只能授予自己拥有其权限的角色"
 
 #: lib/phoenix_kit_web/live/users/user_details.ex:937
 #: lib/phoenix_kit_web/live/users/users.ex:861
-#: lib/phoenix_kit_web/users/user_form.ex:1086
+#: lib/phoenix_kit_web/users/user_form.ex:1087
 #, elixir-autogen, elixir-format
 msgid "Not changed — you can only give or take away roles whose permissions you hold: %{roles}"
 msgstr "未更改：您只能授予或收回自己拥有其权限的角色：%{roles}"
@@ -22337,19 +22340,19 @@ msgstr "您已被邀请管理 {{organization_name}}"
 msgid "invited you to manage their organization."
 msgstr "邀请您管理其组织。"
 
-#: lib/phoenix_kit/notifications/render.ex:320
+#: lib/phoenix_kit/notifications/render.ex:373
 #, elixir-autogen
 msgid "You can now act for %{organization}."
 msgstr "您现在可以代表 %{organization} 操作。"
 
-#: lib/phoenix_kit/notifications/render.ex:327
+#: lib/phoenix_kit/notifications/render.ex:380
 #, elixir-autogen
 msgid "Your access to act for %{organization} was removed."
 msgstr "您代表 %{organization} 操作的权限已被移除。"
 
-#: lib/phoenix_kit/notifications/render.ex:321
-#: lib/phoenix_kit/notifications/render.ex:328
-#: lib/phoenix_kit/notifications/render.ex:335
+#: lib/phoenix_kit/notifications/render.ex:374
+#: lib/phoenix_kit/notifications/render.ex:381
+#: lib/phoenix_kit/notifications/render.ex:388
 #, elixir-autogen
 msgid "the organization"
 msgstr "该组织"
@@ -22648,7 +22651,7 @@ msgstr "到期日期最晚为 %{date}。"
 msgid "Wait for the uploads to finish"
 msgstr "请等待上传完成"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3219
+#: lib/phoenix_kit_web/components/media_browser.ex:3239
 #, elixir-autogen, elixir-format
 msgid "No open media browser could receive this upload."
 msgstr "没有已打开的媒体浏览器可以接收此上传。"
@@ -22665,18 +22668,18 @@ msgstr[0] "最多 %{count} 个文件"
 msgid "Deselect"
 msgstr "取消选择"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6784
+#: lib/phoenix_kit_web/components/media_browser.ex:6772
 #, elixir-autogen, elixir-format
 msgid "There is nothing left to remove."
 msgstr "没有可移除的内容。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6867
+#: lib/phoenix_kit_web/components/media_browser.ex:6855
 #: lib/phoenix_kit_web/components/media_gallery.ex:606
 #, elixir-autogen, elixir-format
 msgid "The files changed. Check the list and confirm again."
 msgstr "文件已更改。请检查列表并再次确认。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6920
+#: lib/phoenix_kit_web/components/media_browser.ex:6908
 #, elixir-autogen, elixir-format
 msgid "%{deleted} deleted, %{kept} kept: in use"
 msgstr "已删除 %{deleted} 个，保留 %{kept} 个：正在使用中"
@@ -22747,46 +22750,46 @@ msgid "Delete %{count} file for good?"
 msgid_plural "Delete %{count} files for good?"
 msgstr[0] "永久删除 %{count} 个文件？"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8536
+#: lib/phoenix_kit_web/components/media_browser.ex:8535
 #, elixir-autogen, elixir-format
 msgid "%{count} item permanently deleted"
 msgid_plural "%{count} items permanently deleted"
 msgstr[0] "已永久删除 %{count} 项"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8539
+#: lib/phoenix_kit_web/components/media_browser.ex:8538
 #, elixir-autogen, elixir-format
 msgid "%{count} item moved to trash"
 msgid_plural "%{count} items moved to trash"
 msgstr[0] "已将 %{count} 项移至回收站"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8498
+#: lib/phoenix_kit_web/components/media_browser.ex:8497
 #, elixir-autogen, elixir-format
 msgid "%{count} item is in use by something else and was kept."
 msgid_plural "%{count} items are in use by something else and were kept."
 msgstr[0] "有 %{count} 项正被其他内容使用，已保留。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8506
+#: lib/phoenix_kit_web/components/media_browser.ex:8505
 #, elixir-autogen, elixir-format
 msgid "%{count} item could not be removed."
 msgid_plural "%{count} items could not be removed."
 msgstr[0] "有 %{count} 项无法移除。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7181
+#: lib/phoenix_kit_web/components/media_browser.ex:7169
 #, elixir-autogen, elixir-format
 msgid "This file is in use by something else (a comment, for instance), so it can't be deleted."
 msgstr "此文件正被其他内容（例如评论）使用，因此无法删除。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3806
+#: lib/phoenix_kit_web/components/media_browser.ex:3798
 #, elixir-autogen, elixir-format
 msgid "Some files in this folder are in use by something else, so they and their folders were kept."
 msgstr "此文件夹中的部分文件正被其他内容使用，因此它们及其文件夹已保留。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3818
+#: lib/phoenix_kit_web/components/media_browser.ex:3810
 #, elixir-autogen, elixir-format
 msgid "Could not delete the folder. Nothing was removed."
 msgstr "无法删除该文件夹。未移除任何内容。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3819
+#: lib/phoenix_kit_web/components/media_browser.ex:3811
 #, elixir-autogen, elixir-format
 msgid "Could not move the folder to the trash. Nothing was moved."
 msgstr "无法将该文件夹移至回收站。未移动任何内容。"
@@ -24006,7 +24009,7 @@ msgstr "此机器人设置了 webhook，因此 Telegram 不会将其消息交给
 msgid "This connection is used by storage. Create another integration to change its destination."
 msgstr "存储正在使用此连接。请创建另一个集成以更改其目标。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8542
+#: lib/phoenix_kit_web/components/media_browser.ex:8541
 #, elixir-autogen, elixir-format
 msgid "This folder belongs to a module and can't be deleted here."
 msgstr "此文件夹属于某个模块，无法在此处删除。"
@@ -24216,7 +24219,7 @@ msgstr "您已达到可拥有的库数量上限（%{limit}）。"
 msgid "You may not change this library's storage"
 msgstr "您无权更改此库的存储"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3405
+#: lib/phoenix_kit_web/components/media_browser.ex:3397
 #: lib/phoenix_kit_web/live/users/libraries.ex:178
 #, elixir-autogen, elixir-format
 msgid "You no longer have access to that library"
@@ -24247,58 +24250,58 @@ msgstr "每个人的库可使用的站点存储空间：原始文件及由其生
 msgid "Storage per user (MB)"
 msgstr "每位用户的存储空间（MB）"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:573
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:630
 #, elixir-autogen
 msgid "Reconnecting…"
 msgstr "正在重新连接…"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:579
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:637
 #, elixir-autogen
 msgid "Connection lost. Retry to carry on."
 msgstr "连接已断开。请重试以继续。"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:580
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:639
 #, elixir-autogen
 msgid "Not allowed to upload"
 msgstr "不允许上传"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:589
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:638
 #, elixir-autogen, elixir-format
 msgid "Could not start the upload"
 msgstr "无法开始上传"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:578
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:636
 #, elixir-autogen
 msgid "Stopped sending"
 msgstr "已停止发送"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:552
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:607
 #, elixir-autogen
 msgid "✓ %{count} uploaded"
 msgstr "✓ 已上传 %{count} 个"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:560
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:615
 #, elixir-autogen
 msgid "Cancel the uploads in progress?"
 msgstr "取消正在进行的上传？"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:235
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:277
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:257
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:299
 #, elixir-autogen
 msgid "Upload progress"
 msgstr "上传进度"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:559
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:614
 #, elixir-autogen, elixir-format
 msgid "%{names} and %{count} more"
 msgstr "%{names} 以及另外 %{count} 个"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:291
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:313
 #, elixir-autogen, elixir-format
 msgid "Choose files"
 msgstr "选择文件"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:555
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:610
 #, elixir-autogen, elixir-format
 msgid "Didn't finish: %{names}. Choose the files again to continue."
 msgstr "未完成：%{names}。请重新选择这些文件以继续。"
@@ -24313,18 +24316,18 @@ msgstr "可续传上传"
 msgid "Send files in pieces the server keeps. A paused upload goes on from where it stopped, and a lost connection or a reloaded page does not start a file over. With this off, files are sent whole by LiveView's own uploader."
 msgstr "将文件分块发送，由服务器保存。暂停的上传会从中断处继续，连接中断或页面重新加载也不会让文件从头开始。关闭后，文件将由 LiveView 自带的上传器整体发送。"
 
-#: lib/phoenix_kit_web/components/core/upload_manager.ex:553
+#: lib/phoenix_kit_web/components/core/upload_manager.ex:608
 #, elixir-autogen, elixir-format
 msgid "Unfinished uploads"
 msgstr "未完成的上传"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3843
-#: lib/phoenix_kit_web/components/media_browser.ex:6678
+#: lib/phoenix_kit_web/components/media_browser.ex:3835
+#: lib/phoenix_kit_web/components/media_browser.ex:6666
 #, elixir-autogen, elixir-format
 msgid "Nothing to move"
 msgstr "没有可移动的内容"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6669
+#: lib/phoenix_kit_web/components/media_browser.ex:6657
 #, elixir-autogen, elixir-format
 msgid "%{moved} of %{total} items moved"
 msgstr "已移动 %{moved} / %{total} 项"
@@ -24423,13 +24426,13 @@ msgstr "无法发送录音。请重试。"
 msgid "The recording is too long."
 msgstr "录音时间过长。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8156
+#: lib/phoenix_kit_web/components/media_browser.ex:8144
 #, elixir-autogen, elixir-format
 msgid "%{count} file was not stored: there is no storage left for this library."
 msgid_plural "%{count} files were not stored: there is no storage left for this library."
 msgstr[0] "有 %{count} 个文件未能存储：此库已没有可用的存储空间。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7982
+#: lib/phoenix_kit_web/components/media_browser.ex:7970
 #, elixir-autogen, elixir-format
 msgid "There is no storage left for this library."
 msgstr "此库已没有可用的存储空间。"
@@ -25052,7 +25055,7 @@ msgstr "所有区域"
 msgid "All sitemaps cleared. Regeneration started..."
 msgstr "已清除所有站点地图。已开始重新生成..."
 
-#: lib/phoenix_kit/notifications/render.ex:427
+#: lib/phoenix_kit/notifications/render.ex:480
 #, elixir-autogen, elixir-format
 msgid "An administrator created your account."
 msgstr "管理员为您创建了账户。"
@@ -25122,7 +25125,7 @@ msgstr "取消时间："
 msgid "Cannot deactivate if this is the last active Owner in the system."
 msgstr "如果这是系统中最后一位活跃的所有者，则无法停用。"
 
-#: lib/phoenix_kit_web/users/user_form.ex:506
+#: lib/phoenix_kit_web/users/user_form.ex:507
 #, elixir-autogen, elixir-format
 msgid "Cannot deactivate the last Owner. Assign the Owner role to another user first."
 msgstr "无法停用最后一位所有者。请先将所有者角色分配给其他用户。"
@@ -25142,8 +25145,8 @@ msgstr "无法修改自己的状态"
 msgid "Cannot modify this user's status"
 msgstr "无法修改此用户的状态"
 
-#: lib/phoenix_kit_web/users/user_form.ex:306
-#: lib/phoenix_kit_web/users/user_form.ex:358
+#: lib/phoenix_kit_web/users/user_form.ex:307
+#: lib/phoenix_kit_web/users/user_form.ex:359
 #, elixir-autogen, elixir-format
 msgid "Cannot remove Owner role from the last Owner."
 msgstr "无法从最后一位所有者移除所有者角色。"
@@ -25376,7 +25379,7 @@ msgstr "重新生成失败：%{reason}"
 msgid "Failed to reorder languages"
 msgstr "重新排序语言失败"
 
-#: lib/phoenix_kit_web/users/user_form.ex:547
+#: lib/phoenix_kit_web/users/user_form.ex:548
 #, elixir-autogen, elixir-format
 msgid "Failed to send password reset email. Please try again."
 msgstr "发送密码重置邮件失败。请重试。"
@@ -25436,8 +25439,8 @@ msgstr "更新发布拆分设置失败"
 msgid "Failed to update registration setting"
 msgstr "更新注册设置失败"
 
-#: lib/phoenix_kit_web/users/user_form.ex:309
-#: lib/phoenix_kit_web/users/user_form.ex:361
+#: lib/phoenix_kit_web/users/user_form.ex:310
+#: lib/phoenix_kit_web/users/user_form.ex:362
 #, elixir-autogen, elixir-format
 msgid "Failed to update roles. Please try again."
 msgstr "更新角色失败。请重试。"
@@ -25468,7 +25471,7 @@ msgstr "更新静态路由失败"
 msgid "Failed to update style"
 msgstr "更新样式失败"
 
-#: lib/phoenix_kit_web/users/user_form.ex:515
+#: lib/phoenix_kit_web/users/user_form.ex:516
 #, elixir-autogen, elixir-format
 msgid "Failed to update user status. Please try again."
 msgstr "更新用户状态失败。请重试。"
@@ -25699,8 +25702,8 @@ msgstr "OAuth 客户端 ID"
 msgid "Only an Owner can activate or deactivate this account."
 msgstr "只有所有者才能激活或停用此账户。"
 
-#: lib/phoenix_kit_web/users/user_form.ex:303
-#: lib/phoenix_kit_web/users/user_form.ex:355
+#: lib/phoenix_kit_web/users/user_form.ex:304
+#: lib/phoenix_kit_web/users/user_form.ex:356
 #, elixir-autogen, elixir-format
 msgid "Owner role cannot be manually assigned."
 msgstr "不能手动分配所有者角色。"
@@ -25725,7 +25728,7 @@ msgstr "密码管理"
 msgid "Password Reset via Email"
 msgstr "通过邮件重置密码"
 
-#: lib/phoenix_kit_web/users/user_form.ex:533
+#: lib/phoenix_kit_web/users/user_form.ex:534
 #, elixir-autogen, elixir-format
 msgid "Password reset email sent to %{email}. The user will receive instructions to reset their password."
 msgstr "密码重置邮件已发送至 %{email}。该用户将收到重置密码的说明。"
@@ -25746,7 +25749,7 @@ msgstr "请在生成之前配置基础 URL"
 msgid "Please enable Emails module first"
 msgstr "请先启用电子邮件模块"
 
-#: lib/phoenix_kit_web/users/user_form.ex:1110
+#: lib/phoenix_kit_web/users/user_form.ex:1111
 #, elixir-autogen, elixir-format
 msgid "Please fix the custom field errors below."
 msgstr "请修复下方的自定义字段错误。"
@@ -26205,7 +26208,7 @@ msgstr "正在更新用户..."
 
 #: lib/phoenix_kit/utils/time_zone.ex:1117
 #: lib/phoenix_kit_web/live/components/user_settings.ex:238
-#: lib/phoenix_kit_web/users/user_form.ex:64
+#: lib/phoenix_kit_web/users/user_form.ex:65
 #, elixir-autogen, elixir-format
 msgid "Use System Default"
 msgstr "使用系统默认值"
@@ -26215,43 +26218,43 @@ msgstr "使用系统默认值"
 msgid "User Roles"
 msgstr "用户角色"
 
-#: lib/phoenix_kit_web/users/user_form.ex:490
+#: lib/phoenix_kit_web/users/user_form.ex:491
 #, elixir-autogen, elixir-format
 msgid "User activated successfully."
 msgstr "用户激活成功。"
 
-#: lib/phoenix_kit_web/users/user_form.ex:491
+#: lib/phoenix_kit_web/users/user_form.ex:492
 #, elixir-autogen, elixir-format
 msgid "User deactivated successfully."
 msgstr "用户停用成功。"
 
-#: lib/phoenix_kit_web/users/user_form.ex:1070
+#: lib/phoenix_kit_web/users/user_form.ex:1071
 #, elixir-autogen, elixir-format
 msgid "User profile updated but Owner role cannot be manually assigned."
 msgstr "用户资料已更新，但不能手动分配所有者角色。"
 
-#: lib/phoenix_kit_web/users/user_form.ex:1074
+#: lib/phoenix_kit_web/users/user_form.ex:1075
 #, elixir-autogen, elixir-format
 msgid "User profile updated but cannot remove Owner role from the last Owner."
 msgstr "用户资料已更新，但无法从最后一位所有者移除所有者角色。"
 
-#: lib/phoenix_kit_web/users/user_form.ex:1131
+#: lib/phoenix_kit_web/users/user_form.ex:1132
 #, elixir-autogen, elixir-format
 msgid "User profile updated but custom fields failed to save."
 msgstr "用户资料已更新，但自定义字段保存失败。"
 
-#: lib/phoenix_kit_web/users/user_form.ex:1082
+#: lib/phoenix_kit_web/users/user_form.ex:1083
 #, elixir-autogen, elixir-format
 msgid "User profile updated but roles failed to update."
 msgstr "用户资料已更新，但角色更新失败。"
 
-#: lib/phoenix_kit_web/users/user_form.ex:293
-#: lib/phoenix_kit_web/users/user_form.ex:346
+#: lib/phoenix_kit_web/users/user_form.ex:294
+#: lib/phoenix_kit_web/users/user_form.ex:347
 #, elixir-autogen, elixir-format
 msgid "User roles updated successfully."
 msgstr "用户角色更新成功。"
 
-#: lib/phoenix_kit_web/users/user_form.ex:1043
+#: lib/phoenix_kit_web/users/user_form.ex:1044
 #, elixir-autogen, elixir-format
 msgid "User updated successfully."
 msgstr "用户更新成功。"
@@ -26312,8 +26315,8 @@ msgstr "出于安全原因，您不能停用自己的账户。"
 msgid "You cannot modify your own roles for security reasons. Ask another admin to change your roles."
 msgstr "出于安全原因，您不能修改自己的角色。请让其他管理员更改您的角色。"
 
-#: lib/phoenix_kit_web/users/user_form.ex:277
-#: lib/phoenix_kit_web/users/user_form.ex:325
+#: lib/phoenix_kit_web/users/user_form.ex:278
+#: lib/phoenix_kit_web/users/user_form.ex:326
 #, elixir-autogen, elixir-format
 msgid "You cannot modify your own roles."
 msgstr "您不能修改自己的角色。"
@@ -26323,7 +26326,7 @@ msgstr "您不能修改自己的角色。"
 msgid "You signed up using OAuth. Consider setting a password above as a backup sign-in method."
 msgstr "您是通过 OAuth 注册的。建议在上方设置密码，作为备用登录方式。"
 
-#: lib/phoenix_kit/notifications/render.ex:423
+#: lib/phoenix_kit/notifications/render.ex:476
 #, elixir-autogen, elixir-format
 msgid "You switched to this account from another signed-in account."
 msgstr "您是从另一个已登录的账户切换到此账户的。"
@@ -26597,7 +26600,7 @@ msgstr "成员"
 
 #: lib/phoenix_kit_web/live/components/person_organizations.ex:179
 #: lib/phoenix_kit_web/live/users/user_details.ex:645
-#: lib/phoenix_kit_web/users/user_form.ex:585
+#: lib/phoenix_kit_web/users/user_form.ex:586
 #, elixir-autogen, elixir-format
 msgid "Only an Owner or Admin can change a person's organizations."
 msgstr "只有 Owner 或 Admin 可以更改一个人的组织。"
@@ -26857,7 +26860,7 @@ msgstr "拥有完全访问权限的系统所有者"
 msgid "Use their own storage"
 msgstr "使用自己的存储"
 
-#: lib/phoenix_kit/notifications/render.ex:334
+#: lib/phoenix_kit/notifications/render.ex:387
 #, elixir-autogen, elixir-format
 msgid "Your access to act for %{organization} was updated."
 msgstr "您代表 %{organization} 操作的权限已更新。"
@@ -26895,7 +26898,7 @@ msgstr ""
 "\n"
 "如果按钮无法使用，请打开此链接：[{{security_url}}]({{security_url}})\n"
 
-#: lib/phoenix_kit/notifications/types.ex:303
+#: lib/phoenix_kit/notifications/types.ex:486
 #, elixir-autogen, elixir-format
 msgid "New sign-ins to your account from a new device or country, and sessions opened on your account by someone else"
 msgstr "来自新设备或新国家/地区的新登录，以及他人在您账户上开启的会话"
@@ -26950,12 +26953,12 @@ msgstr "添加于 %{date}"
 msgid "An administrator"
 msgstr "管理员"
 
-#: lib/phoenix_kit/notifications/render.ex:394
+#: lib/phoenix_kit/notifications/render.ex:447
 #, elixir-autogen, elixir-format
 msgid "An administrator removed a passkey from your account."
 msgstr "管理员从您的账户中移除了一个通行密钥。"
 
-#: lib/phoenix_kit/notifications/render.ex:396
+#: lib/phoenix_kit/notifications/render.ex:449
 #, elixir-autogen, elixir-format
 msgid "An administrator removed a passkey from your account: %{name}."
 msgstr "管理员从您的账户中移除了一个通行密钥：%{name}。"
@@ -27161,17 +27164,17 @@ msgstr "已同步"
 msgid "this device only"
 msgstr "仅限此设备"
 
-#: lib/phoenix_kit/notifications/render.ex:407
+#: lib/phoenix_kit/notifications/render.ex:460
 #, elixir-autogen, elixir-format
 msgid "%{name} mentioned you."
 msgstr "%{name} 提到了你。"
 
-#: lib/phoenix_kit/notifications/render.ex:411
+#: lib/phoenix_kit/notifications/render.ex:464
 #, elixir-autogen, elixir-format
 msgid "You were mentioned."
 msgstr "有人提到了你。"
 
-#: lib/phoenix_kit/notifications/types.ex:414
+#: lib/phoenix_kit/notifications/types.ex:597
 #, elixir-autogen, elixir-format
 msgid "When someone mentions you with @"
 msgstr "有人用 @ 提到你时"
@@ -27196,28 +27199,28 @@ msgstr "此文件不是该选择器接受的文件类型。"
 msgid "The file was saved, but it cannot be picked here."
 msgstr "文件已保存，但无法在此处选择。"
 
-#: lib/phoenix_kit/integrations/validators.ex:918
+#: lib/phoenix_kit/integrations/validators.ex:929
 #, elixir-autogen, elixir-format
 msgid "Brevo error %{status}: %{message}"
 msgstr "Brevo 错误 %{status}：%{message}"
 
-#: lib/phoenix_kit/integrations/validators.ex:899
+#: lib/phoenix_kit/integrations/validators.ex:910
 #, elixir-autogen, elixir-format
 msgid "Brevo refused this server's IP address — allow it in Brevo under Security → Authorised IPs. Brevo says: %{message}"
 msgstr "Brevo 拒绝了此服务器的 IP 地址——请在 Brevo 的 Security → Authorised IPs 中允许它。Brevo 返回：%{message}"
 
-#: lib/phoenix_kit/integrations/validators.ex:905
+#: lib/phoenix_kit/integrations/validators.ex:916
 #, elixir-autogen, elixir-format
 msgid "Invalid credentials. Brevo says: %{message}"
 msgstr "凭据无效。Brevo 返回：%{message}"
 
-#: lib/phoenix_kit/integrations/validators.ex:847
+#: lib/phoenix_kit/integrations/validators.ex:858
 #, elixir-autogen, elixir-format
 msgid "This is a Brevo SMTP key (xsmtpsib-…). The Brevo API needs an API key (xkeysib-…) from SMTP & API → API Keys; an SMTP key goes into an SMTP connection."
 msgstr "这是 Brevo 的 SMTP 密钥（xsmtpsib-…）。Brevo API 需要 SMTP & API → API Keys 中的 API 密钥（xkeysib-…）；SMTP 密钥应用于 SMTP 连接。"
 
-#: lib/phoenix_kit/integrations/validators.ex:877
-#: lib/phoenix_kit/integrations/validators.ex:894
+#: lib/phoenix_kit/integrations/validators.ex:888
+#: lib/phoenix_kit/integrations/validators.ex:905
 #, elixir-autogen, elixir-format
 msgid "Unexpected answer from Brevo"
 msgstr "Brevo 返回了意外的响应"
@@ -28496,8 +28499,8 @@ msgstr "开启“更改密码会终止个人密钥和连接”设置（API 设�
 msgid "Only an Owner can change this."
 msgstr "只有 Owner 可以更改此项。"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:459
-#: lib/phoenix_kit_web/live/notifications/settings.ex:514
+#: lib/phoenix_kit_web/live/notifications/settings.ex:492
+#: lib/phoenix_kit_web/live/notifications/settings.ex:554
 #, elixir-autogen, elixir-format
 msgid "%{line} in the inbox"
 msgstr "%{line}（收件箱）"
@@ -28512,17 +28515,17 @@ msgstr "Acme Ltd：“请把发票寄到新地址。”"
 msgid "Add me"
 msgstr "添加我"
 
-#: lib/phoenix_kit/notifications/types.ex:321
+#: lib/phoenix_kit/notifications/types.ex:504
 #, elixir-autogen, elixir-format
 msgid "An administrator gave you the Editor role."
 msgstr "管理员授予了你“编辑”角色。"
 
-#: lib/phoenix_kit/notifications/types.ex:363
+#: lib/phoenix_kit/notifications/types.ex:546
 #, elixir-autogen, elixir-format
 msgid "Anna commented on your post “Spring update”."
 msgstr "Anna 评论了你的帖子“春季更新”。"
 
-#: lib/phoenix_kit/notifications/types.ex:394
+#: lib/phoenix_kit/notifications/types.ex:577
 #, elixir-autogen, elixir-format
 msgid "Anna replied to your comment."
 msgstr "Anna 回复了你的评论。"
@@ -28532,29 +28535,29 @@ msgstr "Anna 回复了你的评论。"
 msgid "Browse more"
 msgstr "浏览更多"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:420
+#: lib/phoenix_kit_web/live/notifications/settings.ex:452
 #, elixir-autogen, elixir-format
 msgid "Connect"
 msgstr "连接"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:592
-#: lib/phoenix_kit_web/live/notifications/settings.ex:593
+#: lib/phoenix_kit_web/live/notifications/settings.ex:666
+#: lib/phoenix_kit_web/live/notifications/settings.ex:667
 #, elixir-autogen, elixir-format
 msgid "Connect %{channel} first"
 msgstr "请先连接 %{channel}"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:382
+#: lib/phoenix_kit_web/live/notifications/settings.ex:404
 #, elixir-autogen, elixir-format
 msgid "Could not save — the switches show what is stored."
 msgstr "无法保存——开关显示的是已保存的状态。"
 
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1777
-#: lib/phoenix_kit_web/live/notifications/settings.ex:576
+#: lib/phoenix_kit_web/live/notifications/settings.ex:650
 #, elixir-autogen, elixir-format
 msgid "For example: %{example}"
 msgstr "例如：%{example}"
 
-#: lib/phoenix_kit/notifications/types.ex:415
+#: lib/phoenix_kit/notifications/types.ex:598
 #, elixir-autogen, elixir-format
 msgid "Max wrote “@Anna, can you check this?” in a comment."
 msgstr "Max 在评论中写道：“@Anna，你能看一下吗？”"
@@ -28594,7 +28597,7 @@ msgstr "按姓名或邮箱搜索"
 msgid "Search results"
 msgstr "搜索结果"
 
-#: lib/phoenix_kit/notifications/render.ex:134
+#: lib/phoenix_kit/notifications/render.ex:187
 #, elixir-autogen, elixir-format
 msgid "You get this because “%{line}” is on."
 msgstr "你收到此通知，是因为“%{line}”已开启。"
@@ -28604,7 +28607,7 @@ msgstr "你收到此通知，是因为“%{line}”已开启。"
 msgid "You get this because “Comments” is on."
 msgstr "你收到此通知，是因为“评论”已开启。"
 
-#: lib/phoenix_kit/notifications/types.ex:306
+#: lib/phoenix_kit/notifications/types.ex:489
 #, elixir-autogen, elixir-format
 msgid "You signed in from a new phone in Tallinn."
 msgstr "你在塔林用一部新手机登录了。"
@@ -28878,7 +28881,7 @@ msgstr "Anna：开始前请重新测量 A 墙。"
 msgid "Back to the default."
 msgstr "已恢复默认。"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:502
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:505
 #, elixir-autogen, elixir-format
 msgid "Body (Markdown)"
 msgstr "正文（Markdown）"
@@ -28888,18 +28891,18 @@ msgstr "正文（Markdown）"
 msgid "Could not save the message."
 msgstr "无法保存该消息。"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:733
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:749
 #, elixir-autogen, elixir-format
 msgid "Delete this wording and use the default again?"
 msgstr "删除此措辞并恢复使用默认内容？"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:582
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:585
 #, elixir-autogen, elixir-format
 msgid "Every language uses the default."
 msgstr "所有语言均使用默认内容。"
 
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:444
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:455
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:458
 #, elixir-autogen, elixir-format
 msgid "Every notification"
 msgstr "所有通知"
@@ -28909,7 +28912,7 @@ msgstr "所有通知"
 msgid "Fit the doors (ACME-12) can be started"
 msgstr "安装门（ACME-12）可以开始"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:750
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:766
 #, elixir-autogen, elixir-format
 msgid "No preview."
 msgstr "无预览。"
@@ -28920,7 +28923,7 @@ msgstr "无预览。"
 msgid "Notification messages"
 msgstr "通知消息"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:541
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:544
 #, elixir-autogen, elixir-format
 msgid "Notification types"
 msgstr "通知类型"
@@ -28935,27 +28938,27 @@ msgstr "通知措辞"
 msgid "Open task"
 msgstr "打开任务"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:584
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:587
 #, elixir-autogen, elixir-format
 msgid "Own wording in: %{languages}. The others use the default."
 msgstr "自定义措辞：%{languages}。其他语言使用默认内容。"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:717
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:733
 #, elixir-autogen, elixir-format
 msgid "Plain text. The “Open” button under the message stays as it is."
 msgstr "纯文本。消息下方的“打开”按钮保持不变。"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:719
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:735
 #, elixir-autogen, elixir-format
 msgid "Plain text. Values are shown as written."
 msgstr "纯文本。值按原样显示。"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:747
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:763
 #, elixir-autogen, elixir-format
 msgid "Preview, with sample values"
 msgstr "预览（示例值）"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:736
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:752
 #, elixir-autogen, elixir-format
 msgid "Reset to default"
 msgstr "恢复默认"
@@ -28965,17 +28968,17 @@ msgstr "恢复默认"
 msgid "Someone else saved this message meanwhile. Reload the page to see their version."
 msgstr "其他人已同时保存了此消息。请刷新页面查看其版本。"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:768
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:784
 #, elixir-autogen, elixir-format
 msgid "Text version"
 msgstr "纯文本版本"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:605
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:608
 #, elixir-autogen, elixir-format
 msgid "The default changed since this wording was saved. Compare it with the default below, then save again or reset."
 msgstr "自保存此措辞以来，默认内容已更改。请与下方的默认内容比较，然后重新保存或恢复默认。"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:698
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:714
 #, elixir-autogen, elixir-format
 msgid "The default now"
 msgstr "当前默认内容"
@@ -29000,17 +29003,17 @@ msgstr "三个花括号会插入原始 HTML；请使用两个：{{text}}。"
 msgid "Unknown variables: %{names}. Use those listed beside the editor."
 msgstr "未知变量：%{names}。请使用编辑器旁列出的变量。"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:713
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:729
 #, elixir-autogen, elixir-format
 msgid "Values are shown as written, never as Markdown. The site's logo and colours, the button and the setting line's link stay as they are."
 msgstr "值按原样显示，绝不作为 Markdown 处理。网站的标志和颜色、按钮以及设置行的链接保持不变。"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:704
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:720
 #, elixir-autogen, elixir-format
 msgid "Variables"
 msgstr "变量"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:589
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:592
 #, elixir-autogen, elixir-format
 msgid "Without its own wording, this type uses “Every notification”'s."
 msgstr "若无自定义措辞，此类型使用“所有通知”的措辞。"
@@ -29031,52 +29034,52 @@ msgstr "您收到此消息是因为“您的任务可以开始”已开启。"
 msgid "You may not change notification wording."
 msgstr "您无权更改通知措辞。"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:511
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:514
 #, elixir-autogen, elixir-format
 msgid "the button's label"
 msgstr "按钮的文字"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:509
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:512
 #, elixir-autogen, elixir-format
 msgid "the comment it carries, with its writer"
 msgstr "附带的评论及其作者"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:510
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:513
 #, elixir-autogen, elixir-format
 msgid "the link to what it is about"
 msgstr "指向相关内容的链接"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:508
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:511
 #, elixir-autogen, elixir-format
 msgid "the notification's line"
 msgstr "通知的正文行"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:507
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:510
 #, elixir-autogen, elixir-format
 msgid "the short title, when the module gives one"
 msgstr "简短标题（模块提供时）"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:516
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:519
 #, elixir-autogen, elixir-format
 msgid "the site's accent colour"
 msgstr "网站的强调色"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:515
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:518
 #, elixir-autogen, elixir-format
 msgid "the site's logo"
 msgstr "网站的标志"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:506
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:509
 #, elixir-autogen, elixir-format
 msgid "the title, or the start of the line"
 msgstr "标题，或正文行的开头"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:513
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:516
 #, elixir-autogen, elixir-format
 msgid "where the reader changes that setting"
 msgstr "读者更改该设置的位置"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:512
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:515
 #, elixir-autogen, elixir-format
 msgid "which setting sent it"
 msgstr "由哪个设置发送"
@@ -29086,7 +29089,7 @@ msgstr "由哪个设置发送"
 msgid "“%{part}” is too long."
 msgstr "“%{part}”过长。"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:514
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:517
 #, elixir-autogen, elixir-format
 msgid "“Change”"
 msgstr "“更改”"
@@ -29096,23 +29099,23 @@ msgstr "“更改”"
 msgid "Nothing changed."
 msgstr "没有更改。"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:598
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:601
 #, elixir-autogen, elixir-format
 msgid "Some of this is inherited, not this type's own. Leave it as it is to keep inheriting; what you change here becomes this type's own."
 msgstr "部分内容为继承，并非此类型自有。保持不变即继续继承；在此更改的内容将成为此类型自有。"
 
-#: lib/phoenix_kit/notifications/channels/telegram.ex:346
+#: lib/phoenix_kit/notifications/channels/telegram.ex:397
 #, elixir-autogen, elixir-format
 msgid "(open it to read the rest)"
 msgstr "（打开以阅读全文）"
 
-#: lib/phoenix_kit/notifications/push.ex:557
+#: lib/phoenix_kit/notifications/push.ex:577
 #, elixir-autogen, elixir-format
 msgid "%{count} notification pending"
 msgid_plural "%{count} notifications pending"
 msgstr[0] "%{count} 条待处理通知"
 
-#: lib/phoenix_kit/notifications/push.ex:544
+#: lib/phoenix_kit/notifications/push.ex:564
 #, elixir-autogen, elixir-format
 msgid "%{count} notification pending — latest: %{line}"
 msgid_plural "%{count} notifications pending — latest: %{line}"
@@ -29133,7 +29136,7 @@ msgstr "返回通知设置"
 msgid "Browser notifications are off on this site."
 msgstr "此网站已关闭浏览器通知。"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:621
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:624
 #, elixir-autogen, elixir-format
 msgid "Browser push notifications"
 msgstr "浏览器推送通知"
@@ -29153,7 +29156,7 @@ msgstr "设备"
 msgid "Get notifications on this iPhone"
 msgstr "在此 iPhone 上接收通知"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:649
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:652
 #, elixir-autogen, elixir-format
 msgid "Group notifications that arrive within"
 msgstr "将在"
@@ -29178,8 +29181,8 @@ msgstr "它是发给 %{target} 的。"
 msgid "It may be for another account, or it is too old. Sign in with the account it is for to see it."
 msgstr "它可能是发给另一个账户的，或已过期。请使用对应账户登录后查看。"
 
-#: lib/phoenix_kit/notifications/push.ex:542
-#: lib/phoenix_kit/notifications/push.ex:555
+#: lib/phoenix_kit/notifications/push.ex:562
+#: lib/phoenix_kit/notifications/push.ex:575
 #, elixir-autogen, elixir-format
 msgid "New notification"
 msgstr "新通知"
@@ -29235,7 +29238,7 @@ msgstr "已在此浏览器开启。"
 msgid "Open %{name} from the Home Screen and turn on notifications in its settings."
 msgstr "从主屏幕打开 %{name}，并在其设置中开启通知。"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:631
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:634
 #, elixir-autogen, elixir-format
 msgid "People can turn on notifications in their browser"
 msgstr "用户可以在浏览器中开启通知"
@@ -29250,7 +29253,7 @@ msgstr "请先移除一台设备：已达上限。"
 msgid "Removed."
 msgstr "已移除。"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:643
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:646
 #, elixir-autogen, elixir-format
 msgid "Show what happened on a locked screen (otherwise only “New notification” or “3 notifications pending”)"
 msgstr "在锁屏上显示发生了什么（否则只显示“新通知”或“3 条待处理通知”）"
@@ -29311,7 +29314,7 @@ msgstr "你正在使用 %{current}。"
 msgid "iPhone and iPad show a website's notifications only once it is on the Home Screen."
 msgstr "iPhone 和 iPad 只有在网站添加到主屏幕后才会显示其通知。"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:658
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:661
 #, elixir-autogen, elixir-format
 msgid "seconds into one"
 msgstr "秒内到达的通知合并为一条"
@@ -29673,7 +29676,7 @@ msgstr "无总限制"
 msgid "Theme"
 msgstr "主题"
 
-#: lib/phoenix_kit_web/users/user_form.ex:836
+#: lib/phoenix_kit_web/users/user_form.ex:837
 #, elixir-autogen, elixir-format
 msgid "Your own email address can only be changed in your account settings, where the new one is confirmed."
 msgstr "您自己的邮箱地址只能在账户设置中更改，新地址需在那里确认。"
@@ -29705,13 +29708,13 @@ msgstr "每页"
 msgid "Show all folders (%{count})"
 msgstr "显示全部文件夹（%{count}）"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6093
+#: lib/phoenix_kit_web/components/media_browser.ex:6081
 #, elixir-autogen, elixir-format
 msgid "file"
 msgid_plural "files"
 msgstr[0] "文件"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6091
+#: lib/phoenix_kit_web/components/media_browser.ex:6079
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:119
 #, elixir-autogen, elixir-format
 msgctxt "of a total"
@@ -30347,37 +30350,37 @@ msgstr "媒体 ID"
 msgid "Use"
 msgstr "使用"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:656
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:775
 #, elixir-autogen, elixir-format
 msgid "Enter a media ID."
 msgstr "请输入媒体 ID。"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:661
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:780
 #, elixir-autogen, elixir-format
 msgid "That is not a valid media ID."
 msgstr "这不是有效的媒体 ID。"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:679
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:798
 #, elixir-autogen, elixir-format
 msgid "No file with that ID"
 msgstr "没有该 ID 的文件"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:710
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:829
 #, elixir-autogen, elixir-format
 msgid "That file is not an image."
 msgstr "该文件不是图片。"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:711
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:830
 #, elixir-autogen, elixir-format
 msgid "That file is not a video."
 msgstr "该文件不是视频。"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:712
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:831
 #, elixir-autogen, elixir-format
 msgid "That file is not an audio file."
 msgstr "该文件不是音频文件。"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:713
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:832
 #, elixir-autogen, elixir-format
 msgid "That file is not the right type."
 msgstr "该文件类型不正确。"
@@ -30392,17 +30395,17 @@ msgstr "打开 PDF"
 msgid "This browser cannot show the PDF here."
 msgstr "此浏览器无法在此处显示 PDF。"
 
-#: lib/phoenix_kit/notifications/types.ex:427
+#: lib/phoenix_kit/notifications/types.ex:610
 #, elixir-autogen, elixir-format
 msgid "Connections stopped working"
 msgstr "连接停止工作"
 
-#: lib/phoenix_kit/notifications/types.ex:429
+#: lib/phoenix_kit/notifications/types.ex:612
 #, elixir-autogen, elixir-format
 msgid "A connection made by signing in to an account (Google and the like) stopped working and needs to be connected again. It is noticed at the first request that is refused."
 msgstr "通过登录账户建立的连接（如 Google）已停止工作，需要重新连接。系统会在第一个请求被拒绝时发现这一问题。"
 
-#: lib/phoenix_kit/notifications/types.ex:432
+#: lib/phoenix_kit/notifications/types.ex:615
 #, elixir-autogen, elixir-format
 msgid "The connection “Google Drive” stopped working."
 msgstr "连接“Google Drive”已停止工作。"
@@ -31084,7 +31087,7 @@ msgstr "从此设备移除"
 msgid "No photos"
 msgstr "没有照片"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3625
+#: lib/phoenix_kit_web/components/media_browser.ex:3617
 #, elixir-autogen, elixir-format
 msgid "This folder cannot be made available offline."
 msgstr "无法将此文件夹设为离线可用。"
@@ -31209,7 +31212,7 @@ msgstr "页面已更改。请刷新页面后重新尝试下载。"
 msgid "A key can have a credit limit of its own: when it is used up, the key stops working even if the account has credits left"
 msgstr "密钥可以有自己的额度上限：用完后，即使账户仍有额度，该密钥也会停止工作"
 
-#: lib/phoenix_kit/integrations/validators.ex:1255
+#: lib/phoenix_kit/integrations/validators.ex:1266
 #, elixir-autogen, elixir-format
 msgid "Could not reach ElevenLabs"
 msgstr "无法连接到 ElevenLabs"
@@ -31219,12 +31222,12 @@ msgstr "无法连接到 ElevenLabs"
 msgid "If you restrict the key, allow **Text to Speech**, and read access to **Voices**, **Models** and **User**"
 msgstr "如果限制密钥权限，请允许 **Text to Speech**，并授予对 **Voices**、**Models** 和 **User** 的读取权限"
 
-#: lib/phoenix_kit/integrations/validators.ex:1274
+#: lib/phoenix_kit/integrations/validators.ex:1285
 #, elixir-autogen, elixir-format
 msgid "Restricted key: it may not read the account"
 msgstr "受限密钥：无权读取账户信息"
 
-#: lib/phoenix_kit/integrations/validators.ex:1256
+#: lib/phoenix_kit/integrations/validators.ex:1267
 #, elixir-autogen, elixir-format
 msgid "Unexpected answer from ElevenLabs"
 msgstr "ElevenLabs 返回了意外的响应"
@@ -31359,17 +31362,19 @@ msgstr "回收站、存储桶日志和失败登录的开关位于以下页面：
 msgid "A sign-in cannot be approved while you are signed in as another user."
 msgstr "以其他用户身份登录时无法批准登录。"
 
-#: lib/phoenix_kit/notifications/render.ex:355
+#: lib/phoenix_kit/notifications/render.ex:408
 #, elixir-autogen, elixir-format
 msgid "An admin edited a note on your account."
 msgstr "管理员编辑了您账户上的备注。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7174
+#: lib/phoenix_kit_web/components/media_browser.ex:7162
 #, elixir-autogen, elixir-format
 msgid "Deleted; the copy on %{buckets} will be removed when the bucket answers."
 msgstr "已删除；%{buckets} 上的副本将在该存储桶响应后移除。"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:809
+#: lib/phoenix_kit_web/live/settings/organization.ex:373
+#: lib/phoenix_kit_web/live/settings/organization.ex:385
+#: lib/phoenix_kit_web/live/settings/organization.ex:889
 #, elixir-autogen, elixir-format
 msgid "Failed to save tax settings"
 msgstr "无法保存税务设置"
@@ -31385,12 +31390,12 @@ msgstr "图库和图片集不包含原图，但直接指向原图的链接仍会
 msgid "Someone else already changed this user. Nothing was changed."
 msgstr "其他人已更改此用户。未做任何更改。"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:315
+#: lib/phoenix_kit_web/live/settings/organization.ex:361
 #, elixir-autogen, elixir-format
 msgid "Tax rate must be a number from 0 to 100, with at most two decimal places"
 msgstr "税率必须是 0 到 100 之间的数字，最多两位小数"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8531
+#: lib/phoenix_kit_web/components/media_browser.ex:8530
 #, elixir-autogen, elixir-format
 msgid "The copies on %{buckets} will be removed when the bucket answers."
 msgstr "%{buckets} 上的副本将在该存储桶响应后移除。"
@@ -31681,32 +31686,37 @@ msgstr "邮件服务器要求身份验证，但发送集成缺少用户名或密
 msgid "The send integration has no mail server address, so nothing was sent."
 msgstr "发送集成未填写邮件服务器地址，因此未发送任何内容。"
 
-#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:510
 #, elixir-autogen, elixir-format
 msgid "An earlier value saved here: %{rate}%, tax enabled."
 msgstr "此处之前保存的值：%{rate}%，已启用税费。"
 
-#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:514
 #, elixir-autogen, elixir-format
 msgid "An earlier value saved here: %{rate}%, tax disabled."
 msgstr "此处之前保存的值：%{rate}%，已停用税费。"
 
-#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:518
 #, elixir-autogen, elixir-format
 msgid "Invoices use the billing settings shown here. To use the earlier value, enter it and save the tax settings."
 msgstr "发票使用此处显示的账单设置。要使用之前的值，请输入该值并保存税务设置。"
 
-#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:530
 #, elixir-autogen, elixir-format
 msgid "The stored tax rate cannot be read: %{value}. Enter a rate and save to replace it."
 msgstr "无法读取已保存的税率：%{value}。请输入税率并保存以替换它。"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex
+#: lib/phoenix_kit_web/live/settings/organization.ex:862
 #, elixir-autogen, elixir-format
 msgid "No changes to the tax settings. The current values are shown."
 msgstr "税务设置没有更改。显示的是当前值。"
 
-#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:523
 #, elixir-autogen, elixir-format
 msgid "Keep the current values"
 msgstr "保留当前值"
+
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:686
+#, elixir-autogen, elixir-format
+msgid "This notification sends an email of its own. The wording here is used only for its summary emails, and whenever it falls back to the standard email."
+msgstr "此通知会发送自己的电子邮件。此处的文字仅用于其汇总邮件，以及改用标准邮件时。"

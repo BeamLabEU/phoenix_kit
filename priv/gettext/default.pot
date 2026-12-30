@@ -139,7 +139,7 @@ msgstr ""
 #: lib/phoenix_kit/notifications/channels/email.ex:71
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:200
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2705
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:491
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:494
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:245
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:737
 #: lib/phoenix_kit_web/live/users/users.html.heex:328
@@ -683,7 +683,7 @@ msgstr ""
 #: lib/modules/storage/web/library_page.html.heex:77
 #: lib/modules/storage/web/profiles_component.ex:559
 #: lib/modules/storage/web/renditions_component.ex:397
-#: lib/phoenix_kit/mentions/live.ex:260
+#: lib/phoenix_kit/mentions/live.ex:280
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:41
 #: lib/phoenix_kit_web/components/account_menu.ex:611
 #: lib/phoenix_kit_web/components/annotation_composer.ex:686
@@ -806,7 +806,7 @@ msgstr ""
 
 #: lib/modules/sitemap/web/settings.html.heex:896
 #: lib/modules/storage/web/libraries_component.ex:327
-#: lib/phoenix_kit/mentions/live.ex:276
+#: lib/phoenix_kit/mentions/live.ex:296
 #: lib/phoenix_kit_web/components/account_menu.ex:633
 #: lib/phoenix_kit_web/components/core/column_settings.ex:196
 #: lib/phoenix_kit_web/components/core/photo_gallery.ex:293
@@ -1973,8 +1973,8 @@ msgstr ""
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:306
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:365
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:419
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:661
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:739
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:664
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:755
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:143
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:316
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:375
@@ -3843,7 +3843,7 @@ msgstr ""
 msgid "Accept"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:464
+#: lib/phoenix_kit/notifications/types.ex:501
 #: lib/phoenix_kit/users/table_columns.ex:314
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:349
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:249
@@ -5558,8 +5558,8 @@ msgstr ""
 msgid "Body Saved"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:507
-#: lib/phoenix_kit/notifications/types.ex:531
+#: lib/phoenix_kit/notifications/types.ex:544
+#: lib/phoenix_kit/notifications/types.ex:568
 #: lib/phoenix_kit/users/auth.ex:4756
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:1100
 #: lib/phoenix_kit_web/live/modules.ex:244
@@ -5977,7 +5977,7 @@ msgstr ""
 
 #: lib/modules/sitemap/web/settings.html.heex:174
 #: lib/modules/sitemap/web/settings.html.heex:354
-#: lib/phoenix_kit/notifications/types.ex:491
+#: lib/phoenix_kit/notifications/types.ex:528
 #: lib/phoenix_kit/users/auth.ex:4754
 #: lib/phoenix_kit_web/live/modules.ex:256
 #, elixir-autogen
@@ -7294,7 +7294,7 @@ msgstr ""
 #: lib/phoenix_kit_web/components/media_gallery.html.heex:58
 #: lib/phoenix_kit_web/components/media_gallery.html.heex:59
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:232
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:745
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:761
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:383
 #, elixir-autogen, elixir-format
 msgid "Preview"
@@ -7825,8 +7825,8 @@ msgstr ""
 #: lib/phoenix_kit_web/live/activity/show.html.heex:112
 #: lib/phoenix_kit_web/live/settings/email_preview.ex:165
 #: lib/phoenix_kit_web/live/settings/email_preview.html.heex:76
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:501
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:753
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:504
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:769
 #, elixir-autogen, elixir-format
 msgid "Subject"
 msgstr ""
@@ -9041,7 +9041,7 @@ msgstr ""
 #: lib/phoenix_kit_web/components/account_menu.ex:354
 #: lib/phoenix_kit_web/components/core/file_details_fields.ex:61
 #: lib/phoenix_kit_web/live/settings/email_preview.html.heex:48
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:572
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:575
 #: lib/phoenix_kit_web/oauth/pages.ex:409
 #, elixir-autogen, elixir-format
 msgid "Language"
@@ -11294,7 +11294,7 @@ msgstr ""
 #: lib/phoenix_kit/integrations/providers.ex:1715
 #: lib/phoenix_kit/notifications/channels/telegram.ex:63
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:341
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:492
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:495
 #, elixir-autogen, elixir-format
 msgid "Telegram"
 msgstr ""
@@ -11976,7 +11976,7 @@ msgstr ""
 msgid "Not shown on this page"
 msgstr ""
 
-#: lib/phoenix_kit/mentions/live.ex:248
+#: lib/phoenix_kit/mentions/live.ex:268
 #, elixir-autogen, elixir-format
 msgid "Note (optional)"
 msgstr ""
@@ -12026,7 +12026,7 @@ msgstr ""
 msgid "Repository access: **Public repositories (read-only)** — no extra permissions needed for public-org statistics"
 msgstr ""
 
-#: lib/phoenix_kit/mentions/live.ex:238
+#: lib/phoenix_kit/mentions/live.ex:258
 #, elixir-autogen, elixir-format
 msgid "Request access"
 msgstr ""
@@ -12036,12 +12036,12 @@ msgstr ""
 msgid "Search engine verification"
 msgstr ""
 
-#: lib/phoenix_kit/mentions/live.ex:267
+#: lib/phoenix_kit/mentions/live.ex:287
 #, elixir-autogen, elixir-format
 msgid "Send request"
 msgstr ""
 
-#: lib/phoenix_kit/mentions/live.ex:265
+#: lib/phoenix_kit/mentions/live.ex:285
 #: lib/phoenix_kit_web/components/core/audio_recorder.ex:516
 #, elixir-autogen, elixir-format
 msgid "Sending…"
@@ -12077,7 +12077,7 @@ msgstr ""
 msgid "The other half of bot policy: a markdown summary telling AI assistants what this site is about, served at"
 msgstr ""
 
-#: lib/phoenix_kit/mentions/live.ex:217
+#: lib/phoenix_kit/mentions/live.ex:237
 #: lib/phoenix_kit_web/components/core/textarea.ex:94
 #: lib/phoenix_kit_web/components/multilang_form.ex:1096
 #, elixir-autogen, elixir-format
@@ -12112,7 +12112,7 @@ msgstr ""
 msgid "Verify a sender in SES"
 msgstr ""
 
-#: lib/phoenix_kit/mentions/live.ex:254
+#: lib/phoenix_kit/mentions/live.ex:274
 #, elixir-autogen, elixir-format
 msgid "What do you need it for?"
 msgstr ""
@@ -12132,7 +12132,7 @@ msgstr ""
 msgid "You don't have access to this"
 msgstr ""
 
-#: lib/phoenix_kit/mentions/live.ex:240
+#: lib/phoenix_kit/mentions/live.ex:260
 #, elixir-autogen, elixir-format
 msgid "You don't have access to this %{kind}. Ask the people who own it, and say why if it helps."
 msgstr ""
@@ -15882,7 +15882,7 @@ msgstr ""
 msgid "Role changed"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:447
+#: lib/phoenix_kit/notifications/types.ex:484
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:350
 #, elixir-autogen, elixir-format
 msgid "Security"
@@ -16913,7 +16913,7 @@ msgid "HTML body"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/settings/email_preview.html.heex:91
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:764
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:780
 #, elixir-autogen, elixir-format
 msgid "HTML version of the email"
 msgstr ""
@@ -17095,7 +17095,7 @@ msgstr ""
 
 #: lib/modules/storage/web/renditions_component.ex:528
 #: lib/phoenix_kit_web/live/settings/email_preview.html.heex:101
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:503
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:506
 #, elixir-autogen, elixir-format
 msgid "Text"
 msgstr ""
@@ -22017,73 +22017,73 @@ msgstr ""
 msgid "The connection check gave an unexpected answer"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:466
+#: lib/phoenix_kit/notifications/types.ex:503
 #, elixir-autogen, elixir-format
 msgid "Password, email, role, timezone and profile changes made to your account"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:492
+#: lib/phoenix_kit/notifications/types.ex:529
 #, elixir-autogen, elixir-format
 msgid "Likes, comments, mentions, and shares on your posts"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:500
+#: lib/phoenix_kit/notifications/types.ex:537
 #, elixir-autogen, elixir-format
 msgid "Likes"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:501
+#: lib/phoenix_kit/notifications/types.ex:538
 #, elixir-autogen, elixir-format
 msgid "Likes on your posts"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:508
+#: lib/phoenix_kit/notifications/types.ex:545
 #, elixir-autogen, elixir-format
 msgid "Comments on your posts"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:515
-#: lib/phoenix_kit/notifications/types.ex:559
+#: lib/phoenix_kit/notifications/types.ex:552
+#: lib/phoenix_kit/notifications/types.ex:596
 #, elixir-autogen, elixir-format
 msgid "Mentions"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:516
+#: lib/phoenix_kit/notifications/types.ex:553
 #, elixir-autogen, elixir-format
 msgid "Mentions of you in posts"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:522
+#: lib/phoenix_kit/notifications/types.ex:559
 #, elixir-autogen, elixir-format
 msgid "Shares"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:523
+#: lib/phoenix_kit/notifications/types.ex:560
 #, elixir-autogen, elixir-format
 msgid "Shares of your posts"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:532
+#: lib/phoenix_kit/notifications/types.ex:569
 #, elixir-autogen, elixir-format
 msgid "Replies and reactions to your comments"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:538
+#: lib/phoenix_kit/notifications/types.ex:575
 #, elixir-autogen, elixir-format
 msgid "Replies"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:539
+#: lib/phoenix_kit/notifications/types.ex:576
 #, elixir-autogen, elixir-format
 msgid "Replies to your comments"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:546
+#: lib/phoenix_kit/notifications/types.ex:583
 #, elixir-autogen, elixir-format
 msgid "Reactions"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:547
+#: lib/phoenix_kit/notifications/types.ex:584
 #, elixir-autogen, elixir-format
 msgid "Likes and reactions to your comments"
 msgstr ""
@@ -26888,7 +26888,7 @@ msgstr ""
 msgid "Hi {{user_email}},\n\nWe noticed a login to your account from a new device or location:\n\n- Time: {{login_time}}\n- IP address: {{ip_address}}\n- Location: {{location}}\n- Device: {{browser_os}}\n\n{{failed_attempts}}\n\nIf this was you, no action is needed.\n\nIf you don't recognize this activity, secure your account:\n\n[Review account security]({{security_url}})\n\nIf the button doesn't work, open this link: [{{security_url}}]({{security_url}})\n"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:449
+#: lib/phoenix_kit/notifications/types.ex:486
 #, elixir-autogen, elixir-format
 msgid "New sign-ins to your account from a new device or country, and sessions opened on your account by someone else"
 msgstr ""
@@ -27165,7 +27165,7 @@ msgstr ""
 msgid "You were mentioned."
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:560
+#: lib/phoenix_kit/notifications/types.ex:597
 #, elixir-autogen, elixir-format
 msgid "When someone mentions you with @"
 msgstr ""
@@ -28506,17 +28506,17 @@ msgstr ""
 msgid "Add me"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:467
+#: lib/phoenix_kit/notifications/types.ex:504
 #, elixir-autogen, elixir-format
 msgid "An administrator gave you the Editor role."
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:509
+#: lib/phoenix_kit/notifications/types.ex:546
 #, elixir-autogen, elixir-format
 msgid "Anna commented on your post “Spring update”."
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:540
+#: lib/phoenix_kit/notifications/types.ex:577
 #, elixir-autogen, elixir-format
 msgid "Anna replied to your comment."
 msgstr ""
@@ -28548,7 +28548,7 @@ msgstr ""
 msgid "For example: %{example}"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:561
+#: lib/phoenix_kit/notifications/types.ex:598
 #, elixir-autogen, elixir-format
 msgid "Max wrote “@Anna, can you check this?” in a comment."
 msgstr ""
@@ -28598,7 +28598,7 @@ msgstr ""
 msgid "You get this because “Comments” is on."
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:452
+#: lib/phoenix_kit/notifications/types.ex:489
 #, elixir-autogen, elixir-format
 msgid "You signed in from a new phone in Tallinn."
 msgstr ""
@@ -28872,7 +28872,7 @@ msgstr ""
 msgid "Back to the default."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:502
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:505
 #, elixir-autogen, elixir-format
 msgid "Body (Markdown)"
 msgstr ""
@@ -28882,18 +28882,18 @@ msgstr ""
 msgid "Could not save the message."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:733
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:749
 #, elixir-autogen, elixir-format
 msgid "Delete this wording and use the default again?"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:582
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:585
 #, elixir-autogen, elixir-format
 msgid "Every language uses the default."
 msgstr ""
 
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:444
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:455
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:458
 #, elixir-autogen, elixir-format
 msgid "Every notification"
 msgstr ""
@@ -28903,7 +28903,7 @@ msgstr ""
 msgid "Fit the doors (ACME-12) can be started"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:750
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:766
 #, elixir-autogen, elixir-format
 msgid "No preview."
 msgstr ""
@@ -28914,7 +28914,7 @@ msgstr ""
 msgid "Notification messages"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:541
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:544
 #, elixir-autogen, elixir-format
 msgid "Notification types"
 msgstr ""
@@ -28929,27 +28929,27 @@ msgstr ""
 msgid "Open task"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:584
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:587
 #, elixir-autogen, elixir-format
 msgid "Own wording in: %{languages}. The others use the default."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:717
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:733
 #, elixir-autogen, elixir-format
 msgid "Plain text. The “Open” button under the message stays as it is."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:719
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:735
 #, elixir-autogen, elixir-format
 msgid "Plain text. Values are shown as written."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:747
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:763
 #, elixir-autogen, elixir-format
 msgid "Preview, with sample values"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:736
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:752
 #, elixir-autogen, elixir-format
 msgid "Reset to default"
 msgstr ""
@@ -28959,17 +28959,17 @@ msgstr ""
 msgid "Someone else saved this message meanwhile. Reload the page to see their version."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:768
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:784
 #, elixir-autogen, elixir-format
 msgid "Text version"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:605
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:608
 #, elixir-autogen, elixir-format
 msgid "The default changed since this wording was saved. Compare it with the default below, then save again or reset."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:698
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:714
 #, elixir-autogen, elixir-format
 msgid "The default now"
 msgstr ""
@@ -28994,17 +28994,17 @@ msgstr ""
 msgid "Unknown variables: %{names}. Use those listed beside the editor."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:713
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:729
 #, elixir-autogen, elixir-format
 msgid "Values are shown as written, never as Markdown. The site's logo and colours, the button and the setting line's link stay as they are."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:704
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:720
 #, elixir-autogen, elixir-format
 msgid "Variables"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:589
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:592
 #, elixir-autogen, elixir-format
 msgid "Without its own wording, this type uses “Every notification”'s."
 msgstr ""
@@ -29025,52 +29025,52 @@ msgstr ""
 msgid "You may not change notification wording."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:511
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:514
 #, elixir-autogen, elixir-format
 msgid "the button's label"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:509
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:512
 #, elixir-autogen, elixir-format
 msgid "the comment it carries, with its writer"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:510
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:513
 #, elixir-autogen, elixir-format
 msgid "the link to what it is about"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:508
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:511
 #, elixir-autogen, elixir-format
 msgid "the notification's line"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:507
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:510
 #, elixir-autogen, elixir-format
 msgid "the short title, when the module gives one"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:516
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:519
 #, elixir-autogen, elixir-format
 msgid "the site's accent colour"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:515
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:518
 #, elixir-autogen, elixir-format
 msgid "the site's logo"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:506
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:509
 #, elixir-autogen, elixir-format
 msgid "the title, or the start of the line"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:513
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:516
 #, elixir-autogen, elixir-format
 msgid "where the reader changes that setting"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:512
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:515
 #, elixir-autogen, elixir-format
 msgid "which setting sent it"
 msgstr ""
@@ -29080,7 +29080,7 @@ msgstr ""
 msgid "“%{part}” is too long."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:514
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:517
 #, elixir-autogen, elixir-format
 msgid "“Change”"
 msgstr ""
@@ -29090,7 +29090,7 @@ msgstr ""
 msgid "Nothing changed."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:598
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:601
 #, elixir-autogen, elixir-format
 msgid "Some of this is inherited, not this type's own. Leave it as it is to keep inheriting; what you change here becomes this type's own."
 msgstr ""
@@ -29129,7 +29129,7 @@ msgstr ""
 msgid "Browser notifications are off on this site."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:621
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:624
 #, elixir-autogen, elixir-format
 msgid "Browser push notifications"
 msgstr ""
@@ -29149,7 +29149,7 @@ msgstr ""
 msgid "Get notifications on this iPhone"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:649
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:652
 #, elixir-autogen, elixir-format
 msgid "Group notifications that arrive within"
 msgstr ""
@@ -29231,7 +29231,7 @@ msgstr ""
 msgid "Open %{name} from the Home Screen and turn on notifications in its settings."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:631
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:634
 #, elixir-autogen, elixir-format
 msgid "People can turn on notifications in their browser"
 msgstr ""
@@ -29246,7 +29246,7 @@ msgstr ""
 msgid "Removed."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:643
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:646
 #, elixir-autogen, elixir-format
 msgid "Show what happened on a locked screen (otherwise only “New notification” or “3 notifications pending”)"
 msgstr ""
@@ -29307,7 +29307,7 @@ msgstr ""
 msgid "iPhone and iPad show a website's notifications only once it is on the Home Screen."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:658
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:661
 #, elixir-autogen, elixir-format
 msgid "seconds into one"
 msgstr ""
@@ -30391,17 +30391,17 @@ msgstr ""
 msgid "This browser cannot show the PDF here."
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:573
+#: lib/phoenix_kit/notifications/types.ex:610
 #, elixir-autogen, elixir-format
 msgid "Connections stopped working"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:575
+#: lib/phoenix_kit/notifications/types.ex:612
 #, elixir-autogen, elixir-format
 msgid "A connection made by signing in to an account (Google and the like) stopped working and needs to be connected again. It is noticed at the first request that is refused."
 msgstr ""
 
-#: lib/phoenix_kit/notifications/types.ex:578
+#: lib/phoenix_kit/notifications/types.ex:615
 #, elixir-autogen, elixir-format
 msgid "The connection “Google Drive” stopped working."
 msgstr ""
@@ -31703,4 +31703,9 @@ msgstr ""
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:523
 #, elixir-autogen, elixir-format
 msgid "Keep the current values"
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:686
+#, elixir-autogen, elixir-format
+msgid "This notification sends an email of its own. The wording here is used only for its summary emails, and whenever it falls back to the standard email."
 msgstr ""

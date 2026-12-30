@@ -104,3 +104,14 @@ test("no attribute, or broken JSON, is a null context and still a search", () =>
   scalar.search();
   assert.equal(scalar.pushed[0].payload.context, null);
 });
+
+test("a field that names a target asks that component, not the page", () => {
+  const hook = mountWith({ mentionTarget: "3" });
+  const sent = [];
+  hook.pushEventTo = (target, event, payload, onReply) => sent.push({ target, event, payload, onReply });
+  hook.search();
+  assert.equal(hook.pushed.length, 0);
+  assert.equal(sent[0].target, "3");
+  assert.equal(sent[0].event, "pk_mention_search");
+  assert.equal(typeof sent[0].onReply, "function");
+});

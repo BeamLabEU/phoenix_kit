@@ -41,6 +41,9 @@ defmodule PhoenixKit.Mentions.Users do
   `phoenix_kit_role_permissions` grant), not per-row after fetch. The earlier
   over-fetch + `Scope.for_user/1` filter issued two queries per candidate —
   up to ~128 round trips per keystroke on a full page of results.
+
+  `:only` — a list of user uuids: nobody else is offered. It narrows the rules
+  above and never widens them. Absent or `:all`, everyone they allow.
   """
   @spec search(String.t(), keyword()) :: [map()]
   def search(query, opts \\ []) do
@@ -52,6 +55,7 @@ defmodule PhoenixKit.Mentions.Users do
     |> where([user: u], u.is_active == true and not u.api_only and not is_nil(u.confirmed_at))
     |> maybe_match(String.trim(query), show_email?)
     |> where_pingable()
+    |> where_only(Keyword.get(opts, :only, :all))
     |> order_by([user: u], asc: u.username, asc: u.email)
     |> limit(^limit)
     |> repo().all()
@@ -126,6 +130,24 @@ defmodule PhoenixKit.Mentions.Users do
         )
     )
   end
+
+  # Anything but a list or `:all` offers nobody: a caller that got its list
+  # wrong must not open the search to everyone.
+  defp where_only(queryable, :all), do: queryable
+
+  defp where_only(queryable, uuids) when is_list(uuids) do
+    uuids =
+      Enum.flat_map(uuids, fn uuid ->
+        case Ecto.UUID.cast(uuid) do
+          {:ok, uuid} -> [uuid]
+          :error -> []
+        end
+      end)
+
+    where(queryable, [user: u], u.uuid in ^uuids)
+  end
+
+  defp where_only(queryable, _other), do: where(queryable, false)
 
   # The row: face, name, and underneath the @username. The email only for a
   # searcher who manages users (the person card's rule, Max 2026-11-25):

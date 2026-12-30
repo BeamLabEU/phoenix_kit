@@ -98,6 +98,25 @@ defmodule PhoenixKit.Mentions.Live do
   # belong to one keystroke in one field, and putting them in assigns would
   # re-render the whole form on every character.
   def search_reply(socket, params) do
+    answer(params,
+      scope: socket.assigns[:phoenix_kit_current_scope],
+      user_uuid: Actor.uuid(socket)
+    )
+  end
+
+  @doc """
+  The reply to a `"pk_mention_search"` event, for a component that answers its
+  own field's search instead of leaving it to the page.
+
+  The field names the component with `data-mention-target` (`@myself`, or a
+  selector), and the component's `handle_event/3` replies with this. `opts` are
+  those of `PhoenixKit.Mentions.search/3` — `:scope`, `:user_uuid`, `:only` —
+  and `:kinds`, the kinds it offers (default `[:user, :resource]`): a search of
+  another kind finds nothing.
+  """
+  @spec answer(map(), keyword()) :: %{results: [map()], seq: term()}
+  def answer(params, opts) do
+    {kinds, opts} = Keyword.pop(opts, :kinds, [:user, :resource])
     kind = if params["kind"] == "user", do: :user, else: :resource
     query = params["query"] || ""
 
@@ -106,12 +125,13 @@ defmodule PhoenixKit.Mentions.Live do
     # uuid and a site admin silently gets the membership-only list, so
     # every project they don't personally belong to vanishes from their
     # own typeahead.
+    found =
+      if kind in kinds,
+        do: Mentions.search(kind, query, [context: context(params["context"])] ++ opts),
+        else: []
+
     results =
-      Mentions.search(kind, query,
-        scope: socket.assigns[:phoenix_kit_current_scope],
-        user_uuid: Actor.uuid(socket),
-        context: context(params["context"])
-      )
+      found
       |> Enum.map(fn r ->
         kind = if r[:kind] == :user, do: :user, else: :resource
 

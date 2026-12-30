@@ -444,7 +444,10 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
     all = %{key: Messages.all_types(), label: gettext("Every notification"), sub?: false}
 
     rows =
-      Enum.flat_map(Types.without_hidden(Types.list()), fn type ->
+      Types.list()
+      |> Types.without_hidden()
+      |> Types.in_order()
+      |> Enum.flat_map(fn type ->
         [%{key: type.key, label: Types.translate(type, :label), sub?: false}] ++
           for sub <- type[:sub_types] || [],
               do: %{key: sub.key, label: Types.translate(sub, :label), sub?: true}
@@ -672,6 +675,19 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
             >
               <div class="card-body gap-3">
                 <input type="hidden" name="version" value={(@entry && @entry["version"]) || 0} />
+                <p
+                  :if={@channel == "email" and Types.callback(@type, :email) != nil}
+                  id="notification-messages-own-email"
+                  class="alert alert-info alert-soft text-sm"
+                  role="note"
+                >
+                  <.icon name="hero-information-circle" class="w-5 h-5 shrink-0" />
+                  <span>
+                    {gettext(
+                      "This notification sends an email of its own. The wording here is used only for its summary emails, and whenever it falls back to the standard email."
+                    )}
+                  </span>
+                </p>
                 <%= for part <- @parts do %>
                   <label class="form-control w-full" for={"notification-messages-#{part}"}>
                     <span class="label-text font-medium">{part_label(part)}</span>

@@ -8947,7 +8947,13 @@ function pkMentionFace(av) {
         self.active = found;
         self.seq += 1;
         var seq = self.seq;
-        self.pushEvent(
+        // A component that answers its own field's search names itself in
+        // `data-mention-target` (its `@myself`); otherwise the page does.
+        var target = self.el.dataset ? self.el.dataset.mentionTarget : null;
+        var push = target
+          ? function(event, payload, onReply) { self.pushEventTo(target, event, payload, onReply); }
+          : function(event, payload, onReply) { self.pushEvent(event, payload, onReply); };
+        push(
           "pk_mention_search",
           {
             kind: found.char === "@" ? "user" : "resource",

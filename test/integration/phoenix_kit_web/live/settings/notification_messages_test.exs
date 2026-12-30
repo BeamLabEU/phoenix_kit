@@ -12,6 +12,7 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessagesTest do
   alias PhoenixKit.Notifications.Push
   alias PhoenixKit.Notifications.Types
   alias PhoenixKit.Settings
+  alias PhoenixKit.Test.TypedModule
   alias PhoenixKit.Users.{Auth, Permissions}
   alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Users.Auth.User
@@ -49,6 +50,38 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessagesTest do
     refute has_element?(view, ~s([id^="notification-messages-type-posts"]))
     refute has_element?(view, ~s([id="notification-messages-type-comments.reactions"]))
     assert has_element?(view, ~s([id="notification-messages-type-comments.replies"]))
+  end
+
+  test "the types follow the host's order", %{conn: conn} do
+    Application.put_env(:phoenix_kit, :notification_type_order, ["mentions", :rest, "account"])
+    on_exit(fn -> Application.delete_env(:phoenix_kit, :notification_type_order) end)
+
+    {:ok, _view, html} = conn |> editor() |> live(@path)
+
+    ids =
+      ~r/id="notification-messages-type-([a-z]+)"/
+      |> Regex.scan(html, capture: :all_but_first)
+      |> List.flatten()
+
+    assert ["mentions" | _] = ids -- [Messages.all_types()]
+    assert List.last(ids) == "account"
+  end
+
+  test "a type with an email of its own says what the wording is used for", %{conn: conn} do
+    TypedModule.register()
+    on_exit(&TypedModule.unregister/0)
+    conn = editor(conn)
+    note = "#notification-messages-own-email"
+
+    for {type, channel, shown?} <- [
+          {"orders", "email", true},
+          {"orders.confirmed", "email", true},
+          {"orders", "telegram", false},
+          {"stock", "email", false}
+        ] do
+      {:ok, view, _html} = live(conn, @path <> "?type=#{type}&channel=#{channel}")
+      assert has_element?(view, note) == shown?, "#{type} by #{channel}"
+    end
   end
 
   test "without settings.messages the page is refused", %{conn: conn} do

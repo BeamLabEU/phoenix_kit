@@ -18,6 +18,16 @@
 - **A host can hide notification types it has no use for**, core's included:
   `config :phoenix_kit, :hidden_notification_types, ["posts", "comments.reactions"]`. They leave
   the settings screens only; stored preferences are kept.
+- **A host can order the notification types on the settings screens**:
+  `config :phoenix_kit, :notification_type_order, ["orders", :rest, "account", "security"]`.
+  `:rest` is where the types not named go. Which type owns an action does not change.
+- **A component can answer the `@` / `#` search of its own text box**: the field carries
+  `data-mention-target={@myself}` and the component replies with `PhoenixKit.Mentions.Live.answer/2`,
+  which can offer only some people (`only: [user_uuid]`) and only people (`kinds: [:user]`). The
+  comments module uses it for threads that limit who can be mentioned. Reload the site's
+  `phoenix_kit.js` with this update.
+- Settings → Notification messages says when a notification sends an email of its own, so that
+  editing the wording there changes only its summaries and the standard email it may fall back to.
 - `ChannelConfig.type_enabled?/3` says whether a type is on for a channel, defaults included.
   **A module with a notification channel of its own** that checks this again before it sends
   should call it instead of `type_enabled?/2`, which knows only the stored choice.

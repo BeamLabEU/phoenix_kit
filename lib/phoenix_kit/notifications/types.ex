@@ -108,6 +108,18 @@ defmodule PhoenixKit.Notifications.Types do
   `shown/1`, Settings → Notification messages). It hides the switch and
   nothing else: `list/0` keeps them, so stored preferences survive, their
   actions still resolve and a digest someone chose earlier still arrives.
+
+  ## The order on the screens
+
+      config :phoenix_kit, :notification_type_order,
+        ["orders", "comments", :rest, "account", "security"]
+
+  is the order of the types on those same screens. `:rest` is where the types
+  not named go, in their usual order (core's, then the modules' by label);
+  without it they follow the named ones. A key no shown type has is ignored,
+  a sub-type's included: sub-types keep the order they are declared in. An
+  action two types claim still belongs to the first of `list/0`, which this
+  setting does not touch.
   """
 
   use Gettext, backend: PhoenixKitWeb.Gettext
@@ -164,10 +176,10 @@ defmodule PhoenixKit.Notifications.Types do
   @doc """
   The types to show a person: core's and those of the modules that are
   enabled, without the ones the host hides (see "Hiding types a site does not
-  use"). A disabled module sends nothing, so its types would only be noise.
+  use") and in the order it names ("The order on the screens"). A disabled module sends nothing, so its types would only be noise.
   """
   @spec shown() :: [t()]
-  def shown, do: without_hidden(active())
+  def shown, do: active() |> without_hidden() |> in_order()
 
   @doc """
   The types that can send something now: core's and those of the enabled
@@ -184,6 +196,31 @@ defmodule PhoenixKit.Notifications.Types do
       [] -> types
       hidden -> filter_lines(types, &(&1.key not in hidden))
     end
+  end
+
+  @doc """
+  `types` in the order the host names (see "The order on the screens"), for a
+  screen that does not start from `shown/0`.
+  """
+  @spec in_order([t()]) :: [t()]
+  def in_order(types) do
+    case Application.get_env(:phoenix_kit, :notification_type_order, []) do
+      [_ | _] = order ->
+        {first, last} = Enum.split_while(order, &(&1 != :rest))
+        named = Map.new(types, &{&1.key, &1})
+        last = take_named(last, Map.drop(named, first))
+        first = take_named(first, named)
+        placed = MapSet.new(first ++ last, & &1.key)
+
+        first ++ Enum.reject(types, &MapSet.member?(placed, &1.key)) ++ last
+
+      _ ->
+        types
+    end
+  end
+
+  defp take_named(keys, named) do
+    keys |> Enum.uniq() |> Enum.flat_map(&List.wrap(named[&1]))
   end
 
   @doc "Whether the host hides this type or sub-type, by its own key or its type's."
