@@ -21,10 +21,21 @@ defmodule PhoenixKitWeb.Components.Core.TimeDisplay do
   itself in the site time zone (Settings → `time_zone`), as `YYYY-MM-DD HH:MM`.
   A `NaiveDateTime` is read as UTC.
 
+  ## Live updates
+
+  With `live` the text keeps moving in the browser: the `TimeAgo` hook
+  rewrites it in the page's language (`Intl.RelativeTimeFormat`: "5 min
+  ago", "5 min tagasi", "1 day ago"; from a week back the date), so a list
+  left open does not keep saying "just now". The server's text is what shows
+  until the hook mounts. A hook needs a DOM `id`, so `live` requires one.
+  `locale` overrides the language (default: the current Gettext locale).
+
   ## Attributes
   - `datetime` - DateTime or NaiveDateTime, or nil
   - `class` - CSS classes (default: "text-xs")
-  - `id` - Optional DOM id
+  - `id` - Optional DOM id; required with `live`
+  - `live` - Keep the text current in the browser (default: false)
+  - `locale` - The language the hook writes in (default: the Gettext locale)
 
   ## Examples
 
@@ -32,13 +43,33 @@ defmodule PhoenixKitWeb.Components.Core.TimeDisplay do
       <.time_ago datetime={user.last_seen} class="text-sm text-gray-500" />
       <.time_ago datetime={nil} />  # Shows "—"
       <.time_ago datetime={request.inserted_at} id="request-time-123" />
+      <.time_ago datetime={comment.inserted_at} id={"comment-time-\#{comment.uuid}"} live />
   """
   attr :datetime, :any, required: true
   attr :class, :string, default: "text-xs"
-  attr :id, :string, default: nil, doc: "Optional DOM id"
+  attr :id, :string, default: nil, doc: "Optional DOM id; required with `live`"
+
+  attr :live, :boolean,
+    default: false,
+    doc: "Keep the text current in the browser, in the page's language (the TimeAgo hook)"
+
+  attr :locale, :string,
+    default: nil,
+    doc: "The language the live text is written in; default the current Gettext locale"
 
   def time_ago(assigns) do
-    assigns = assign(assigns, :iso_datetime, format_iso8601(assigns.datetime))
+    if assigns.live and is_nil(assigns.id) do
+      raise ArgumentError,
+            "<.time_ago live> needs an id: a LiveView hook cannot mount without one"
+    end
+
+    assigns =
+      assigns
+      |> assign(:iso_datetime, format_iso8601(assigns.datetime))
+      |> assign(
+        :hook_locale,
+        assigns.live && (assigns.locale || Gettext.get_locale(PhoenixKitWeb.Gettext))
+      )
 
     ~H"""
     <%= if @iso_datetime do %>
@@ -47,6 +78,9 @@ defmodule PhoenixKitWeb.Components.Core.TimeDisplay do
         class={@class}
         datetime={@iso_datetime}
         title={format_datetime_title(@datetime)}
+        phx-hook={@live && "TimeAgo"}
+        data-datetime={@live && @iso_datetime}
+        data-locale={@hook_locale}
       >
         {format_time_ago(@datetime)}
       </time>

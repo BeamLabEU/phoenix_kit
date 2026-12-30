@@ -5726,11 +5726,9 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   // Usage in LiveView template:
   //   <span phx-hook="TimeAgo" data-datetime={DateTime.to_iso8601(timestamp)}></span>
   //
-  // Core's `time_ago` component no longer uses this hook: the hook writes its
-  // text in English only, so on a translated page it replaced the server's
-  // translated text once the page went live. The component is now rendered by
-  // the server alone, in the user's language. The hook stays for hosts that
-  // put `phx-hook="TimeAgo"` on their own markup.
+  // With `data-locale` (set by `<.time_ago live>`) the text is
+  // Intl.RelativeTimeFormat in that language, rewritten after each patch;
+  // without it, the English "5m ago" it always was.
   //
   // ---------------------------------------------------------------------------
 
@@ -5776,6 +5774,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         this.parsedTime = parsed.getTime();
         this.update();
         this.scheduleUpdate();
+      } else if (newTimestamp && this.el.getAttribute("data-locale")) {
+        this.update();
       }
     },
 
@@ -5804,6 +5804,12 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
 
     getRelativeTime() {
       const now = Date.now();
+      const locale = this.el.getAttribute("data-locale");
+      if (locale) {
+        const text = this.localizedText(this.parsedTime, now, locale);
+        if (text) return text;
+      }
+
       const seconds = Math.round((now - this.parsedTime) / 1000);
 
       if (seconds < 0) return "just now";
@@ -5819,8 +5825,40 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       return days + "d ago";
     },
 
+    // `then` relative to `now` (ms) in `locale`, or null if Intl refuses.
+    // Unit from the rounded magnitude (3590 s is "1 hr."); days numeric, as
+    // "yesterday" could name the wrong calendar day.
+    localizedText(then, now, locale) {
+      try {
+        const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: "short" });
+        const secs = (then - now) / 1000;
+        const sign = secs < 0 ? -1 : 1;
+        const round = (n) => sign * Math.round(Math.abs(n));
+        if (Math.abs(secs) < 45) return rtf.format(0, "second");
+
+        const mins = round(secs / 60);
+        if (Math.abs(mins) < 60) return rtf.format(mins, "minute");
+
+        const hours = round(secs / 3600);
+        if (Math.abs(hours) < 24) return rtf.format(hours, "hour");
+
+        const days = round(secs / 86400);
+        if (Math.abs(secs) < 7 * 86400) {
+          return new Intl.RelativeTimeFormat(locale, { numeric: "always", style: "short" }).format(days, "day");
+        }
+
+        const sameYear = new Date(then).getFullYear() === new Date(now).getFullYear();
+        const opts = sameYear
+          ? { day: "numeric", month: "short" }
+          : { day: "numeric", month: "short", year: "numeric" };
+        return new Intl.DateTimeFormat(locale, opts).format(new Date(then));
+      } catch (_e) {
+        return null;
+      }
+    },
+
     getInterval() {
-      const seconds = Math.round((Date.now() - this.parsedTime) / 1000);
+      const seconds = Math.abs(Math.round((Date.now() - this.parsedTime) / 1000));
 
       if (seconds < 60) return 1000;        // Update every second
       if (seconds < 3600) return 30000;     // Update every 30 seconds
