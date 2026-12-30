@@ -209,16 +209,25 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
       # asking for it again: the switch-off goes with the save. Unticking one,
       # or a whole-form save that leaves the ticked ones as they were, is not,
       # so the pause stays.
-      case ChannelConfig.update(acc_user, channel_key, &merge_channel_types(&1, new_types)) do
+      merge = &merge_channel_types(&1, new_types, channel_key)
+
+      case ChannelConfig.update(acc_user, channel_key, merge) do
         {:ok, updated} -> {:cont, {:ok, updated}}
         error -> {:halt, error}
       end
     end)
   end
 
-  defp merge_channel_types(config, new_types) do
+  # "Newly" is against what was in force, not what was stored: a type that is on
+  # by its own default (`channel_defaults`) has no stored value.
+  defp merge_channel_types(config, new_types, channel_key) do
     stored = config["types"] || %{}
-    newly_ticked? = Enum.any?(new_types, fn {type, on?} -> on? and stored[type] != true end)
+
+    newly_ticked? =
+      Enum.any?(new_types, fn {type, on?} ->
+        on? and not ChannelConfig.type_enabled?(config, type, channel_key)
+      end)
+
     config = Map.put(config, "types", Map.merge(stored, new_types))
     if newly_ticked?, do: clear_soft_disable(config), else: config
   end
@@ -322,15 +331,20 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
     end
   end
 
-  defp channel_type_on?(configs, channel_key, type_key),
-    do: ChannelConfig.type_enabled?(Map.get(configs, channel_key, %{}), type_key)
+  defp channel_type_on?(configs, channel_key, type),
+    do: ChannelConfig.type_enabled?(Map.get(configs, channel_key, %{}), type, channel_key)
 
-  # Leaf routable keys for a type: its sub-types, or the base itself if none.
-  defp leaves(%{sub_types: []} = type),
-    do: [%{key: type.key, label: Types.translate(type, :label)}]
+  # Whether the type itself can go out on a channel: it has no sub-types, or
+  # keeps some actions of its own beside them. Otherwise its sub-types' switches
+  # are the only ones.
+  defp routable?(%{sub_types: subs, actions: actions}), do: subs == [] or actions != []
 
-  defp leaves(%{sub_types: subs}),
-    do: Enum.map(subs, &%{key: &1.key, label: Types.translate(&1, :label)})
+  # The keys a cadence is chosen for: the type itself when it is routable, and
+  # its sub-types.
+  defp leaves(type) do
+    own = if routable?(type), do: [type], else: []
+    Enum.map(own ++ type.sub_types, &%{key: &1.key, label: Types.translate(&1, :label)})
+  end
 
   defp cadence_of(configs, channel_key, type_key),
     do: ChannelConfig.cadence(Map.get(configs, channel_key, %{}), type_key)
@@ -462,17 +476,17 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
                   </div>
                   <div :for={channel <- @active_channels} class="w-16 flex justify-center">
                     <.channel_cell
-                      :if={type.sub_types == []}
+                      :if={routable?(type)}
                       channel={channel}
                       type_key={type.key}
-                      on?={channel_type_on?(@channel_configs, channel.key(), type.key)}
+                      on?={channel_type_on?(@channel_configs, channel.key(), type)}
                     />
                   </div>
                   <div
                     :for={{channel, _path} <- @connectable_channels}
                     class="w-16 flex justify-center"
                   >
-                    <.unconnected_cell :if={type.sub_types == []} channel={channel} />
+                    <.unconnected_cell :if={routable?(type)} channel={channel} />
                   </div>
                 </div>
 
@@ -519,7 +533,7 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
                         <.channel_cell
                           channel={channel}
                           type_key={sub.key}
-                          on?={channel_type_on?(@channel_configs, channel.key(), sub.key)}
+                          on?={channel_type_on?(@channel_configs, channel.key(), sub)}
                           small
                         />
                       </div>

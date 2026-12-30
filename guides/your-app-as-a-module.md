@@ -75,6 +75,94 @@ application usually wants:
 | `children/0` | Processes to start under PhoenixKit's supervisor. |
 | `admin_tabs/0` | Admin sidebar tabs. For a host, `config :phoenix_kit, :admin_dashboard_tabs` is the lighter option. See [Custom Admin Pages](custom-admin-pages.md). |
 
+## Notification types of your own
+
+A type is one line on each user's notification settings. Beside its label and
+actions it can say how your app wants it handled:
+
+```elixir
+def notification_types do
+  [
+    %{
+      key: "orders",
+      label: "Your orders",
+      description: "What happens to an order you placed",
+      actions: [],
+      # By email until the person switches it off. Without this, email is off
+      # until they switch it on.
+      channel_defaults: %{"email" => true},
+      # Only buyers see these lines on the settings screens.
+      shown_to: {MyApp.Notifications, :shown_to?},
+      # Each reader's text, in their language.
+      render: {MyApp.Notifications, :render},
+      # Your own template instead of the kit's email.
+      email: {MyApp.Notifications, :email},
+      sub_types: [
+        %{key: "confirmed", label: "Confirmed", actions: ["order.confirmed"]},
+        %{key: "delayed", label: "Delayed", actions: ["order.delayed"]}
+      ]
+    }
+  ]
+end
+```
+
+```elixir
+# MyApp.Notifications
+def shown_to?(scope, _key), do: PhoenixKit.Users.Auth.Scope.has_role?(scope, "Buyer")
+
+# `notification.activity` is loaded. Called for every row of the inbox: no slow queries.
+def render(notification, _locale) do
+  number = notification.activity.metadata["number"]
+  %{text: gettext("Order %{number} is confirmed.", number: number), link: "/orders/#{number}"}
+end
+
+# Called in the delivery job, in the reader's language.
+def email(notification, _user) do
+  case Orders.get(notification.activity.resource_uuid) do
+    nil -> :skip
+    order -> {:template, "order_confirmed", %{"number" => order.number}, []}
+  end
+end
+```
+
+`render` and `email` run with the reader's language set for every Gettext backend.
+`email` may also answer `:default` for the kit's own email. The template gets
+`reason`, `settings_url` and `settings_label` as well, for a "You get this
+because…" line. The kit picks the address, sends nothing to an unconfirmed account
+while the site requires confirmation, and retries a failed send. A user who chose
+a digest gets the kit's summary instead.
+
+`default` (on unless you say `false`) is the inbox only. The inbox and each channel
+are separate: someone can mute the inbox and keep the email.
+
+To send, log one activity and name its readers. Do it in a job that you insert in
+the transaction of the change, so a rollback sends nothing. Don't call
+`fan_out_from_activity/2` inside your own transaction:
+
+```elixir
+def perform(%Oban.Job{args: %{"order" => uuid}}) do
+  order = Orders.get!(uuid)
+
+  {:ok, entry} =
+    PhoenixKit.Activity.log("orders", "order.confirmed",
+      resource_type: "order",
+      resource_uuid: order.uuid,
+      metadata: %{"number" => order.number}
+    )
+
+  PhoenixKit.Notifications.fan_out_from_activity(entry, Orders.reader_uuids(order))
+  :ok
+end
+```
+
+A person named as the activity's `actor_uuid` is not told about their own action.
+
+Types your site has no use for can be taken off the settings screens, core's too:
+
+```elixir
+config :phoenix_kit, :hidden_notification_types, ["posts", "comments.reactions"]
+```
+
 ## Keeping preferences in `custom_fields`
 
 If your per-user preferences live in the user's `custom_fields` JSONB column,

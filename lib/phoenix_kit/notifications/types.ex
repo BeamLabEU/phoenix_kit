@@ -52,6 +52,39 @@ defmodule PhoenixKit.Notifications.Types do
   settings to people with that permission. The type stays registered and
   keeps its saved preferences. The sender still decides who receives it.
 
+  `shown_to` (optional, `{Module, :function}`, on a type or a sub-type) decides
+  who sees the line on the settings screens, where one permission cannot say
+  it: `Module.function(scope, key)`, with the full key (`"orders.confirmed"`),
+  shows the line only by answering `true`. A raise hides it. Display only: the
+  sender still picks who receives a notification. It runs whenever a settings
+  screen is opened.
+
+  `channel_defaults` (optional, on a type or a sub-type) is what a channel does
+  while the person has stored no choice for the line:
+  `%{"email" => true}` sends it by email until they switch it off. A stored
+  choice always wins, and a channel not named here stays off, as external
+  channels are by default. On a type whose actions all belong to its
+  sub-types it only sets their defaults: such a type sends nothing itself.
+  (`default` is the inbox's own switch; the two are independent.)
+
+  `render` (optional, `{Module, :function}`, on a type or a sub-type) writes
+  the notification for each reader, instead of one text stored for everyone:
+  `Module.function(notification, locale)` answers a map with any of `:text`,
+  `:title`, `:action`, `:link` and `:icon`. It runs in the reader's language.
+  A part left out, or a function that fails, falls back to the stored text
+  (`PhoenixKit.Notifications.Render`). The inbox and the bell call it for every
+  row they draw, so it must not run slow queries; `notification.activity` is
+  loaded.
+
+  `email` (optional, `{Module, :function}`, on a type or a sub-type) replaces
+  core's email for one notification:
+  `Module.function(notification, user)` answers `{:template, name, variables,
+  opts}`, `:default` or `:skip` (`PhoenixKit.Notifications.Channels.Email`).
+
+  A sub-type inherits its type's `shown_to`, `render` and `email`; one that
+  names the field itself, `nil` included, does not. `channel_defaults` are
+  inherited channel by channel.
+
   `example` (optional, on a type and on each sub-type) is one concrete case
   the line covers, shown under its description on the settings page, so a
   reader can tell which line sent a given notification ("Fit the doors" is
@@ -66,6 +99,15 @@ defmodule PhoenixKit.Notifications.Types do
   here with `gettext_noop/1`), a module's through the backend it names as
   `gettext_backend:` on its type — its sub-types inherit it. A module that
   names none is shown as declared.
+
+  ## Hiding types a site does not use
+
+      config :phoenix_kit, :hidden_notification_types, ["posts", "comments.reactions"]
+
+  leaves those types and sub-types out of every settings screen (`shown/0`,
+  `shown/1`, Settings → Notification messages). It hides the switch and
+  nothing else: `list/0` keeps them, so stored preferences survive, their
+  actions still resolve and a digest someone chose earlier still arrives.
   """
 
   use Gettext, backend: PhoenixKitWeb.Gettext
@@ -76,8 +118,15 @@ defmodule PhoenixKit.Notifications.Types do
   alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Users.Auth.User
 
+  @typedoc "A function a type names: the module and the function's name."
+  @type callback :: {module(), atom()}
+
   @type sub_type :: %{
           optional(:example) => String.t(),
+          optional(:shown_to) => callback() | nil,
+          optional(:render) => callback() | nil,
+          optional(:email) => callback() | nil,
+          channel_defaults: %{optional(String.t()) => boolean()},
           key: String.t(),
           label: String.t(),
           description: String.t(),
@@ -88,7 +137,11 @@ defmodule PhoenixKit.Notifications.Types do
   @type t :: %{
           optional(:example) => String.t(),
           optional(:preference_permission) => String.t(),
-          optional(:visible) => {module(), atom()},
+          optional(:visible) => callback(),
+          optional(:shown_to) => callback() | nil,
+          optional(:render) => callback() | nil,
+          optional(:email) => callback() | nil,
+          channel_defaults: %{optional(String.t()) => boolean()},
           key: String.t(),
           label: String.t(),
           description: String.t(),
@@ -110,10 +163,56 @@ defmodule PhoenixKit.Notifications.Types do
 
   @doc """
   The types to show a person: core's and those of the modules that are
-  enabled. A disabled module sends nothing, so its types would only be noise.
+  enabled, without the ones the host hides (see "Hiding types a site does not
+  use"). A disabled module sends nothing, so its types would only be noise.
   """
   @spec shown() :: [t()]
-  def shown, do: build(ModuleRegistry.enabled_modules())
+  def shown, do: without_hidden(active())
+
+  @doc """
+  The types that can send something now: core's and those of the enabled
+  modules, the ones the host hides included. For delivery code; a screen uses
+  `shown/1`.
+  """
+  @spec active() :: [t()]
+  def active, do: build(ModuleRegistry.enabled_modules())
+
+  @doc "`types` without the types and sub-types the host hides."
+  @spec without_hidden([t()]) :: [t()]
+  def without_hidden(types) do
+    case hidden_keys() do
+      [] -> types
+      hidden -> filter_lines(types, &(&1.key not in hidden))
+    end
+  end
+
+  @doc "Whether the host hides this type or sub-type, by its own key or its type's."
+  @spec hidden?(String.t()) :: boolean()
+  def hidden?(key) when is_binary(key) do
+    hidden = hidden_keys()
+    key in hidden or parent_type_key(key) in hidden
+  end
+
+  defp hidden_keys do
+    :phoenix_kit
+    |> Application.get_env(:hidden_notification_types, [])
+    |> List.wrap()
+    |> Enum.map(&to_string/1)
+  end
+
+  # The types and sub-types `keep?` accepts. A type left with no sub-type and
+  # with no action of its own would be a switch for nothing, so it goes too.
+  defp filter_lines(types, keep?) do
+    Enum.flat_map(types, fn type ->
+      subs = if keep?.(type), do: Enum.filter(type.sub_types, keep?), else: []
+
+      cond do
+        not keep?.(type) -> []
+        subs == [] and type.sub_types != [] and type.actions == [] -> []
+        true -> [%{type | sub_types: subs}]
+      end
+    end)
+  end
 
   @doc "Personal preferences for a component that only has the user."
   @spec shown_for_user(User.t()) :: [t()]
@@ -122,10 +221,29 @@ defmodule PhoenixKit.Notifications.Types do
   @doc "Enabled preference types for an account scope. Without a scope, only unrestricted types appear."
   @spec shown(struct() | nil) :: [t()]
   def shown(scope) do
-    Enum.filter(shown(), fn
+    shown()
+    |> Enum.filter(fn
       %{preference_permission: key} -> Scope.has_module_access?(scope, key)
       _ -> true
     end)
+    |> filter_lines(&shown_to?(&1, scope))
+  end
+
+  # A type's `shown_to` check. No answer is "no": a line that cannot say whom it
+  # is for is not shown to anyone.
+  defp shown_to?(%{shown_to: {mod, fun}, key: key}, scope) do
+    apply(mod, fun, [scope, key]) == true
+  rescue
+    e -> shown_to_failed(mod, fun, inspect(e.__struct__))
+  catch
+    kind, _reason -> shown_to_failed(mod, fun, to_string(kind))
+  end
+
+  defp shown_to?(_line, _scope), do: true
+
+  defp shown_to_failed(mod, fun, what) do
+    Logger.warning("[Notifications.Types] #{inspect(mod)}.#{fun}/2 (shown_to) failed: #{what}")
+    false
   end
 
   defp build(modules) do
@@ -251,6 +369,34 @@ defmodule PhoenixKit.Notifications.Types do
   end
 
   def default_for(_), do: true
+
+  @doc """
+  What `channel_key` does with a type or sub-type nobody has chosen for:
+  `true` or `false` when the type says so in `channel_defaults`, else `nil`
+  (off, as every external channel is by default). Takes a key or the type
+  itself, which saves the lookup.
+  """
+  @spec channel_default(String.t() | map(), String.t()) :: boolean() | nil
+  def channel_default(%{channel_defaults: defaults}, channel_key),
+    do: Map.get(defaults, channel_key)
+
+  def channel_default(key, channel_key) when is_binary(key) do
+    case find_key_meta(key) do
+      %{channel_defaults: _} = line -> channel_default(line, channel_key)
+      _ -> nil
+    end
+  end
+
+  @doc "The function a type or sub-type names in `field`, or `nil`."
+  @spec callback(String.t() | nil, :render | :email) :: callback() | nil
+  def callback(key, field) when is_binary(key) and field in [:render, :email] do
+    case find_key_meta(key) do
+      %{^field => {_mod, _fun} = callback} -> callback
+      _ -> nil
+    end
+  end
+
+  def callback(_key, _field), do: nil
 
   @doc """
   A type's or sub-type's `:label`, `:description` or `:example` in the current Gettext
@@ -480,17 +626,21 @@ defmodule PhoenixKit.Notifications.Types do
       Logger.warning("[Notifications.Types] dropping type with '.' in key: #{inspect(k)}")
       nil
     else
+      type = check_callbacks(type)
+      defaults = channel_defaults(type)
+      actions = type |> Map.get(:actions, []) |> Enum.filter(&is_binary/1)
+      sub_types = type |> Map.get(:sub_types, []) |> inherit(type) |> normalize_subs(k, defaults)
+
       Map.merge(type, %{
         key: k,
         label: l,
         description: Map.get(type, :description, ""),
-        actions: type |> Map.get(:actions, []) |> Enum.filter(&is_binary/1),
+        actions: actions,
         default: Map.get(type, :default, true) == true,
-        sub_types:
-          type
-          |> Map.get(:sub_types, [])
-          |> inherit_backend(Map.get(type, :gettext_backend))
-          |> normalize_subs(k)
+        # A type that is only its sub-types' heading sends nothing itself and
+        # has no channel switch: a default of its own could not be undone.
+        channel_defaults: if(sub_types != [] and actions == [], do: %{}, else: defaults),
+        sub_types: sub_types
       })
     end
   end
@@ -500,23 +650,84 @@ defmodule PhoenixKit.Notifications.Types do
     nil
   end
 
-  defp inherit_backend(subs, backend)
-       when is_list(subs) and is_atom(backend) and not is_nil(backend),
-       do:
-         Enum.map(subs, &if(is_map(&1), do: Map.put_new(&1, :gettext_backend, backend), else: &1))
+  @callbacks [:shown_to, :render, :email]
 
-  defp inherit_backend(subs, _backend), do: subs
+  # What a sub-type takes over from its type unless it names the field itself.
+  defp inherit(subs, type) when is_list(subs) do
+    inherited =
+      type
+      |> Map.take([:gettext_backend | @callbacks])
+      |> Map.reject(fn {_field, value} -> is_nil(value) end)
 
-  defp normalize_subs(subs, base_key) when is_list(subs) do
+    Enum.map(subs, &if(is_map(&1), do: Map.merge(inherited, &1), else: &1))
+  end
+
+  defp inherit(subs, _type), do: subs
+
+  # A callback that is not `{Module, :function}` is dropped, except `shown_to`:
+  # losing that one would show a line its module meant to keep from someone, so
+  # what is left in its place answers "no" to everyone.
+  defp check_callbacks(line) do
+    Enum.reduce(@callbacks, line, fn field, line ->
+      case Map.get(line, field) do
+        nil ->
+          line
+
+        {mod, fun} when is_atom(mod) and is_atom(fun) ->
+          line
+
+        other ->
+          Logger.warning(
+            "[Notifications.Types] #{field} of #{inspect(line.key)} is not " <>
+              "{Module, :function}: #{inspect(other)}"
+          )
+
+          if field == :shown_to,
+            do: Map.put(line, field, {__MODULE__, :shown_to_nobody}),
+            else: Map.delete(line, field)
+      end
+    end)
+  end
+
+  @doc false
+  def shown_to_nobody(_scope, _key), do: false
+
+  defp channel_defaults(line) do
+    case Map.get(line, :channel_defaults) do
+      nil ->
+        %{}
+
+      %{} = defaults ->
+        {good, bad} =
+          Map.split_with(defaults, fn {k, v} -> is_binary(k) and is_boolean(v) end)
+
+        if bad != %{}, do: warn_channel_defaults(line, bad)
+        good
+
+      other ->
+        warn_channel_defaults(line, other)
+        %{}
+    end
+  end
+
+  defp warn_channel_defaults(line, bad) do
+    Logger.warning(
+      "[Notifications.Types] channel_defaults of #{inspect(line.key)} takes " <>
+        "%{\"channel\" => true | false}; ignored: #{inspect(bad)}"
+    )
+  end
+
+  defp normalize_subs(subs, base_key, base_defaults) when is_list(subs) do
     subs
-    |> Enum.map(&normalize_sub(&1, base_key))
+    |> Enum.map(&normalize_sub(&1, base_key, base_defaults))
     |> Enum.reject(&is_nil/1)
     |> Enum.uniq_by(& &1.key)
   end
 
-  defp normalize_subs(_subs, _base_key), do: []
+  defp normalize_subs(_subs, _base_key, _base_defaults), do: []
 
-  defp normalize_sub(%{key: k, label: l} = sub, base_key) when is_binary(k) and is_binary(l) do
+  defp normalize_sub(%{key: k, label: l} = sub, base_key, base_defaults)
+       when is_binary(k) and is_binary(l) do
     if String.contains?(k, ".") do
       Logger.warning(
         "[Notifications.Types] dropping sub-type with '.' in key #{inspect(k)} under #{inspect(base_key)}"
@@ -524,17 +735,20 @@ defmodule PhoenixKit.Notifications.Types do
 
       nil
     else
+      sub = check_callbacks(sub)
+
       Map.merge(sub, %{
         key: "#{base_key}.#{k}",
         label: l,
         description: Map.get(sub, :description, ""),
         actions: sub |> Map.get(:actions, []) |> Enum.filter(&is_binary/1),
-        default: Map.get(sub, :default, true) == true
+        default: Map.get(sub, :default, true) == true,
+        channel_defaults: Map.merge(base_defaults, channel_defaults(sub))
       })
     end
   end
 
-  defp normalize_sub(other, base_key) do
+  defp normalize_sub(other, base_key, _base_defaults) do
     Logger.warning(
       "[Notifications.Types] dropping malformed sub-type under #{inspect(base_key)}: #{inspect(other)}"
     )

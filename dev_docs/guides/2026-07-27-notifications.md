@@ -53,6 +53,32 @@ covers, shown under its description on My Settings ("For example: “Fit the
 doors” is marked “Can be started”."), so a reader can tell which line sent a
 notification. Register it with `gettext_noop/1` like the label.
 
+**What a type can decide for itself** (2026-12-30). All optional, on a type or a
+sub-type; the reference is the moduledoc of `Types`:
+
+| Field | What it does |
+|---|---|
+| `channel_defaults: %{"email" => true}` | What a channel does while the person has stored no choice. |
+| `shown_to: {Mod, :fun}` | `fun(scope, key)` answers `true` for those who see the line. Display only. |
+| `render: {Mod, :fun}` | `fun(notification, locale)` writes the text for each reader, over the stored metadata. |
+| `email: {Mod, :fun}` | `fun(notification, user)` answers `{:template, name, variables, opts}`, `:default` or `:skip`. |
+
+- ⚠️ **Never read `config["types"]` to tell whether a type is on.** A type that is
+  on by default has no entry there. `ChannelConfig.type_enabled?/3` (config, type,
+  channel key) is the answer; `type_enabled?/2` knows only the stored choice and
+  is kept for modules on an older core. A module's channel that checks again
+  before it sends needs `/3` too, or it drops what core routed to it.
+- A type that is only the heading of its sub-types gets no default of its own: it
+  has no channel switch, so nobody could turn it off. One that keeps actions
+  beside its sub-types has a switch.
+- `render` runs for every row the inbox and the bell draw: no slow queries in it.
+- A digest always uses core's text and email.
+
+**Hiding types**: `config :phoenix_kit, :hidden_notification_types, ["posts",
+"comments.reactions"]` takes them off every settings screen. `Types.shown/0,1` is
+for screens; delivery code uses `Types.active/0`, which keeps them, so a digest
+someone chose before still arrives.
+
 **Which line sent it** (2026-11-19): every notification names its line and
 links to it — `Render.reason(notification, recipient, locale)` →
 `%{key, label, text, link}` ("You get this because “Projects › Comments” is
@@ -172,7 +198,7 @@ are computed + enqueued independently, so "Telegram on, inbox off" works with
 - **`ChannelConfig`** — per-channel config under
   `custom_fields["notification_channel:<key>"]` (ONE top-level key per channel so
   the atomic shallow `||` merge can't clobber siblings). Reserved: `enabled`
-  (default on), `types` (**fail-closed** per-type opt-in), `cadences`.
+  (default on), `types` (the stored choice per type; none stored → the type's `channel_defaults`, else **off**), `cadences`.
 - **`Routing`** — `targets_for_action/2` / `targets_for_type/2` / `any_target?/2`,
   **fail-closed**: untyped / standalone sends never route out.
 - **Delivery**: `DeliveryWorker` on a dedicated `:notifications` Oban queue

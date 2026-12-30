@@ -442,6 +442,17 @@ defmodule PhoenixKit.Module do
       the same shape (`:key` bare + `.`-free, `:label`, `:description`, `:actions`,
       `:default`). Sub keys are composed to `"<type>.<sub>"` at registration.
 
+  And, each OPTIONAL on a type or a sub-type (`PhoenixKit.Notifications.Types`
+  has the details):
+    * `:channel_defaults` — `%{"email" => true}`: on for that channel until the
+      person switches it off. A channel not named is off until switched on.
+    * `:shown_to` — `{Module, :function}`, called with `(scope, key)`: who sees
+      the line on the settings screens.
+    * `:render` — `{Module, :function}`, called with `(notification, locale)`:
+      the text, for each reader.
+    * `:email` — `{Module, :function}`, called with `(notification, user)`: an
+      email of the type's own, or none.
+
   When a type declares sub-types the base becomes a **master switch** (resolution
   time only): base off ⇒ every sub muted; base on ⇒ each sub follows its own
   toggle. This is the OPPOSITE of the permission sub-key cascade — nothing is

@@ -41,6 +41,16 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessagesTest do
 
   defp editor(conn), do: log_in_user(conn, user_with(["settings", "settings.messages"]))
 
+  test "a type the host hides is not listed", %{conn: conn} do
+    Application.put_env(:phoenix_kit, :hidden_notification_types, ["posts", "comments.reactions"])
+    on_exit(fn -> Application.delete_env(:phoenix_kit, :hidden_notification_types) end)
+
+    {:ok, view, _html} = conn |> editor() |> live(@path)
+    refute has_element?(view, ~s([id^="notification-messages-type-posts"]))
+    refute has_element?(view, ~s([id="notification-messages-type-comments.reactions"]))
+    assert has_element?(view, ~s([id="notification-messages-type-comments.replies"]))
+  end
+
   test "without settings.messages the page is refused", %{conn: conn} do
     conn = log_in_user(conn, user_with(["settings"]))
 

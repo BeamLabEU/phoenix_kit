@@ -20,6 +20,29 @@ defmodule PhoenixKit.Notifications.Channels.Email do
   `{{settings_label}}` ("Change") — all already rendered in the reader's
   language; the last three empty when no line owns the notification. The
   default is Markdown: a button, and the same words in the text version.
+
+  ## A type's own email
+
+  A type can name a function that supplies its email instead
+  (`email: {MyApp.Notifications, :email}`, see
+  `PhoenixKit.Notifications.Types`). It is called in the delivery job, in the
+  reader's language, as `email(notification, user)`, and answers:
+
+    * `{:template, name, variables, opts}` — this template is sent with
+      `PhoenixKit.Mailer.send_from_template/4`. `reason`, `settings_url` and
+      `settings_label` are added to `variables` unless it sets them, and
+      `locale`, `user_uuid` and `category` to `opts`. The address is core's to
+      pick, never the function's.
+    * `:default` — core's `notification` email.
+    * `:skip` — nothing is sent: it is no longer worth it.
+
+  The address check, `Auth.unsolicited_mail_allowed?/1`, retries and error
+  handling stay core's. A function that raises, or answers anything else, fails
+  the job, which is retried like a send that failed. A digest always uses core's
+  email. So does a notification whose reader can no longer see what it is about
+  (the type's `visible` check): the function might quote it. What an operator
+  writes in Settings → Notification messages is core's email, so it does not
+  change a type's own template.
   """
 
   @behaviour PhoenixKit.Notifications.Channel
@@ -28,11 +51,15 @@ defmodule PhoenixKit.Notifications.Channels.Email do
 
   import Swoosh.Email
 
+  require Logger
+
   alias PhoenixKit.Email.Content
   alias PhoenixKit.Email.CoreTemplates
   alias PhoenixKit.Mailer
   alias PhoenixKit.Mailer.Redaction
   alias PhoenixKit.Notifications.Messages
+  alias PhoenixKit.Notifications.Notification
+  alias PhoenixKit.Notifications.Types
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Utils.RecipientLocale
@@ -61,7 +88,7 @@ defmodule PhoenixKit.Notifications.Channels.Email do
       # channel must work once they confirm.
       address when is_binary(address) and address != "" ->
         if Auth.unsolicited_mail_allowed?(user),
-          do: send_email(user, address, envelope),
+          do: send_own_or_core(user, address, envelope),
           else: :ok
 
       # No address YET: one delivery dropped, never the channel switched off
@@ -76,23 +103,106 @@ defmodule PhoenixKit.Notifications.Channels.Email do
 
   # --- Internals ------------------------------------------------------------
 
+  defp send_own_or_core(user, address, envelope) do
+    case own_email(user, envelope) do
+      :default ->
+        send_email(user, address, envelope)
+
+      :skip ->
+        :ok
+
+      {:template, name, variables, opts} ->
+        send_own(user, address, envelope, name, variables, opts)
+
+      {:failed, what} ->
+        {:error, {:transient, {:email_callback_failed, what}}}
+    end
+  end
+
+  # What the type's own `email` function wants sent. Asked only for a single
+  # notification its reader may still see in full.
+  defp own_email(user, %{notification: %Notification{} = notification} = envelope) do
+    with true <- Map.get(envelope, :visible, true),
+         {mod, fun} <- Types.callback(envelope.type_key, :email) do
+      call_own(mod, fun, notification, user)
+    else
+      _ -> :default
+    end
+  end
+
+  defp own_email(_user, _envelope), do: :default
+
+  # Logged and returned by the failure's class only: Oban keeps what a job
+  # returns, and a message can quote what was read.
+  defp call_own(mod, fun, notification, user) do
+    case apply(mod, fun, [notification, user]) do
+      answer when answer in [:default, :skip] ->
+        answer
+
+      {:template, name, %{} = variables, opts} when is_binary(name) ->
+        if Keyword.keyword?(opts),
+          do: {:template, name, variables, opts},
+          else: own_failed(mod, fun, "unexpected answer")
+
+      _other ->
+        own_failed(mod, fun, "unexpected answer")
+    end
+  rescue
+    e -> own_failed(mod, fun, inspect(e.__struct__))
+  catch
+    kind, _reason -> own_failed(mod, fun, to_string(kind))
+  end
+
+  defp own_failed(mod, fun, what) do
+    Logger.warning("[Channels.Email] #{inspect(mod)}.#{fun}/2 failed: #{what}")
+    {:failed, what}
+  end
+
+  defp send_own(user, address, envelope, name, variables, opts) do
+    variables = Map.merge(reason_variables(envelope), stringify_keys(variables))
+
+    opts =
+      [locale: locale(user, envelope), user_uuid: user.uuid, category: "notifications"]
+      |> Keyword.merge(opts)
+
+    name |> Mailer.send_from_template(recipient(user, address), variables, opts) |> result()
+  end
+
+  defp recipient(user, address) do
+    case User.full_name(user) do
+      name when is_binary(name) and name != "" -> {name, address}
+      _ -> address
+    end
+  end
+
+  defp stringify_keys(map), do: Map.new(map, fn {k, v} -> {to_string(k), v} end)
+
+  # The line that sent it and the link to its switch.
+  defp reason_variables(envelope) do
+    %{
+      "reason" => Map.get(envelope, :reason) || "",
+      "settings_url" => Map.get(envelope, :reason_url) || "",
+      "settings_label" => settings_label(envelope)
+    }
+  end
+
+  defp locale(user, envelope),
+    do: envelope[:content_locale] || envelope[:locale] || RecipientLocale.for_rendering(user)
+
   defp send_email(user, address, envelope) do
-    locale = envelope[:content_locale] || envelope[:locale] || RecipientLocale.for_rendering(user)
+    locale = locale(user, envelope)
 
     content =
       Content.resolve(
         "notification",
         user,
-        %{
+        Map.merge(reason_variables(envelope), %{
           "subject" => subject_for(envelope),
           "text" => envelope.text,
           "quote" => Map.get(envelope, :quote) || "",
           "url" => envelope.url || "",
-          "action_label" => action_label(envelope),
-          "reason" => Map.get(envelope, :reason) || "",
-          "settings_url" => Map.get(envelope, :reason_url) || "",
-          "settings_label" => settings_label(envelope)
-        },
+          "action_label" => action_label(envelope)
+        }),
         fn ->
           CoreTemplates.notification_defaults(
             link: action_label(envelope) != "",
@@ -118,9 +228,11 @@ defmodule PhoenixKit.Notifications.Channels.Email do
       |> text_body(trim(content.text))
       |> html_body(content.html)
 
-    result = Mailer.deliver_email(email, category: "notifications")
+    email |> Mailer.deliver_email(category: "notifications") |> result()
+  end
 
-    case result do
+  defp result(sent) do
+    case sent do
       {:ok, _} -> :ok
       # A blocklisted recipient (hard bounce / complaint) won't recover on
       # retry, but an admin can lift the block: drop this one, keep the channel.

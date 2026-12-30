@@ -56,7 +56,10 @@ defmodule PhoenixKit.Notifications.Channel do
   notification); a channel shows them under the message. `:quote` is the
   message the notification carries (`Render.quote/1`), as plain text with
   its writer's name ("Anna Kask: “…”"), nil when there is none; a channel
-  shows it under `:text`.
+  shows it under `:text`. `:notification` is what was rendered, with its
+  activity loaded; a digest has none. It is there for core's email channel,
+  which hands it to the type's own `email` function — a channel that shows
+  the notification itself uses the rendered fields.
   """
   @type envelope :: %{
           optional(:content_locale) => String.t(),
@@ -66,6 +69,7 @@ defmodule PhoenixKit.Notifications.Channel do
           optional(:quote) => String.t() | nil,
           optional(:reason_url) => String.t() | nil,
           optional(:source_uuid) => String.t() | nil,
+          optional(:notification) => PhoenixKit.Notifications.Notification.t(),
           recipient_uuid: String.t(),
           type_key: String.t() | nil,
           notification_uuid: String.t() | nil,

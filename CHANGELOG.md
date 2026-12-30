@@ -1,3 +1,32 @@
+## Unreleased
+
+### Added
+
+- **A notification type can decide more for itself**, so a host can move its own emails onto
+  the kit's notifications. All of it is optional, on a type or a sub-type of
+  `notification_types/0`:
+  - `channel_defaults: %{"email" => true}` has the type on for that channel until the person
+    switches it off. A stored choice always wins, and a type that names no default stays off,
+    as before.
+  - `email: {Module, :function}` sends the type's own template instead of core's email, or
+    nothing (`:skip`). Address checks, retries and error handling stay core's.
+  - `render: {Module, :function}` writes the text for each reader, in their language.
+  - `shown_to: {Module, :function}` decides who sees the line on the settings screens, where
+    `preference_permission` cannot tell two roles apart.
+
+  Guide: [Your App as a Module](guides/your-app-as-a-module.md), "Notification types of your own".
+- **A host can hide notification types it has no use for**, core's included:
+  `config :phoenix_kit, :hidden_notification_types, ["posts", "comments.reactions"]`. They leave
+  the settings screens only; stored preferences are kept.
+- `ChannelConfig.type_enabled?/3` says whether a type is on for a channel, defaults included.
+  **A module with a notification channel of its own** that checks this again before it sends
+  should call it instead of `type_enabled?/2`, which knows only the stored choice.
+
+### Fixed
+
+- **A type that has actions of its own beside its sub-types had no channel switch on My
+  Settings**, so it could not be sent by email from there. It has one now, and a cadence.
+
 ## 3.14.1 - 2026-12-27
 
 ### Fixed

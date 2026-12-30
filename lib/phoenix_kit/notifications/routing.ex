@@ -4,10 +4,11 @@ defmodule PhoenixKit.Notifications.Routing do
   on (the in-app inbox is handled separately, by the creation choke point).
 
   **External routing is FAIL-CLOSED.** Unlike the fail-open in-app inbox, an
-  action that doesn't resolve to a known notification type, or a type the user
-  hasn't explicitly opted a channel into, is NOT delivered externally. A channel
-  is a target only when, for that specific type, the user has it `enabled`, has
-  opted the type in (`types[type_key] == true`), and the channel reports
+  action that doesn't resolve to a known notification type, or a type that is
+  not on for a channel, is NOT delivered externally. A channel is a target only
+  when, for that specific type, the user has it `enabled`, the type is on (the
+  user's stored choice, else the type's `channel_defaults`:
+  `ChannelConfig.type_enabled?/3`), and the channel reports
   `configured?/2` (`Channels.target?/3`: a module's channel that fails when
   asked stays a target, and the delivery job asks it again).
   """
@@ -47,7 +48,7 @@ defmodule PhoenixKit.Notifications.Routing do
     for channel <- Channels.shown(),
         config = Map.get(configs, channel.key(), %{}),
         ChannelConfig.enabled?(config),
-        ChannelConfig.type_enabled?(config, type_key),
+        ChannelConfig.type_enabled?(config, type_key, channel.key()),
         Channels.target?(channel, user_uuid(user), config) do
       {channel, config}
     end

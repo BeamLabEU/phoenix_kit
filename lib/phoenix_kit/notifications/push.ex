@@ -53,6 +53,7 @@ defmodule PhoenixKit.Notifications.Push do
   alias PhoenixKit.Integrations.Encryption
   alias PhoenixKit.Notifications.ChannelConfig
   alias PhoenixKit.Notifications.Push.{Binding, GroupWorker, Installation, Pending, WebPush}
+  alias PhoenixKit.Notifications.Types
   alias PhoenixKit.RepoHelper
   alias PhoenixKit.Settings
   alias PhoenixKit.Users.Auth
@@ -227,11 +228,27 @@ defmodule PhoenixKit.Notifications.Push do
     )
   end
 
-  # The first time push is turned on, the types the account gets by email.
+  # The first time push is turned on, the types the account gets by email: the
+  # ones switched on or off there, and the ones email sends by their own default
+  # — unless the type has a default for push too, which then decides.
   defp start_with_email_types(user) do
     user = Auth.get_user(user.uuid) || user
 
-    email_types = ChannelConfig.for_channel(user, "email")["types"] || %{}
+    stored =
+      case ChannelConfig.for_channel(user, "email")["types"] do
+        %{} = types -> types
+        _ -> %{}
+      end
+
+    by_default =
+      for type <- Types.list(),
+          line <- [type | type.sub_types],
+          Types.channel_default(line, "email") == true,
+          Types.channel_default(line, @channel) == nil,
+          into: %{},
+          do: {line.key, true}
+
+    email_types = Map.merge(by_default, stored)
 
     ChannelConfig.update(user, @channel, fn config ->
       Map.put_new(config, "types", email_types)

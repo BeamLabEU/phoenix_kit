@@ -327,7 +327,7 @@ defmodule PhoenixKitWeb.Live.Components.TelegramNotificationsCard do
 
   # --- Render ---------------------------------------------------------------
 
-  defp type_on?(config, key), do: ChannelConfig.type_enabled?(config, key)
+  defp type_on?(config, type), do: ChannelConfig.type_enabled?(config, type, @channel)
 
   @impl true
   def render(assigns) do
@@ -419,7 +419,7 @@ defmodule PhoenixKitWeb.Live.Components.TelegramNotificationsCard do
               <%= for type <- @notification_types do %>
                 <.checkbox
                   name={"telegram_types[#{type.key}]"}
-                  checked={type_on?(@config, type.key)}
+                  checked={type_on?(@config, type)}
                   label={Types.translate(type, :label)}
                   class="checkbox-sm"
                 />
@@ -427,7 +427,7 @@ defmodule PhoenixKitWeb.Live.Components.TelegramNotificationsCard do
                   <.checkbox
                     :for={sub <- type.sub_types}
                     name={"telegram_types[#{sub.key}]"}
-                    checked={type_on?(@config, sub.key)}
+                    checked={type_on?(@config, sub)}
                     label={Types.translate(sub, :label)}
                     class="checkbox-xs"
                   />

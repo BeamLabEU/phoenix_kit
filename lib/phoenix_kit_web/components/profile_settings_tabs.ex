@@ -251,7 +251,7 @@ defmodule PhoenixKitWeb.Components.ProfileSettingsTabs do
   defp visible?("managers", _scope), do: false
 
   defp visible?("notifications", _scope),
-    do: NotificationTypes.list() != [] and sections("notifications") != []
+    do: NotificationTypes.shown() != [] and sections("notifications") != []
 
   defp visible?(tab, %Scope{user: %{managed_by_members: true}})
        when tab in ["security", "sessions"],

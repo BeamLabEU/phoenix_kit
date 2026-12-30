@@ -113,8 +113,8 @@ defmodule PhoenixKit.Notifications.DigestDeliveryWorker do
          channel when not is_nil(channel) <- Channels.get_shown(channel_key),
          config = ChannelConfig.for_channel(user, channel_key),
          true <- ChannelConfig.enabled?(config),
-         true <- ChannelConfig.type_enabled?(config, type_key),
-         types = Types.shown(),
+         true <- ChannelConfig.type_enabled?(config, type_key, channel_key),
+         types = Types.active(),
          true <- DigestWorker.counted_type?(type_key, types),
          true <- channel.configured?(user.uuid, config) do
       envelope =

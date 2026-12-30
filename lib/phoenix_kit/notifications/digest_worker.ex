@@ -112,7 +112,7 @@ defmodule PhoenixKit.Notifications.DigestWorker do
       cadence: cadence,
       range: job_range(job, cadence),
       window: job_window(job, cadence),
-      types: Types.shown()
+      types: Types.active()
     }
 
     case Enum.count(users_with_channel_config(), &(digest_user(&1, run) == :failed)) do
@@ -193,7 +193,7 @@ defmodule PhoenixKit.Notifications.DigestWorker do
 
   defp planned_types(channel_key, config, user, cadence) do
     # Among the shown channels only: a disabled module sends nothing.
-    with [_ | _] = type_keys <- cadenced_types(config, cadence),
+    with [_ | _] = type_keys <- cadenced_types(channel_key, config, cadence),
          channel when not is_nil(channel) <- Channels.get_shown(channel_key),
          true <- ChannelConfig.enabled?(config),
          true <- may_be_set_up?(channel, config, user.uuid) do
@@ -278,14 +278,18 @@ defmodule PhoenixKit.Notifications.DigestWorker do
     |> repo().exists?()
   end
 
-  # Types routed to this channel on exactly this cadence.
-  defp cadenced_types(config, cadence) do
-    config
-    |> Map.get("types", %{})
-    |> Enum.filter(fn {type_key, on} ->
-      on == true and ChannelConfig.cadence(config, type_key) == cadence
+  # Types routed to this channel on exactly this cadence. A type that is on by
+  # its own default has no entry in `types`, only the cadence chosen for it.
+  defp cadenced_types(channel_key, config, cadence) do
+    ["types", "cadences"]
+    |> Enum.flat_map(fn field ->
+      config |> Map.get(field, %{}) |> Enum.map(fn {type_key, _value} -> type_key end)
     end)
-    |> Enum.map(&elem(&1, 0))
+    |> Enum.uniq()
+    |> Enum.filter(fn type_key ->
+      ChannelConfig.cadence(config, type_key) == cadence and
+        ChannelConfig.type_enabled?(config, type_key, channel_key)
+    end)
   end
 
   # In-app types on this cadence — routing is checked against the user's in-app
@@ -381,14 +385,14 @@ defmodule PhoenixKit.Notifications.DigestWorker do
     |> repo().aggregate(:count)
   end
 
-  # Whether a type still has events to report among the shown types.
+  # Whether a type still has events to report among the active types.
   @doc false
   def counted_type?(type_key, types), do: actions_for_type(type_key, types) != []
 
   @doc false
   def window_seconds(cadence), do: @windows[cadence]
 
-  # The action strings a type (or sub-type) key claims — from the shown types.
+  # The action strings a type (or sub-type) key claims — from the active types.
   defp actions_for_type(type_key, types) do
     types
     |> Enum.flat_map(fn type ->

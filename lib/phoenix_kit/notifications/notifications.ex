@@ -92,6 +92,15 @@ defmodule PhoenixKit.Notifications do
   drops that window's pending events for that channel, as it does for the
   stored target: the digest only runs for users on that cadence.
 
+  ## Not inside a transaction of yours
+
+  Call it after the change it reports has committed. A failed insert is caught
+  here, but PostgreSQL has by then aborted the transaction around it, and even
+  a duplicate, which is no error otherwise, does that. The bell is also told at
+  once, before your commit. To send nothing when the change rolls back, insert
+  one Oban job of your own in the transaction, and log the activity and fan it
+  out in that job.
+
   Returns the per-recipient results in order.
   """
   @spec fan_out_from_activity(Entry.t(), [String.t()]) :: [

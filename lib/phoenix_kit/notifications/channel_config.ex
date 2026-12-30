@@ -14,8 +14,11 @@ defmodule PhoenixKit.Notifications.ChannelConfig do
   layer reads:
 
     * `"enabled"` — channel master switch (default **on** once configured).
-    * `"types"` — `%{type_key => boolean}`, per-type opt-in. Absent/unknown ⇒
+    * `"types"` — `%{type_key => boolean}`, the person's choice per type. With
+      none stored, the type's `channel_defaults` decide
+      (`PhoenixKit.Notifications.Types`), and a type that names none is
       **off** (external routing is fail-closed, unlike the fail-open in-app inbox).
+      So never read this map on its own to tell what is on: `type_enabled?/3` does.
 
   Channel-specific keys (e.g. Telegram's `"connection_uuid"` / `"chat_id"` /
   `"status"`) live in the same map and are the channel's business.
@@ -26,6 +29,7 @@ defmodule PhoenixKit.Notifications.ChannelConfig do
 
   import Ecto.Query, only: [from: 2]
 
+  alias PhoenixKit.Notifications.Types
   alias PhoenixKit.RepoHelper
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.User
@@ -117,7 +121,30 @@ defmodule PhoenixKit.Notifications.ChannelConfig do
   @spec enabled?(map()) :: boolean()
   def enabled?(config) when is_map(config), do: Map.get(config, "enabled", true) == true
 
-  @doc "Whether `type_key` is routed to this channel — fail-CLOSED (default off)."
+  @doc """
+  Whether a type is on for the channel `channel_key`, whose config this is: what
+  the person stored, else the type's own default for the channel
+  (`PhoenixKit.Notifications.Types.channel_default/2`), else off. Takes the
+  type's key or the type itself, which saves the lookup.
+  """
+  @spec type_enabled?(map(), String.t() | map(), String.t()) :: boolean()
+  def type_enabled?(config, %{key: key} = type, channel_key),
+    do: stored_or_default(config, key, type, channel_key)
+
+  def type_enabled?(config, type_key, channel_key) when is_binary(type_key),
+    do: stored_or_default(config, type_key, type_key, channel_key)
+
+  defp stored_or_default(config, key, type, channel_key) do
+    case config["types"] do
+      %{^key => stored} -> stored == true
+      _ -> Types.channel_default(type, channel_key) == true
+    end
+  end
+
+  @doc """
+  Whether the person switched `type_key` on in this config. Does not know the
+  type's default for the channel: use `type_enabled?/3` to tell what is on.
+  """
   @spec type_enabled?(map(), String.t()) :: boolean()
   def type_enabled?(config, type_key) when is_map(config) and is_binary(type_key) do
     case config["types"] do

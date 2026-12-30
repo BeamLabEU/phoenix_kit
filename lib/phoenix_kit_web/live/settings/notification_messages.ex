@@ -444,7 +444,7 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
     all = %{key: Messages.all_types(), label: gettext("Every notification"), sub?: false}
 
     rows =
-      Enum.flat_map(Types.list(), fn type ->
+      Enum.flat_map(Types.without_hidden(Types.list()), fn type ->
         [%{key: type.key, label: Types.translate(type, :label), sub?: false}] ++
           for sub <- type[:sub_types] || [],
               do: %{key: sub.key, label: Types.translate(sub, :label), sub?: true}

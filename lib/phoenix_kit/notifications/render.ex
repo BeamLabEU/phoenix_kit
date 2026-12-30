@@ -13,11 +13,19 @@ defmodule PhoenixKit.Notifications.Render do
   "Open task"; core's "Open" otherwise), `notification_link` and
   `notification_icon`. `title` and `action` are `nil` when not given.
 
+  That text is one for all its readers. A type whose readers do not share a
+  language names a `render` function instead (`PhoenixKit.Notifications.Types`):
+  it is asked for each reader, in their language, and what it answers wins over
+  the metadata, part by part. A part it leaves out, and every part when it
+  fails, comes from the metadata as above.
+
   Unknown actions fall back to the raw action string with a generic icon, so a
   new action that hasn't been mapped yet still displays safely.
   """
 
   use Gettext, backend: PhoenixKitWeb.Gettext
+
+  require Logger
 
   alias PhoenixKit.Mentions.Token
   alias PhoenixKit.Notifications.Notification
@@ -58,8 +66,49 @@ defmodule PhoenixKit.Notifications.Render do
     # as an argument and has to be installed on the process for the lookup.
     # `nil` means "leave the current locale alone" (the admin inbox, which
     # renders in the viewer's own language).
-    RecipientLocale.in_locale(locale, fn -> do_render(notification, locale) end)
+    RecipientLocale.in_locale(locale, fn ->
+      notification |> do_render(locale) |> put_type_parts(notification, locale)
+    end)
   end
+
+  # What the type's own `render` says, over what is stored.
+  defp put_type_parts(rendered, notification, locale) do
+    with {mod, fun} <- Types.callback(type_key(notification), :render),
+         %{} = parts <- type_parts(mod, fun, notification, locale) do
+      %{
+        rendered
+        | icon: part(parts, :icon) || rendered.icon,
+          text: part(parts, :text) || rendered.text,
+          title: part(parts, :title) || rendered.title,
+          action: part(parts, :action) || rendered.action,
+          link: parts |> part(:link) |> safe_link() |> relocalize(locale) || rendered.link
+      }
+    else
+      _ -> rendered
+    end
+  end
+
+  # Logged by the failure's class only: the message can quote what was read.
+  defp type_parts(mod, fun, notification, locale) do
+    apply(mod, fun, [notification, locale || Gettext.get_locale(PhoenixKitWeb.Gettext)])
+  rescue
+    e -> type_parts_failed(mod, fun, inspect(e.__struct__))
+  catch
+    kind, _reason -> type_parts_failed(mod, fun, to_string(kind))
+  end
+
+  defp type_parts_failed(mod, fun, what) do
+    Logger.warning(
+      "[Notifications.Render] #{inspect(mod)}.#{fun}/2 failed, the stored text is used: #{what}"
+    )
+
+    nil
+  end
+
+  defp part(parts, key), do: parts |> Map.get(key) |> string_or_nil()
+
+  defp safe_link(link) when is_binary(link), do: if(Routes.local_path?(link), do: link)
+  defp safe_link(nil), do: nil
 
   defp do_render(%Notification{activity: %_{} = activity}, locale) do
     meta = activity.metadata || %{}
@@ -121,12 +170,16 @@ defmodule PhoenixKit.Notifications.Render do
     _ -> nil
   end
 
-  @doc "`reason/3` for a setting line's key (a digest's, say); nil for no line."
+  @doc """
+  `reason/3` for a setting line's key (a digest's, say); nil for no line, and
+  for one the host hides (`Types.hidden?/1`): there is no switch to send the
+  reader to.
+  """
   @spec reason_for_key(String.t() | nil, User.t() | Scope.t() | nil, String.t() | nil) ::
           %{key: String.t(), label: String.t(), text: String.t(), link: String.t()} | nil
   def reason_for_key(key, recipient, locale) when is_binary(key) do
     RecipientLocale.in_locale(locale, fn ->
-      case Types.line_label(key) do
+      case not Types.hidden?(key) && Types.line_label(key) do
         label when is_binary(label) and label != "" ->
           %{
             key: key,
@@ -529,12 +582,7 @@ defmodule PhoenixKit.Notifications.Render do
     if prefix != "", do: under_prefix?, else: Routes.admin_area_path?(link)
   end
 
-  defp local_link(meta, key) do
-    case meta_string(meta, key) do
-      link when is_binary(link) -> if Routes.local_path?(link), do: link
-      _ -> nil
-    end
-  end
+  defp local_link(meta, key), do: meta |> meta_string(key) |> safe_link()
 
   # Returns the metadata string for `key` iff it's a non-empty binary;
   # otherwise nil so the caller can fall through to the default.

@@ -20,6 +20,7 @@ defmodule PhoenixKit.Integration.Integrations.TelegramLinkingTest do
   alias PhoenixKit.Notifications.Types
   alias PhoenixKit.PubSub.Manager, as: PubSubManager
   alias PhoenixKit.RepoHelper
+  alias PhoenixKit.Test.TypedModule
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.UserToken
 
@@ -605,6 +606,25 @@ defmodule PhoenixKit.Integration.Integrations.TelegramLinkingTest do
       for type <- Types.list() do
         assert types[type.key] == Prefs.user_wants_type?(u, type.key)
       end
+    end
+
+    test "a type that says what Telegram does by default starts as it says", %{
+      connection: connection,
+      updates: updates
+    } do
+      TypedModule.register()
+      on_exit(&TypedModule.unregister/0)
+      [orders, stock] = TypedModule.types()
+      TypedModule.put([orders, Map.put(stock, :channel_defaults, %{"telegram" => false})])
+
+      u = user()
+      {:ok, token} = Linking.create_token(u, connection)
+      put_updates(updates, [start_update(1, 111, token)])
+      {:ok, _} = Linking.poll(connection)
+
+      types = linked(u.uuid)["types"]
+      assert types["stock"] == false
+      assert types["orders.confirmed"] == true
     end
 
     test "relinking keeps the types the user chose", %{connection: connection, updates: updates} do

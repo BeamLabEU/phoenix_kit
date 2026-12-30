@@ -16,6 +16,7 @@ defmodule PhoenixKit.Integration.Notifications.PushTest do
   alias PhoenixKit.Notifications.Push.{Binding, GroupWorker, Installation, SendWorker, WebPush}
   alias PhoenixKit.Settings
   alias PhoenixKit.Test.Repo
+  alias PhoenixKit.Test.TypedModule
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Utils.Routes
 
@@ -152,6 +153,31 @@ defmodule PhoenixKit.Integration.Notifications.PushTest do
       a = Auth.get_user(a.uuid)
       assert ChannelConfig.for_channel(a, "push")["types"] == %{"comments" => true}
       assert [%{label: _}] = Push.devices(a.uuid)
+    end
+
+    test "push starts with what email sends by default too, unless push has its own" do
+      TypedModule.register()
+      on_exit(&TypedModule.unregister/0)
+      [orders, stock] = TypedModule.types()
+
+      TypedModule.put([
+        orders,
+        Map.put(stock, :channel_defaults, %{"email" => true, "push" => false})
+      ])
+
+      a = user!()
+      subscribe!(a, browser())
+
+      assert ChannelConfig.for_channel(Auth.get_user(a.uuid), "push")["types"] ==
+               %{"orders.confirmed" => true}
+
+      # Switched off by email, it does not start on push.
+      c = user!()
+      {:ok, _} = ChannelConfig.put(c, "email", %{"types" => %{"orders.confirmed" => false}})
+      subscribe!(c, browser())
+
+      config = ChannelConfig.for_channel(Auth.get_user(c.uuid), "push")
+      refute ChannelConfig.type_enabled?(config, "orders.confirmed", "push")
     end
 
     test "logging out in a browser drops that account there; the last account takes the device" do

@@ -163,7 +163,7 @@ defmodule PhoenixKit.Notifications.DeliveryWorker do
   # the job was enqueued (least-surprising — a disabled channel stops sending).
   defp deliverable?(channel, user, config, type_key) do
     ChannelConfig.enabled?(config) and
-      (is_nil(type_key) or ChannelConfig.type_enabled?(config, type_key)) and
+      (is_nil(type_key) or ChannelConfig.type_enabled?(config, type_key, channel.key())) and
       channel.configured?(user.uuid, config)
   end
 
@@ -220,7 +220,8 @@ defmodule PhoenixKit.Notifications.DeliveryWorker do
       reason: why && why.text,
       reason_url: why && absolutize(why.link),
       quote: Render.quote_text(quoted, quote_author(quoted)),
-      visible: visible
+      visible: visible,
+      notification: notification
     }
   end
 

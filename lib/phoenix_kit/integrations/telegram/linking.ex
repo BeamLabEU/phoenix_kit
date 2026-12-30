@@ -618,11 +618,16 @@ defmodule PhoenixKit.Integrations.Telegram.Linking do
 
   defp put_default_types(%{"types" => %{}} = config, _user), do: config
 
+  # A type that says what Telegram does by default decides for itself; any other
+  # starts as the inbox is.
   defp put_default_types(config, user) do
     types =
-      Types.list()
-      |> Enum.flat_map(fn type -> [type.key | Enum.map(type.sub_types, & &1.key)] end)
-      |> Map.new(&{&1, Prefs.user_wants_type?(user, &1)})
+      for type <- Types.list(), line <- [type | type.sub_types], into: %{} do
+        case Types.channel_default(line, "telegram") do
+          nil -> {line.key, Prefs.user_wants_type?(user, line.key)}
+          default -> {line.key, default}
+        end
+      end
 
     Map.put(config, "types", types)
   end

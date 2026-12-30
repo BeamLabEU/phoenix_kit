@@ -264,7 +264,7 @@ defmodule PhoenixKitWeb.Live.Components.PushNotificationsCard do
             <.checkbox
               :for={item <- [type | type.sub_types]}
               name={"types[#{item.key}]"}
-              checked={ChannelConfig.type_enabled?(@config, item.key)}
+              checked={ChannelConfig.type_enabled?(@config, item, "push")}
               label={Types.translate(item, :label)}
               class="checkbox-sm"
             />
