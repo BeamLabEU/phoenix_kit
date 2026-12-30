@@ -31739,3 +31739,8 @@ msgstr "En l'ouvrant, vous passez à %{organization} sur ce site, y compris dans
 #, elixir-autogen, elixir-format
 msgid "This is for your work at %{organization}"
 msgstr "Ceci concerne votre travail chez %{organization}"
+
+#: lib/phoenix_kit_web/components/core/column_settings.ex:163
+#, elixir-autogen, elixir-format
+msgid "Filter by this column"
+msgstr "Filtrer par cette colonne"

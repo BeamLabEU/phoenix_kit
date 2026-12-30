@@ -31748,3 +31748,8 @@ msgstr "Al abrirla, pasas a actuar como %{organization} en este sitio, también 
 #, elixir-autogen, elixir-format
 msgid "This is for your work at %{organization}"
 msgstr "Esto es para tu trabajo en %{organization}"
+
+#: lib/phoenix_kit_web/components/core/column_settings.ex:163
+#, elixir-autogen, elixir-format
+msgid "Filter by this column"
+msgstr "Filtrar por esta columna"

@@ -19,6 +19,7 @@ defmodule PhoenixKitWeb.Components.Core.ColumnSettings do
       reorder_columns   %{"ordered_ids" => ids}   (from SortableGrid)
       reset_columns     %{}
       hide_column_modal %{}                        (Close / backdrop / Esc)
+      toggle_column_filter %{"column_id" => id}    (only with filterable columns)
 
   ## Usage
 
@@ -38,6 +39,13 @@ defmodule PhoenixKitWeb.Components.Core.ColumnSettings do
   optional `group` heads the Available list for consecutive columns of
   that group (standard fields, then custom fields).
 
+  A column marked `filterable: true` gets a funnel button in the Shown
+  list, pressed when its id is in `filters` (a section's `filters:` key with
+  `sections`). It sends `toggle_column_filter`; the table decides what a
+  filter on a column means (usually an input under its header).
+  `PhoenixKitWeb.TableColumns` stores the list beside the columns (see its
+  "Per-column filters"). Without filterable columns the modal is as before.
+
   A page with several tables passes `sections` instead — one block each,
   titled when there is more than one — and add/remove/reorder then carry
   `"section" => id`; Reset carries none and means every section.
@@ -56,6 +64,7 @@ defmodule PhoenixKitWeb.Components.Core.ColumnSettings do
 
   import PhoenixKitWeb.Components.Core.Icon, only: [icon: 1]
   import PhoenixKitWeb.Components.Core.Modal, only: [modal: 1]
+  import PhoenixKitWeb.Components.Core.TableDefault, only: [drag_handle: 1]
 
   attr :show, :boolean, required: true
   attr :id, :string, default: "pk-column-settings-modal"
@@ -63,9 +72,14 @@ defmodule PhoenixKitWeb.Components.Core.ColumnSettings do
   attr :columns, :list,
     default: nil,
     doc:
-      "Every configurable column: %{id: String.t(), label: String.t() | (-> String.t())}, optionally `group:` (a heading for the Available list, string or 0-arity fn) and `hint:` (a smaller second line under the label, string or 0-arity fn)."
+      "Every configurable column: %{id: String.t(), label: String.t() | (-> String.t())}, optionally `group:` (a heading for the Available list, string or 0-arity fn), `hint:` (a smaller second line under the label, string or 0-arity fn) and `filterable: true` (a filter toggle in the Shown list)."
 
   attr :selected, :list, default: nil, doc: "Shown column ids, in display order."
+
+  attr :filters, :list,
+    default: nil,
+    doc:
+      "Ids of the `filterable` columns whose filter is on. With `sections`, each section's `filters:`."
 
   attr :sections, :list,
     default: nil,
@@ -85,7 +99,8 @@ defmodule PhoenixKitWeb.Components.Core.ColumnSettings do
              id: nil,
              title: nil,
              columns: assigns.columns || [],
-             selected: assigns.selected || []
+             selected: assigns.selected || [],
+             filters: assigns.filters || []
            }
          ])
       |> Enum.map(&section/1)
@@ -120,10 +135,7 @@ defmodule PhoenixKitWeb.Components.Core.ColumnSettings do
                   data-id={id}
                   class="sortable-item flex items-center gap-2 px-2 py-1 rounded bg-base-200"
                 >
-                  <.icon
-                    name="hero-bars-3"
-                    class="w-4 h-4 pk-drag-handle cursor-grab text-base-content/40"
-                  />
+                  <.drag_handle />
                   <span class="flex-1 text-sm">
                     {column_label(s.map[id])}
                     <span
@@ -133,6 +145,25 @@ defmodule PhoenixKitWeb.Components.Core.ColumnSettings do
                       {column_hint(s.map[id])}
                     </span>
                   </span>
+                  <button
+                    :if={column_filterable?(s.map[id])}
+                    type="button"
+                    phx-click="toggle_column_filter"
+                    phx-target={@target}
+                    phx-value-column_id={id}
+                    phx-value-section={s.id}
+                    aria-pressed={to_string(id in s.filters)}
+                    class={[
+                      "btn btn-ghost btn-xs btn-square cursor-pointer",
+                      if(id in s.filters,
+                        do: "text-primary",
+                        else: "text-base-content/40 hover:text-primary"
+                      )
+                    ]}
+                    title={gettext("Filter by this column")}
+                  >
+                    <.icon name="hero-funnel" class="w-4 h-4" />
+                  </button>
                   <button
                     type="button"
                     phx-click="remove_column"
@@ -212,7 +243,14 @@ defmodule PhoenixKitWeb.Components.Core.ColumnSettings do
       |> Enum.chunk_by(&group_label/1)
       |> Enum.map(fn [first | _] = chunk -> {group_label(first), chunk} end)
 
-    %{id: Map.get(s, :id), title: Map.get(s, :title), map: map, shown: shown, hidden: hidden}
+    %{
+      id: Map.get(s, :id),
+      title: Map.get(s, :title),
+      map: map,
+      shown: shown,
+      hidden: hidden,
+      filters: Map.get(s, :filters) || []
+    }
   end
 
   defp section_dom_id(id, nil), do: id
@@ -225,6 +263,9 @@ defmodule PhoenixKitWeb.Components.Core.ColumnSettings do
   defp column_label(%{label: label}) when is_function(label, 0), do: label.()
   defp column_label(%{label: label}), do: label
   defp column_label(_), do: ""
+
+  defp column_filterable?(%{filterable: true}), do: true
+  defp column_filterable?(_), do: false
 
   defp column_hint(%{hint: hint}) when is_function(hint, 0), do: hint.()
   defp column_hint(%{hint: hint}) when is_binary(hint) and hint != "", do: hint

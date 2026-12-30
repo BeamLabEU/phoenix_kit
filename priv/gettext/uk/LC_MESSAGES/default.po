@@ -31826,3 +31826,8 @@ msgstr "Після відкриття ви перемкнетеся на %{organ
 #, elixir-autogen, elixir-format
 msgid "This is for your work at %{organization}"
 msgstr "Це стосується вашої роботи в %{organization}"
+
+#: lib/phoenix_kit_web/components/core/column_settings.ex:163
+#, elixir-autogen, elixir-format
+msgid "Filter by this column"
+msgstr "Фільтрувати за цим стовпцем"
