@@ -1687,7 +1687,61 @@ defmodule PhoenixKit.Squash.Generate.Emitter do
     invariants_literal = inspect_literal(Keyword.get_lazy(opts, :invariants, &data_invariants/0))
     header = Keyword.get_lazy(opts, :header, fn -> core_manifest_header(meta) end)
 
-    source = """
+    source =
+      if Keyword.get(opts, :delegate_materialize, false) do
+        delegating_manifest_source(module, header, meta, objects_literal, invariants_literal)
+      else
+        inline_manifest_source(module, header, meta, objects_literal, invariants_literal)
+      end
+
+    format(source)
+  end
+
+  # The manifest as a module's generator emits it: the prefix substitution is
+  # `PhoenixKit.Migrations.ExpectedSchema.Object`'s (public since core 2.0), so
+  # the generated file holds only its data. Same results as the inline form.
+  defp delegating_manifest_source(module, header, meta, objects_literal, invariants_literal) do
+    """
+    defmodule #{module} do
+      @moduledoc false
+
+    #{header}
+
+      # Fully qualified, not aliased: an alias would change what a module name
+      # in the literals below resolves to.
+      @chain_hash "#{meta.chain_hash}"
+
+      def objects(prefix) do
+        prefix = PhoenixKit.Migrations.ExpectedSchema.Object.normalize_prefix(prefix)
+        Enum.map(raw_objects(), &PhoenixKit.Migrations.ExpectedSchema.Object.materialize(&1, prefix))
+      end
+
+      def data_invariants(prefix \\\\ "public") do
+        prefix = PhoenixKit.Migrations.ExpectedSchema.Object.normalize_prefix(prefix)
+        token = PhoenixKit.Migrations.ExpectedSchema.Object.schema_token()
+
+        Enum.map(raw_data_invariants(), fn invariant ->
+          %{invariant | assert: String.replace(invariant.assert, token, prefix)}
+        end)
+      end
+
+      def chain_hash, do: @chain_hash
+
+      defp raw_objects do
+        #{objects_literal}
+      end
+
+      defp raw_data_invariants do
+        #{invariants_literal}
+      end
+    end
+    """
+  end
+
+  # Core's own manifest: the substitution baked in, no dependency on the
+  # library module.
+  defp inline_manifest_source(module, header, meta, objects_literal, invariants_literal) do
+    """
     defmodule #{module} do
       @moduledoc false
 
@@ -1780,8 +1834,6 @@ defmodule PhoenixKit.Squash.Generate.Emitter do
       end
     end
     """
-
-    format(source)
   end
 
   # ---------------------------------------------------------------------------
