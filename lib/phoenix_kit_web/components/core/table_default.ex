@@ -56,6 +56,8 @@ defmodule PhoenixKitWeb.Components.Core.TableDefault do
 
   import PhoenixKitWeb.Components.Core.Icon, only: [icon: 1]
 
+  alias PhoenixKitWeb.Components.Core.Sortable
+
   @doc """
   Renders a table with daisyUI styling.
 
@@ -590,17 +592,10 @@ defmodule PhoenixKitWeb.Components.Core.TableDefault do
     """
   end
 
-  # Translates a `%{key => value}` map into a list of
-  # `{"data-sortable-scope-key" => value}` tuples so the SortableGrid
-  # hook can read them off the container as extra payload. nil/blank
-  # values become "" so the parser side can detect "uncategorized" /
-  # "no scope" without ambiguity.
-  defp build_sortable_scope_attrs(scope) when is_map(scope) do
-    Enum.flat_map(scope, fn {key, value} ->
-      attr_name = "data-sortable-scope-" <> sortable_scope_dash(to_string(key))
-      [{attr_name, sortable_scope_value(value)}]
-    end)
-  end
+  # The scope map as `data-sortable-scope-*` attrs; shared with
+  # `<.sortable_tbody>` and `<.draggable_list>` so the three agree.
+  defp build_sortable_scope_attrs(scope),
+    do: Sortable.scope_attrs(scope)
 
   # The hook sits on the scroll wrapper, not on the component root: the root
   # already carries TableCardView, and an element takes one hook.
@@ -701,14 +696,8 @@ defmodule PhoenixKitWeb.Components.Core.TableDefault do
     ]
   end
 
-  defp sortable_scope_value(nil), do: ""
-  defp sortable_scope_value(v) when is_binary(v), do: v
-  defp sortable_scope_value(v), do: to_string(v)
-
   defp col_width_style(nil), do: nil
   defp col_width_style(width), do: "width: #{width}; min-width: #{width}"
-
-  defp sortable_scope_dash(name), do: name |> String.replace("_", "-") |> String.downcase()
 
   @doc """
   Renders a table header section.
