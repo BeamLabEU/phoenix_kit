@@ -45,6 +45,17 @@ defmodule PhoenixKitWeb.Components.Core.Checkbox do
         wrapper_class={!@settings["oauth_enabled"] == "true" && "pointer-events-none"}
       />
 
+      <%!-- Locked for the keyboard too (`pointer-events-none` stops only the
+           mouse): `disabled`, with the stored value as the fallback the form
+           submits in its place: --%>
+      <.checkbox
+        name="settings[magic_link_registration_enabled]"
+        checked={@settings["magic_link_registration_enabled"] == "true"}
+        disabled={@locked?}
+        unchecked_value={if @locked?, do: @settings["magic_link_registration_enabled"], else: "false"}
+        label="Magic Link registration"
+      />
+
       <%!-- An on/off switch: daisyUI's `.toggle` instead of `.checkbox`, the
            same label/hidden-false structure. `class` still merges (size,
            colour). --%>

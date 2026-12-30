@@ -286,17 +286,23 @@
                   label={gettext("Enable Magic Link for login")}
                   wrapper_class="mb-2 ml-4"
                 />
+                <%!-- Locked while registration is closed, and then the hidden
+                   fallback submits the stored value: a save of any other field
+                   must not switch this off for the day registration opens. --%>
+                <% registration_closed? = @settings["allow_registration"] != "true" %>
                 <.checkbox
                   name="settings[magic_link_registration_enabled]"
-                  checked={
-                    @settings["magic_link_registration_enabled"] == "true" and
-                      @settings["allow_registration"] == "true"
+                  checked={@settings["magic_link_registration_enabled"] == "true"}
+                  disabled={registration_closed?}
+                  unchecked_value={
+                    if registration_closed?,
+                      do: @settings["magic_link_registration_enabled"],
+                      else: "false"
                   }
-                  disabled={@settings["allow_registration"] != "true"}
                   wrapper_class="ml-4"
                 >
                   {gettext("Enable Magic Link for registration")}
-                  <%= if @settings["allow_registration"] != "true" do %>
+                  <%= if registration_closed? do %>
                     <span class="text-xs italic">{gettext("(registration disabled)")}</span>
                   <% end %>
                 </.checkbox>
