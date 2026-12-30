@@ -46,6 +46,21 @@ defmodule PhoenixKitWeb.Live.Notifications.SettingsChannelsTest do
     assert html =~ "Spec channel"
   end
 
+  # On a phone there are no columns, so each switch carries its own name.
+  test "every switch is labelled with its channel", %{conn: conn} do
+    Application.put_env(:phoenix_kit, :test_channels_module, channels: [SpecChannel])
+
+    {:ok, view, _html} = live(conn, Routes.path(@path))
+
+    assert has_element?(view, "label:has(#{spec_toggle()}) span", "Spec channel")
+
+    assert has_element?(
+             view,
+             ~s|label:has(input[type="checkbox"][name="notification_prefs[account]"]) span|,
+             "In-app"
+           )
+  end
+
   test "a disabled module's channel has none", %{conn: conn} do
     Application.put_env(:phoenix_kit, :test_channels_module,
       enabled: false,

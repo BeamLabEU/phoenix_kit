@@ -365,7 +365,7 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
       project_title={@project_title}
       current_locale={assigns[:current_locale]}
     >
-      <div class="p-6 max-w-3xl mx-auto space-y-4">
+      <div class="py-4 md:p-6 max-w-3xl mx-auto space-y-4">
         <%!-- No form recovery: a reconnect would replay the page's old
              switches as a change and overwrite what was saved since. --%>
         <form
@@ -377,16 +377,19 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
           <%!-- Column header: In-app + one per CONNECTED channel, then the
                channels that can still be connected, with the link. It stays
                in view under the admin bar (h-16) while the list scrolls: the
-               switches below carry no name of their own. --%>
+               switches below show no name of their own. Below `md` there is
+               no room for columns: each switch shows its name instead, and
+               this row dissolves (`contents`) into the save status, which
+               stays in view, and a line per channel that needs attention. --%>
           <div
             id="notification-settings-columns"
-            class="sticky top-16 z-20 flex items-end gap-3 px-4 py-2 mb-2 bg-base-100 border-b border-base-200"
+            class="contents md:sticky md:top-16 md:z-20 md:flex md:items-end md:gap-3 md:px-4 md:py-2 md:mb-2 md:bg-base-100 md:border-b md:border-base-200"
           >
-            <div class="flex-1 min-w-0">
+            <div class="max-md:sticky max-md:top-16 max-md:z-20 max-md:bg-base-100 md:flex-1 md:min-w-0">
               <p
                 :if={@saved_at && not @save_failed}
                 id="notification-settings-saved"
-                class="text-xs text-success flex items-center gap-1"
+                class="text-xs text-success flex items-center gap-1 max-md:px-4 max-md:py-2"
                 role="status"
               >
                 <.icon name="hero-check" class="w-3.5 h-3.5" /> {gettext("Saved")}
@@ -394,20 +397,27 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
               <p
                 :if={@save_failed}
                 id="notification-settings-failed"
-                class="text-xs text-error flex items-center gap-1"
+                class="text-xs text-error flex items-center gap-1 max-md:px-4 max-md:py-2"
                 role="alert"
               >
                 <.icon name="hero-exclamation-triangle" class="w-3.5 h-3.5" />
                 {gettext("Could not save — the switches show what is stored.")}
               </p>
             </div>
-            <div class="w-14"></div>
-            <div class="w-16 text-center text-[11px] font-medium text-base-content/50 uppercase tracking-wide">
+            <div class="hidden md:block w-14"></div>
+            <div class="hidden md:block w-16 text-center text-[11px] font-medium text-base-content/50 uppercase tracking-wide">
               {gettext("In-app")}
             </div>
             <div
               :for={channel <- @active_channels}
-              class="w-16 text-center text-[11px] font-medium text-base-content/50 uppercase tracking-wide"
+              class={[
+                "md:w-16 md:text-center md:text-[11px] font-medium text-base-content/50 md:uppercase md:tracking-wide",
+                "max-md:items-baseline max-md:gap-2 max-md:px-4 max-md:pb-2 max-md:text-sm",
+                if(channel_paused?(@channel_configs, channel.key()),
+                  do: "max-md:flex",
+                  else: "max-md:hidden"
+                )
+              ]}
             >
               {Channels.label(channel)}
               <button
@@ -416,7 +426,7 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
                 id={"reenable-channel-#{channel.key()}"}
                 phx-click="reenable_channel"
                 phx-value-channel={channel.key()}
-                class="block mx-auto normal-case tracking-normal text-warning link link-hover"
+                class="block md:mx-auto normal-case tracking-normal text-warning link link-hover"
                 title={
                   gettext("Paused after a delivery failed for good: %{reason}",
                     reason: paused_reason(@channel_configs, channel.key())
@@ -428,7 +438,10 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
             </div>
             <div
               :for={{channel, path} <- @connectable_channels}
-              class="w-16 text-center text-[11px] font-medium text-base-content/50 uppercase tracking-wide"
+              class={[
+                "md:w-16 md:text-center md:text-[11px] font-medium text-base-content/50 md:uppercase md:tracking-wide",
+                "max-md:flex max-md:items-baseline max-md:gap-2 max-md:px-4 max-md:pb-2 max-md:text-sm"
+              ]}
               data-connect={channel.key()}
             >
               {Channels.label(channel)}
@@ -448,7 +461,7 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
                 id={row_id(type.key)}
                 class="card bg-base-100 shadow-sm border border-base-200 overflow-hidden scroll-mt-32 target:ring-2 target:ring-primary"
               >
-                <div class="flex items-start gap-3 px-4 py-4">
+                <div class="flex flex-wrap md:flex-nowrap items-start gap-3 px-4 py-4">
                   <.line_text item={type} />
                   <%!-- Aggregate popup trigger — opens the kept-in-DOM dialog
                          client-side (instant) the same frame as the click, with
@@ -466,33 +479,37 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
                       <.icon name="hero-clock" class="w-4 h-4" />
                     </button>
                   </div>
-                  <div class="w-16 flex justify-center">
-                    <input type="hidden" name={"notification_prefs[#{type.key}]"} value="false" />
-                    <input
-                      type="checkbox"
-                      name={"notification_prefs[#{type.key}]"}
-                      value="true"
-                      checked={master_on}
-                      class="toggle toggle-primary"
-                      aria-label={
-                        gettext("%{line} in the inbox", line: Types.translate(type, :label))
-                      }
-                    />
-                  </div>
-                  <div :for={channel <- @active_channels} class="w-16 flex justify-center">
-                    <.channel_cell
-                      :if={routable?(type)}
-                      channel={channel}
-                      type_key={type.key}
-                      on?={channel_type_on?(@channel_configs, channel.key(), type)}
-                    />
-                  </div>
-                  <div
-                    :for={{channel, _path} <- @connectable_channels}
-                    class="w-16 flex justify-center"
-                  >
-                    <.unconnected_cell :if={routable?(type)} channel={channel} />
-                  </div>
+                  <.switches>
+                    <.switch_cell label={gettext("In-app")}>
+                      <input type="hidden" name={"notification_prefs[#{type.key}]"} value="false" />
+                      <input
+                        type="checkbox"
+                        name={"notification_prefs[#{type.key}]"}
+                        value="true"
+                        checked={master_on}
+                        class="toggle toggle-primary"
+                        aria-label={
+                          gettext("%{line} in the inbox", line: Types.translate(type, :label))
+                        }
+                      />
+                    </.switch_cell>
+                    <%= for channel <- @active_channels do %>
+                      <.switch_cell :if={routable?(type)} label={Channels.label(channel)}>
+                        <.channel_cell
+                          channel={channel}
+                          type_key={type.key}
+                          on?={channel_type_on?(@channel_configs, channel.key(), type)}
+                        />
+                      </.switch_cell>
+                      <div :if={not routable?(type)} class="hidden md:block w-16"></div>
+                    <% end %>
+                    <div
+                      :for={{channel, _path} <- @connectable_channels}
+                      class="hidden md:flex w-16 justify-center"
+                    >
+                      <.unconnected_cell :if={routable?(type)} channel={channel} />
+                    </div>
+                  </.switches>
                 </div>
 
                 <ul
@@ -502,52 +519,60 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
                   <%= for sub <- type.sub_types do %>
                     <li
                       id={row_id(sub.key)}
-                      class="flex items-start gap-3 pl-8 pr-4 py-3 scroll-mt-32 target:bg-primary/10"
+                      class="flex flex-wrap md:flex-nowrap items-start gap-3 pl-6 md:pl-8 pr-4 py-3 scroll-mt-32 target:bg-primary/10"
                     >
                       <.line_text item={sub} sub />
-                      <div class="w-14"></div>
-                      <div class={[
-                        "w-16 flex justify-center transition-opacity",
-                        not master_on && "opacity-50 pointer-events-none"
-                      ]}>
-                        <%!-- The type's switch is the INBOX switch only: under it
+                      <div class="hidden md:block w-14"></div>
+                      <.switches>
+                        <.switch_cell
+                          label={gettext("In-app")}
+                          class={[
+                            "transition-opacity",
+                            not master_on && "opacity-50 pointer-events-none"
+                          ]}
+                        >
+                          <%!-- The type's switch is the INBOX switch only: under it
                              switched off a sub-type's inbox toggle is not posted
                              at all (the stored value stands) and out of the tab
                              order. The channel cells stay live — external
                              channels are independent destinations and routing
                              never consults the inbox switch. --%>
-                        <input
-                          type="hidden"
-                          name={"notification_prefs[#{sub.key}]"}
-                          value="false"
-                          disabled={not master_on}
-                        />
-                        <input
-                          type="checkbox"
-                          name={"notification_prefs[#{sub.key}]"}
-                          value="true"
-                          checked={@on[sub.key]}
-                          disabled={not master_on}
-                          class="toggle toggle-primary toggle-sm"
-                          aria-label={
-                            gettext("%{line} in the inbox", line: Types.translate(sub, :label))
-                          }
-                        />
-                      </div>
-                      <div :for={channel <- @active_channels} class="w-16 flex justify-center">
-                        <.channel_cell
-                          channel={channel}
-                          type_key={sub.key}
-                          on?={channel_type_on?(@channel_configs, channel.key(), sub)}
-                          small
-                        />
-                      </div>
-                      <div
-                        :for={{channel, _path} <- @connectable_channels}
-                        class="w-16 flex justify-center"
-                      >
-                        <.unconnected_cell channel={channel} small />
-                      </div>
+                          <input
+                            type="hidden"
+                            name={"notification_prefs[#{sub.key}]"}
+                            value="false"
+                            disabled={not master_on}
+                          />
+                          <input
+                            type="checkbox"
+                            name={"notification_prefs[#{sub.key}]"}
+                            value="true"
+                            checked={@on[sub.key]}
+                            disabled={not master_on}
+                            class="toggle toggle-primary toggle-sm"
+                            aria-label={
+                              gettext("%{line} in the inbox", line: Types.translate(sub, :label))
+                            }
+                          />
+                        </.switch_cell>
+                        <.switch_cell
+                          :for={channel <- @active_channels}
+                          label={Channels.label(channel)}
+                        >
+                          <.channel_cell
+                            channel={channel}
+                            type_key={sub.key}
+                            on?={channel_type_on?(@channel_configs, channel.key(), sub)}
+                            small
+                          />
+                        </.switch_cell>
+                        <div
+                          :for={{channel, _path} <- @connectable_channels}
+                          class="hidden md:flex w-16 justify-center"
+                        >
+                          <.unconnected_cell channel={channel} small />
+                        </div>
+                      </.switches>
                     </li>
                   <% end %>
                 </ul>
@@ -571,6 +596,36 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
         <.aggregate_body type={type} channels={@active_channels} configs={@channel_configs} />
       </.modal>
     </PhoenixKitWeb.Components.LayoutWrapper.app_layout>
+    """
+  end
+
+  slot :inner_block, required: true
+
+  # A line's switches: columns of the row from `md`, and below it a row of
+  # their own under the text.
+  defp switches(assigns) do
+    ~H"""
+    <div class="basis-full grid grid-cols-4 gap-2 md:contents" data-switches>
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+
+  attr :label, :string, required: true
+  attr :class, :any, default: nil
+  slot :inner_block, required: true
+
+  # One switch under its column. The name is drawn below `md`, where there are
+  # no columns, and kept for screen readers above it. A `<label>`, so on a phone
+  # the name can be tapped as well.
+  defp switch_cell(assigns) do
+    ~H"""
+    <label class={["flex flex-col items-center gap-1 md:w-16", @class]}>
+      {render_slot(@inner_block)}
+      <span class="text-[11px] leading-tight text-center text-base-content/60 md:sr-only">
+        {@label}
+      </span>
+    </label>
     """
   end
 

@@ -26,6 +26,9 @@
 
 - **The column names on My Settings stay in view while the list scrolls** ("In-app", "Email", and
   so on), so it is clear further down the page what each switch is for.
+- **My Settings' notifications are readable on a phone.** The columns squeezed the text into a
+  narrow strip. Below the `md` width each line now has its switches under the text, each with
+  its name, and a channel that is paused or not connected is a line at the top.
 - **A type that has actions of its own beside its sub-types had no channel switch on My
   Settings**, so it could not be sent by email from there. It has one now, and a cadence.
 
