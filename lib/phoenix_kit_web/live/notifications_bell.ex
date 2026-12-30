@@ -28,6 +28,7 @@ defmodule PhoenixKitWeb.Live.NotificationsBell do
 
   alias PhoenixKit.Notifications
   alias PhoenixKit.Notifications.Events
+  alias PhoenixKit.Notifications.OpenLink
   alias PhoenixKit.Notifications.Render
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
@@ -84,7 +85,7 @@ defmodule PhoenixKitWeb.Live.NotificationsBell do
             {:noreply, refresh(socket)}
 
           target ->
-            {:noreply, push_navigate(socket, to: target)}
+            {:noreply, open(socket, OpenLink.path(notification, target, user_uuid))}
         end
 
       _ ->
@@ -226,6 +227,13 @@ defmodule PhoenixKitWeb.Live.NotificationsBell do
   end
 
   # ── Helpers ────────────────────────────────────────────────────────
+
+  # The page that switches to an organization first is a controller's.
+  defp open(socket, path) do
+    if OpenLink.open_path?(path),
+      do: redirect(socket, to: path),
+      else: push_navigate(socket, to: path)
+  end
 
   defp refresh(socket) do
     user_uuid = socket.assigns.user_uuid

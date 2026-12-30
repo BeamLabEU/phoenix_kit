@@ -2080,7 +2080,7 @@ msgstr "设置"
 msgid "Shared across modules"
 msgstr "跨模块共享"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:219
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:387
 #: lib/phoenix_kit_web/users/registration.html.heex:256
 #, elixir-autogen, elixir-format
 msgid "Sign in"
@@ -4787,8 +4787,8 @@ msgstr "通知偏好设置已保存。"
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:352
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1708
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:926
-#: lib/phoenix_kit_web/live/notifications_bell.ex:134
-#: lib/phoenix_kit_web/live/notifications_bell.ex:150
+#: lib/phoenix_kit_web/live/notifications_bell.ex:135
+#: lib/phoenix_kit_web/live/notifications_bell.ex:151
 #: lib/phoenix_kit_web/live/settings.html.heex:407
 #: lib/phoenix_kit_web/live/settings/users.ex:485
 #, elixir-autogen, elixir-format
@@ -5753,7 +5753,7 @@ msgstr "永不过期"
 #: lib/phoenix_kit_web/components/core/date_input.ex:572
 #: lib/phoenix_kit_web/components/core/date_nav.ex:124
 #: lib/phoenix_kit_web/components/core/time_display.ex:225
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:215
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:221
 #, elixir-autogen, elixir-format
 msgid "Today"
 msgstr "今天"
@@ -8574,7 +8574,7 @@ msgstr "正在应用…"
 
 #: lib/phoenix_kit_web/components/core/pagination.ex:693
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:130
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:422
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:428
 #, elixir-autogen, elixir-format
 msgid "Load more"
 msgstr "加载更多"
@@ -8626,7 +8626,7 @@ msgstr "重新排序已选的 1 个%{noun}（其他行保持原位）。"
 msgid "Showing %{loaded} of %{total} %{noun}"
 msgstr "显示 %{loaded} / %{total} 个%{noun}"
 
-#: lib/phoenix_kit_web/users/session.ex:580
+#: lib/phoenix_kit_web/users/session.ex:581
 #, elixir-autogen, elixir-format
 msgid "Switched to %{email}."
 msgstr "已切换到 %{email}。"
@@ -8792,7 +8792,7 @@ msgstr "无法编辑允许范围之外的文件夹"
 #: lib/phoenix_kit/notifications/messages.ex:219
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:260
 #: lib/phoenix_kit_web/components/tree_picker.ex:253
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:370
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:376
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:436
 #, elixir-autogen, elixir-format
 msgid "Change"
@@ -8855,7 +8855,7 @@ msgstr "描述此文件夹的用途…"
 msgid "Description..."
 msgstr "描述…"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:284
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:290
 #, elixir-autogen, elixir-format
 msgid "Dismissed"
 msgstr "已忽略"
@@ -9196,7 +9196,7 @@ msgstr "通过 ElevenLabs 实现文字转语音和语音生成"
 msgid "The free tier includes a monthly character quota; paid plans raise the quota and unlock commercial use and additional voices."
 msgstr "免费套餐包含每月字符配额；付费套餐可提高配额，并解锁商业用途和更多语音。"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:266
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:272
 #, elixir-autogen, elixir-format
 msgid "Unread"
 msgstr "未读"
@@ -10414,7 +10414,7 @@ msgstr "允许“保持登录”（持久会话）"
 msgid "Always"
 msgstr "始终"
 
-#: lib/phoenix_kit_web/users/session.ex:643
+#: lib/phoenix_kit_web/users/session.ex:644
 #, elixir-autogen, elixir-format
 msgid "An owner account cannot be used."
 msgstr "不能使用所有者账户。"
@@ -10684,7 +10684,7 @@ msgstr "已停用的配置绝不会用于发送，即使它是默认配置。"
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:289
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:290
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:348
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:405
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:411
 #, elixir-autogen, elixir-format
 msgid "Dismiss"
 msgstr "忽略"
@@ -10694,12 +10694,12 @@ msgstr "忽略"
 msgid "Do not verify"
 msgstr "不验证"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:218
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:224
 #, elixir-autogen, elixir-format
 msgid "Earlier"
 msgstr "更早"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:217
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:223
 #, elixir-autogen, elixir-format
 msgid "Earlier this week"
 msgstr "本周早些时候"
@@ -10890,17 +10890,17 @@ msgstr "设为默认"
 msgid "Manage integrations under Settings → Integrations"
 msgstr "请在 设置 → 集成 中管理集成"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:251
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:257
 #, elixir-autogen, elixir-format
 msgid "Mark all read"
 msgstr "全部标为已读"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:395
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:401
 #, elixir-autogen, elixir-format
 msgid "Mark read"
 msgstr "标为已读"
 
-#: lib/phoenix_kit_web/users/session.ex:653
+#: lib/phoenix_kit_web/users/session.ex:654
 #, elixir-autogen, elixir-format
 msgid "Maximum number of accounts reached — remove one first."
 msgstr "已达账户数量上限，请先移除一个。"
@@ -10922,8 +10922,8 @@ msgstr "所有内容编辑器打开时使用的模式"
 msgid "My Integrations"
 msgstr "我的集成"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:39
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:236
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:40
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:242
 #, elixir-autogen, elixir-format
 msgid "My Notifications"
 msgstr "我的通知"
@@ -10945,7 +10945,7 @@ msgstr "新建发送配置"
 msgid "No bot token configured"
 msgstr "未配置机器人令牌"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:221
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:227
 #, elixir-autogen, elixir-format
 msgid "No dismissed notifications"
 msgstr "没有已忽略的通知"
@@ -10970,7 +10970,7 @@ msgstr "还没有发送配置"
 msgid "No system CA certificates found, so the relay's certificate cannot be verified"
 msgstr "未找到系统 CA 证书，因此无法验证中继的证书"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:222
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:228
 #, elixir-autogen, elixir-format
 msgid "No unread notifications"
 msgstr "没有未读通知"
@@ -10985,17 +10985,17 @@ msgstr "无（明文）"
 msgid "None — use the static mailer"
 msgstr "无，使用静态邮件发送器"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:237
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:243
 #, elixir-autogen, elixir-format
 msgid "Notifications addressed to you"
 msgstr "发给您的通知"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:225
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:231
 #, elixir-autogen, elixir-format
 msgid "Notifications you dismiss will appear here."
 msgstr "您忽略的通知将显示在这里。"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:227
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:233
 #, elixir-autogen, elixir-format
 msgid "Notifications you receive will show up here."
 msgstr "您收到的通知将显示在这里。"
@@ -11102,7 +11102,7 @@ msgstr "使用应用前需要确认邮箱"
 #: lib/phoenix_kit_web/components/media_browser/helpers.ex:770
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:1029
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1674
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:384
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:390
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:276
 #, elixir-autogen, elixir-format
 msgid "Restore"
@@ -11288,17 +11288,17 @@ msgstr "来自 %{site} 的测试邮件"
 msgid "Test email sent to %{recipient}"
 msgstr "测试邮件已发送至 %{recipient}"
 
-#: lib/phoenix_kit_web/users/session.ex:656
+#: lib/phoenix_kit_web/users/session.ex:657
 #, elixir-autogen, elixir-format
 msgid "That account is already in your session — switch to it instead."
 msgstr "该账户已在您的会话中，请直接切换到它。"
 
-#: lib/phoenix_kit_web/users/session.ex:650
+#: lib/phoenix_kit_web/users/session.ex:651
 #, elixir-autogen, elixir-format
 msgid "That account is deactivated."
 msgstr "该账户已停用。"
 
-#: lib/phoenix_kit_web/users/session.ex:645
+#: lib/phoenix_kit_web/users/session.ex:646
 #, elixir-autogen, elixir-format
 msgid "That is already your account."
 msgstr "这已经是您的账户。"
@@ -11360,7 +11360,7 @@ msgstr "已取消关联。向机器人发送消息并点击“测试”即可重
 msgid "Update send profile"
 msgstr "更新发送配置"
 
-#: lib/phoenix_kit_web/users/session.ex:621
+#: lib/phoenix_kit_web/users/session.ex:622
 #, elixir-autogen, elixir-format
 msgid "User not found."
 msgstr "未找到用户。"
@@ -11385,27 +11385,27 @@ msgstr "是否发送登录凭据。“如果支持”遵循中继的设置；“
 msgid "Who does this bot message?"
 msgstr "此机器人向谁发送消息？"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:216
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:222
 #, elixir-autogen, elixir-format
 msgid "Yesterday"
 msgstr "昨天"
 
-#: lib/phoenix_kit_web/users/session.ex:632
+#: lib/phoenix_kit_web/users/session.ex:633
 #, elixir-autogen, elixir-format
 msgid "You are now signed in as %{email}."
 msgstr "您现在已以 %{email} 登录。"
 
-#: lib/phoenix_kit_web/users/session.ex:641
+#: lib/phoenix_kit_web/users/session.ex:642
 #, elixir-autogen, elixir-format
 msgid "You do not have permission to sign in as another user."
 msgstr "您无权以其他用户的身份登录。"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:223
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:229
 #, elixir-autogen, elixir-format
 msgid "You're all caught up"
 msgstr "您已全部看完"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:226
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:232
 #, elixir-autogen, elixir-format
 msgid "You've read everything here."
 msgstr "这里的内容您都已读完。"
@@ -12052,7 +12052,7 @@ msgstr "机器人策略的另一半：一份告诉 AI 助手本站内容的 Mark
 msgid "Type @ to mention someone, # to link a record."
 msgstr "输入 @ 提及某人，输入 # 链接记录。"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:199
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:205
 #, elixir-autogen, elixir-format
 msgid "Unread · %{day}"
 msgstr "未读 · %{day}"
@@ -12312,7 +12312,7 @@ msgid "A secret is already configured — leave blank to keep the current value"
 msgstr "已配置密钥，留空则保留当前值"
 
 #: lib/phoenix_kit_web/users/oauth.ex:435
-#: lib/phoenix_kit_web/users/session.ex:524
+#: lib/phoenix_kit_web/users/session.ex:525
 #, elixir-autogen, elixir-format
 msgid "Account added."
 msgstr "账户已添加。"
@@ -12322,7 +12322,7 @@ msgstr "账户已添加。"
 msgid "Account created successfully!"
 msgstr "账户创建成功！"
 
-#: lib/phoenix_kit_web/users/session.ex:667
+#: lib/phoenix_kit_web/users/session.ex:668
 #, elixir-autogen, elixir-format
 msgid "Account removed."
 msgstr "账户已移除。"
@@ -12359,7 +12359,7 @@ msgstr "身份验证失败：%{errors}"
 msgid "Authentication failed: %{message}"
 msgstr "身份验证失败：%{message}"
 
-#: lib/phoenix_kit_web/users/session.ex:671
+#: lib/phoenix_kit_web/users/session.ex:672
 #, elixir-autogen, elixir-format
 msgid "Cannot remove your primary account."
 msgstr "无法移除您的主账户。"
@@ -12377,12 +12377,12 @@ msgstr "未启用上下文切换"
 msgid "Could not reach the storage endpoint"
 msgstr "无法连接存储端点"
 
-#: lib/phoenix_kit_web/users/session.ex:676
+#: lib/phoenix_kit_web/users/session.ex:677
 #, elixir-autogen, elixir-format
 msgid "Could not remove account."
 msgstr "无法移除账户。"
 
-#: lib/phoenix_kit_web/users/session.ex:584
+#: lib/phoenix_kit_web/users/session.ex:585
 #, elixir-autogen, elixir-format
 msgid "Could not switch account."
 msgstr "无法切换账户。"
@@ -12434,7 +12434,7 @@ msgstr "邮箱地址格式无效"
 msgid "Invalid email/username or password"
 msgstr "邮箱地址/用户名或密码无效"
 
-#: lib/phoenix_kit_web/users/session.ex:551
+#: lib/phoenix_kit_web/users/session.ex:552
 #, elixir-autogen, elixir-format
 msgid "Invalid email/username or password."
 msgstr "邮箱地址/用户名或密码无效。"
@@ -12461,7 +12461,7 @@ msgstr "已退出所有账户。"
 
 #: lib/phoenix_kit_web/users/session.ex:180
 #: lib/phoenix_kit_web/users/session.ex:202
-#: lib/phoenix_kit_web/users/session.ex:480
+#: lib/phoenix_kit_web/users/session.ex:481
 #, elixir-autogen, elixir-format
 msgid "Logged out successfully."
 msgstr "已成功退出登录。"
@@ -12485,12 +12485,12 @@ msgid "Magic link sign-in is currently disabled."
 msgstr "魔法链接登录当前已停用。"
 
 #: lib/phoenix_kit_web/users/oauth.ex:440
-#: lib/phoenix_kit_web/users/session.ex:528
+#: lib/phoenix_kit_web/users/session.ex:529
 #, elixir-autogen, elixir-format
 msgid "Maximum number of accounts reached."
 msgstr "已达账户数量上限。"
 
-#: lib/phoenix_kit_web/users/session.ex:277
+#: lib/phoenix_kit_web/users/session.ex:278
 #, elixir-autogen, elixir-format
 msgid "Multi-account switching is not available."
 msgstr "多账户切换不可用。"
@@ -12600,7 +12600,7 @@ msgid "Successfully signed in with %{provider}!"
 msgstr "已成功通过 %{provider} 登录！"
 
 #: lib/phoenix_kit_web/users/oauth.ex:445
-#: lib/phoenix_kit_web/users/session.ex:533
+#: lib/phoenix_kit_web/users/session.ex:534
 #, elixir-autogen, elixir-format
 msgid "That account is already in your session."
 msgstr "该账户已在您的会话中。"
@@ -12719,7 +12719,7 @@ msgstr "您必须拥有 %{role_name} 角色才能访问此页面。"
 #: lib/phoenix_kit_web/users/auth.ex:3475
 #: lib/phoenix_kit_web/users/auth.ex:3512
 #: lib/phoenix_kit_web/users/auth.ex:3662
-#: lib/phoenix_kit_web/users/session.ex:329
+#: lib/phoenix_kit_web/users/session.ex:330
 #, elixir-autogen, elixir-format
 msgid "You must log in to access this page."
 msgstr "您必须登录才能访问此页面。"
@@ -14357,8 +14357,8 @@ msgstr "始终生效的角色"
 msgid "Could not save that."
 msgstr "无法保存。"
 
-#: lib/phoenix_kit_web/users/session.ex:346
-#: lib/phoenix_kit_web/users/session.ex:354
+#: lib/phoenix_kit_web/users/session.ex:347
+#: lib/phoenix_kit_web/users/session.ex:355
 #, elixir-autogen, elixir-format
 msgid "Could not switch to that role."
 msgstr "无法切换到该角色。"
@@ -14428,7 +14428,7 @@ msgstr "登录后前往的页面。"
 msgid "Where users switch between their roles"
 msgstr "用户在哪里切换角色"
 
-#: lib/phoenix_kit_web/users/session.ex:338
+#: lib/phoenix_kit_web/users/session.ex:339
 #, elixir-autogen, elixir-format
 msgid "You are now acting as %{role}."
 msgstr "您现在以 %{role} 身份操作。"
@@ -18348,7 +18348,7 @@ msgstr ""
 "如果您没有预期收到此邀请，可以放心忽略此电子邮件。\n"
 
 #: lib/phoenix_kit/email/core_templates.ex:240
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:192
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:347
 #, elixir-autogen, elixir-format
 msgid "Notification"
 msgstr "通知"
@@ -22132,28 +22132,29 @@ msgstr "返回我的账户"
 msgid "My account"
 msgstr "我的账户"
 
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:165
 #: lib/phoenix_kit_web/users/session.ex:215
 #, elixir-autogen, elixir-format
 msgid "You are now acting as %{organization}."
 msgstr "您现在正以 %{organization} 的身份操作。"
 
-#: lib/phoenix_kit_web/users/session.ex:231
+#: lib/phoenix_kit_web/users/session.ex:232
 #, elixir-autogen, elixir-format
 msgid "Too many organization switches. Please try again later."
 msgstr "切换组织过于频繁，请稍后再试。"
 
-#: lib/phoenix_kit_web/users/session.ex:255
+#: lib/phoenix_kit_web/users/session.ex:256
 #, elixir-autogen, elixir-format
 msgid "You are back in your own account."
 msgstr "您已回到自己的账户。"
 
 #: lib/phoenix_kit_web/users/oauth.ex:74
-#: lib/phoenix_kit_web/users/session.ex:540
+#: lib/phoenix_kit_web/users/session.ex:541
 #, elixir-autogen, elixir-format
 msgid "Return to your own account before adding another account."
 msgstr "请先回到您自己的账户，再添加其他账户。"
 
-#: lib/phoenix_kit_web/users/session.ex:648
+#: lib/phoenix_kit_web/users/session.ex:649
 #, elixir-autogen, elixir-format
 msgid "Return to your own account before signing in as another user."
 msgstr "请先回到您自己的账户，再以其他用户身份登录。"
@@ -25587,7 +25588,7 @@ msgstr "位置："
 msgid "Make sure the user has access to their email account before proceeding."
 msgstr "请在继续之前确认该用户可以访问其邮箱。"
 
-#: lib/phoenix_kit_web/live/notifications_bell.ex:157
+#: lib/phoenix_kit_web/live/notifications_bell.ex:158
 #, elixir-autogen, elixir-format
 msgid "Mark all seen"
 msgstr "全部标为已读"
@@ -26269,7 +26270,7 @@ msgstr "有效的 OAuth 重定向 URI"
 msgid "Verified"
 msgstr "已验证"
 
-#: lib/phoenix_kit_web/live/notifications_bell.ex:219
+#: lib/phoenix_kit_web/live/notifications_bell.ex:220
 #, elixir-autogen, elixir-format
 msgid "View all"
 msgstr "查看全部"
@@ -26331,7 +26332,7 @@ msgstr "您是通过 OAuth 注册的。建议在上方设置密码，作为备�
 msgid "You switched to this account from another signed-in account."
 msgstr "您是从另一个已登录的账户切换到此账户的。"
 
-#: lib/phoenix_kit_web/live/notifications_bell.ex:164
+#: lib/phoenix_kit_web/live/notifications_bell.ex:165
 #, elixir-autogen, elixir-format
 msgid "You're all caught up."
 msgstr "您已查看全部。"
@@ -26765,32 +26766,32 @@ msgstr "对组织的更改会立即保存。"
 msgid "Confirmed"
 msgstr "已确认"
 
-#: lib/phoenix_kit_web/users/session.ex:246
+#: lib/phoenix_kit_web/users/session.ex:247
 #, elixir-autogen, elixir-format
 msgid "Confirm this account's email address to act for an organization."
 msgstr "请先确认此账户的电子邮件地址，才能代表组织操作。"
 
-#: lib/phoenix_kit_web/users/session.ex:243
+#: lib/phoenix_kit_web/users/session.ex:244
 #, elixir-autogen, elixir-format
 msgid "Organization accounts are turned off on this site."
 msgstr "本站点已关闭组织账户。"
 
-#: lib/phoenix_kit_web/users/session.ex:237
+#: lib/phoenix_kit_web/users/session.ex:238
 #, elixir-autogen, elixir-format
 msgid "That organization is deactivated, so nobody can act for it."
 msgstr "该组织已停用，任何人都无法代表它操作。"
 
-#: lib/phoenix_kit_web/users/session.ex:240
+#: lib/phoenix_kit_web/users/session.ex:241
 #, elixir-autogen, elixir-format
 msgid "That organization signs in with its own account, so nobody acts for it."
 msgstr "该组织使用自己的账户登录，因此无人代表它操作。"
 
-#: lib/phoenix_kit_web/users/session.ex:234
+#: lib/phoenix_kit_web/users/session.ex:235
 #, elixir-autogen, elixir-format
 msgid "This account is not linked to that organization, so it cannot act for it."
 msgstr "此账户未与该组织关联，因此无法代表它操作。"
 
-#: lib/phoenix_kit_web/users/session.ex:249
+#: lib/phoenix_kit_web/users/session.ex:250
 #, elixir-autogen, elixir-format
 msgid "This session has ended. Sign in again to act for an organization."
 msgstr "此会话已结束。请重新登录以代表组织操作。"
@@ -27339,7 +27340,7 @@ msgid "If Cloudflare cannot be reached, the forms keep working on the request li
 msgstr "如果无法连接 Cloudflare，表单将仅依靠请求限制继续工作。"
 
 #: lib/phoenix_kit_web/users/session.ex:117
-#: lib/phoenix_kit_web/users/session.ex:500
+#: lib/phoenix_kit_web/users/session.ex:501
 #, elixir-autogen, elixir-format
 msgid "Please complete the verification and try signing in again."
 msgstr "请完成验证后再尝试登录。"
@@ -29163,7 +29164,8 @@ msgstr "在此 iPhone 上接收通知"
 msgid "Group notifications that arrive within"
 msgstr "将在"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:220
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:376
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:388
 #, elixir-autogen, elixir-format
 msgid "Home"
 msgstr "首页"
@@ -29173,12 +29175,12 @@ msgstr "首页"
 msgid "How to"
 msgstr "操作方法"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:201
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:367
 #, elixir-autogen, elixir-format
 msgid "It is for %{target}."
 msgstr "它是发给 %{target} 的。"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:214
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:382
 #, elixir-autogen, elixir-format
 msgid "It may be for another account, or it is too old. Sign in with the account it is for to see it."
 msgstr "它可能是发给另一个账户的，或已过期。请使用对应账户登录后查看。"
@@ -29261,12 +29263,12 @@ msgid "Show what happened on a locked screen (otherwise only “New notification
 msgstr "在锁屏上显示发生了什么（否则只显示“新通知”或“3 条待处理通知”）"
 
 #: lib/phoenix_kit_web/components/core/modal.ex:280
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:208
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:402
 #, elixir-autogen, elixir-format
 msgid "Stay"
 msgstr "留在此处"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:207
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:401
 #, elixir-autogen, elixir-format
 msgid "Switch and open"
 msgstr "切换并打开"
@@ -29291,12 +29293,13 @@ msgstr "此浏览器无法显示网站通知。"
 msgid "This browser's notification service isn't supported."
 msgstr "不支持此浏览器的通知服务。"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:212
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:373
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:380
 #, elixir-autogen, elixir-format
 msgid "This notification can't be opened here"
 msgstr "无法在此打开此通知"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:199
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:365
 #, elixir-autogen, elixir-format
 msgid "This notification is for another account"
 msgstr "此通知属于另一个账户"
@@ -29306,7 +29309,8 @@ msgstr "此通知属于另一个账户"
 msgid "Turn on in this browser"
 msgstr "在此浏览器中开启"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:202
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:356
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:368
 #, elixir-autogen, elixir-format
 msgid "You're using %{current}."
 msgstr "你正在使用 %{current}。"
@@ -31566,8 +31570,8 @@ msgstr "删除早于下方天数的通知，无论是否已读。已删除的活
 msgid "Follows the activity log's days until you save a number here."
 msgstr "在此处保存天数之前，沿用活动日志的天数。"
 
-#: lib/phoenix_kit_web/users/session.ex:510
-#: lib/phoenix_kit_web/users/session.ex:517
+#: lib/phoenix_kit_web/users/session.ex:511
+#: lib/phoenix_kit_web/users/session.ex:518
 #, elixir-autogen, elixir-format
 msgid "Invalid credentials."
 msgstr "凭据无效。"
@@ -31727,3 +31731,13 @@ msgstr "此通知会发送自己的电子邮件。此处的文字仅用于其汇
 #, elixir-autogen, elixir-format
 msgid "Emails about a new sign-in or a change to your passkeys are sent even with Email off here."
 msgstr "即使此处关闭了电子邮件，关于新登录或通行密钥更改的邮件仍会发送。"
+
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:357
+#, elixir-autogen, elixir-format
+msgid "Opening it switches you to %{organization} on this site, in your other tabs too, until you switch back."
+msgstr "打开后，你在本网站上（包括其他标签页）将切换到 %{organization}，直到你切换回来。"
+
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:354
+#, elixir-autogen, elixir-format
+msgid "This is for your work at %{organization}"
+msgstr "这与你在 %{organization} 的工作有关"

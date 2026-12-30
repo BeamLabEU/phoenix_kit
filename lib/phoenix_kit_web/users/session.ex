@@ -227,25 +227,26 @@ defmodule PhoenixKitWeb.Users.Session do
 
   # Every refusal says why (2026-11-09, from WoodMatrix: "Could not enter that
   # organization." left the person guessing).
-  defp enter_refusal(:rate_limit_exceeded),
+  @doc false
+  def enter_refusal(:rate_limit_exceeded),
     do: gettext("Too many organization switches. Please try again later.")
 
-  defp enter_refusal(:no_link),
+  def enter_refusal(:no_link),
     do: gettext("This account is not linked to that organization, so it cannot act for it.")
 
-  defp enter_refusal(:organization_inactive),
+  def enter_refusal(:organization_inactive),
     do: gettext("That organization is deactivated, so nobody can act for it.")
 
-  defp enter_refusal(:organization_not_managed),
+  def enter_refusal(:organization_not_managed),
     do: gettext("That organization signs in with its own account, so nobody acts for it.")
 
-  defp enter_refusal(:organization_accounts_disabled),
+  def enter_refusal(:organization_accounts_disabled),
     do: gettext("Organization accounts are turned off on this site.")
 
-  defp enter_refusal(:unconfirmed),
+  def enter_refusal(:unconfirmed),
     do: gettext("Confirm this account's email address to act for an organization.")
 
-  defp enter_refusal(:session_gone),
+  def enter_refusal(:session_gone),
     do: gettext("This session has ended. Sign in again to act for an organization.")
 
   def leave_organization(conn, params) do

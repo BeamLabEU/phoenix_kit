@@ -161,7 +161,29 @@ Since 2026-11-25:
 - **Asked again at delivery.** The type carries `visible: {PhoenixKit.Mentions, :still_visible?}`: email omits the quote and push skips delivery when the recipient loses access. A stored quote also requires a working visibility handler at delivery time.
 - **The reader's language.** A stored `notification_link` that names a language the site serves is re-spelled in the reader's at render (`Render`), since a mention's link is built in the author's request.
 - **Forgetting a deleted record's words.** `PhoenixKit.Mentions.forget_source(source_type, source_uuid)` removes `"quote"` and `"preview"` from every `mention.created` activity for a mention IN that record (the activity carries `mention_source_type` / `mention_source_uuid`) or ABOUT it (the activity's resource). The ping and its link stay. A module calls it when it deletes the record (the comments module, on a comment's deletion; feature-detect it with `function_exported?/3`). Activities written before 2026-11-25 carry no mention source and are found only by their resource.
+- **For a company.** A mention names no organization; the record's handler does, per person (`notification_organization/2`, next section).
 - **Kept rows.** A re-save keeps the row of a mention still in the text, so a claim racing it still lands; a failed activity write gives the claim back so a later save can try again.
+
+**Work for a company** (`PhoenixKit.Notifications.OpenLink`, 2026-12-30). A person gets
+notifications on their own account, but an organization's record opens only while they
+act for it. When a notification names an organization the reader may act for, its link is
+`<prefix>/notifications/open/<id>` (23 characters: the activity, or the standalone
+notification), and `PushOpenController` asks "Switch and open" unless they act for it
+already.
+
+- Who names it: `notification_organization(resource_uuid, user_uuid: …, resource_type: …)`
+  on the handler of the activity's `resource_type`, else
+  `"notification_organization_uuid"` in the metadata. Only an organization of
+  `Sessions.list_for/1` counts; otherwise the link stays plain.
+- ⚠️ **Every place that turns a notification's link into something a person follows goes
+  through `OpenLink.path/3`** (the delivery envelope, the bell, the inbox do; a mail a host
+  writes itself uses `OpenLink.url/2`). `Render.render/2` keeps the plain link: it runs for
+  every row of the bell, and this asks the database. In a LiveView, follow it with
+  `redirect/2`, not `push_navigate/2`: the page is a controller's (`open_path?/1`).
+- ⚠️ **A GET never switches**: only the CSRF POST does, and it decides everything again.
+  Mail scanners follow links, and the switch reaches the person's other tabs.
+- The id is no secret and no right. Signed out answers the sign-in page before the id is
+  looked at; someone it is not for gets the page that names no one.
 
 **Broken connections** are a core type too, `"integrations"`, on by default. It
 owns no activity action: `PhoenixKit.Integrations.Watchers` sends it with

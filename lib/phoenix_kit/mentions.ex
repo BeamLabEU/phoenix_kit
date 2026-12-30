@@ -59,6 +59,10 @@ defmodule PhoenixKit.Mentions do
         def visible_resource_uuids(uuids, opts), do: [...]
       end
 
+  A record that people open while acting for an organization can say so with
+  `notification_organization/2`, and the ping's link offers to switch to it
+  first (`PhoenixKit.Notifications.OpenLink`).
+
   A handler without `search_resources/2` is resolvable but not offerable —
   reasonable for a type that should be linkable from an activity row yet
   never suggested by the typeahead.

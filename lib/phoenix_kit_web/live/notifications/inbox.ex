@@ -17,6 +17,7 @@ defmodule PhoenixKitWeb.Live.Notifications.Inbox do
 
   alias PhoenixKit.Notifications
   alias PhoenixKit.Notifications.Events
+  alias PhoenixKit.Notifications.OpenLink
   alias PhoenixKit.Notifications.Render
   alias PhoenixKit.Settings
   alias PhoenixKit.Users.Auth
@@ -96,9 +97,14 @@ defmodule PhoenixKitWeb.Live.Notifications.Inbox do
   def handle_event("open_notification", %{"uuid" => uuid}, socket) do
     case Notifications.mark_seen(socket.assigns.user_uuid, uuid) do
       {:ok, notification} ->
-        case Render.render(notification, socket.assigns[:current_locale]).link do
-          nil -> {:noreply, load(socket)}
-          link -> {:noreply, push_navigate(socket, to: link)}
+        link = Render.render(notification, socket.assigns[:current_locale]).link
+        path = OpenLink.path(notification, link, socket.assigns.user_uuid)
+
+        cond do
+          is_nil(path) -> {:noreply, load(socket)}
+          # The page that switches to an organization first is a controller's.
+          OpenLink.open_path?(path) -> {:noreply, redirect(socket, to: path)}
+          true -> {:noreply, push_navigate(socket, to: path)}
         end
 
       _ ->

@@ -2089,7 +2089,7 @@ msgstr "Configuración"
 msgid "Shared across modules"
 msgstr "Compartido entre módulos"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:219
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:387
 #: lib/phoenix_kit_web/users/registration.html.heex:256
 #, elixir-autogen, elixir-format
 msgid "Sign in"
@@ -4800,8 +4800,8 @@ msgstr "Preferencias de notificación guardadas."
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:352
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1708
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:926
-#: lib/phoenix_kit_web/live/notifications_bell.ex:134
-#: lib/phoenix_kit_web/live/notifications_bell.ex:150
+#: lib/phoenix_kit_web/live/notifications_bell.ex:135
+#: lib/phoenix_kit_web/live/notifications_bell.ex:151
 #: lib/phoenix_kit_web/live/settings.html.heex:407
 #: lib/phoenix_kit_web/live/settings/users.ex:485
 #, elixir-autogen, elixir-format
@@ -5766,7 +5766,7 @@ msgstr "Sin caducidad"
 #: lib/phoenix_kit_web/components/core/date_input.ex:572
 #: lib/phoenix_kit_web/components/core/date_nav.ex:124
 #: lib/phoenix_kit_web/components/core/time_display.ex:225
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:215
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:221
 #, elixir-autogen, elixir-format
 msgid "Today"
 msgstr "Hoy"
@@ -8613,7 +8613,7 @@ msgstr "Aplicando…"
 
 #: lib/phoenix_kit_web/components/core/pagination.ex:693
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:130
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:422
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:428
 #, elixir-autogen, elixir-format
 msgid "Load more"
 msgstr "Cargar más"
@@ -8665,7 +8665,7 @@ msgstr "Reordenar el %{noun} seleccionado (las demás filas no se mueven)."
 msgid "Showing %{loaded} of %{total} %{noun}"
 msgstr "Mostrando %{loaded} de %{total} %{noun}"
 
-#: lib/phoenix_kit_web/users/session.ex:580
+#: lib/phoenix_kit_web/users/session.ex:581
 #, elixir-autogen, elixir-format
 msgid "Switched to %{email}."
 msgstr "Se cambió a %{email}."
@@ -8831,7 +8831,7 @@ msgstr "No se puede editar una carpeta fuera del ámbito permitido"
 #: lib/phoenix_kit/notifications/messages.ex:219
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:260
 #: lib/phoenix_kit_web/components/tree_picker.ex:253
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:370
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:376
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:436
 #, elixir-autogen, elixir-format
 msgid "Change"
@@ -8894,7 +8894,7 @@ msgstr "Describa para qué sirve esta carpeta…"
 msgid "Description..."
 msgstr "Descripción…"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:284
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:290
 #, elixir-autogen, elixir-format
 msgid "Dismissed"
 msgstr "Ignoradas"
@@ -9235,7 +9235,7 @@ msgstr "Texto a voz y generación de voces con ElevenLabs"
 msgid "The free tier includes a monthly character quota; paid plans raise the quota and unlock commercial use and additional voices."
 msgstr "El plan gratuito incluye una cuota mensual de caracteres; los planes de pago aumentan la cuota y habilitan el uso comercial y voces adicionales."
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:266
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:272
 #, elixir-autogen, elixir-format
 msgid "Unread"
 msgstr "No leídas"
@@ -10456,7 +10456,7 @@ msgstr "Permitir «Mantener la sesión abierta» (sesiones persistentes)"
 msgid "Always"
 msgstr "Siempre"
 
-#: lib/phoenix_kit_web/users/session.ex:643
+#: lib/phoenix_kit_web/users/session.ex:644
 #, elixir-autogen, elixir-format
 msgid "An owner account cannot be used."
 msgstr "No se puede usar una cuenta de propietario."
@@ -10724,7 +10724,7 @@ msgstr "Los perfiles deshabilitados nunca se usan para enviar, ni siquiera como 
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:289
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:290
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:348
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:405
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:411
 #, elixir-autogen, elixir-format
 msgid "Dismiss"
 msgstr "Descartar"
@@ -10734,12 +10734,12 @@ msgstr "Descartar"
 msgid "Do not verify"
 msgstr "No verificar"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:218
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:224
 #, elixir-autogen, elixir-format
 msgid "Earlier"
 msgstr "Antes"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:217
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:223
 #, elixir-autogen, elixir-format
 msgid "Earlier this week"
 msgstr "Antes esta semana"
@@ -10930,17 +10930,17 @@ msgstr "Establecer como predeterminado"
 msgid "Manage integrations under Settings → Integrations"
 msgstr "Gestione las integraciones en Configuración → Integraciones"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:251
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:257
 #, elixir-autogen, elixir-format
 msgid "Mark all read"
 msgstr "Marcar todo como leído"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:395
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:401
 #, elixir-autogen, elixir-format
 msgid "Mark read"
 msgstr "Marcar como leído"
 
-#: lib/phoenix_kit_web/users/session.ex:653
+#: lib/phoenix_kit_web/users/session.ex:654
 #, elixir-autogen, elixir-format
 msgid "Maximum number of accounts reached — remove one first."
 msgstr "Se alcanzó el número máximo de cuentas: quite una primero."
@@ -10962,8 +10962,8 @@ msgstr "Modo en el que se abre cada editor de contenido"
 msgid "My Integrations"
 msgstr "Mis integraciones"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:39
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:236
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:40
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:242
 #, elixir-autogen, elixir-format
 msgid "My Notifications"
 msgstr "Mis notificaciones"
@@ -10985,7 +10985,7 @@ msgstr "Nuevo perfil de envío"
 msgid "No bot token configured"
 msgstr "No hay token del bot configurado"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:221
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:227
 #, elixir-autogen, elixir-format
 msgid "No dismissed notifications"
 msgstr "No hay notificaciones descartadas"
@@ -11010,7 +11010,7 @@ msgstr "Aún no hay perfiles de envío"
 msgid "No system CA certificates found, so the relay's certificate cannot be verified"
 msgstr "No se encontraron certificados de CA del sistema, por lo que no se puede verificar el certificado del relé"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:222
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:228
 #, elixir-autogen, elixir-format
 msgid "No unread notifications"
 msgstr "No hay notificaciones sin leer"
@@ -11025,17 +11025,17 @@ msgstr "Ninguno: sin cifrar"
 msgid "None — use the static mailer"
 msgstr "Ninguna: usar el mailer estático"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:237
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:243
 #, elixir-autogen, elixir-format
 msgid "Notifications addressed to you"
 msgstr "Notificaciones dirigidas a usted"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:225
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:231
 #, elixir-autogen, elixir-format
 msgid "Notifications you dismiss will appear here."
 msgstr "Las notificaciones que descarte aparecerán aquí."
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:227
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:233
 #, elixir-autogen, elixir-format
 msgid "Notifications you receive will show up here."
 msgstr "Las notificaciones que reciba aparecerán aquí."
@@ -11142,7 +11142,7 @@ msgstr "Exigir la confirmación del correo antes de usar la aplicación"
 #: lib/phoenix_kit_web/components/media_browser/helpers.ex:770
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:1029
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1674
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:384
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:390
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:276
 #, elixir-autogen, elixir-format
 msgid "Restore"
@@ -11328,17 +11328,17 @@ msgstr "Correo de prueba de %{site}"
 msgid "Test email sent to %{recipient}"
 msgstr "Correo de prueba enviado a %{recipient}"
 
-#: lib/phoenix_kit_web/users/session.ex:656
+#: lib/phoenix_kit_web/users/session.ex:657
 #, elixir-autogen, elixir-format
 msgid "That account is already in your session — switch to it instead."
 msgstr "Esa cuenta ya está en su sesión: cambie a ella en su lugar."
 
-#: lib/phoenix_kit_web/users/session.ex:650
+#: lib/phoenix_kit_web/users/session.ex:651
 #, elixir-autogen, elixir-format
 msgid "That account is deactivated."
 msgstr "Esa cuenta está desactivada."
 
-#: lib/phoenix_kit_web/users/session.ex:645
+#: lib/phoenix_kit_web/users/session.ex:646
 #, elixir-autogen, elixir-format
 msgid "That is already your account."
 msgstr "Esa ya es su cuenta."
@@ -11400,7 +11400,7 @@ msgstr "Desvinculado. Escriba al bot y pulse «Probar» para volver a vincular."
 msgid "Update send profile"
 msgstr "Actualizar el perfil de envío"
 
-#: lib/phoenix_kit_web/users/session.ex:621
+#: lib/phoenix_kit_web/users/session.ex:622
 #, elixir-autogen, elixir-format
 msgid "User not found."
 msgstr "Usuario no encontrado."
@@ -11425,27 +11425,27 @@ msgstr "Si se debe enviar el usuario y la contraseña. «Si se ofrece» sigue al
 msgid "Who does this bot message?"
 msgstr "¿A quién escribe este bot?"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:216
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:222
 #, elixir-autogen, elixir-format
 msgid "Yesterday"
 msgstr "Ayer"
 
-#: lib/phoenix_kit_web/users/session.ex:632
+#: lib/phoenix_kit_web/users/session.ex:633
 #, elixir-autogen, elixir-format
 msgid "You are now signed in as %{email}."
 msgstr "Ahora está conectado como %{email}."
 
-#: lib/phoenix_kit_web/users/session.ex:641
+#: lib/phoenix_kit_web/users/session.ex:642
 #, elixir-autogen, elixir-format
 msgid "You do not have permission to sign in as another user."
 msgstr "No tiene permiso para iniciar sesión como otro usuario."
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:223
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:229
 #, elixir-autogen, elixir-format
 msgid "You're all caught up"
 msgstr "Está al día"
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:226
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:232
 #, elixir-autogen, elixir-format
 msgid "You've read everything here."
 msgstr "Ha leído todo aquí."
@@ -12092,7 +12092,7 @@ msgstr "La otra mitad de la política de bots: un resumen en markdown que indica
 msgid "Type @ to mention someone, # to link a record."
 msgstr "Escriba @ para mencionar a alguien y # para enlazar un registro."
 
-#: lib/phoenix_kit_web/live/notifications/inbox.ex:199
+#: lib/phoenix_kit_web/live/notifications/inbox.ex:205
 #, elixir-autogen, elixir-format
 msgid "Unread · %{day}"
 msgstr "Sin leer · %{day}"
@@ -12352,7 +12352,7 @@ msgid "A secret is already configured — leave blank to keep the current value"
 msgstr "Ya hay un secreto configurado: déjelo en blanco para conservar el valor actual"
 
 #: lib/phoenix_kit_web/users/oauth.ex:435
-#: lib/phoenix_kit_web/users/session.ex:524
+#: lib/phoenix_kit_web/users/session.ex:525
 #, elixir-autogen, elixir-format
 msgid "Account added."
 msgstr "Cuenta añadida."
@@ -12362,7 +12362,7 @@ msgstr "Cuenta añadida."
 msgid "Account created successfully!"
 msgstr "¡Cuenta creada correctamente!"
 
-#: lib/phoenix_kit_web/users/session.ex:667
+#: lib/phoenix_kit_web/users/session.ex:668
 #, elixir-autogen, elixir-format
 msgid "Account removed."
 msgstr "Cuenta eliminada."
@@ -12399,7 +12399,7 @@ msgstr "Error de autenticación: %{errors}"
 msgid "Authentication failed: %{message}"
 msgstr "Error de autenticación: %{message}"
 
-#: lib/phoenix_kit_web/users/session.ex:671
+#: lib/phoenix_kit_web/users/session.ex:672
 #, elixir-autogen, elixir-format
 msgid "Cannot remove your primary account."
 msgstr "No se puede eliminar su cuenta principal."
@@ -12417,12 +12417,12 @@ msgstr "El cambio de contexto no está activado"
 msgid "Could not reach the storage endpoint"
 msgstr "No se pudo acceder al punto de conexión de almacenamiento"
 
-#: lib/phoenix_kit_web/users/session.ex:676
+#: lib/phoenix_kit_web/users/session.ex:677
 #, elixir-autogen, elixir-format
 msgid "Could not remove account."
 msgstr "No se pudo eliminar la cuenta."
 
-#: lib/phoenix_kit_web/users/session.ex:584
+#: lib/phoenix_kit_web/users/session.ex:585
 #, elixir-autogen, elixir-format
 msgid "Could not switch account."
 msgstr "No se pudo cambiar de cuenta."
@@ -12474,7 +12474,7 @@ msgstr "Formato de correo no válido"
 msgid "Invalid email/username or password"
 msgstr "Correo/nombre de usuario o contraseña no válidos"
 
-#: lib/phoenix_kit_web/users/session.ex:551
+#: lib/phoenix_kit_web/users/session.ex:552
 #, elixir-autogen, elixir-format
 msgid "Invalid email/username or password."
 msgstr "Correo/nombre de usuario o contraseña no válidos."
@@ -12501,7 +12501,7 @@ msgstr "Sesión cerrada en todas las cuentas."
 
 #: lib/phoenix_kit_web/users/session.ex:180
 #: lib/phoenix_kit_web/users/session.ex:202
-#: lib/phoenix_kit_web/users/session.ex:480
+#: lib/phoenix_kit_web/users/session.ex:481
 #, elixir-autogen, elixir-format
 msgid "Logged out successfully."
 msgstr "Sesión cerrada correctamente."
@@ -12525,12 +12525,12 @@ msgid "Magic link sign-in is currently disabled."
 msgstr "El inicio de sesión con enlace mágico está desactivado actualmente."
 
 #: lib/phoenix_kit_web/users/oauth.ex:440
-#: lib/phoenix_kit_web/users/session.ex:528
+#: lib/phoenix_kit_web/users/session.ex:529
 #, elixir-autogen, elixir-format
 msgid "Maximum number of accounts reached."
 msgstr "Se ha alcanzado el número máximo de cuentas."
 
-#: lib/phoenix_kit_web/users/session.ex:277
+#: lib/phoenix_kit_web/users/session.ex:278
 #, elixir-autogen, elixir-format
 msgid "Multi-account switching is not available."
 msgstr "El cambio entre varias cuentas no está disponible."
@@ -12640,7 +12640,7 @@ msgid "Successfully signed in with %{provider}!"
 msgstr "¡Sesión iniciada con %{provider}!"
 
 #: lib/phoenix_kit_web/users/oauth.ex:445
-#: lib/phoenix_kit_web/users/session.ex:533
+#: lib/phoenix_kit_web/users/session.ex:534
 #, elixir-autogen, elixir-format
 msgid "That account is already in your session."
 msgstr "Esa cuenta ya está en su sesión."
@@ -12759,7 +12759,7 @@ msgstr "Debe tener el rol %{role_name} para acceder a esta página."
 #: lib/phoenix_kit_web/users/auth.ex:3475
 #: lib/phoenix_kit_web/users/auth.ex:3512
 #: lib/phoenix_kit_web/users/auth.ex:3662
-#: lib/phoenix_kit_web/users/session.ex:329
+#: lib/phoenix_kit_web/users/session.ex:330
 #, elixir-autogen, elixir-format
 msgid "You must log in to access this page."
 msgstr "Debe iniciar sesión para acceder a esta página."
@@ -14398,8 +14398,8 @@ msgstr "Roles siempre activos"
 msgid "Could not save that."
 msgstr "No se pudo guardar."
 
-#: lib/phoenix_kit_web/users/session.ex:346
-#: lib/phoenix_kit_web/users/session.ex:354
+#: lib/phoenix_kit_web/users/session.ex:347
+#: lib/phoenix_kit_web/users/session.ex:355
 #, elixir-autogen, elixir-format
 msgid "Could not switch to that role."
 msgstr "No se pudo cambiar a ese rol."
@@ -14469,7 +14469,7 @@ msgstr "Adónde ir después de iniciar sesión."
 msgid "Where users switch between their roles"
 msgstr "Dónde cambian los usuarios entre sus roles"
 
-#: lib/phoenix_kit_web/users/session.ex:338
+#: lib/phoenix_kit_web/users/session.ex:339
 #, elixir-autogen, elixir-format
 msgid "You are now acting as %{role}."
 msgstr "Ahora actúa como %{role}."
@@ -18351,7 +18351,7 @@ msgid "Hi {{user_email}},\n\n{{organization_name}} has invited you to join their
 msgstr "Hola {{user_email}}:\n\n{{organization_name}} le ha invitado a unirse a su organización.\n\nPara aceptar la invitación, registre una cuenta con el botón de abajo.\n\n[Aceptar la invitación]({{registration_url}})\n\nSi el botón no funciona, abra este enlace: [{{registration_url}}]({{registration_url}})\n\nEste enlace de invitación caducará en 7 días.\n\nSi no esperaba esta invitación, puede ignorar este correo sin problema.\n"
 
 #: lib/phoenix_kit/email/core_templates.ex:240
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:192
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:347
 #, elixir-autogen, elixir-format
 msgid "Notification"
 msgstr "Notificación"
@@ -22150,28 +22150,29 @@ msgstr "Volver a mi cuenta"
 msgid "My account"
 msgstr "Mi cuenta"
 
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:165
 #: lib/phoenix_kit_web/users/session.ex:215
 #, elixir-autogen, elixir-format
 msgid "You are now acting as %{organization}."
 msgstr "Ahora actúas como %{organization}."
 
-#: lib/phoenix_kit_web/users/session.ex:231
+#: lib/phoenix_kit_web/users/session.ex:232
 #, elixir-autogen, elixir-format
 msgid "Too many organization switches. Please try again later."
 msgstr "Demasiados cambios de organización. Inténtalo de nuevo más tarde."
 
-#: lib/phoenix_kit_web/users/session.ex:255
+#: lib/phoenix_kit_web/users/session.ex:256
 #, elixir-autogen, elixir-format
 msgid "You are back in your own account."
 msgstr "Has vuelto a tu propia cuenta."
 
 #: lib/phoenix_kit_web/users/oauth.ex:74
-#: lib/phoenix_kit_web/users/session.ex:540
+#: lib/phoenix_kit_web/users/session.ex:541
 #, elixir-autogen, elixir-format
 msgid "Return to your own account before adding another account."
 msgstr "Vuelve a tu propia cuenta antes de añadir otra cuenta."
 
-#: lib/phoenix_kit_web/users/session.ex:648
+#: lib/phoenix_kit_web/users/session.ex:649
 #, elixir-autogen, elixir-format
 msgid "Return to your own account before signing in as another user."
 msgstr "Vuelve a tu propia cuenta antes de iniciar sesión como otro usuario."
@@ -25612,7 +25613,7 @@ msgstr "Ubicación:"
 msgid "Make sure the user has access to their email account before proceeding."
 msgstr "Asegúrese de que el usuario tenga acceso a su cuenta de correo antes de continuar."
 
-#: lib/phoenix_kit_web/live/notifications_bell.ex:157
+#: lib/phoenix_kit_web/live/notifications_bell.ex:158
 #, elixir-autogen, elixir-format
 msgid "Mark all seen"
 msgstr "Marcar todo como visto"
@@ -26294,7 +26295,7 @@ msgstr "URI de redirección de OAuth válidas"
 msgid "Verified"
 msgstr "Verificado"
 
-#: lib/phoenix_kit_web/live/notifications_bell.ex:219
+#: lib/phoenix_kit_web/live/notifications_bell.ex:220
 #, elixir-autogen, elixir-format
 msgid "View all"
 msgstr "Ver todo"
@@ -26356,7 +26357,7 @@ msgstr "Se registró mediante OAuth. Considere establecer una contraseña arriba
 msgid "You switched to this account from another signed-in account."
 msgstr "Cambió a esta cuenta desde otra cuenta con sesión iniciada."
 
-#: lib/phoenix_kit_web/live/notifications_bell.ex:164
+#: lib/phoenix_kit_web/live/notifications_bell.ex:165
 #, elixir-autogen, elixir-format
 msgid "You're all caught up."
 msgstr "Está al día."
@@ -26791,32 +26792,32 @@ msgstr "Los cambios en las organizaciones se guardan al instante."
 msgid "Confirmed"
 msgstr "Confirmado"
 
-#: lib/phoenix_kit_web/users/session.ex:246
+#: lib/phoenix_kit_web/users/session.ex:247
 #, elixir-autogen, elixir-format
 msgid "Confirm this account's email address to act for an organization."
 msgstr "Confirma la dirección de correo de esta cuenta para actuar en nombre de una organización."
 
-#: lib/phoenix_kit_web/users/session.ex:243
+#: lib/phoenix_kit_web/users/session.ex:244
 #, elixir-autogen, elixir-format
 msgid "Organization accounts are turned off on this site."
 msgstr "Las cuentas de organización están desactivadas en este sitio."
 
-#: lib/phoenix_kit_web/users/session.ex:237
+#: lib/phoenix_kit_web/users/session.ex:238
 #, elixir-autogen, elixir-format
 msgid "That organization is deactivated, so nobody can act for it."
 msgstr "Esa organización está desactivada, así que nadie puede actuar en su nombre."
 
-#: lib/phoenix_kit_web/users/session.ex:240
+#: lib/phoenix_kit_web/users/session.ex:241
 #, elixir-autogen, elixir-format
 msgid "That organization signs in with its own account, so nobody acts for it."
 msgstr "Esa organización inicia sesión con su propia cuenta, así que nadie actúa en su nombre."
 
-#: lib/phoenix_kit_web/users/session.ex:234
+#: lib/phoenix_kit_web/users/session.ex:235
 #, elixir-autogen, elixir-format
 msgid "This account is not linked to that organization, so it cannot act for it."
 msgstr "Esta cuenta no está vinculada a esa organización, así que no puede actuar en su nombre."
 
-#: lib/phoenix_kit_web/users/session.ex:249
+#: lib/phoenix_kit_web/users/session.ex:250
 #, elixir-autogen, elixir-format
 msgid "This session has ended. Sign in again to act for an organization."
 msgstr "Esta sesión ha terminado. Vuelve a iniciar sesión para actuar en nombre de una organización."
@@ -27348,7 +27349,7 @@ msgid "If Cloudflare cannot be reached, the forms keep working on the request li
 msgstr "Si no se puede contactar con Cloudflare, los formularios siguen funcionando solo con los límites de solicitudes."
 
 #: lib/phoenix_kit_web/users/session.ex:117
-#: lib/phoenix_kit_web/users/session.ex:500
+#: lib/phoenix_kit_web/users/session.ex:501
 #, elixir-autogen, elixir-format
 msgid "Please complete the verification and try signing in again."
 msgstr "Complete la verificación e intente iniciar sesión de nuevo."
@@ -29174,7 +29175,8 @@ msgstr "Recibe notificaciones en este iPhone"
 msgid "Group notifications that arrive within"
 msgstr "Agrupar las notificaciones que lleguen en"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:220
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:376
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:388
 #, elixir-autogen, elixir-format
 msgid "Home"
 msgstr "Inicio"
@@ -29184,12 +29186,12 @@ msgstr "Inicio"
 msgid "How to"
 msgstr "Cómo hacerlo"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:201
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:367
 #, elixir-autogen, elixir-format
 msgid "It is for %{target}."
 msgstr "Es para %{target}."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:214
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:382
 #, elixir-autogen, elixir-format
 msgid "It may be for another account, or it is too old. Sign in with the account it is for to see it."
 msgstr "Puede ser para otra cuenta o ser demasiado antigua. Inicia sesión con la cuenta a la que va dirigida para verla."
@@ -29272,12 +29274,12 @@ msgid "Show what happened on a locked screen (otherwise only “New notification
 msgstr "Mostrar lo ocurrido en la pantalla bloqueada (si no, solo «Nueva notificación» o «3 notificaciones pendientes»)"
 
 #: lib/phoenix_kit_web/components/core/modal.ex:280
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:208
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:402
 #, elixir-autogen, elixir-format
 msgid "Stay"
 msgstr "Quedarse"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:207
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:401
 #, elixir-autogen, elixir-format
 msgid "Switch and open"
 msgstr "Cambiar y abrir"
@@ -29302,12 +29304,13 @@ msgstr "Este navegador no puede mostrar notificaciones de sitios web."
 msgid "This browser's notification service isn't supported."
 msgstr "El servicio de notificaciones de este navegador no es compatible."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:212
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:373
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:380
 #, elixir-autogen, elixir-format
 msgid "This notification can't be opened here"
 msgstr "Esta notificación no se puede abrir aquí"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:199
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:365
 #, elixir-autogen, elixir-format
 msgid "This notification is for another account"
 msgstr "Esta notificación es para otra cuenta"
@@ -29317,7 +29320,8 @@ msgstr "Esta notificación es para otra cuenta"
 msgid "Turn on in this browser"
 msgstr "Activar en este navegador"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:202
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:356
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:368
 #, elixir-autogen, elixir-format
 msgid "You're using %{current}."
 msgstr "Estás usando %{current}."
@@ -31573,8 +31577,8 @@ msgstr "Elimina las notificaciones con más días de los indicados abajo, leída
 msgid "Follows the activity log's days until you save a number here."
 msgstr "Sigue los días del registro de actividad hasta que guardes un número aquí."
 
-#: lib/phoenix_kit_web/users/session.ex:510
-#: lib/phoenix_kit_web/users/session.ex:517
+#: lib/phoenix_kit_web/users/session.ex:511
+#: lib/phoenix_kit_web/users/session.ex:518
 #, elixir-autogen, elixir-format
 msgid "Invalid credentials."
 msgstr "Credenciales no válidas."
@@ -31734,3 +31738,13 @@ msgstr "Esta notificación envía un correo propio. El texto de aquí se usa sol
 #, elixir-autogen, elixir-format
 msgid "Emails about a new sign-in or a change to your passkeys are sent even with Email off here."
 msgstr "Los correos sobre un nuevo inicio de sesión o un cambio en sus llaves de acceso se envían aunque el correo electrónico esté desactivado aquí."
+
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:357
+#, elixir-autogen, elixir-format
+msgid "Opening it switches you to %{organization} on this site, in your other tabs too, until you switch back."
+msgstr "Al abrirla, pasas a actuar como %{organization} en este sitio, también en tus otras pestañas, hasta que vuelvas a tu cuenta."
+
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:354
+#, elixir-autogen, elixir-format
+msgid "This is for your work at %{organization}"
+msgstr "Esto es para tu trabajo en %{organization}"

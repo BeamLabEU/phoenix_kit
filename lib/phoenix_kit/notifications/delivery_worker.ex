@@ -59,6 +59,7 @@ defmodule PhoenixKit.Notifications.DeliveryWorker do
   alias PhoenixKit.Notifications.Channels
   alias PhoenixKit.Notifications.DeliveryResult
   alias PhoenixKit.Notifications.Notification
+  alias PhoenixKit.Notifications.OpenLink
   alias PhoenixKit.Notifications.Render
   alias PhoenixKit.Notifications.Types
   alias PhoenixKit.Users.Auth
@@ -216,7 +217,7 @@ defmodule PhoenixKit.Notifications.DeliveryWorker do
       title: Map.get(rendered, :title),
       action_label: Map.get(rendered, :action),
       text: rendered.text,
-      url: absolutize(rendered.link),
+      url: notification |> OpenLink.path(rendered.link, recipient) |> absolutize(),
       reason: why && why.text,
       reason_url: why && absolutize(why.link),
       quote: Render.quote_text(quoted, quote_author(quoted)),

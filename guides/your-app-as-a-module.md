@@ -132,6 +132,10 @@ because…" line. The kit picks the address, sends nothing to an unconfirmed acc
 while the site requires confirmation, and retries a failed send. A user who chose
 a digest gets the kit's summary instead.
 
+A template that links to the record takes its address from
+`PhoenixKit.Notifications.OpenLink.url(notification, user)`, which also covers
+"Notifications for a company" below.
+
 `default` (on unless you say `false`) is the inbox only. The inbox and each channel
 are separate: someone can mute the inbox and keep the email.
 
@@ -188,6 +192,35 @@ never touched a switch get the new defaults at once.
 A new sign-in and a passkey added or removed always have the kit's own email, whatever
 the switches say, so they are never sent by the email channel as well. (New sign-ins
 are only watched with "new sign-in alerts" on in the site's settings.)
+
+## Notifications for a company
+
+Someone who acts for an organization gets notifications on their own account, while the
+order belongs to the organization and opens only when they act for it. Say which
+organization a notification is for, and its link asks "Switch and open" first. Whoever
+already acts for that organization goes straight to the order.
+
+For what your own code logs, name it in the metadata:
+
+```elixir
+metadata: %{"number" => order.number, "notification_organization_uuid" => order.company_uuid}
+```
+
+When it differs per person, or the notification is not yours (a mention in a comment
+thread), answer it on the handler of the record's `resource_type`, the module in
+`:comment_resource_handlers`. Its answer replaces the metadata:
+
+```elixir
+# The company this person acts for to open the order, or nil when they open it
+# as themselves (your own staff). opts: [user_uuid: …, resource_type: "order"]
+def notification_organization(order_uuid, opts) do
+  unless MyApp.Staff.member?(opts[:user_uuid]), do: Orders.company_uuid(order_uuid)
+end
+```
+
+It counts only for someone who may act for that organization; anyone else gets the plain
+link. It is asked when the notification is sent or clicked and again when the link is
+opened. The link does not expire and gives no access of its own.
 
 ## Keeping preferences in `custom_fields`
 

@@ -30,6 +30,14 @@
   their roles (`people: [user_uuid]`), and only people (`kinds: [:user]`). The
   comments module uses it for threads that limit who can be mentioned. Reload the site's
   `phoenix_kit.js` with this update.
+- **A notification about work for a company opens as that company.** Someone who acts for an
+  organization gets notifications on their own account, but the record opens only while they act
+  for it. Such a notification now leads to a page that says so, with "Switch and open"; whoever
+  already acts for the organization goes straight to the record, and someone signed out signs in
+  first. It covers the bell, the inbox, email, Telegram, SMS and push. The site says which
+  organization a notification is for, with `notification_organization/2` on the record's handler
+  or `"notification_organization_uuid"` in the metadata (`PhoenixKit.Notifications.OpenLink`).
+  Guide: [Your App as a Module](guides/your-app-as-a-module.md), "Notifications for a company".
 - Settings → Notification messages says when a notification sends an email of its own, so that
   editing the wording there changes only its summaries and the standard email it may fall back to.
 - `ChannelConfig.type_enabled?/3` says whether a type is on for a channel, defaults included.
