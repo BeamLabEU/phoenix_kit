@@ -59,7 +59,9 @@ defmodule PhoenixKit.Utils.Date do
   ## Implementation
 
   This module uses Elixir's built-in Calendar.strftime for robust date/time formatting
-  with extensive format support.
+  with extensive format support. Month and weekday names go through `strftime/3`,
+  which writes them in the current Gettext locale (`month_name/2`,
+  `weekday_name/2`); `Calendar.strftime/2` alone writes English.
   """
 
   use Gettext, backend: PhoenixKitWeb.Gettext
@@ -179,6 +181,36 @@ defmodule PhoenixKit.Utils.Date do
   def weekday_name(7, :short), do: gettext("Sun")
 
   @doc """
+  `Calendar.strftime/3` with the month and weekday names in the current
+  Gettext locale: `%B`, `%b`, `%A` and `%a` come from `month_name/2` and
+  `weekday_name/2` instead of the English ones `Calendar.strftime/2` always
+  writes. Everything else is `Calendar.strftime/3` as is, and `opts` go
+  through to it (an explicit `:month_names` and the like win).
+
+  The value is formatted as given; to show a moment in someone's time zone,
+  see `for_viewer/3`.
+
+      iex> PhoenixKit.Utils.Date.strftime(~D[2026-03-02], "%A, %-d %B %Y")
+      "Monday, 2 March 2026"
+
+      iex> Gettext.with_locale(PhoenixKitWeb.Gettext, "et", fn ->
+      ...>   PhoenixKit.Utils.Date.strftime(~D[2026-03-02], "%a %-d. %b")
+      ...> end)
+      "E 2. Märts"
+  """
+  @spec strftime(map(), String.t(), keyword()) :: String.t()
+  def strftime(value, format, opts \\ []) do
+    names = [
+      month_names: &month_name(&1, :full),
+      abbreviated_month_names: &short_month/1,
+      day_of_week_names: &weekday_name(&1, :full),
+      abbreviated_day_of_week_names: &weekday_name(&1, :short)
+    ]
+
+    Calendar.strftime(value, format, Keyword.merge(names, opts))
+  end
+
+  @doc """
   A short, localized day and month — "3 Oct" in English, "3. okt" in
   Estonian. The order and punctuation come from the translation of
   `"%{day} %{month}"`, so each language writes it its own way.
@@ -275,7 +307,9 @@ defmodule PhoenixKit.Utils.Date do
   @doc """
   Formats a date according to the specified format string.
 
-  Uses Calendar.strftime for robust date formatting with extensive format support.
+  `"F j, Y"` writes the month name in the current Gettext locale
+  (`strftime/3`): "January 15, 2024" in English, "Jaanuar 15, 2024" in
+  Estonian. The other formats are digits only.
 
   ## Examples
 
@@ -294,7 +328,7 @@ defmodule PhoenixKit.Utils.Date do
 
   def format_date(date, format) do
     strftime_format = convert_php_to_strftime(format, :date)
-    Calendar.strftime(date, strftime_format)
+    strftime(date, strftime_format)
   end
 
   @doc """
