@@ -67,6 +67,19 @@ defmodule PhoenixKit.Integration.RepairModuleManifestTest do
     def chain_hash, do: "fake"
   end
 
+  # The shape most published coordinators have: the raise is caught, the exit
+  # of a process that is gone (a connection pool, a GenServer) is not.
+  defmodule ExitingMigrations do
+    @moduledoc false
+    def current_version, do: 2
+
+    def migrated_version_runtime(_opts) do
+      GenServer.call(:pk_modman_no_such_process, :version)
+    rescue
+      _ -> 0
+    end
+  end
+
   @modules %{@app => %{manifest: Manifest, migrations: Migrations}}
 
   setup do
@@ -137,6 +150,17 @@ defmodule PhoenixKit.Integration.RepairModuleManifestTest do
     at_version(3)
 
     assert [] = verify() |> Report.findings()
+  end
+
+  test "a module whose version read exits is not checked, and the run goes on" do
+    at_version(2)
+
+    modules = %{
+      a_exiting_app: %{manifest: Manifest, migrations: ExitingMigrations},
+      fake_module_app: %{manifest: Manifest, migrations: Migrations}
+    }
+
+    assert [%{module: @app}, %{module: @app}] = verify(modules) |> Report.findings()
   end
 
   test "no manifests, no module findings" do

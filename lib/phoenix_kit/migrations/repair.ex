@@ -444,6 +444,11 @@ defmodule PhoenixKit.Migrations.Repair do
     end
   rescue
     _ -> :unknown
+  catch
+    # A coordinator that rescues its own raises still lets an exit through (a
+    # dead pool, a process that is gone), and an exit here would lose the
+    # whole report, what was already repaired included.
+    :exit, _ -> :unknown
   end
 
   defp module_finding(app, kind, severity, object_id, since, message) do
