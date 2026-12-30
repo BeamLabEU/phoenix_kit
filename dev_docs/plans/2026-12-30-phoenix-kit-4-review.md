@@ -1,16 +1,18 @@
-# PR #1158: Add the PhoenixKit 4 plan: module versions and slimming core
+# Notes on the PhoenixKit 4 plan
+
+**Plan:** [2026-12-30-phoenix-kit-4.md](2026-12-30-phoenix-kit-4.md) (proposed in #1158)
 
 **Author:** mdon
 **Reviewer:** Claude
 **Date:** 2026-12-30
 **Reviewed at:** 5d1406bb (open), merged onto `main` at 8efbd65ed
-**Verdict:** good to merge with the corrections below
+**Status:** the plan is corrected as below; the plan itself is reviewed in January-February 2027. Check these claims again then, because the code will have moved.
 
 Documents only. The plan will be used as a list of what to delete and move, so its claims were checked by search against `lib/` and the assets of core and the `lib/` and `priv/static` of every `phoenix_kit_*` checkout beside it. Host applications were not searched, except where named.
 
-The direction (every module at 4.x, what leaves core) is the maintainer's decision and is not judged here. The plan says it was taken on 2026-12-30.
+The direction (every module at 4.x, what leaves core) is not judged here. It is left for the review in January-February 2027.
 
-All corrections are made in the plan itself, in the commit that adds this review.
+All corrections are made in the plan itself, in the commit that first added these notes.
 
 ## BUG - HIGH: two things on the delete list are in use
 

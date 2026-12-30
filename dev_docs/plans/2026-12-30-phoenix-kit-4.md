@@ -1,6 +1,8 @@
 # PhoenixKit 4
 
-**Status:** plan, not started. Everything here is held for the 4.0 major, by decision (2026-12-30): core is not slimmed in 3.x.
+**Status:** ideas for later, not started. To be reviewed in January-February 2027, when fewer PRs are coming in; core changes too fast for it now (2026-12-30). Nothing here is to be started before that review. As proposed, all of it is held for the 4.0 major: core is not slimmed in 3.x.
+
+**Notes from checking it against the code:** [2026-12-30-phoenix-kit-4-review.md](2026-12-30-phoenix-kit-4-review.md)
 
 **Contents**
 1. Module versions move to 4.x
@@ -28,7 +30,7 @@ With 4.0, every `phoenix_kit_*` package's version starts with `4`, so a version 
 | Area | Size | Why it can go | What stays in core | Cost |
 |---|---|---|---|---|
 | **Media library UI** → `phoenix_kit_media` | ~1.7 MB of web code and assets, plus about 920 msgids × 10 locales, plus the fresco/etcher/tessera/vix/wavesurfer/panzoom deps | The MediaBrowser app, canvas viewer, image editor, annotations, libraries, offline folders and media pages are a product of their own. Most sites only need to upload and pick a file. | The storage backend (buckets, files, variants, upload), `MediaSelectorModal` (16 modules use it) and file serving. Its two calls into the browser have to be cut first: `MediaBrowser.describe_upload_failure/1`, and `MediaGallery`'s `MediaBrowser.Removal` and `RemovalModal` | **L, major.** **`MediaBrowser.Embed` goes with it**: it is only the `use` line of a page that renders `MediaBrowser`. Three modules render the browser and would depend on the new package: Warehouse (6 forms), Books (4 pages) and Open Graph. Photos and Projects use the canvas viewer. **Open: where `MediaGallery` goes.** Posts and Locations use it in their forms; if it stays with the selector, neither needs the new package. **Open: which tables move.** Files, folders and buckets stay with the storage backend, and every file has a `library_uuid`, so the libraries' tables cannot leave without it; that leaves annotations at most. **Open: the deps.** Storage itself names Etcher, Tessera and Vix (`etcher_adapter.ex`, `tessera_adapter.ex`, `focal_point.ex`; Vix is optional already), so they leave only as far as that code does. Annotations call Comments directly. |
-| **The API platform** → `phoenix_kit_api` | ~1.2 MB | MCP server, OAuth authorization server, API keys, approvals, flows and OpenAPI. Most sites never expose an API. | The `Tool`/`Registry`/`Problem` contract (7 modules register API tools) and the generic utilities (LogSafe, BodyGuard, CIDR, RequestContext) | **L, major.** Auth, passkeys, the endpoint, the mailer, admin tabs and Telegram linking reach into it. Plan it now, do it later. |
+| **The API platform** → `phoenix_kit_api` | ~1.2 MB | MCP server, OAuth authorization server, API keys, approvals, flows and OpenAPI. Most sites never expose an API. | The `Tool`/`Registry`/`Problem` contract (7 modules register API tools) and the generic utilities (LogSafe, BodyGuard, CIDR, RequestContext) | **L, major.** Auth, passkeys, the endpoint, the mailer, admin tabs and Telegram linking reach into it. |
 
 ### Moves into a module that already exists
 
@@ -81,7 +83,7 @@ Core's rule for tables applies to every hand-over: the table moves to the module
 | 9 | `phoenix_kit_media` | L | **yes** |
 | 10 | `phoenix_kit_api` | L | **yes** |
 
-All of it is held for 4.0, by decision. Steps 2–6 don't strictly need a major by themselves, but they land on `main` only once 3.x releases have stopped. If a 3.x release may still be cut from `main`, they wait on a branch. "Modules release first" would mean a module that works on 3.x while core still has the same code: two copies of a route or, if the name is kept, of an Elixir module. With everything pinned to `>= 4.0.0` that overlap does not exist, so prepare both sides and publish core first, as in part 1. Steps 7, 8, 9 and 10 break existing hosts and must land in 4.0 itself, alongside the migration floor bump. One PR per theme.
+As proposed, all of it is held for 4.0. Steps 2–6 don't strictly need a major by themselves, but they land on `main` only once 3.x releases have stopped. If a 3.x release may still be cut from `main`, they wait on a branch. "Modules release first" would mean a module that works on 3.x while core still has the same code: two copies of a route or, if the name is kept, of an Elixir module. With everything pinned to `>= 4.0.0` that overlap does not exist, so prepare both sides and publish core first, as in part 1. Steps 7, 8, 9 and 10 break existing hosts and must land in 4.0 itself, alongside the migration floor bump. One PR per theme.
 
 ## 4. Other cleanup for the major
 
