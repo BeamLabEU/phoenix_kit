@@ -31730,3 +31730,13 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "This is for your work at %{organization}"
 msgstr ""
+
+#: lib/phoenix_kit_web/components/core/stat_card.ex:282
+#, elixir-autogen, elixir-format
+msgid "More information"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/stat_card.ex:312
+#, elixir-autogen, elixir-format
+msgid "%{delta} pp"
+msgstr ""

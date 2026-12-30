@@ -31741,3 +31741,13 @@ msgstr "打开后，你在本网站上（包括其他标签页）将切换到 %{
 #, elixir-autogen, elixir-format
 msgid "This is for your work at %{organization}"
 msgstr "这与你在 %{organization} 的工作有关"
+
+#: lib/phoenix_kit_web/components/core/stat_card.ex:282
+#, elixir-autogen, elixir-format
+msgid "More information"
+msgstr "更多信息"
+
+#: lib/phoenix_kit_web/components/core/stat_card.ex:312
+#, elixir-autogen, elixir-format
+msgid "%{delta} pp"
+msgstr "%{delta} 个百分点"

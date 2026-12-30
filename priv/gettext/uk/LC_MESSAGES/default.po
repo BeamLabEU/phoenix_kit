@@ -31826,3 +31826,13 @@ msgstr "Після відкриття ви перемкнетеся на %{organ
 #, elixir-autogen, elixir-format
 msgid "This is for your work at %{organization}"
 msgstr "Це стосується вашої роботи в %{organization}"
+
+#: lib/phoenix_kit_web/components/core/stat_card.ex:282
+#, elixir-autogen, elixir-format
+msgid "More information"
+msgstr "Докладніше"
+
+#: lib/phoenix_kit_web/components/core/stat_card.ex:312
+#, elixir-autogen, elixir-format
+msgid "%{delta} pp"
+msgstr "%{delta} в. п."
