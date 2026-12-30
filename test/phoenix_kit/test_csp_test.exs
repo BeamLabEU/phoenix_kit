@@ -13,7 +13,9 @@ defmodule PhoenixKit.TestCSPTest do
     conn = Plug.Test.conn(:get, "/")
 
     conn =
-      if policy, do: Plug.Conn.put_resp_header(conn, "content-security-policy", policy), else: conn
+      if policy,
+        do: Plug.Conn.put_resp_header(conn, "content-security-policy", policy),
+        else: conn
 
     Plug.Conn.send_resp(conn, 200, body)
   end
