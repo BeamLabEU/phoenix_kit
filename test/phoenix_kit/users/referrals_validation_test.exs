@@ -214,8 +214,8 @@ defmodule PhoenixKit.Users.ReferralsValidationTest do
     end
 
     test "works without an IP rather than locking registration out" do
-      # Embedded mounts and hosts that do not thread peer data have no IP. The
-      # submit path still runs register_user/2's own limiter.
+      # A caller that passes no `:ip_address` gets no limit on code checks here;
+      # the kit's own forms always pass one ("unknown" when they cannot tell).
       assert {:error, _} =
                Referrals.validate_for_signup("NOPE1", @enabled ++ [context: :submit])
     end

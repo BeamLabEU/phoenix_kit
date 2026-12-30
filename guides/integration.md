@@ -332,13 +332,19 @@ config :phoenix_kit, PhoenixKit.Users.RateLimiter,
   password_reset_global_limit: 300,    # per hour, whoever asks
   magic_link_global_limit: 300,
   confirmation_resend_global_limit: 300,
-  registration_global_limit: 300       # public sign-up forms only
+  registration_global_limit: 300,      # public sign-up forms only
+
+  # Referral code checks of visitors whose address is not known, together
+  # (a known address has a limit of its own):
+  referral_validation_global_limit: 300,
+  referral_validation_global_window_ms: 3_600_000
 ```
 
 Every limit is counted in memory, per server. Settings → Authorization →
 Abuse protection shows the limits in force and what each whole-site counter
-holds right now. A whole-site cap refuses everyone once it is reached, so raise
-it before a launch or a forced password reset sends a crowd to one form.
+holds right now, except the one of referral code checks: reaching that one is
+only logged, as an error. A whole-site cap refuses everyone once it is reached,
+so raise it before a launch or a forced password reset sends a crowd to one form.
 
 ### Client IP behind a reverse proxy
 

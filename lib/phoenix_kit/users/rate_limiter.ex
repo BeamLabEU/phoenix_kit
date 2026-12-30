@@ -720,8 +720,11 @@ defmodule PhoenixKit.Users.RateLimiter do
   and not from the one of a single address. The address is unknown when the
   endpoint does not pass `:peer_data` to the LiveView socket, and behind a reverse
   proxy when it does not pass `:x_headers` as well. With
-  `connect_info: [:peer_data, :x_headers, session: ...]` each visitor is counted
-  alone.
+  `connect_info: [:peer_data, :x_headers, session: ...]`, and a proxy that
+  `:trusted_proxies` covers, each visitor is counted alone.
+
+  That is for `nil` given to this function. `Referrals.validate_for_signup/2` called
+  without an `:ip_address` does not ask it and applies no limit.
 
   ## Examples
 
