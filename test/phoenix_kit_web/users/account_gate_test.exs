@@ -39,6 +39,7 @@ defmodule PhoenixKitWeb.Users.AccountGateTest do
 
     assert WebAuth.account_gate_path(user) == path
     assert WebAuth.account_gate_ok?(scope) == is_nil(path)
+    assert WebAuth.account_gate_ok?(user) == is_nil(path)
 
     path
   end
@@ -79,6 +80,13 @@ defmodule PhoenixKitWeb.Users.AccountGateTest do
       assert WebAuth.account_gate_path(subject) == Routes.path("/users/log-in")
       refute WebAuth.account_gate_ok?(subject)
     end
+  end
+
+  test "a deactivated user is not signed in, as for the plugs" do
+    user = %{confirmed_user_fixture() | is_active: false}
+
+    assert WebAuth.account_gate_path(user) == Routes.path("/users/log-in")
+    refute WebAuth.account_gate_ok?(user)
   end
 
   test "the path is the one the redirecting plug sends to" do

@@ -442,8 +442,8 @@ everyone), `:phoenix_kit_ensure_admin`, `:phoenix_kit_ensure_owner`,
 The matching plugs are `require_admin/2`, `require_owner/2`,
 `require_module_access/2` and `require_role/2`.
 
-All of them also hold back an account that is signed in but not admitted yet: its
-e-mail is not confirmed (while the site requires that) or, on an invite-only site,
+The `:phoenix_kit_ensure_*` hooks and the four plugs also hold back an account that
+is signed in but not admitted yet: its e-mail is not confirmed (while the site requires that) or, on an invite-only site,
 no referral code was entered. An endpoint of yours that answers by itself instead of
 redirecting asks for the same rule, and gets the page that unblocks the account:
 

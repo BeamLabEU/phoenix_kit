@@ -3586,8 +3586,8 @@ defmodule PhoenixKitWeb.Users.Auth do
   Takes a scope or a user. The answer is a path ready for `redirect(to: path)`, with the
   mount prefix and the locale of the current process (`Routes.path/1`):
 
-    * nobody signed in (an anonymous scope, `nil`): the sign-in page, never `nil`, so `nil`
-      always means "admitted";
+    * nobody signed in (an anonymous scope, `nil`, a deactivated user): the sign-in page,
+      never `nil`, so `nil` always means "admitted";
     * the e-mail is not confirmed and the site requires it: the confirmation page;
     * the site is invite-only and no referral code was entered: the code page;
     * otherwise `nil`.
@@ -3607,6 +3607,8 @@ defmodule PhoenixKitWeb.Users.Auth do
     end
   end
 
+  # A deactivated account has no session: the plugs drop it before they ask.
+  defp signed_in?(%User{is_active: false}), do: false
   defp signed_in?(%User{}), do: true
   defp signed_in?(subject), do: Scope.authenticated?(subject)
 
