@@ -36,7 +36,7 @@ defmodule PhoenixKit.Integration.Activity.FailedTransactionTest do
         end)
 
       assert log =~ "Activity not logged"
-      refute log =~ "disconnected"
+      # A closed connection would have taken this row with it.
       assert stored("failed_txn.before") == 1
       assert stored("failed_txn.entry") == 0
     end

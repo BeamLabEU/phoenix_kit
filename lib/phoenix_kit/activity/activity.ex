@@ -84,7 +84,8 @@ defmodule PhoenixKit.Activity do
 
   Called inside a transaction that takes no more queries (a nested one was
   rolled back, or its connection is closed), it sends nothing and returns
-  `{:error, :rollback}`.
+  `{:error, :rollback}`. After a failed SQL statement the insert is still
+  sent, and the database's error is returned.
   """
   def log(attrs) when is_map(attrs) do
     unless_rolling_back(fn ->
