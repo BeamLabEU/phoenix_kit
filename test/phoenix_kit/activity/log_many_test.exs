@@ -280,6 +280,7 @@ defmodule PhoenixKit.Activity.LogManyTest do
   describe "repo failures" do
     defmodule FailingRepo do
       @moduledoc false
+      def in_transaction?, do: false
       def insert_all(_schema, _rows, _opts), do: fail(Process.get(:log_many_failure))
 
       defp fail(:raise), do: raise("boom")
