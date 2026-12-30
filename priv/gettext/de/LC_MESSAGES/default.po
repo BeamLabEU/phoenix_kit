@@ -31903,3 +31903,87 @@ msgstr "Oktober"
 msgctxt "month"
 msgid "September"
 msgstr "September"
+
+#: lib/phoenix_kit/utils/date.ex:145
+#, elixir-autogen, elixir-format
+msgctxt "month in a date"
+msgid "January"
+msgstr "Januar"
+
+#: lib/phoenix_kit/utils/date.ex:146
+#, elixir-autogen, elixir-format
+msgctxt "month in a date"
+msgid "February"
+msgstr "Februar"
+
+#: lib/phoenix_kit/utils/date.ex:147
+#, elixir-autogen, elixir-format
+msgctxt "month in a date"
+msgid "March"
+msgstr "März"
+
+#: lib/phoenix_kit/utils/date.ex:148
+#, elixir-autogen, elixir-format
+msgctxt "month in a date"
+msgid "April"
+msgstr "April"
+
+#: lib/phoenix_kit/utils/date.ex:149
+#, elixir-autogen, elixir-format
+msgctxt "month in a date"
+msgid "May"
+msgstr "Mai"
+
+#: lib/phoenix_kit/utils/date.ex:150
+#, elixir-autogen, elixir-format
+msgctxt "month in a date"
+msgid "June"
+msgstr "Juni"
+
+#: lib/phoenix_kit/utils/date.ex:151
+#, elixir-autogen, elixir-format
+msgctxt "month in a date"
+msgid "July"
+msgstr "Juli"
+
+#: lib/phoenix_kit/utils/date.ex:152
+#, elixir-autogen, elixir-format
+msgctxt "month in a date"
+msgid "August"
+msgstr "August"
+
+#: lib/phoenix_kit/utils/date.ex:153
+#, elixir-autogen, elixir-format
+msgctxt "month in a date"
+msgid "September"
+msgstr "September"
+
+#: lib/phoenix_kit/utils/date.ex:154
+#, elixir-autogen, elixir-format
+msgctxt "month in a date"
+msgid "October"
+msgstr "Oktober"
+
+#: lib/phoenix_kit/utils/date.ex:155
+#, elixir-autogen, elixir-format
+msgctxt "month in a date"
+msgid "November"
+msgstr "November"
+
+#: lib/phoenix_kit/utils/date.ex:156
+#, elixir-autogen, elixir-format
+msgctxt "month in a date"
+msgid "December"
+msgstr "Dezember"
+
+#: lib/phoenix_kit/utils/date.ex:269
+#, elixir-autogen, elixir-format
+msgctxt "time of day"
+msgid "AM"
+msgstr "AM"
+
+#: lib/phoenix_kit/utils/date.ex:270
+#, elixir-autogen, elixir-format
+msgctxt "time of day"
+msgid "PM"
+msgstr "PM"
