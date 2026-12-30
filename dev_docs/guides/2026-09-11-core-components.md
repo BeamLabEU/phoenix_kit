@@ -314,6 +314,14 @@ Reference: the lanes demos in `phoenix_kit_parent`'s core components showcase.
 
 `<.line_chart hover={:crosshair}>` adds a snapping crosshair with a readout on top of the per-point hover bands (`hover={true}` keeps the native tooltip only; every band carries `data-x` / `data-y` for a host's own hook). `point_note` is a 1-arity function given `%{x, y, index, rank, count}` that returns one more readout line or `nil` — `rank` is the point's place with the series sorted ascending by y, ties sharing a place. `rows` (`%{label:, color:, bands: [{from, to}]}`, bands right-open in x units) lists what runs over the hovered x, in the order given.
 
+### Bar chart readout and axes
+
+`<.bar_chart>` turns into a trend chart with four options, each off by default: `hover={:overlay}` (an instant HTML readout over each bar's whole column, empty bars included, in place of the delayed native `<title>`), `focusable` (a Tab stop per non-empty bar), `x_labels={:auto}` or a list (labels under the bars, each under its own bar; `x_format` for the axis text) and `y_axis` (round steps with figures and gridlines; `y_format`). All of it is HTML beside or over the SVG, no JavaScript. Without them the markup is what it always was.
+
+## Sorting a list by its headers
+
+`PhoenixKitWeb.SortParams` is the server side of `<.sort_header_cell>`: `parse/3` reads `%{by:, dir:}` from the URL against the columns that sort (atoms are matched by name, never made from a param), `toggle/4` answers the header's `toggle_sort` click (flip the active column, start another in its `initial_dir`), and `to_params/2` writes the sort back for a `push_patch`.
+
 ## Date navigation
 
 `<.date_nav date path today min max>` (`Core.DateNav`) is the previous / today / next header of a page that shows one day at a time. It is stateless: the date lives in the URL, the buttons are `<.link patch>`es built by your 1-arity `path` function, and `handle_params/3` reads it back with `DateNav.parse_param/2` (clamped to `min`/`max`). The optional date picker sits in a form and sends `pick_event` (default `"date_nav_pick"`, `%{"date" => "YYYY-MM-DD"}`) — answer it with a `push_patch`. Short dates in the viewer's language: `PhoenixKit.Utils.Date.short/1` ("3 Oct", "3. okt") and `short_with_year/1`; the order comes from the translation of `"%{day} %{month}"`, never hand-concatenate.
