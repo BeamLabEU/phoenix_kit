@@ -375,8 +375,13 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
           phx-auto-recover="ignore"
         >
           <%!-- Column header: In-app + one per CONNECTED channel, then the
-               channels that can still be connected, with the link. --%>
-          <div class="flex items-end gap-3 px-4 pb-1">
+               channels that can still be connected, with the link. It stays
+               in view under the admin bar (h-16) while the list scrolls: the
+               switches below carry no name of their own. --%>
+          <div
+            id="notification-settings-columns"
+            class="sticky top-16 z-20 flex items-end gap-3 px-4 py-2 mb-2 bg-base-100 border-b border-base-200"
+          >
             <div class="flex-1 min-w-0">
               <p
                 :if={@saved_at && not @save_failed}
@@ -441,7 +446,7 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
               <% master_on = @on[type.key] %>
               <div
                 id={row_id(type.key)}
-                class="card bg-base-100 shadow-sm border border-base-200 overflow-hidden scroll-mt-24 target:ring-2 target:ring-primary"
+                class="card bg-base-100 shadow-sm border border-base-200 overflow-hidden scroll-mt-32 target:ring-2 target:ring-primary"
               >
                 <div class="flex items-start gap-3 px-4 py-4">
                   <.line_text item={type} />
@@ -497,7 +502,7 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
                   <%= for sub <- type.sub_types do %>
                     <li
                       id={row_id(sub.key)}
-                      class="flex items-start gap-3 pl-8 pr-4 py-3 scroll-mt-24 target:bg-primary/10"
+                      class="flex items-start gap-3 pl-8 pr-4 py-3 scroll-mt-32 target:bg-primary/10"
                     >
                       <.line_text item={sub} sub />
                       <div class="w-14"></div>

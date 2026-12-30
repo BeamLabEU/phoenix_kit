@@ -24,6 +24,8 @@
 
 ### Fixed
 
+- **The column names on My Settings stay in view while the list scrolls** ("In-app", "Email", and
+  so on), so it is clear further down the page what each switch is for.
 - **A type that has actions of its own beside its sub-types had no channel switch on My
   Settings**, so it could not be sent by email from there. It has one now, and a cadence.
 
