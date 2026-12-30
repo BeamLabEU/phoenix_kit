@@ -582,6 +582,7 @@ defmodule PhoenixKit.API.Confirm do
 
   The hidden key of an OAuth connection that waits for approval gives an actor with
   `awaiting_approval: true` (also when its grant cannot be found: no grant is no approval).
+  The hidden key of any connection gives its `oauth_grant_uuid` and `oauth_client_uuid`.
   """
   @spec live_actor(String.t()) ::
           {:ok, Actor.t()}
@@ -591,14 +592,23 @@ defmodule PhoenixKit.API.Confirm do
     with %Key{} = key <- Keys.get_key(key_uuid) || {:error, :not_found},
          :ok <- alive(key),
          {:ok, owner} <- Keys.active_owner(key) do
-      {:ok, key |> Keys.actor(owner, nil) |> mark_awaiting(key)}
+      {:ok, key |> Keys.actor(owner, nil) |> mark_connection(key)}
     end
   end
 
-  defp mark_awaiting(%Actor{} = actor, %Key{oauth_grant_uuid: nil}), do: actor
+  # What `OAuth.Tokens.verify/2` says of the connection, for the hidden key of one.
+  defp mark_connection(%Actor{} = actor, %Key{oauth_grant_uuid: nil}), do: actor
 
-  defp mark_awaiting(%Actor{} = actor, %Key{oauth_grant_uuid: grant_uuid}),
-    do: %{actor | awaiting_approval: grant_uuid |> Grants.get() |> Grants.awaiting?()}
+  defp mark_connection(%Actor{} = actor, %Key{oauth_grant_uuid: grant_uuid}) do
+    grant = Grants.get(grant_uuid)
+
+    %{
+      actor
+      | awaiting_approval: Grants.awaiting?(grant),
+        oauth_grant_uuid: grant_uuid,
+        oauth_client_uuid: grant && grant.client_uuid
+    }
+  end
 
   defp alive(%Key{} = key) do
     case Keys.dead_reason(key) do

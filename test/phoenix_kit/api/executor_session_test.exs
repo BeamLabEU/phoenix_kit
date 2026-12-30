@@ -426,6 +426,7 @@ defmodule PhoenixKit.API.ExecutorSessionTest do
                ctx.actor
 
       assert user_uuid == user.uuid
+      assert %Actor{oauth_grant_uuid: nil, oauth_client_uuid: nil} = ctx.actor
       assert "testkit.items:read" in ctx.scopes
       assert %Scope{} = ctx.scope
       assert ctx.scope.user.uuid == user.uuid

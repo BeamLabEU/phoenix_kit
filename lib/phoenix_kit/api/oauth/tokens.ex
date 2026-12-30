@@ -226,12 +226,14 @@ defmodule PhoenixKit.API.OAuth.Tokens do
 
   # The key already carries the grant's scopes; the filter keeps the grant the one authority. The
   # grant in hand also says whether it still waits for approval (`Grants.awaiting?/1`): the
-  # executor refuses every call of such an actor.
+  # executor refuses every call of such an actor. It names the connection and its application too.
   defp narrow(%Actor{scopes: scopes} = actor, %Grant{scopes: granted} = grant) do
     %{
       actor
       | scopes: Enum.filter(scopes, &(&1 in granted)),
-        awaiting_approval: Grants.awaiting?(grant)
+        awaiting_approval: Grants.awaiting?(grant),
+        oauth_grant_uuid: grant.uuid,
+        oauth_client_uuid: grant.client_uuid
     }
   end
 
