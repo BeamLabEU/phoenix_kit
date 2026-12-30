@@ -26,7 +26,8 @@
   false, "email" => true}}`. A stored choice always wins, and what is not named stays as declared.
 - **A component can answer the `@` / `#` search of its own text box**: the field carries
   `data-mention-target={@myself}` and the component replies with `PhoenixKit.Mentions.Live.answer/2`,
-  which can offer only some people (`only: [user_uuid]`) and only people (`kinds: [:user]`). The
+  which can offer only some people (`only: [user_uuid]`), the people of one conversation whatever
+  their roles (`people: [user_uuid]`), and only people (`kinds: [:user]`). The
   comments module uses it for threads that limit who can be mentioned. Reload the site's
   `phoenix_kit.js` with this update.
 - Settings → Notification messages says when a notification sends an email of its own, so that

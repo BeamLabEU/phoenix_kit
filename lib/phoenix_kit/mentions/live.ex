@@ -110,7 +110,7 @@ defmodule PhoenixKit.Mentions.Live do
 
   The field names the component with `data-mention-target` (`@myself`, or a
   selector), and the component's `handle_event/3` replies with this. `opts` are
-  those of `PhoenixKit.Mentions.search/3` — `:scope`, `:user_uuid`, `:only` —
+  those of `PhoenixKit.Mentions.search/3` — `:scope`, `:user_uuid`, `:only`, `:people` —
   and `:kinds`, the kinds it offers (default `[:user, :resource]`): a search of
   another kind finds nothing.
   """

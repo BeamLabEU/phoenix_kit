@@ -164,6 +164,9 @@ defmodule PhoenixKit.Mentions do
     * `:limit` — max results overall (default #{@default_limit}).
     * `:only` — for `:user`, the uuids of the only people to offer (a thread
       whose readers must not learn who else is on the site). Default `:all`.
+      It narrows who core offers, which is accounts that reach the admin area.
+    * `:people` — for `:user`, the uuids of the people of this conversation,
+      offered whatever their roles in place of that rule; nobody else is.
     * `:context` — where the search is typed: the field's
       `data-mention-context` (JSON) as a map, e.g. `%{"project" => uuid}`.
       Handlers MAY narrow by it — a `#` typed inside a project offers that

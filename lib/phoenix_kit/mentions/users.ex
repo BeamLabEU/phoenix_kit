@@ -13,6 +13,9 @@ defmodule PhoenixKit.Mentions.Users do
       surface a mention currently appears on lives there — pinging a
       customer about an internal note would be the leak, not the feature.
 
+  A caller that knows exactly who belongs in the conversation names them with
+  `:people` and answers the second question itself.
+
   Everyone can search by username or name. Viewers with the users permission
   can also search by email prefix.
   """
@@ -44,6 +47,11 @@ defmodule PhoenixKit.Mentions.Users do
 
   `:only` — a list of user uuids: nobody else is offered. It narrows the rules
   above and never widens them. Absent or `:all`, everyone they allow.
+
+  `:people` — a list of user uuids that takes the place of the admin-area rule:
+  everyone on it is offered whatever their roles, as long as the account is
+  active, confirmed and not `api_only`, and nobody else is. With `:only` as well,
+  those on both lists.
   """
   @spec search(String.t(), keyword()) :: [map()]
   def search(query, opts \\ []) do
@@ -54,7 +62,7 @@ defmodule PhoenixKit.Mentions.Users do
     from(u in User, as: :user)
     |> where([user: u], u.is_active == true and not u.api_only and not is_nil(u.confirmed_at))
     |> maybe_match(String.trim(query), show_email?)
-    |> where_pingable()
+    |> where_people(Keyword.get(opts, :people, :all))
     |> where_only(Keyword.get(opts, :only, :all))
     |> order_by([user: u], asc: u.username, asc: u.email)
     |> limit(^limit)
@@ -99,6 +107,9 @@ defmodule PhoenixKit.Mentions.Users do
     |> String.replace("%", "\\%")
     |> String.replace("_", "\\_")
   end
+
+  defp where_people(queryable, :all), do: where_pingable(queryable)
+  defp where_people(queryable, people), do: where_only(queryable, people)
 
   # Mirrors `Scope.can_access_admin_area?/1`: Owner or Admin role, OR any
   # module-permission grant on any of the user's roles. Pushed into the WHERE

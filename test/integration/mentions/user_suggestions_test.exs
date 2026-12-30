@@ -32,6 +32,18 @@ defmodule PhoenixKit.Mentions.UserSuggestionsTest do
 
   defp row(results, uuid), do: Enum.find(results, &(&1.uuid == uuid))
 
+  # Only the `User` role: no permission of their own.
+  defp plain_user do
+    {:ok, user} =
+      Auth.register_user(%{
+        email: "plain-#{System.unique_integer([:positive])}@example.com",
+        password: "ValidPassword123!"
+      })
+
+    {:ok, user} = Auth.admin_confirm_user(user)
+    Repo.get!(Auth.User, user.uuid)
+  end
+
   # Reaches the admin area through one permission, not `users`.
   defp narrow_scope do
     {:ok, viewer} =
@@ -101,6 +113,36 @@ defmodule PhoenixKit.Mentions.UserSuggestionsTest do
       end
 
       assert [_ | _] = Mentions.search(:user, "", [only: :all] ++ ctx.opts)
+    end
+
+    test "`people` offers those listed whatever their roles, and nobody else", ctx do
+      clerk = plain_user()
+      people = [people: [clerk.uuid]] ++ ctx.opts
+
+      assert [%{uuid: uuid}] = Mentions.search(:user, "", people)
+      assert uuid == clerk.uuid
+      assert [] = Mentions.search(:user, "Anna", people)
+
+      # Without it, and under `only`, the admin-area rule stands.
+      refute row(Mentions.search(:user, clerk.username, ctx.opts), clerk.uuid)
+      assert [] = Mentions.search(:user, "", [only: [clerk.uuid]] ++ ctx.opts)
+
+      # Both lists: those on both.
+      both = [people: [clerk.uuid, ctx.anna.uuid], only: [ctx.anna.uuid]] ++ ctx.opts
+      assert [%{title: "Anna Kask"}] = Mentions.search(:user, "", both)
+    end
+
+    test "`people` leaves out an account that is inactive, unconfirmed or API only", ctx do
+      for change <- [%{is_active: false}, %{confirmed_at: nil}, %{api_only: true}] do
+        user = plain_user() |> Ecto.Changeset.change(change) |> Repo.update!()
+        assert [] = Mentions.search(:user, "", [people: [user.uuid]] ++ ctx.opts)
+      end
+    end
+
+    test "a broken `people` list offers nobody", ctx do
+      for people <- [[], nil, "all", ["not-a-uuid"]] do
+        assert [] = Mentions.search(:user, "", [people: people] ++ ctx.opts)
+      end
     end
 
     test "a component's answer holds to the list and to the kinds it offers", ctx do
