@@ -2904,8 +2904,17 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     return pad4(y) + "-" + pad2(m) + "-" + pad2(d);
   }
 
-  function monthFromName(token) {
+  // `months`: the page's twelve names (`data-months`), full or a prefix of 3+
+  // letters only one of them has. English is always understood.
+  function monthFromName(token, months) {
     var t = token.toLowerCase();
+    var hit = 0;
+    for (var k = 0; months && k < months.length; k++) {
+      var own = months[k].toLowerCase();
+      if (own === t) return k + 1;
+      if (t.length >= 3 && own.indexOf(t) === 0) hit = hit ? -1 : k + 1;
+    }
+    if (hit > 0) return hit;
     if (t.length < 3) return 0;
     for (var i = 0; i < 12; i++) {
       var name = DATE_MONTHS[i].toLowerCase();
@@ -2950,7 +2959,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   // Text → "YYYY-MM-DD", or null when it is not a date (or lies outside
   // min/max, which are ISO strings). `today` (ISO) anchors two-digit years. Never throws; empty text is the caller's
   // business (it clears the field).
-  function checkDateText(text, format, min, max, today) {
+  function checkDateText(text, format, min, max, today, months) {
     var s = String(text == null ? "" : text).trim();
     if (s === "") return { error: "format" };
     var order = dateOrder(format);
@@ -2983,7 +2992,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       for (var j = 0; j < 3; j++) {
         var tok = tokens[j];
         if (isYearPart(order, j)) vals.push(yearFromToken(tok, ty));
-        else if (j === namePos && /^[A-Za-z]+$/.test(tok)) vals.push(monthFromName(tok));
+        else if (j === namePos && !/^\d/.test(tok)) vals.push(monthFromName(tok, months));
         else if (/^\d{1,2}$/.test(tok)) vals.push(parseInt(tok, 10));
         else return { error: "format" };
       }
@@ -2997,13 +3006,13 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   }
 
   // Text → "YYYY-MM-DD", or null when it is not an acceptable date.
-  function parseDateText(text, format, min, max, today) {
-    return checkDateText(text, format, min, max, today).iso || null;
+  function parseDateText(text, format, min, max, today, months) {
+    return checkDateText(text, format, min, max, today, months).iso || null;
   }
 
-  // "YYYY-MM-DD" → text in the site format (`F` is the English month name,
-  // as the server renders it); "" for anything that is not an ISO date.
-  function formatDateIso(iso, format) {
+  // "YYYY-MM-DD" → text in the site format (`F` is the name from `months`, as
+  // the server renders it, else English); "" for anything that is not an ISO date.
+  function formatDateIso(iso, format, months) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
     if (!m) return "";
     var y = m[1];
@@ -3014,7 +3023,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       case "d/m/Y": return d + "/" + mo + "/" + y;
       case "d.m.Y": return d + "." + mo + "." + y;
       case "d-m-Y": return d + "-" + mo + "-" + y;
-      case "F j, Y": return DATE_MONTHS[+mo - 1] + " " + (+d) + ", " + y;
+      case "F j, Y": return (months || DATE_MONTHS)[+mo - 1] + " " + (+d) + ", " + y;
       default: return y + "-" + mo + "-" + d;
     }
   }
@@ -3212,10 +3221,14 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     textEl() { return this.el.querySelector("[data-date-text]"); },
     valueEl() { return this.el.querySelector("[data-date-value]"); },
     format() { return this.el.dataset.format || "Y-m-d"; },
+    months() {
+      var names = (this.el.dataset.months || "").split("|");
+      return names.length === 12 ? names : null;
+    },
 
     check(raw) {
       var d = this.el.dataset;
-      return checkDateText(raw, this.format(), d.min, d.max, d.today);
+      return checkDateText(raw, this.format(), d.min, d.max, d.today, this.months());
     },
 
     handle(e) {
@@ -3362,7 +3375,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       var text = this.textEl();
       var v = this.valueEl();
       if (!text || !v) return;
-      text.value = formatDateIso(v.value, this.format());
+      text.value = formatDateIso(v.value, this.format(), this.months());
       this.baseText = text.value;
       this.pendingSync = false;
       this.accept();

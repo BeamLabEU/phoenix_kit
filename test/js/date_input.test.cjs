@@ -162,6 +162,35 @@ test("F j, Y takes an English month name, full or three letters", () => {
   assert.equal(parseDateText("October 16, 2026", "d.m.Y"), null);
 });
 
+const ET = ["Jaanuar", "Veebruar", "Märts", "Aprill", "Mai", "Juuni", "Juuli", "August", "September", "Oktoober", "November", "Detsember"];
+const ZH = ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"];
+
+test("F j, Y with the page's month names: what it writes, it reads back", () => {
+  for (const months of [ET, ZH]) {
+    for (let m = 1; m <= 12; m++) {
+      const iso = "2026-" + String(m).padStart(2, "0") + "-16";
+      const text = formatDateIso(iso, "F j, Y", months);
+      assert.equal(text, months[m - 1] + " 16, 2026");
+      assert.equal(parseDateText(text, "F j, Y", null, null, null, months), iso);
+    }
+  }
+  const et = (t) => parseDateText(t, "F j, Y", null, null, null, ET);
+  assert.equal(et("märts 3 2026"), "2026-03-03");
+  assert.equal(et("Okt 16, 2026"), "2026-10-16");
+  // English is still read; a prefix two months share is not guessed.
+  assert.equal(et("October 16, 2026"), "2026-10-16");
+  assert.equal(et("Juu 16, 2026"), null);
+  assert.equal(et("Foo 16, 2026"), null);
+});
+
+test("the hook takes the month names from data-months", () => {
+  const h = makeHook({ iso: "2026-01-15", text: "Jaanuar 15, 2026", format: "F j, Y", extra: { dataset: { months: ET.join("|") } } });
+  assert.deepEqual(h.hook.check("Jaanuar 16, 2026"), { iso: "2026-01-16" });
+  h.valueEl.value = "2026-10-02";
+  h.hook.syncText();
+  assert.equal(h.textEl.value, "Oktoober 2, 2026");
+});
+
 test("impossible dates are rejected", () => {
   assert.equal(parseDateText("31.02.2026", "d.m.Y"), null);
   assert.equal(parseDateText("29.02.2026", "d.m.Y"), null);

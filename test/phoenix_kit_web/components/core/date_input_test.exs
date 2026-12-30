@@ -77,6 +77,14 @@ defmodule PhoenixKitWeb.Components.Core.DateInputTest do
       end
     end
 
+    test "F j, Y gives the hook the month names the text is written in" do
+      html = Gettext.with_locale(PhoenixKitWeb.Gettext, "et", fn -> date(format: "F j, Y") end)
+
+      assert text_tag(html) =~ ~s(value="Jaanuar 5, 2026")
+      assert html =~ ~s(data-months="Jaanuar|Veebruar|Märts|)
+      refute date(format: "d.m.Y") =~ "data-months"
+    end
+
     test "an unknown format falls back to Y-m-d, as format_date/2 does" do
       assert text_tag(date(format: "d.m")) =~ ~s(value="2026-01-05")
       assert date(format: "d.m") =~ ~s(data-format="Y-m-d")

@@ -136,6 +136,17 @@ defmodule PhoenixKitWeb.Components.Core.TimeDisplayTest do
       assert attrs["data-locale"] == "de-DE"
     end
 
+    test "an underscored locale becomes a tag Intl accepts" do
+      assigns = %{datetime: ago(60)}
+
+      attrs =
+        time_attrs(
+          rendered_to_string(~H|<.time_ago datetime={@datetime} id="t" live locale="pt_BR" />|)
+        )
+
+      assert attrs["data-locale"] == "pt-BR"
+    end
+
     test "live needs an id" do
       assigns = %{datetime: ago(60)}
 

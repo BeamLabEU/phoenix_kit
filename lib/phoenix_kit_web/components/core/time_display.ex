@@ -68,7 +68,7 @@ defmodule PhoenixKitWeb.Components.Core.TimeDisplay do
       |> assign(:iso_datetime, format_iso8601(assigns.datetime))
       |> assign(
         :hook_locale,
-        assigns.live && (assigns.locale || Gettext.get_locale(PhoenixKitWeb.Gettext))
+        assigns.live && hook_locale(assigns.locale || Gettext.get_locale(PhoenixKitWeb.Gettext))
       )
 
     ~H"""
@@ -89,6 +89,10 @@ defmodule PhoenixKitWeb.Components.Core.TimeDisplay do
     <% end %>
     """
   end
+
+  # Gettext may name a locale `pt_BR`; Intl throws on the underscore and the
+  # hook would write English.
+  defp hook_locale(locale), do: String.replace(locale, "_", "-")
 
   @doc """
   Displays expiration date with formatting.

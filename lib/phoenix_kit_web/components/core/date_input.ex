@@ -120,7 +120,8 @@ defmodule PhoenixKitWeb.Components.Core.DateInput do
   the wrapper. Only these commit points change the value element: blur, Enter,
   a day picked in the calendar, ✕. A commit parses the text (any of
   `. / - space ,` as separators, 1–2 digit day and month, 2- or 4-digit year,
-  digits-only `ddmmyyyy`, ISO always, an English month name for `F j, Y`; a
+  digits-only `ddmmyyyy`, ISO always, for `F j, Y` a month name in the page's
+  language (`data-months`) or in English; a
   two-digit year takes the century that puts the date within 50 years before
   to 49 after `today`: in 2026, `85` is 1985 and `30` is 2030); if
   valid and different it sets the value element and fires `input` on it, so
@@ -460,6 +461,7 @@ defmodule PhoenixKitWeb.Components.Core.DateInput do
       id={"#{@id}-wrap"}
       phx-hook="PkDateInput"
       data-format={@format}
+      data-months={month_names(@format)}
       data-locale={@locale_tag}
       data-week-start={@cally_week_start}
       data-min={@min_iso}
@@ -747,6 +749,11 @@ defmodule PhoenixKitWeb.Components.Core.DateInput do
   end
 
   def to_date(_value), do: nil
+
+  # `format_date/2` writes the month of `F j, Y` in the page's language; the
+  # hook has to write and read the same words.
+  defp month_names("F j, Y"), do: Enum.map_join(1..12, "|", &UtilsDate.month_name/1)
+  defp month_names(_format), do: nil
 
   # Intl.DateTimeFormat throws on a malformed tag, which would leave the
   # calendar blank: `_` → `-`, anything that is not a tag → `en`.

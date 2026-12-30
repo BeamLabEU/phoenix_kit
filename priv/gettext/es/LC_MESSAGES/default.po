@@ -811,7 +811,7 @@ msgstr "Haga clic en cualquier icono de marca o cruz para activar o desactivar u
 #: lib/modules/storage/web/libraries_component.ex:327
 #: lib/phoenix_kit/mentions/live.ex:296
 #: lib/phoenix_kit_web/components/account_menu.ex:633
-#: lib/phoenix_kit_web/components/core/column_settings.ex:196
+#: lib/phoenix_kit_web/components/core/column_settings.ex:227
 #: lib/phoenix_kit_web/components/core/photo_gallery.ex:293
 #: lib/phoenix_kit_web/components/core/preview_card.ex:120
 #: lib/phoenix_kit_web/components/image_editor.ex:682
@@ -1829,7 +1829,7 @@ msgid "Reject All"
 msgstr "Rechazar todo"
 
 #: lib/phoenix_kit_web/components/account_menu.ex:532
-#: lib/phoenix_kit_web/components/core/column_settings.ex:143
+#: lib/phoenix_kit_web/components/core/column_settings.ex:174
 #: lib/phoenix_kit_web/components/core/file_upload.ex:371
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:225
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:273
@@ -2269,7 +2269,7 @@ msgstr "Sin confirmar"
 #: lib/phoenix_kit/users/auth/user_notifier.ex:506
 #: lib/phoenix_kit/users/auth/user_notifier.ex:511
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:64
-#: lib/phoenix_kit_web/components/core/time_display.ex:210
+#: lib/phoenix_kit_web/components/core/time_display.ex:218
 #: lib/phoenix_kit_web/components/language_switcher.ex:880
 #: lib/phoenix_kit_web/live/components/library_activity.ex:287
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:108
@@ -3343,7 +3343,7 @@ msgstr "Recargar la configuración de OAuth"
 msgid "Required field"
 msgstr "Campo obligatorio"
 
-#: lib/phoenix_kit_web/components/core/column_settings.ex:188
+#: lib/phoenix_kit_web/components/core/column_settings.ex:219
 #: lib/phoenix_kit_web/components/core/file_upload.ex:365
 #: lib/phoenix_kit_web/live/components/avatar_editor.ex:424
 #: lib/phoenix_kit_web/live/settings.html.heex:788
@@ -5347,9 +5347,10 @@ msgstr "Eliminar esta conexión"
 msgid "Disconnect account"
 msgstr "Desconectar la cuenta"
 
-#: lib/phoenix_kit_web/components/core/table_default.ex:541
-#: lib/phoenix_kit_web/components/core/table_default.ex:578
-#: lib/phoenix_kit_web/components/core/table_default.ex:916
+#: lib/phoenix_kit_web/components/core/table_default.ex:544
+#: lib/phoenix_kit_web/components/core/table_default.ex:581
+#: lib/phoenix_kit_web/components/core/table_default.ex:906
+#: lib/phoenix_kit_web/components/core/table_default.ex:971
 #, elixir-autogen, elixir-format
 msgid "Drag to reorder"
 msgstr "Arrastre para reordenar"
@@ -5499,7 +5500,7 @@ msgid "Removes the integration permanently. Any module pinned to this connection
 msgstr "Elimina la integración de forma permanente. Cualquier módulo vinculado a esta conexión dejará de funcionar hasta que se reasigne."
 
 #: lib/phoenix_kit_web/components/core/crumb_switcher.ex:52
-#: lib/phoenix_kit_web/components/core/table_default.ex:1125
+#: lib/phoenix_kit_web/components/core/table_default.ex:1206
 #: lib/phoenix_kit_web/components/tree_picker.ex:79
 #, elixir-autogen, elixir-format
 msgid "Search..."
@@ -5552,7 +5553,7 @@ msgstr "Agregar a mix.exs"
 msgid "Auto-regenerate"
 msgstr "Regenerar automáticamente"
 
-#: lib/phoenix_kit_web/components/core/column_settings.ex:151
+#: lib/phoenix_kit_web/components/core/column_settings.ex:182
 #: lib/phoenix_kit_web/live/modules.html.heex:41
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:15
 #: lib/phoenix_kit_web/live/settings/api.html.heex:262
@@ -5758,41 +5759,41 @@ msgstr "Caducado"
 msgid "Transactional"
 msgstr "Transaccional"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:249
+#: lib/phoenix_kit_web/components/core/time_display.ex:257
 #, elixir-autogen, elixir-format
 msgid "No expiration"
 msgstr "Sin caducidad"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:572
+#: lib/phoenix_kit_web/components/core/date_input.ex:574
 #: lib/phoenix_kit_web/components/core/date_nav.ex:124
-#: lib/phoenix_kit_web/components/core/time_display.ex:255
+#: lib/phoenix_kit_web/components/core/time_display.ex:263
 #: lib/phoenix_kit_web/live/notifications/inbox.ex:221
 #, elixir-autogen, elixir-format
 msgid "Today"
 msgstr "Hoy"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:219
+#: lib/phoenix_kit_web/components/core/time_display.ex:227
 #, elixir-autogen, elixir-format
 msgid "%{count}s ago"
 msgid_plural "%{count}s ago"
 msgstr[0] "hace %{count} s"
 msgstr[1] "hace %{count} s"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:222
+#: lib/phoenix_kit_web/components/core/time_display.ex:230
 #, elixir-autogen, elixir-format
 msgid "%{count}m ago"
 msgid_plural "%{count}m ago"
 msgstr[0] "hace %{count} min"
 msgstr[1] "hace %{count} min"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:225
+#: lib/phoenix_kit_web/components/core/time_display.ex:233
 #, elixir-autogen, elixir-format
 msgid "%{count}h ago"
 msgid_plural "%{count}h ago"
 msgstr[0] "hace %{count} h"
 msgstr[1] "hace %{count} h"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:228
+#: lib/phoenix_kit_web/components/core/time_display.ex:236
 #, elixir-autogen, elixir-format
 msgid "%{count}d ago"
 msgid_plural "%{count}d ago"
@@ -6301,7 +6302,7 @@ msgstr "No se puede renombrar la carpeta fuera del ámbito permitido"
 
 #: lib/phoenix_kit_web/components/core/bulk_actions_bar.ex:110
 #: lib/phoenix_kit_web/components/core/bulk_select.ex:229
-#: lib/phoenix_kit_web/components/core/date_input.ex:575
+#: lib/phoenix_kit_web/components/core/date_input.ex:577
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:570
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:235
 #: lib/phoenix_kit_web/live/users/managed_organization_new.ex:165
@@ -6445,7 +6446,7 @@ msgstr "Gestione los medios y las subidas de los usuarios"
 msgid "More actions"
 msgstr "Más acciones"
 
-#: lib/phoenix_kit_web/components/core/nav_tabs.ex:337
+#: lib/phoenix_kit_web/components/core/nav_tabs.ex:349
 #, elixir-autogen, elixir-format
 msgid "More tabs"
 msgstr "Más pestañas"
@@ -6482,11 +6483,12 @@ msgstr "Nueva carpeta"
 #: lib/modules/storage/web/history_component.ex:291
 #: lib/modules/storage/web/library_page.html.heex:401
 #: lib/phoenix_kit_web/components/core/date_nav.ex:123
-#: lib/phoenix_kit_web/components/core/pagination.ex:117
-#: lib/phoenix_kit_web/components/core/pagination.ex:119
-#: lib/phoenix_kit_web/components/core/pagination.ex:158
-#: lib/phoenix_kit_web/components/core/pagination.ex:189
-#: lib/phoenix_kit_web/components/core/pagination.ex:365
+#: lib/phoenix_kit_web/components/core/pagination.ex:123
+#: lib/phoenix_kit_web/components/core/pagination.ex:125
+#: lib/phoenix_kit_web/components/core/pagination.ex:164
+#: lib/phoenix_kit_web/components/core/pagination.ex:195
+#: lib/phoenix_kit_web/components/core/pagination.ex:371
+#: lib/phoenix_kit_web/components/core/pagination.ex:648
 #: lib/phoenix_kit_web/components/core/preview_card.ex:223
 #: lib/phoenix_kit_web/live/components/library_activity.ex:539
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2047
@@ -6542,11 +6544,11 @@ msgid_plural "Permanently delete all %{count} trashed files?"
 msgstr[0] "¿Eliminar permanentemente %{count} archivo de la papelera?"
 msgstr[1] "¿Eliminar permanentemente los %{count} archivos de la papelera?"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:92
-#: lib/phoenix_kit_web/components/core/pagination.ex:94
-#: lib/phoenix_kit_web/components/core/pagination.ex:136
-#: lib/phoenix_kit_web/components/core/pagination.ex:174
-#: lib/phoenix_kit_web/components/core/pagination.ex:344
+#: lib/phoenix_kit_web/components/core/pagination.ex:98
+#: lib/phoenix_kit_web/components/core/pagination.ex:100
+#: lib/phoenix_kit_web/components/core/pagination.ex:142
+#: lib/phoenix_kit_web/components/core/pagination.ex:180
+#: lib/phoenix_kit_web/components/core/pagination.ex:350
 #, elixir-autogen, elixir-format
 msgid "Prev"
 msgstr "Anterior"
@@ -7312,6 +7314,7 @@ msgstr "Vista previa"
 #: lib/modules/storage/web/history_component.ex:278
 #: lib/modules/storage/web/library_page.html.heex:389
 #: lib/phoenix_kit_web/components/core/date_nav.ex:121
+#: lib/phoenix_kit_web/components/core/pagination.ex:648
 #: lib/phoenix_kit_web/components/core/preview_card.ex:214
 #: lib/phoenix_kit_web/live/components/library_activity.ex:530
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2035
@@ -8611,14 +8614,14 @@ msgstr "Selector de cuentas para iniciar sesión en varias cuentas a la vez"
 msgid "Applying…"
 msgstr "Aplicando…"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:693
+#: lib/phoenix_kit_web/components/core/pagination.ex:862
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:130
 #: lib/phoenix_kit_web/live/notifications/inbox.ex:428
 #, elixir-autogen, elixir-format
 msgid "Load more"
 msgstr "Cargar más"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:690
+#: lib/phoenix_kit_web/components/core/pagination.ex:859
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:127
 #, elixir-autogen, elixir-format
 msgid "Loading…"
@@ -8659,7 +8662,7 @@ msgstr "Reordenar los %{count} %{noun} seleccionados (las demás filas no se mue
 msgid "Reorder the 1 selected %{noun} (other rows stay in place)."
 msgstr "Reordenar el %{noun} seleccionado (las demás filas no se mueven)."
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:679
+#: lib/phoenix_kit_web/components/core/pagination.ex:847
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:116
 #, elixir-autogen, elixir-format
 msgid "Showing %{loaded} of %{total} %{noun}"
@@ -12175,6 +12178,8 @@ msgstr "elemento privado"
 msgid "while this module is enabled. The heading comes from your project title; everything below it is yours."
 msgstr "mientras este módulo esté activado. El encabezado procede del título de su proyecto; todo lo que hay debajo es suyo."
 
+#: lib/phoenix_kit_web/components/core/table_default.ex:1250
+#: lib/phoenix_kit_web/components/core/table_default.ex:1251
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:291
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:346
 #, elixir-autogen, elixir-format
@@ -12288,14 +12293,14 @@ msgstr "Suelta tus archivos para subirlos"
 msgid "Maximum file size: %{size}"
 msgstr "Tamaño máximo de archivo: %{size}"
 
-#: lib/phoenix_kit_web/components/core/column_settings.ex:97
+#: lib/phoenix_kit_web/components/core/column_settings.ex:112
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:226
 #: lib/phoenix_kit_web/live/users/users.html.heex:447
 #, elixir-autogen, elixir-format
 msgid "Columns"
 msgstr "Columnas"
 
-#: lib/phoenix_kit_web/components/core/column_settings.ex:103
+#: lib/phoenix_kit_web/components/core/column_settings.ex:118
 #, elixir-autogen, elixir-format
 msgid "Shown"
 msgstr "Mostradas"
@@ -14128,7 +14133,7 @@ msgstr "Guardar recorte"
 msgid "Zoom"
 msgstr "Zoom"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:585
+#: lib/phoenix_kit_web/components/core/pagination.ex:591
 #, elixir-autogen, elixir-format
 msgid "Auto"
 msgstr "Automático"
@@ -14170,22 +14175,22 @@ msgstr "Correo electrónico cambiado y confirmado. ¡Bienvenido!"
 msgid "New email"
 msgstr "Nuevo correo electrónico"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:281
+#: lib/phoenix_kit_web/components/core/pagination.ex:287
 #, elixir-autogen, elixir-format
 msgid "No %{noun}"
 msgstr "No hay %{noun}"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:555
+#: lib/phoenix_kit_web/components/core/pagination.ex:561
 #, elixir-autogen, elixir-format
 msgid "Rows per page"
 msgstr "Filas por página"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:290
+#: lib/phoenix_kit_web/components/core/pagination.ex:296
 #, elixir-autogen, elixir-format
 msgid "Showing %{from} to %{to} %{noun}"
 msgstr "Mostrando %{noun} del %{from} al %{to}"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:283
+#: lib/phoenix_kit_web/components/core/pagination.ex:289
 #, elixir-autogen, elixir-format
 msgid "Showing %{from} to %{to} of %{total} %{noun}"
 msgstr "Mostrando del %{from} al %{to} de %{total} %{noun}"
@@ -14215,8 +14220,8 @@ msgstr "Hemos enviado un nuevo enlace de confirmación a %{email}."
 msgid "Wrong email? Change it"
 msgstr "¿Correo equivocado? Cámbielo"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:275
-#: lib/phoenix_kit_web/components/core/pagination.ex:667
+#: lib/phoenix_kit_web/components/core/pagination.ex:281
+#: lib/phoenix_kit_web/components/core/pagination.ex:834
 #, elixir-autogen, elixir-format
 msgid "results"
 msgstr "resultados"
@@ -15638,7 +15643,7 @@ msgstr "Nombre completo"
 msgid "Last Confirmed"
 msgstr "Última confirmación"
 
-#: lib/phoenix_kit_web/components/core/column_settings.ex:105
+#: lib/phoenix_kit_web/components/core/column_settings.ex:120
 #, elixir-autogen, elixir-format
 msgid "No columns shown."
 msgstr "No se muestra ninguna columna."
@@ -16302,17 +16307,17 @@ msgstr "Archivo restaurado"
 msgid "Folder restored"
 msgstr "Carpeta restaurada"
 
-#: lib/phoenix_kit_web/components/core/table_default.ex:395
+#: lib/phoenix_kit_web/components/core/table_default.ex:398
 #, elixir-autogen, elixir-format
 msgid "Card view"
 msgstr "Vista de tarjetas"
 
-#: lib/phoenix_kit_web/components/core/table_default.ex:408
+#: lib/phoenix_kit_web/components/core/table_default.ex:411
 #, elixir-autogen, elixir-format
 msgid "Comfortable view"
 msgstr "Vista cómoda"
 
-#: lib/phoenix_kit_web/components/core/table_default.ex:421
+#: lib/phoenix_kit_web/components/core/table_default.ex:424
 #, elixir-autogen, elixir-format
 msgid "Compact view"
 msgstr "Vista compacta"
@@ -21397,57 +21402,57 @@ msgstr "La API del módulo está desactivada en Ajustes -> API."
 msgid "The module's API is on, but nothing can call it now: the module is disabled or the API it serves is switched off."
 msgstr "La API del módulo está activada, pero ahora nadie puede llamarla: el módulo está deshabilitado o la API a la que sirve está desactivada."
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:650
+#: lib/phoenix_kit_web/components/core/date_input.ex:652
 #, elixir-autogen, elixir-format
 msgid "Clear date"
 msgstr "Borrar fecha"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:651
+#: lib/phoenix_kit_web/components/core/date_input.ex:653
 #, elixir-autogen, elixir-format
 msgid "Clear date for %{name}"
 msgstr "Borrar fecha: %{name}"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:647
+#: lib/phoenix_kit_web/components/core/date_input.ex:649
 #, elixir-autogen, elixir-format
 msgid "Open calendar"
 msgstr "Abrir calendario"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:648
+#: lib/phoenix_kit_web/components/core/date_input.ex:650
 #, elixir-autogen, elixir-format
 msgid "Open calendar for %{name}"
 msgstr "Abrir calendario: %{name}"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:361
+#: lib/phoenix_kit_web/components/core/date_input.ex:362
 #, elixir-autogen, elixir-format
 msgid "Expected %{example}"
 msgstr "Formato: %{example}"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:562
+#: lib/phoenix_kit_web/components/core/date_input.ex:564
 #, elixir-autogen, elixir-format
 msgid "Previous month"
 msgstr "Mes anterior"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:566
+#: lib/phoenix_kit_web/components/core/date_input.ex:568
 #, elixir-autogen, elixir-format
 msgid "Next month"
 msgstr "Mes siguiente"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:373
+#: lib/phoenix_kit_web/components/core/date_input.ex:374
 #, elixir-autogen, elixir-format
 msgid "Calendar"
 msgstr "Calendario"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:615
+#: lib/phoenix_kit_web/components/core/date_input.ex:617
 #, elixir-autogen, elixir-format
 msgid "Pick a date between %{min} and %{max}"
 msgstr "Elige una fecha entre %{min} y %{max}"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:618
+#: lib/phoenix_kit_web/components/core/date_input.ex:620
 #, elixir-autogen, elixir-format
 msgid "Pick a date on or after %{min}"
 msgstr "Elige una fecha a partir del %{min}"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:621
+#: lib/phoenix_kit_web/components/core/date_input.ex:623
 #, elixir-autogen, elixir-format
 msgid "Pick a date on or before %{max}"
 msgstr "Elige una fecha hasta el %{max}"
@@ -23439,6 +23444,7 @@ msgstr "Escriba a su bot y pulse «Probar» arriba: registraremos su chat para q
 msgid "New credentials could not access bucket %{bucket}. The saved credentials were kept."
 msgstr "Las nuevas credenciales no pudieron acceder al bucket %{bucket}. Se conservaron las credenciales guardadas."
 
+#: lib/phoenix_kit_web/components/core/pagination.ex:647
 #: lib/phoenix_kit_web/live/components/library_activity.ex:651
 #, elixir-autogen, elixir-format
 msgid "Newer"
@@ -23509,6 +23515,7 @@ msgstr "Notifique a sus usuarios en Telegram"
 msgid "Object is missing or storage could not be reached"
 msgstr "Falta el objeto o no se pudo acceder al almacenamiento"
 
+#: lib/phoenix_kit_web/components/core/pagination.ex:647
 #: lib/phoenix_kit_web/live/components/library_activity.ex:660
 #, elixir-autogen, elixir-format
 msgid "Older"
@@ -31749,12 +31756,12 @@ msgstr "Al abrirla, pasas a actuar como %{organization} en este sitio, también 
 msgid "This is for your work at %{organization}"
 msgstr "Esto es para tu trabajo en %{organization}"
 
-#: lib/phoenix_kit_web/components/core/stat_card.ex:282
+#: lib/phoenix_kit_web/components/core/stat_card.ex:321
 #, elixir-autogen, elixir-format
 msgid "More information"
 msgstr "Más información"
 
-#: lib/phoenix_kit_web/components/core/stat_card.ex:312
+#: lib/phoenix_kit_web/components/core/stat_card.ex:354
 #, elixir-autogen, elixir-format
 msgid "%{delta} pp"
 msgstr "%{delta} p. p."

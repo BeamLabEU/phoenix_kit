@@ -123,6 +123,10 @@ connections (for example, a synchronous test with sandbox `:auto` mode), clean u
 the committed fixtures, and restore the sandbox mode afterward. Core's own
 transaction wrapper can otherwise be tested with the normal sandbox.
 
+## A module's own migration chain
+
+A coordinator (`migration_module/0`) reads and writes its version marker, validates the prefix and guards an `ADD CONSTRAINT` through `PhoenixKit.Migrations.ModuleChain`, not a private copy. Its reader raises when the catalog cannot be read and never answers `0` for it: a wrong `0` makes `mix phoenix_kit.update` write a migration whose rollback drops populated tables. The moduledoc has the steps for switching a module over; the marker format and the unmarked version stay as they were. It needs a core floor that carries it.
+
 ## Files a module stores
 
 A module that keeps stored files (`PhoenixKit.Modules.Storage`) in its own tables has two duties, or the media screens and the orphan cleanup work against it:

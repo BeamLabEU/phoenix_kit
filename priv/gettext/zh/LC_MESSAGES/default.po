@@ -802,7 +802,7 @@ msgstr "点击任意对勾或叉号图标即可切换该角色的权限。所有
 #: lib/modules/storage/web/libraries_component.ex:327
 #: lib/phoenix_kit/mentions/live.ex:296
 #: lib/phoenix_kit_web/components/account_menu.ex:633
-#: lib/phoenix_kit_web/components/core/column_settings.ex:196
+#: lib/phoenix_kit_web/components/core/column_settings.ex:227
 #: lib/phoenix_kit_web/components/core/photo_gallery.ex:293
 #: lib/phoenix_kit_web/components/core/preview_card.ex:120
 #: lib/phoenix_kit_web/components/image_editor.ex:682
@@ -1820,7 +1820,7 @@ msgid "Reject All"
 msgstr "全部拒绝"
 
 #: lib/phoenix_kit_web/components/account_menu.ex:532
-#: lib/phoenix_kit_web/components/core/column_settings.ex:143
+#: lib/phoenix_kit_web/components/core/column_settings.ex:174
 #: lib/phoenix_kit_web/components/core/file_upload.ex:371
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:225
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:273
@@ -2259,7 +2259,7 @@ msgstr "未确认"
 #: lib/phoenix_kit/users/auth/user_notifier.ex:506
 #: lib/phoenix_kit/users/auth/user_notifier.ex:511
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:64
-#: lib/phoenix_kit_web/components/core/time_display.ex:210
+#: lib/phoenix_kit_web/components/core/time_display.ex:218
 #: lib/phoenix_kit_web/components/language_switcher.ex:880
 #: lib/phoenix_kit_web/live/components/library_activity.ex:287
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:108
@@ -3331,7 +3331,7 @@ msgstr "重新加载 OAuth 配置"
 msgid "Required field"
 msgstr "必填字段"
 
-#: lib/phoenix_kit_web/components/core/column_settings.ex:188
+#: lib/phoenix_kit_web/components/core/column_settings.ex:219
 #: lib/phoenix_kit_web/components/core/file_upload.ex:365
 #: lib/phoenix_kit_web/live/components/avatar_editor.ex:424
 #: lib/phoenix_kit_web/live/settings.html.heex:788
@@ -5334,9 +5334,10 @@ msgstr "删除此连接"
 msgid "Disconnect account"
 msgstr "断开账户"
 
-#: lib/phoenix_kit_web/components/core/table_default.ex:541
-#: lib/phoenix_kit_web/components/core/table_default.ex:578
-#: lib/phoenix_kit_web/components/core/table_default.ex:916
+#: lib/phoenix_kit_web/components/core/table_default.ex:544
+#: lib/phoenix_kit_web/components/core/table_default.ex:581
+#: lib/phoenix_kit_web/components/core/table_default.ex:906
+#: lib/phoenix_kit_web/components/core/table_default.ex:971
 #, elixir-autogen, elixir-format
 msgid "Drag to reorder"
 msgstr "拖动以重新排序"
@@ -5486,7 +5487,7 @@ msgid "Removes the integration permanently. Any module pinned to this connection
 msgstr "永久移除该集成。任何固定使用此连接的模块在重新指定前将无法工作。"
 
 #: lib/phoenix_kit_web/components/core/crumb_switcher.ex:52
-#: lib/phoenix_kit_web/components/core/table_default.ex:1125
+#: lib/phoenix_kit_web/components/core/table_default.ex:1206
 #: lib/phoenix_kit_web/components/tree_picker.ex:79
 #, elixir-autogen, elixir-format
 msgid "Search..."
@@ -5539,7 +5540,7 @@ msgstr "添加到 mix.exs"
 msgid "Auto-regenerate"
 msgstr "自动重新生成"
 
-#: lib/phoenix_kit_web/components/core/column_settings.ex:151
+#: lib/phoenix_kit_web/components/core/column_settings.ex:182
 #: lib/phoenix_kit_web/live/modules.html.heex:41
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:15
 #: lib/phoenix_kit_web/live/settings/api.html.heex:262
@@ -5745,38 +5746,38 @@ msgstr "已过期"
 msgid "Transactional"
 msgstr "事务性"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:249
+#: lib/phoenix_kit_web/components/core/time_display.ex:257
 #, elixir-autogen, elixir-format
 msgid "No expiration"
 msgstr "永不过期"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:572
+#: lib/phoenix_kit_web/components/core/date_input.ex:574
 #: lib/phoenix_kit_web/components/core/date_nav.ex:124
-#: lib/phoenix_kit_web/components/core/time_display.ex:255
+#: lib/phoenix_kit_web/components/core/time_display.ex:263
 #: lib/phoenix_kit_web/live/notifications/inbox.ex:221
 #, elixir-autogen, elixir-format
 msgid "Today"
 msgstr "今天"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:219
+#: lib/phoenix_kit_web/components/core/time_display.ex:227
 #, elixir-autogen, elixir-format
 msgid "%{count}s ago"
 msgid_plural "%{count}s ago"
 msgstr[0] "%{count} 秒前"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:222
+#: lib/phoenix_kit_web/components/core/time_display.ex:230
 #, elixir-autogen, elixir-format
 msgid "%{count}m ago"
 msgid_plural "%{count}m ago"
 msgstr[0] "%{count} 分钟前"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:225
+#: lib/phoenix_kit_web/components/core/time_display.ex:233
 #, elixir-autogen, elixir-format
 msgid "%{count}h ago"
 msgid_plural "%{count}h ago"
 msgstr[0] "%{count} 小时前"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:228
+#: lib/phoenix_kit_web/components/core/time_display.ex:236
 #, elixir-autogen, elixir-format
 msgid "%{count}d ago"
 msgid_plural "%{count}d ago"
@@ -6280,7 +6281,7 @@ msgstr "无法重命名允许范围之外的文件夹"
 
 #: lib/phoenix_kit_web/components/core/bulk_actions_bar.ex:110
 #: lib/phoenix_kit_web/components/core/bulk_select.ex:229
-#: lib/phoenix_kit_web/components/core/date_input.ex:575
+#: lib/phoenix_kit_web/components/core/date_input.ex:577
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:570
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:235
 #: lib/phoenix_kit_web/live/users/managed_organization_new.ex:165
@@ -6424,7 +6425,7 @@ msgstr "管理用户媒体和上传"
 msgid "More actions"
 msgstr "更多操作"
 
-#: lib/phoenix_kit_web/components/core/nav_tabs.ex:337
+#: lib/phoenix_kit_web/components/core/nav_tabs.ex:349
 #, elixir-autogen, elixir-format
 msgid "More tabs"
 msgstr "更多标签页"
@@ -6460,11 +6461,12 @@ msgstr "新建文件夹"
 #: lib/modules/storage/web/history_component.ex:291
 #: lib/modules/storage/web/library_page.html.heex:401
 #: lib/phoenix_kit_web/components/core/date_nav.ex:123
-#: lib/phoenix_kit_web/components/core/pagination.ex:117
-#: lib/phoenix_kit_web/components/core/pagination.ex:119
-#: lib/phoenix_kit_web/components/core/pagination.ex:158
-#: lib/phoenix_kit_web/components/core/pagination.ex:189
-#: lib/phoenix_kit_web/components/core/pagination.ex:365
+#: lib/phoenix_kit_web/components/core/pagination.ex:123
+#: lib/phoenix_kit_web/components/core/pagination.ex:125
+#: lib/phoenix_kit_web/components/core/pagination.ex:164
+#: lib/phoenix_kit_web/components/core/pagination.ex:195
+#: lib/phoenix_kit_web/components/core/pagination.ex:371
+#: lib/phoenix_kit_web/components/core/pagination.ex:648
 #: lib/phoenix_kit_web/components/core/preview_card.ex:223
 #: lib/phoenix_kit_web/live/components/library_activity.ex:539
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2047
@@ -6518,11 +6520,11 @@ msgid "Permanently delete %{count} trashed file?"
 msgid_plural "Permanently delete all %{count} trashed files?"
 msgstr[0] "永久删除全部 %{count} 个回收站中的文件？"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:92
-#: lib/phoenix_kit_web/components/core/pagination.ex:94
-#: lib/phoenix_kit_web/components/core/pagination.ex:136
-#: lib/phoenix_kit_web/components/core/pagination.ex:174
-#: lib/phoenix_kit_web/components/core/pagination.ex:344
+#: lib/phoenix_kit_web/components/core/pagination.ex:98
+#: lib/phoenix_kit_web/components/core/pagination.ex:100
+#: lib/phoenix_kit_web/components/core/pagination.ex:142
+#: lib/phoenix_kit_web/components/core/pagination.ex:180
+#: lib/phoenix_kit_web/components/core/pagination.ex:350
 #, elixir-autogen, elixir-format
 msgid "Prev"
 msgstr "上一页"
@@ -7277,6 +7279,7 @@ msgstr "预览"
 #: lib/modules/storage/web/history_component.ex:278
 #: lib/modules/storage/web/library_page.html.heex:389
 #: lib/phoenix_kit_web/components/core/date_nav.ex:121
+#: lib/phoenix_kit_web/components/core/pagination.ex:648
 #: lib/phoenix_kit_web/components/core/preview_card.ex:214
 #: lib/phoenix_kit_web/live/components/library_activity.ex:530
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2035
@@ -8572,14 +8575,14 @@ msgstr "账户切换器，可同时登录多个账户"
 msgid "Applying…"
 msgstr "正在应用…"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:693
+#: lib/phoenix_kit_web/components/core/pagination.ex:862
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:130
 #: lib/phoenix_kit_web/live/notifications/inbox.ex:428
 #, elixir-autogen, elixir-format
 msgid "Load more"
 msgstr "加载更多"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:690
+#: lib/phoenix_kit_web/components/core/pagination.ex:859
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:127
 #, elixir-autogen, elixir-format
 msgid "Loading…"
@@ -8620,7 +8623,7 @@ msgstr "重新排序已选的 %{count} 个%{noun}（其他行保持原位）。"
 msgid "Reorder the 1 selected %{noun} (other rows stay in place)."
 msgstr "重新排序已选的 1 个%{noun}（其他行保持原位）。"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:679
+#: lib/phoenix_kit_web/components/core/pagination.ex:847
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:116
 #, elixir-autogen, elixir-format
 msgid "Showing %{loaded} of %{total} %{noun}"
@@ -12135,6 +12138,8 @@ msgstr "私有项目"
 msgid "while this module is enabled. The heading comes from your project title; everything below it is yours."
 msgstr "在此模块启用期间提供。标题来自您的项目标题，其下的所有内容由您自行决定。"
 
+#: lib/phoenix_kit_web/components/core/table_default.ex:1250
+#: lib/phoenix_kit_web/components/core/table_default.ex:1251
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:291
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:346
 #, elixir-autogen, elixir-format
@@ -12248,14 +12253,14 @@ msgstr "拖放文件以上传"
 msgid "Maximum file size: %{size}"
 msgstr "最大文件大小：%{size}"
 
-#: lib/phoenix_kit_web/components/core/column_settings.ex:97
+#: lib/phoenix_kit_web/components/core/column_settings.ex:112
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:226
 #: lib/phoenix_kit_web/live/users/users.html.heex:447
 #, elixir-autogen, elixir-format
 msgid "Columns"
 msgstr "列"
 
-#: lib/phoenix_kit_web/components/core/column_settings.ex:103
+#: lib/phoenix_kit_web/components/core/column_settings.ex:118
 #, elixir-autogen, elixir-format
 msgid "Shown"
 msgstr "显示"
@@ -14087,7 +14092,7 @@ msgstr "保存裁剪"
 msgid "Zoom"
 msgstr "缩放"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:585
+#: lib/phoenix_kit_web/components/core/pagination.ex:591
 #, elixir-autogen, elixir-format
 msgid "Auto"
 msgstr "自动"
@@ -14129,22 +14134,22 @@ msgstr "邮箱已更改并确认。欢迎！"
 msgid "New email"
 msgstr "新邮箱"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:281
+#: lib/phoenix_kit_web/components/core/pagination.ex:287
 #, elixir-autogen, elixir-format
 msgid "No %{noun}"
 msgstr "没有%{noun}"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:555
+#: lib/phoenix_kit_web/components/core/pagination.ex:561
 #, elixir-autogen, elixir-format
 msgid "Rows per page"
 msgstr "每页行数"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:290
+#: lib/phoenix_kit_web/components/core/pagination.ex:296
 #, elixir-autogen, elixir-format
 msgid "Showing %{from} to %{to} %{noun}"
 msgstr "显示第 %{from} 至 %{to} 条%{noun}"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:283
+#: lib/phoenix_kit_web/components/core/pagination.ex:289
 #, elixir-autogen, elixir-format
 msgid "Showing %{from} to %{to} of %{total} %{noun}"
 msgstr "显示第 %{from} 至 %{to} 条，共 %{total} 条%{noun}"
@@ -14174,8 +14179,8 @@ msgstr "我们已向 %{email} 发送了新的确认链接。"
 msgid "Wrong email? Change it"
 msgstr "邮箱填错了？更改邮箱"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:275
-#: lib/phoenix_kit_web/components/core/pagination.ex:667
+#: lib/phoenix_kit_web/components/core/pagination.ex:281
+#: lib/phoenix_kit_web/components/core/pagination.ex:834
 #, elixir-autogen, elixir-format
 msgid "results"
 msgstr "条结果"
@@ -15593,7 +15598,7 @@ msgstr "全名"
 msgid "Last Confirmed"
 msgstr "最后确认时间"
 
-#: lib/phoenix_kit_web/components/core/column_settings.ex:105
+#: lib/phoenix_kit_web/components/core/column_settings.ex:120
 #, elixir-autogen, elixir-format
 msgid "No columns shown."
 msgstr "未显示任何列。"
@@ -16252,17 +16257,17 @@ msgstr "文件已恢复"
 msgid "Folder restored"
 msgstr "文件夹已恢复"
 
-#: lib/phoenix_kit_web/components/core/table_default.ex:395
+#: lib/phoenix_kit_web/components/core/table_default.ex:398
 #, elixir-autogen, elixir-format
 msgid "Card view"
 msgstr "卡片视图"
 
-#: lib/phoenix_kit_web/components/core/table_default.ex:408
+#: lib/phoenix_kit_web/components/core/table_default.ex:411
 #, elixir-autogen, elixir-format
 msgid "Comfortable view"
 msgstr "舒适视图"
 
-#: lib/phoenix_kit_web/components/core/table_default.ex:421
+#: lib/phoenix_kit_web/components/core/table_default.ex:424
 #, elixir-autogen, elixir-format
 msgid "Compact view"
 msgstr "紧凑视图"
@@ -21383,57 +21388,57 @@ msgstr "该模块的 API 已在“设置 -> API”中关闭。"
 msgid "The module's API is on, but nothing can call it now: the module is disabled or the API it serves is switched off."
 msgstr "该模块的 API 已开启，但目前无法被调用：模块已停用，或其所服务的 API 已关闭。"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:650
+#: lib/phoenix_kit_web/components/core/date_input.ex:652
 #, elixir-autogen, elixir-format
 msgid "Clear date"
 msgstr "清除日期"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:651
+#: lib/phoenix_kit_web/components/core/date_input.ex:653
 #, elixir-autogen, elixir-format
 msgid "Clear date for %{name}"
 msgstr "清除 %{name} 的日期"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:647
+#: lib/phoenix_kit_web/components/core/date_input.ex:649
 #, elixir-autogen, elixir-format
 msgid "Open calendar"
 msgstr "打开日历"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:648
+#: lib/phoenix_kit_web/components/core/date_input.ex:650
 #, elixir-autogen, elixir-format
 msgid "Open calendar for %{name}"
 msgstr "打开 %{name} 的日历"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:361
+#: lib/phoenix_kit_web/components/core/date_input.ex:362
 #, elixir-autogen, elixir-format
 msgid "Expected %{example}"
 msgstr "格式：%{example}"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:562
+#: lib/phoenix_kit_web/components/core/date_input.ex:564
 #, elixir-autogen, elixir-format
 msgid "Previous month"
 msgstr "上个月"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:566
+#: lib/phoenix_kit_web/components/core/date_input.ex:568
 #, elixir-autogen, elixir-format
 msgid "Next month"
 msgstr "下个月"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:373
+#: lib/phoenix_kit_web/components/core/date_input.ex:374
 #, elixir-autogen, elixir-format
 msgid "Calendar"
 msgstr "日历"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:615
+#: lib/phoenix_kit_web/components/core/date_input.ex:617
 #, elixir-autogen, elixir-format
 msgid "Pick a date between %{min} and %{max}"
 msgstr "请选择 %{min} 至 %{max} 之间的日期"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:618
+#: lib/phoenix_kit_web/components/core/date_input.ex:620
 #, elixir-autogen, elixir-format
 msgid "Pick a date on or after %{min}"
 msgstr "请选择 %{min} 或之后的日期"
 
-#: lib/phoenix_kit_web/components/core/date_input.ex:621
+#: lib/phoenix_kit_web/components/core/date_input.ex:623
 #, elixir-autogen, elixir-format
 msgid "Pick a date on or before %{max}"
 msgstr "请选择 %{max} 或之前的日期"
@@ -23417,6 +23422,7 @@ msgstr "给您的机器人发一条消息，然后点击上方的“测试”，
 msgid "New credentials could not access bucket %{bucket}. The saved credentials were kept."
 msgstr "新的凭据无法访问存储桶 %{bucket}。已保留之前保存的凭据。"
 
+#: lib/phoenix_kit_web/components/core/pagination.ex:647
 #: lib/phoenix_kit_web/live/components/library_activity.ex:651
 #, elixir-autogen, elixir-format
 msgid "Newer"
@@ -23487,6 +23493,7 @@ msgstr "通过 Telegram 通知您的用户"
 msgid "Object is missing or storage could not be reached"
 msgstr "对象缺失，或无法连接到存储"
 
+#: lib/phoenix_kit_web/components/core/pagination.ex:647
 #: lib/phoenix_kit_web/live/components/library_activity.ex:660
 #, elixir-autogen, elixir-format
 msgid "Older"
@@ -31742,12 +31749,12 @@ msgstr "打开后，你在本网站上（包括其他标签页）将切换到 %{
 msgid "This is for your work at %{organization}"
 msgstr "这与你在 %{organization} 的工作有关"
 
-#: lib/phoenix_kit_web/components/core/stat_card.ex:282
+#: lib/phoenix_kit_web/components/core/stat_card.ex:321
 #, elixir-autogen, elixir-format
 msgid "More information"
 msgstr "更多信息"
 
-#: lib/phoenix_kit_web/components/core/stat_card.ex:312
+#: lib/phoenix_kit_web/components/core/stat_card.ex:354
 #, elixir-autogen, elixir-format
 msgid "%{delta} pp"
 msgstr "%{delta} 个百分点"
