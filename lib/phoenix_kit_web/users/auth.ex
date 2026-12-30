@@ -3609,6 +3609,7 @@ defmodule PhoenixKitWeb.Users.Auth do
 
   # A deactivated account has no session: the plugs drop it before they ask.
   defp signed_in?(%User{is_active: false}), do: false
+  defp signed_in?(%Scope{user: %User{is_active: false}}), do: false
   defp signed_in?(%User{}), do: true
   defp signed_in?(subject), do: Scope.authenticated?(subject)
 
