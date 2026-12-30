@@ -28,6 +28,8 @@ defmodule PhoenixKit.Utils.Date do
   **Time Formats:**
   - `H:i` - 15:30 (24-hour format)
   - `h:i A` - 3:30 PM (12-hour format with AM/PM)
+  - `H:i:s` / `h:i:s A` - the same with seconds (not offered as a site
+    setting; `for_viewer/3`'s `seconds: true` uses them)
 
   ## Usage Examples
 
@@ -369,6 +371,8 @@ defmodule PhoenixKit.Utils.Date do
     case format do
       "H:i" -> "%H:%M"
       "h:i A" -> "%I:%M %p"
+      "H:i:s" -> "%H:%M:%S"
+      "h:i:s A" -> "%I:%M:%S %p"
       # Default to 24-hour format
       _ -> "%H:%M"
     end
@@ -619,6 +623,111 @@ defmodule PhoenixKit.Utils.Date do
     time_format = Settings.get_setting("time_format", "H:i")
     format_datetime_full(in_site_zone(datetime), date_format, time_format)
   end
+
+  @doc """
+  A moment as `viewer` reads it: in the viewer's time zone (their own
+  `user_timezone`, else the site's `time_zone`), written in the site's
+  `date_format` (or the viewer's country format, see "Country formats" above)
+  and `time_format`, month names in the current Gettext locale.
+
+  The one call for a timestamp on a page, in place of `Calendar.strftime/2`
+  on a stored UTC value. Settings are read through the cache, so it is fine
+  once per row.
+
+  `viewer` is a `PhoenixKit.Users.Auth.Scope`, a user, or `nil` (the site
+  zone and the process viewer's format). `at` is a `DateTime`, or a
+  `NaiveDateTime` read as UTC; `nil` gives the `:empty` text.
+
+  ## Options
+
+    * `:as` — what to write (default `:datetime`):
+      * `:datetime` — date and time, `"2026-12-30 14:05"`
+      * `:date` — the date alone
+      * `:time` — the time of day alone
+      * `:short` — the time alone when the moment falls on the viewer's
+        today, else the date; for a list column
+    * `:seconds` — add seconds to the time (default `false`)
+    * `:empty` — the text for `nil` (default `""`; pages often want `"—"`)
+
+  ## Examples
+
+      Date.for_viewer(order.inserted_at, socket.assigns.phoenix_kit_current_scope)
+      #=> "30.12.2026 16:05" for a viewer in Tallinn on a DE-format site
+
+      Date.for_viewer(run.started_at, scope, as: :time, seconds: true)
+      #=> "16:05:09"
+
+      Date.for_viewer(nil, scope, empty: "—")
+      #=> "—"
+  """
+  @spec for_viewer(DateTime.t() | NaiveDateTime.t() | nil, term(), keyword()) :: String.t()
+  def for_viewer(at, viewer, opts \\ [])
+
+  def for_viewer(nil, _viewer, opts), do: Keyword.get(opts, :empty, "")
+
+  def for_viewer(at, viewer, opts) do
+    zone = viewer_zone(viewer)
+    local = in_zone(at, zone)
+
+    case Keyword.get(opts, :as, :datetime) do
+      :datetime -> viewer_date(local, viewer) <> " " <> viewer_time(local, opts)
+      :date -> viewer_date(local, viewer)
+      :time -> viewer_time(local, opts)
+      :short -> short_for_viewer(local, zone, viewer, opts)
+    end
+  end
+
+  defp short_for_viewer(local, zone, viewer, opts) do
+    today = DateTime.utc_now() |> in_zone(zone) |> to_calendar_date()
+
+    if to_calendar_date(local) == today,
+      do: viewer_time(local, opts),
+      else: viewer_date(local, viewer)
+  end
+
+  defp to_calendar_date(%DateTime{} = dt), do: DateTime.to_date(dt)
+  defp to_calendar_date(%NaiveDateTime{} = naive), do: NaiveDateTime.to_date(naive)
+
+  # `TimeZone.for_viewer/1`'s choice, with the site zone read through the
+  # cache (`for_viewer/1` reads it uncached, once per call).
+  defp viewer_zone(%PhoenixKit.Users.Auth.Scope{user: user}), do: viewer_zone(user)
+
+  defp viewer_zone(%{} = user) do
+    case Map.get(user, :user_timezone) do
+      value when is_binary(value) and value != "" -> value
+      _ -> site_time_zone()
+    end
+  end
+
+  defp viewer_zone(_viewer), do: site_time_zone()
+
+  defp viewer_date(local, viewer) do
+    setting = Settings.get_setting_cached("date_format", "Y-m-d")
+
+    format =
+      case viewer_user(viewer) do
+        nil -> viewer_date_format(setting)
+        user -> user_date_format(user, setting)
+      end
+
+    format_date(local, format)
+  end
+
+  defp viewer_user(%PhoenixKit.Users.Auth.Scope{user: user}), do: user
+  defp viewer_user(%PhoenixKit.Users.Auth.User{} = user), do: user
+  defp viewer_user(_viewer), do: nil
+
+  defp viewer_time(local, opts) do
+    format = Settings.get_setting_cached("time_format", "H:i")
+
+    format =
+      if Keyword.get(opts, :seconds, false), do: with_seconds(format), else: format
+
+    format_time(local, format)
+  end
+
+  defp with_seconds("h:i A"), do: "h:i:s A"
+  defp with_seconds(_format), do: "H:i:s"
 
   @doc """
   Formats a datetime using the user's timezone and date format preferences.
