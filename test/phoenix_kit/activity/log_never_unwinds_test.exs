@@ -15,6 +15,8 @@ defmodule PhoenixKit.Activity.LogNeverUnwindsTest do
 
   defmodule FailingRepo do
     @moduledoc false
+    def in_transaction?, do: false
+
     # The insert lands; the notification fan-out's settings read then throws.
     def insert(%Ecto.Changeset{changes: %{metadata: %{"fail" => "fan_out"}}} = changeset),
       do: {:ok, Ecto.Changeset.apply_changes(changeset)}

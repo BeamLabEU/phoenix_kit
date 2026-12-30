@@ -81,20 +81,27 @@ defmodule PhoenixKit.Activity do
     moved.
 
   Returns `{:ok, entry}` or `{:error, changeset}`. Failures are logged but never crash.
+
+  Called inside a transaction that takes no more queries (a nested one was
+  rolled back, or its connection is closed), it sends nothing and returns
+  `{:error, :rollback}`. After a failed SQL statement the insert is still
+  sent, and the database's error is returned.
   """
   def log(attrs) when is_map(attrs) do
-    case attrs |> entry_changeset() |> repo().insert() do
-      {:ok, entry} ->
-        broadcast_activity(entry)
-        # An attempt that did not land (`log_failed/3`) is an audit row, not
-        # news: nobody is told about an action that did not happen.
-        unless attempt?(entry), do: maybe_notify(entry)
-        {:ok, entry}
+    unless_rolling_back(fn ->
+      case attrs |> entry_changeset() |> repo().insert() do
+        {:ok, entry} ->
+          broadcast_activity(entry)
+          # An attempt that did not land (`log_failed/3`) is an audit row, not
+          # news: nobody is told about an action that did not happen.
+          unless attempt?(entry), do: maybe_notify(entry)
+          {:ok, entry}
 
-      {:error, changeset} ->
-        Logger.warning("Failed to log activity: #{inspect(changeset.errors)}")
-        {:error, changeset}
-    end
+        {:error, changeset} ->
+          Logger.warning("Failed to log activity: #{inspect(changeset.errors)}")
+          {:error, changeset}
+      end
+    end)
   rescue
     e ->
       Logger.warning("Activity logging error: #{inspect(e)}")
@@ -125,9 +132,10 @@ defmodule PhoenixKit.Activity do
   `metadata` holding a tuple, which is not JSON) fails the whole insert with
   `{:error, exception}`, and nothing is stored.
 
-  Returns `{:ok, entries}`, `{:ok, []}` for an empty input, or
-  `{:error, :too_many_entries}` over #{@max_batch} elements. Like `log/1` it
-  never raises into the caller.
+  Returns `{:ok, entries}`, `{:ok, []}` for an empty input,
+  `{:error, :too_many_entries}` over #{@max_batch} elements, or
+  `{:error, :rollback}` inside a transaction that takes no more queries (see
+  `log/1`). Like `log/1` it never raises into the caller.
 
   ## After the insert
 
@@ -160,10 +168,7 @@ defmodule PhoenixKit.Activity do
         {:ok, []}
 
       rows ->
-        {_count, inserted} = repo().insert_all(Entry, rows, returning: true)
-        stored = Enum.sort_by(inserted, & &1.inserted_at, DateTime)
-        if Keyword.get(opts, :broadcast, true), do: announce_many(stored)
-        {:ok, stored}
+        unless_rolling_back(fn -> insert_rows(rows, opts) end)
     end
   rescue
     # The message of a database or encoding error may print the value it
@@ -175,6 +180,33 @@ defmodule PhoenixKit.Activity do
     kind, reason when kind in [:exit, :throw] ->
       Logger.warning("Activity logging error: #{kind}: #{shape(reason)}")
       {:error, reason}
+  end
+
+  defp insert_rows(rows, opts) do
+    {_count, inserted} = repo().insert_all(Entry, rows, returning: true)
+    stored = Enum.sort_by(inserted, & &1.inserted_at, DateTime)
+    if Keyword.get(opts, :broadcast, true), do: announce_many(stored)
+    {:ok, stored}
+  end
+
+  # A transaction in which a nested one has rolled back takes no more queries:
+  # DBConnection answers any with "transaction rolling back" AND closes the
+  # connection. The entry could not be kept anyway, so nothing is sent. Asking
+  # is itself a nested transaction: DBConnection only checks the state of the
+  # open one, with no query of its own (a repo's `prepare_transaction/2`
+  # still runs). A transaction whose connection is already closed answers the
+  # same way.
+  defp unless_rolling_back(fun) do
+    if repo().in_transaction?() and match?({:error, _}, repo().transaction(fn -> nil end)) do
+      Logger.warning(
+        "Activity not logged: the surrounding transaction takes no more queries " <>
+          "(rolled back, or its connection is closed)"
+      )
+
+      {:error, :rollback}
+    else
+      fun.()
+    end
   end
 
   # What the log learns about a term it must not print.
