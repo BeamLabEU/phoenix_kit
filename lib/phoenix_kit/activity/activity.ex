@@ -88,7 +88,7 @@ defmodule PhoenixKit.Activity do
   sent, and the database's error is returned.
   """
   def log(attrs) when is_map(attrs) do
-    unless_rolling_back(fn ->
+    unless_rolling_back(action_name(attrs), fn ->
       case attrs |> entry_changeset() |> repo().insert() do
         {:ok, entry} ->
           broadcast_activity(entry)
@@ -168,7 +168,7 @@ defmodule PhoenixKit.Activity do
         {:ok, []}
 
       rows ->
-        unless_rolling_back(fn -> insert_rows(rows, opts) end)
+        unless_rolling_back("#{length(rows)} entries", fn -> insert_rows(rows, opts) end)
     end
   rescue
     # The message of a database or encoding error may print the value it
@@ -196,16 +196,25 @@ defmodule PhoenixKit.Activity do
   # open one, with no query of its own (a repo's `prepare_transaction/2`
   # still runs). A transaction whose connection is already closed answers the
   # same way.
-  defp unless_rolling_back(fun) do
+  defp unless_rolling_back(what, fun) do
     if repo().in_transaction?() and match?({:error, _}, repo().transaction(fn -> nil end)) do
       Logger.warning(
-        "Activity not logged: the surrounding transaction takes no more queries " <>
+        "Activity not logged (#{what}): the surrounding transaction takes no more queries " <>
           "(rolled back, or its connection is closed)"
       )
 
       {:error, :rollback}
     else
       fun.()
+    end
+  end
+
+  # The warning is all that is left of a lost entry, so it says which one. The
+  # action is a name written in code, never a person's data.
+  defp action_name(attrs) do
+    case attrs[:action] || attrs["action"] do
+      action when is_binary(action) -> action
+      _ -> "no action"
     end
   end
 

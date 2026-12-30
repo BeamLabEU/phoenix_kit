@@ -19,9 +19,9 @@ defmodule PhoenixKit.Integration.Activity.FailedTransactionTest do
 
   defp stored(action), do: Repo.aggregate(where(Entry, action: ^action), :count)
 
-  for {name, call} <- [
-        "log/1": quote(do: Activity.log(%{action: "failed_txn.entry"})),
-        "log_many/2": quote(do: Activity.log_many([%{action: "failed_txn.entry"}]))
+  for {name, call, named} <- [
+        {"log/1", quote(do: Activity.log(%{action: "failed_txn.entry"})), "failed_txn.entry"},
+        {"log_many/2", quote(do: Activity.log_many([%{action: "failed_txn.entry"}])), "1 entries"}
       ] do
     test "#{name} sends nothing and leaves the connection alone" do
       {:ok, _} = Activity.log(%{action: "failed_txn.before"})
@@ -35,7 +35,7 @@ defmodule PhoenixKit.Integration.Activity.FailedTransactionTest do
                    end)
         end)
 
-      assert log =~ "Activity not logged"
+      assert log =~ "Activity not logged (#{unquote(named)})"
       # A closed connection would have taken this row with it.
       assert stored("failed_txn.before") == 1
       assert stored("failed_txn.entry") == 0
