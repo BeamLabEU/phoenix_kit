@@ -52,6 +52,29 @@ defmodule PhoenixKitWeb.Live.Notifications.SettingsTypeOptionsTest do
     assert has_element?(view, email_switch("orders.confirmed") <> "[checked]")
   end
 
+  test "the host's defaults for core's types show before anything is saved", ctx do
+    on_exit(fn -> Application.delete_env(:phoenix_kit, :notification_type_defaults) end)
+
+    Application.put_env(:phoenix_kit, :notification_type_defaults, %{
+      "security" => %{"inapp" => false, "email" => true}
+    })
+
+    inbox = &~s(input[type="checkbox"][name="notification_prefs[#{&1}]"][checked])
+    {:ok, view, _html} = live(ctx.conn, Routes.path(@path))
+
+    refute has_element?(view, inbox.("security"))
+    assert has_element?(view, email_switch("security") <> "[checked]")
+    assert has_element?(view, inbox.("account"))
+    refute has_element?(view, email_switch("account") <> "[checked]")
+
+    # Core's own security emails do not follow the switch, and the line says so.
+    assert has_element?(view, "#notif-security [data-email-note]")
+    refute has_element?(view, "#notif-account [data-email-note]")
+
+    flip(view, "security", "false")
+    refute has_element?(view, email_switch("security") <> "[checked]")
+  end
+
   test "the heading has a switch only when it sends something itself", ctx do
     {:ok, view, _html} = live(ctx.conn, Routes.path(@path))
     refute has_element?(view, email_switch("orders"))

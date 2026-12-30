@@ -21,6 +21,9 @@
 - **A host can order the notification types on the settings screens**:
   `config :phoenix_kit, :notification_type_order, ["orders", :rest, "account", "security"]`.
   `:rest` is where the types not named go. Which type owns an action does not change.
+- **A host can set what each notification type does before a person chooses**, core's types
+  included: `config :phoenix_kit, :notification_type_defaults, %{"security" => %{"inapp" =>
+  false, "email" => true}}`. A stored choice always wins, and what is not named stays as declared.
 - **A component can answer the `@` / `#` search of its own text box**: the field carries
   `data-mention-target={@myself}` and the component replies with `PhoenixKit.Mentions.Live.answer/2`,
   which can offer only some people (`only: [user_uuid]`) and only people (`kinds: [:user]`). The
@@ -39,6 +42,12 @@
 - **My Settings' notifications are readable on a phone.** The columns squeezed the text into a
   narrow strip. Below the `md` width each line now has its switches under the text, each with
   its name, and a channel that is paused or not connected is a line at the top.
+- **A new sign-in or a passkey change sent two emails** to someone who had Security on by email:
+  core's own and the general one. Now it is core's own only, which still goes out with the switch
+  off; My Settings says so. Wording edited for Security by email in Settings → Notification
+  messages no longer reaches these events.
+- **A new sign-in or a passkey change did not reach Telegram, push or another channel** when the
+  person had Security off in the inbox.
 - **A type that has actions of its own beside its sub-types had no channel switch on My
   Settings**, so it could not be sent by email from there. It has one now, and a cadence.
 

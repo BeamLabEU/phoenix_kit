@@ -24,16 +24,19 @@ defmodule PhoenixKit.Notifications.Routing do
   Delivery targets for an activity `action` string. Resolves the action to its
   notification type, then delegates to `targets_for_type/2`. Unknown/unmapped
   action ⇒ `[]` (fail-closed — standalone/untyped notifications never route out).
+  An event core emails itself never goes to the email channel (`Types.routed?/2`).
   """
   @spec targets_for_action(map(), String.t() | nil) :: [target()]
   def targets_for_action(user, action) when is_binary(action) do
     case Types.key_for_action(action) do
       nil -> []
-      type_key -> targets_for_type(user, type_key)
+      type_key -> user |> targets_for_type(type_key) |> Enum.filter(&routed?(&1, action))
     end
   end
 
   def targets_for_action(_user, _action), do: []
+
+  defp routed?({channel, _config}, action), do: Types.routed?(action, channel.key())
 
   @doc """
   Delivery targets for an explicit type key. `nil`/non-binary ⇒ `[]`.

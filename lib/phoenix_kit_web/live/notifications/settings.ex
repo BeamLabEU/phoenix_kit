@@ -462,7 +462,7 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
                 class="card bg-base-100 shadow-sm border border-base-200 overflow-hidden scroll-mt-32 target:ring-2 target:ring-primary"
               >
                 <div class="flex flex-wrap md:flex-nowrap items-start gap-3 px-4 py-4">
-                  <.line_text item={type} />
+                  <.line_text item={type} email?={email_shown?(@active_channels)} />
                   <%!-- Aggregate popup trigger — opens the kept-in-DOM dialog
                          client-side (instant) the same frame as the click, with
                          the server push only syncing state behind it. --%>
@@ -629,8 +629,11 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
     """
   end
 
+  defp email_shown?(channels), do: Enum.any?(channels, &(&1.key() == "email"))
+
   attr :item, :map, required: true
   attr :sub, :boolean, default: false
+  attr :email?, :boolean, default: false
 
   # A line's name, what it covers and, when declared, one example of it.
   defp line_text(assigns) do
@@ -648,6 +651,13 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
         data-example
       >
         {gettext("For example: %{example}", example: Types.translate(@item, :example))}
+      </p>
+      <p
+        :if={@email? and Map.get(@item, :email_note) not in [nil, ""]}
+        class="text-xs text-base-content/60 mt-0.5"
+        data-email-note
+      >
+        {Types.translate(@item, :email_note)}
       </p>
     </div>
     """

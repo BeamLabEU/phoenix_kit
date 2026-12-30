@@ -112,7 +112,9 @@ defmodule PhoenixKit.Notifications.Render do
 
   defp do_render(%Notification{activity: %_{} = activity}, locale) do
     meta = activity.metadata || %{}
-    {default_icon, default_text} = icon_and_text(activity.action, meta)
+
+    {default_icon, default_text} =
+      own_action(activity, meta) || icon_and_text(activity.action, meta)
 
     # Metadata overrides let callers ship custom display without touching the
     # Render action lookup. Any of the three keys can be present independently.
@@ -146,6 +148,23 @@ defmodule PhoenixKit.Notifications.Render do
       actor_uuid: nil
     }
   end
+
+  @doc "The line about a new sign-in, from what is known of it (browser, system, place)."
+  @spec new_sign_in_text([String.t() | nil]) :: String.t()
+  def new_sign_in_text(details) do
+    case details |> Enum.reject(&blank?/1) |> Enum.join(", ") do
+      "" -> gettext("New sign-in to your account.")
+      details -> gettext("New sign-in to your account from %{details}.", details: details)
+    end
+  end
+
+  # The same action done by the reader reads differently.
+  defp own_action(%_{action: "user.passkey_removed", actor_uuid: uuid, target_uuid: uuid}, meta) do
+    {"hero-finger-print",
+     gettext("A passkey was removed from your account: %{name}.", name: meta["passkey_name"])}
+  end
+
+  defp own_action(_activity, _meta), do: nil
 
   @doc """
   Why the recipient got this notification: the setting line that sent it and
@@ -437,6 +456,18 @@ defmodule PhoenixKit.Notifications.Render do
     {"hero-identification", gettext("An administrator signed in to your account for support.")}
   end
 
+  # These two are the person's own doing, so the activity itself tells nobody:
+  # it is what the channels render when the inbox is muted
+  # (`Notifications.create/1`, `:activity`).
+  defp icon_and_text("user.new_login_detected", meta) do
+    {"hero-shield-exclamation", new_sign_in_text([meta["browser"], meta["os"], meta["location"]])}
+  end
+
+  defp icon_and_text("user.passkey_added", meta) do
+    {"hero-finger-print",
+     gettext("A passkey was added to your account: %{name}.", name: meta["passkey_name"])}
+  end
+
   # Reaches the inbox through the activity only when someone else removed it (an
   # administrator); the owner's own removal is told by `PhoenixKit.Users.Passkeys`.
   defp icon_and_text("user.passkey_removed", meta) do
@@ -506,7 +537,7 @@ defmodule PhoenixKit.Notifications.Render do
   # Security notices open the tab where the reader acts on them: someone else
   # in the account → the list of sessions, where it can be ended; a passkey
   # gone → the passkeys, next to the password.
-  @session_actions ~w(session.impersonated session.account_added)
+  @session_actions ~w(session.impersonated session.account_added user.new_login_detected)
 
   defp link_for(%_{action: action}, locale) when action in @account_actions do
     Routes.user_settings_path(locale: locale)
@@ -516,7 +547,8 @@ defmodule PhoenixKit.Notifications.Render do
     Routes.user_settings_path(locale: locale, tab: "sessions")
   end
 
-  defp link_for(%_{action: "user.passkey_removed"}, locale) do
+  defp link_for(%_{action: action}, locale)
+       when action in ~w(user.passkey_added user.passkey_removed) do
     Routes.user_settings_path(locale: locale, tab: "security")
   end
 

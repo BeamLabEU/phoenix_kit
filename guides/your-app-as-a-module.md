@@ -171,6 +171,24 @@ config :phoenix_kit, :notification_type_order,
   ["orders", "comments", :rest, "account", "security"]
 ```
 
+What each type does before a person has chosen anything is yours to set as well, for
+core's types and a module's. `"inapp"` is the inbox, any other key a channel:
+
+```elixir
+config :phoenix_kit, :notification_type_defaults, %{
+  "security" => %{"inapp" => false, "email" => true},
+  "mentions" => %{"email" => true}
+}
+```
+
+A stored choice always wins, and what you do not name stays as declared. A type's
+channels reach its sub-types too, except where a sub-type declares its own. People who
+never touched a switch get the new defaults at once.
+
+A new sign-in and a passkey added or removed always have the kit's own email, whatever
+the switches say, so they are never sent by the email channel as well. (New sign-ins
+are only watched with "new sign-in alerts" on in the site's settings.)
+
 ## Keeping preferences in `custom_fields`
 
 If your per-user preferences live in the user's `custom_fields` JSONB column,

@@ -736,7 +736,7 @@ msgstr "Punktloend"
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1468
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1721
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:170
-#: lib/phoenix_kit_web/live/notifications/settings.ex:748
+#: lib/phoenix_kit_web/live/notifications/settings.ex:758
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1058
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1177
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1281
@@ -1969,7 +1969,7 @@ msgstr "SWIFT/BIC"
 #: lib/phoenix_kit_web/live/components/push_notifications_card.ex:272
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:437
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1687
-#: lib/phoenix_kit_web/live/notifications/settings.ex:750
+#: lib/phoenix_kit_web/live/notifications/settings.ex:760
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1180
 #: lib/phoenix_kit_web/live/settings/cleanup.ex:264
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:256
@@ -3848,7 +3848,7 @@ msgstr "API võti"
 msgid "Accept"
 msgstr "Nõustu"
 
-#: lib/phoenix_kit/notifications/types.ex:501
+#: lib/phoenix_kit/notifications/types.ex:538
 #: lib/phoenix_kit/users/table_columns.ex:314
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:349
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:249
@@ -5563,8 +5563,8 @@ msgstr "Saadaval"
 msgid "Body Saved"
 msgstr "Sisu salvestatud"
 
-#: lib/phoenix_kit/notifications/types.ex:544
-#: lib/phoenix_kit/notifications/types.ex:568
+#: lib/phoenix_kit/notifications/types.ex:581
+#: lib/phoenix_kit/notifications/types.ex:605
 #: lib/phoenix_kit/users/auth.ex:4756
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:1100
 #: lib/phoenix_kit_web/live/modules.ex:244
@@ -5982,7 +5982,7 @@ msgstr "Üksused"
 
 #: lib/modules/sitemap/web/settings.html.heex:174
 #: lib/modules/sitemap/web/settings.html.heex:354
-#: lib/phoenix_kit/notifications/types.ex:528
+#: lib/phoenix_kit/notifications/types.ex:565
 #: lib/phoenix_kit/users/auth.ex:4754
 #: lib/phoenix_kit_web/live/modules.ex:256
 #, elixir-autogen
@@ -6173,7 +6173,7 @@ msgid "48 hours"
 msgstr "48 tundi"
 
 #: lib/modules/sitemap/web/settings.html.heex:660
-#: lib/phoenix_kit_web/live/notifications/settings.ex:760
+#: lib/phoenix_kit_web/live/notifications/settings.ex:770
 #, elixir-autogen
 msgid "Weekly"
 msgstr "Iga nädal"
@@ -10164,12 +10164,12 @@ msgstr "Praegu aktiivne"
 msgid "Devices currently signed in to your account. If you don't recognize one, sign it out."
 msgstr "Seadmed, millest on praegu teie kontosse sisse logitud. Kui te ei tunne mõnda neist ära, logige see välja."
 
-#: lib/phoenix_kit/users/login_alerts.ex:504
+#: lib/phoenix_kit/notifications/render.ex:157
 #, elixir-autogen, elixir-format
 msgid "New sign-in to your account from %{details}."
 msgstr "Uus sisselogimine teie kontosse seadmest %{details}."
 
-#: lib/phoenix_kit/users/login_alerts.ex:503
+#: lib/phoenix_kit/notifications/render.ex:156
 #, elixir-autogen, elixir-format
 msgid "New sign-in to your account."
 msgstr "Uus sisselogimine teie kontosse."
@@ -10477,7 +10477,7 @@ msgstr "Automaatne (pordi järgi)"
 msgid "Auto follows the port: 465 means implicit TLS, anything else STARTTLS (required when a login is set). Choose explicitly for a relay that ignores that convention."
 msgstr "„Automaatne“ lähtub pordist: 465 tähendab kaudset TLS-i, kõik muu STARTTLS-i (nõutav, kui kasutajanimi on määratud). Valige käsitsi, kui relee seda tava ei järgi."
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:728
+#: lib/phoenix_kit_web/live/notifications/settings.ex:738
 #, elixir-autogen, elixir-format
 msgid "Batch high-volume types into periodic summaries — set a cadence per delivery mode."
 msgstr "Koondage sagedased teavitusetüübid perioodilistesse kokkuvõtetesse — määrake sagedus iga edastusviisi jaoks."
@@ -10685,7 +10685,7 @@ msgstr "Mandaadid on kehtivad, kuid puudub õigus GetSendQuota jaoks — saatmis
 msgid "Currently effective:"
 msgstr "Praegu kehtib:"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:759
+#: lib/phoenix_kit_web/live/notifications/settings.ex:769
 #, elixir-autogen, elixir-format
 msgid "Daily"
 msgstr "Iga päev"
@@ -10770,7 +10770,7 @@ msgstr "Krüpteerimine"
 msgid "Enter a recipient email address"
 msgstr "Sisestage saaja e-posti aadress"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:758
+#: lib/phoenix_kit_web/live/notifications/settings.ex:768
 #, elixir-autogen, elixir-format
 msgid "Every 12 hours"
 msgstr "Iga 12 tunni järel"
@@ -10813,7 +10813,7 @@ msgstr "Saatja nimi"
 msgid "Full Access"
 msgstr "Täielik juurdepääs"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:757
+#: lib/phoenix_kit_web/live/notifications/settings.ex:767
 #, elixir-autogen, elixir-format
 msgid "Hourly"
 msgstr "Iga tund"
@@ -10823,7 +10823,7 @@ msgstr "Iga tund"
 msgid "If offered (default)"
 msgstr "Kui pakutakse (vaikimisi)"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:756
+#: lib/phoenix_kit_web/live/notifications/settings.ex:766
 #, elixir-autogen, elixir-format
 msgid "Immediate"
 msgstr "Kohe"
@@ -10836,7 +10836,7 @@ msgstr "Kaudne TLS / SMTPS"
 #: lib/phoenix_kit_web/live/notifications/settings.ex:409
 #: lib/phoenix_kit_web/live/notifications/settings.ex:483
 #: lib/phoenix_kit_web/live/notifications/settings.ex:528
-#: lib/phoenix_kit_web/live/notifications/settings.ex:721
+#: lib/phoenix_kit_web/live/notifications/settings.ex:731
 #, elixir-autogen, elixir-format
 msgid "In-app"
 msgstr "Rakenduses"
@@ -13068,27 +13068,27 @@ msgstr "tuletatud secret_key_base'ist"
 msgid "unrecognised key state"
 msgstr "tundmatu võtmeseis"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:503
+#: lib/phoenix_kit/notifications/digest_worker.ex:504
 #, elixir-autogen, elixir-format
 msgid "You have %{count} new %{label} %{period}."
 msgstr "Sul on %{count} uut: %{label} %{period}."
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:514
+#: lib/phoenix_kit/notifications/digest_worker.ex:515
 #, elixir-autogen, elixir-format
 msgid "in the last 12 hours"
 msgstr "viimase 12 tunni jooksul"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:517
+#: lib/phoenix_kit/notifications/digest_worker.ex:518
 #, elixir-autogen, elixir-format
 msgid "in the last day"
 msgstr "viimase päeva jooksul"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:511
+#: lib/phoenix_kit/notifications/digest_worker.ex:512
 #, elixir-autogen, elixir-format
 msgid "in the last hour"
 msgstr "viimase tunni jooksul"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:520
+#: lib/phoenix_kit/notifications/digest_worker.ex:521
 #, elixir-autogen, elixir-format
 msgid "in the last week"
 msgstr "viimase nädala jooksul"
@@ -13747,17 +13747,17 @@ msgstr "Kuni (%{zone})"
 msgid "for (minutes)"
 msgstr "ajaks (minutit)"
 
-#: lib/phoenix_kit/notifications/render.ex:404
+#: lib/phoenix_kit/notifications/render.ex:423
 #, elixir-autogen, elixir-format
 msgid "An admin added a note on your account."
 msgstr "Administraator lisas teie kontole märkuse."
 
-#: lib/phoenix_kit/notifications/render.ex:412
+#: lib/phoenix_kit/notifications/render.ex:431
 #, elixir-autogen, elixir-format
 msgid "An admin removed a note from your account."
 msgstr "Administraator eemaldas teie kontolt märkuse."
 
-#: lib/phoenix_kit/notifications/render.ex:437
+#: lib/phoenix_kit/notifications/render.ex:456
 #, elixir-autogen, elixir-format
 msgid "An administrator signed in to your account for support."
 msgstr "Administraator logis kasutajatoe eesmärgil teie kontole sisse."
@@ -13783,7 +13783,7 @@ msgstr "Kinnitage oma e-posti muutmine"
 msgid "New login to your account"
 msgstr "Uus sisselogimine teie kontole"
 
-#: lib/phoenix_kit/notifications/render.ex:488
+#: lib/phoenix_kit/notifications/render.ex:519
 #, elixir-autogen, elixir-format
 msgid "New notification."
 msgstr "Uus teavitus."
@@ -13793,32 +13793,32 @@ msgstr "Uus teavitus."
 msgid "Reset your password"
 msgstr "Lähtestage oma parool"
 
-#: lib/phoenix_kit/notifications/render.ex:420
+#: lib/phoenix_kit/notifications/render.ex:439
 #, elixir-autogen, elixir-format
 msgid "Someone commented on your post."
 msgstr "Keegi kommenteeris teie postitust."
 
-#: lib/phoenix_kit/notifications/render.ex:424
+#: lib/phoenix_kit/notifications/render.ex:443
 #, elixir-autogen, elixir-format
 msgid "Someone liked your comment."
 msgstr "Kellelegi meeldis teie kommentaar."
 
-#: lib/phoenix_kit/notifications/render.ex:416
+#: lib/phoenix_kit/notifications/render.ex:435
 #, elixir-autogen, elixir-format
 msgid "Someone liked your post."
 msgstr "Kellelegi meeldis teie postitus."
 
-#: lib/phoenix_kit/notifications/render.ex:428
+#: lib/phoenix_kit/notifications/render.ex:447
 #, elixir-autogen, elixir-format
 msgid "Someone started following you."
 msgstr "Keegi hakkas teid jälgima."
 
-#: lib/phoenix_kit/notifications/render.ex:399
+#: lib/phoenix_kit/notifications/render.ex:418
 #, elixir-autogen, elixir-format
 msgid "You appear to be in %{zone}, which is not your saved timezone."
 msgstr "Näib, et asute ajavööndis %{zone}, mis ei ole teie salvestatud ajavöönd."
 
-#: lib/phoenix_kit/notifications/render.ex:142
+#: lib/phoenix_kit/notifications/render.ex:144
 #, elixir-autogen, elixir-format
 msgid "You have a new notification."
 msgstr "Teil on uus teavitus."
@@ -13829,67 +13829,67 @@ msgstr "Teil on uus teavitus."
 msgid "You've been invited to join {{organization_name}}"
 msgstr "Teid on kutsutud liituma organisatsiooniga {{organization_name}}"
 
-#: lib/phoenix_kit/notifications/render.ex:325
+#: lib/phoenix_kit/notifications/render.ex:344
 #, elixir-autogen, elixir-format
 msgid "Your account status was updated to %{status}."
 msgstr "Teie konto olek muudeti olekuks %{status}."
 
-#: lib/phoenix_kit/notifications/render.ex:323
+#: lib/phoenix_kit/notifications/render.ex:342
 #, elixir-autogen, elixir-format
 msgid "Your account status was updated."
 msgstr "Teie konto olek uuendati."
 
-#: lib/phoenix_kit/notifications/render.ex:468
+#: lib/phoenix_kit/notifications/render.ex:499
 #, elixir-autogen, elixir-format
 msgid "Your account was added to another sign-in session."
 msgstr "Teie konto lisati teise sisselogimisseanssi."
 
-#: lib/phoenix_kit/notifications/render.ex:364
+#: lib/phoenix_kit/notifications/render.ex:383
 #, elixir-autogen, elixir-format
 msgid "Your avatar was updated."
 msgstr "Teie avatar uuendati."
 
-#: lib/phoenix_kit/notifications/render.ex:357
+#: lib/phoenix_kit/notifications/render.ex:376
 #, elixir-autogen, elixir-format
 msgid "Your email is no longer confirmed."
 msgstr "Teie e-post ei ole enam kinnitatud."
 
-#: lib/phoenix_kit/notifications/render.ex:346
+#: lib/phoenix_kit/notifications/render.ex:365
 #, elixir-autogen, elixir-format
 msgid "Your email was changed to %{email}."
 msgstr "Teie e-post muudeti aadressiks %{email}."
 
-#: lib/phoenix_kit/notifications/render.ex:344
+#: lib/phoenix_kit/notifications/render.ex:363
 #, elixir-autogen, elixir-format
 msgid "Your email was changed."
 msgstr "Teie e-post muudeti."
 
-#: lib/phoenix_kit/notifications/render.ex:353
+#: lib/phoenix_kit/notifications/render.ex:372
 #, elixir-autogen, elixir-format
 msgid "Your email was confirmed."
 msgstr "Teie e-post kinnitati."
 
-#: lib/phoenix_kit/notifications/render.ex:332
+#: lib/phoenix_kit/notifications/render.ex:351
 #, elixir-autogen, elixir-format
 msgid "Your password was changed by an administrator."
 msgstr "Administraator muutis teie parooli."
 
-#: lib/phoenix_kit/notifications/render.ex:336
+#: lib/phoenix_kit/notifications/render.ex:355
 #, elixir-autogen, elixir-format
 msgid "Your password was reset."
 msgstr "Teie parool lähtestati."
 
-#: lib/phoenix_kit/notifications/render.ex:368
+#: lib/phoenix_kit/notifications/render.ex:387
 #, elixir-autogen, elixir-format
 msgid "Your profile was updated."
 msgstr "Teie profiil uuendati."
 
-#: lib/phoenix_kit/notifications/render.ex:312
+#: lib/phoenix_kit/notifications/render.ex:331
 #, elixir-autogen, elixir-format
 msgid "Your roles were updated (added: %{roles})."
 msgstr "Teie rolle uuendati (lisatud: %{roles})."
 
-#: lib/phoenix_kit/notifications/render.ex:310
+#: lib/phoenix_kit/notifications/render.ex:329
 #, elixir-autogen, elixir-format
 msgid "Your roles were updated."
 msgstr "Teie rolle uuendati."
@@ -13899,7 +13899,7 @@ msgstr "Teie rolle uuendati."
 msgid "Your secure login link"
 msgstr "Teie turvaline sisselogimislink"
 
-#: lib/phoenix_kit/notifications/render.ex:395
+#: lib/phoenix_kit/notifications/render.ex:414
 #, elixir-autogen, elixir-format
 msgid "Your timezone looks wrong for where you are."
 msgstr "Teie ajavöönd ei näi vastavat teie asukohale."
@@ -15891,7 +15891,7 @@ msgstr "Privaatlingid kehtivad (tundi)"
 msgid "Role changed"
 msgstr "Roll muudetud"
 
-#: lib/phoenix_kit/notifications/types.ex:484
+#: lib/phoenix_kit/notifications/types.ex:517
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:350
 #, elixir-autogen, elixir-format
 msgid "Security"
@@ -22026,73 +22026,73 @@ msgstr "Heakskiidud ja piirangud"
 msgid "The connection check gave an unexpected answer"
 msgstr "Ühenduse kontroll andis ootamatu vastuse"
 
-#: lib/phoenix_kit/notifications/types.ex:503
+#: lib/phoenix_kit/notifications/types.ex:540
 #, elixir-autogen, elixir-format
 msgid "Password, email, role, timezone and profile changes made to your account"
 msgstr "Sinu konto parooli, e-posti, rolli, ajavööndi ja profiili muudatused"
 
-#: lib/phoenix_kit/notifications/types.ex:529
+#: lib/phoenix_kit/notifications/types.ex:566
 #, elixir-autogen, elixir-format
 msgid "Likes, comments, mentions, and shares on your posts"
 msgstr "Meeldimised, kommentaarid, mainimised ja jagamised sinu postitustel"
 
-#: lib/phoenix_kit/notifications/types.ex:537
+#: lib/phoenix_kit/notifications/types.ex:574
 #, elixir-autogen, elixir-format
 msgid "Likes"
 msgstr "Meeldimised"
 
-#: lib/phoenix_kit/notifications/types.ex:538
+#: lib/phoenix_kit/notifications/types.ex:575
 #, elixir-autogen, elixir-format
 msgid "Likes on your posts"
 msgstr "Meeldimised sinu postitustel"
 
-#: lib/phoenix_kit/notifications/types.ex:545
+#: lib/phoenix_kit/notifications/types.ex:582
 #, elixir-autogen, elixir-format
 msgid "Comments on your posts"
 msgstr "Kommentaarid sinu postitustel"
 
-#: lib/phoenix_kit/notifications/types.ex:552
-#: lib/phoenix_kit/notifications/types.ex:596
+#: lib/phoenix_kit/notifications/types.ex:589
+#: lib/phoenix_kit/notifications/types.ex:633
 #, elixir-autogen, elixir-format
 msgid "Mentions"
 msgstr "Mainimised"
 
-#: lib/phoenix_kit/notifications/types.ex:553
+#: lib/phoenix_kit/notifications/types.ex:590
 #, elixir-autogen, elixir-format
 msgid "Mentions of you in posts"
 msgstr "Sinu mainimised postitustes"
 
-#: lib/phoenix_kit/notifications/types.ex:559
+#: lib/phoenix_kit/notifications/types.ex:596
 #, elixir-autogen, elixir-format
 msgid "Shares"
 msgstr "Jagamised"
 
-#: lib/phoenix_kit/notifications/types.ex:560
+#: lib/phoenix_kit/notifications/types.ex:597
 #, elixir-autogen, elixir-format
 msgid "Shares of your posts"
 msgstr "Sinu postituste jagamised"
 
-#: lib/phoenix_kit/notifications/types.ex:569
+#: lib/phoenix_kit/notifications/types.ex:606
 #, elixir-autogen, elixir-format
 msgid "Replies and reactions to your comments"
 msgstr "Vastused ja reaktsioonid sinu kommentaaridele"
 
-#: lib/phoenix_kit/notifications/types.ex:575
+#: lib/phoenix_kit/notifications/types.ex:612
 #, elixir-autogen, elixir-format
 msgid "Replies"
 msgstr "Vastused"
 
-#: lib/phoenix_kit/notifications/types.ex:576
+#: lib/phoenix_kit/notifications/types.ex:613
 #, elixir-autogen, elixir-format
 msgid "Replies to your comments"
 msgstr "Vastused sinu kommentaaridele"
 
-#: lib/phoenix_kit/notifications/types.ex:583
+#: lib/phoenix_kit/notifications/types.ex:620
 #, elixir-autogen, elixir-format
 msgid "Reactions"
 msgstr "Reaktsioonid"
 
-#: lib/phoenix_kit/notifications/types.ex:584
+#: lib/phoenix_kit/notifications/types.ex:621
 #, elixir-autogen, elixir-format
 msgid "Likes and reactions to your comments"
 msgstr "Meeldimised ja reaktsioonid sinu kommentaaridele"
@@ -22358,19 +22358,19 @@ msgstr "Sind on kutsutud organisatsiooni {{organization_name}} haldama"
 msgid "invited you to manage their organization."
 msgstr "kutsus sind oma organisatsiooni haldama."
 
-#: lib/phoenix_kit/notifications/render.ex:373
+#: lib/phoenix_kit/notifications/render.ex:392
 #, elixir-autogen
 msgid "You can now act for %{organization}."
 msgstr "Saad nüüd organisatsiooni %{organization} nimel tegutseda."
 
-#: lib/phoenix_kit/notifications/render.ex:380
+#: lib/phoenix_kit/notifications/render.ex:399
 #, elixir-autogen
 msgid "Your access to act for %{organization} was removed."
 msgstr "Sinu ligipääs organisatsiooni %{organization} nimel tegutsemiseks eemaldati."
 
-#: lib/phoenix_kit/notifications/render.ex:374
-#: lib/phoenix_kit/notifications/render.ex:381
-#: lib/phoenix_kit/notifications/render.ex:388
+#: lib/phoenix_kit/notifications/render.ex:393
+#: lib/phoenix_kit/notifications/render.ex:400
+#: lib/phoenix_kit/notifications/render.ex:407
 #, elixir-autogen
 msgid "the organization"
 msgstr "organisatsioon"
@@ -25081,7 +25081,7 @@ msgstr "Kõik piirkonnad"
 msgid "All sitemaps cleared. Regeneration started..."
 msgstr "Kõik saidikaardid tühjendatud. Taasgenereerimine algas..."
 
-#: lib/phoenix_kit/notifications/render.ex:480
+#: lib/phoenix_kit/notifications/render.ex:511
 #, elixir-autogen, elixir-format
 msgid "An administrator created your account."
 msgstr "Administraator lõi sinu konto."
@@ -26352,7 +26352,7 @@ msgstr "Sa ei saa oma rolle muuta."
 msgid "You signed up using OAuth. Consider setting a password above as a backup sign-in method."
 msgstr "Registreerusid OAuth-i kaudu. Kaalu ülal parooli määramist varusisselogimise viisina."
 
-#: lib/phoenix_kit/notifications/render.ex:476
+#: lib/phoenix_kit/notifications/render.ex:507
 #, elixir-autogen, elixir-format
 msgid "You switched to this account from another signed-in account."
 msgstr "Vahetasid sellele kontole teiselt sisselogitud kontolt."
@@ -26887,7 +26887,7 @@ msgstr "Süsteemi omanik täieliku juurdepääsuga"
 msgid "Use their own storage"
 msgstr "Oma salvestuse kasutamine"
 
-#: lib/phoenix_kit/notifications/render.ex:387
+#: lib/phoenix_kit/notifications/render.ex:406
 #, elixir-autogen, elixir-format
 msgid "Your access to act for %{organization} was updated."
 msgstr "Teie ligipääsu organisatsiooni %{organization} nimel tegutsemiseks uuendati."
@@ -26907,7 +26907,7 @@ msgstr "Saada kasutajale e-kiri, kui tema kontoga logitakse sisse uuest riigist"
 msgid "Hi {{user_email}},\n\nWe noticed a login to your account from a new device or location:\n\n- Time: {{login_time}}\n- IP address: {{ip_address}}\n- Location: {{location}}\n- Device: {{browser_os}}\n\n{{failed_attempts}}\n\nIf this was you, no action is needed.\n\nIf you don't recognize this activity, secure your account:\n\n[Review account security]({{security_url}})\n\nIf the button doesn't work, open this link: [{{security_url}}]({{security_url}})\n"
 msgstr "Tere, {{user_email}},\n\nmärkasime teie kontole sisselogimist uuest seadmest või asukohast:\n\n- Aeg: {{login_time}}\n- IP-aadress: {{ip_address}}\n- Asukoht: {{location}}\n- Seade: {{browser_os}}\n\n{{failed_attempts}}\n\nKui see olite teie, ei ole vaja midagi teha.\n\nKui te seda tegevust ei tunne, turvake oma konto:\n\n[Kontrolli konto turvalisust]({{security_url}})\n\nKui nupp ei tööta, avage see link: [{{security_url}}]({{security_url}})\n"
 
-#: lib/phoenix_kit/notifications/types.ex:486
+#: lib/phoenix_kit/notifications/types.ex:519
 #, elixir-autogen, elixir-format
 msgid "New sign-ins to your account from a new device or country, and sessions opened on your account by someone else"
 msgstr "Uued sisselogimised sinu kontole uuest seadmest või riigist ja seansid, mille keegi teine sinu kontol avas"
@@ -26927,7 +26927,8 @@ msgstr "Nimes peab olema 1 kuni 100 märki."
 msgid "A passkey was added to your account"
 msgstr "Teie kontole lisati pääsuvõti"
 
-#: lib/phoenix_kit/users/passkeys.ex:466
+#: lib/phoenix_kit/notifications/render.ex:468
+#: lib/phoenix_kit/users/passkeys.ex:469
 #, elixir-autogen, elixir-format
 msgid "A passkey was added to your account: %{name}."
 msgstr "Teie kontole lisati pääsuvõti: %{name}."
@@ -26937,7 +26938,8 @@ msgstr "Teie kontole lisati pääsuvõti: %{name}."
 msgid "A passkey was removed from your account"
 msgstr "Teie kontolt eemaldati pääsuvõti"
 
-#: lib/phoenix_kit/users/passkeys.ex:490
+#: lib/phoenix_kit/notifications/render.ex:164
+#: lib/phoenix_kit/users/passkeys.ex:494
 #, elixir-autogen, elixir-format
 msgid "A passkey was removed from your account: %{name}."
 msgstr "Teie kontolt eemaldati pääsuvõti: %{name}."
@@ -26962,12 +26964,12 @@ msgstr "Lisatud %{date}"
 msgid "An administrator"
 msgstr "Administraator"
 
-#: lib/phoenix_kit/notifications/render.ex:447
+#: lib/phoenix_kit/notifications/render.ex:478
 #, elixir-autogen, elixir-format
 msgid "An administrator removed a passkey from your account."
 msgstr "Administraator eemaldas teie kontolt pääsuvõtme."
 
-#: lib/phoenix_kit/notifications/render.ex:449
+#: lib/phoenix_kit/notifications/render.ex:480
 #, elixir-autogen, elixir-format
 msgid "An administrator removed a passkey from your account: %{name}."
 msgstr "Administraator eemaldas teie kontolt pääsuvõtme: %{name}."
@@ -27174,17 +27176,17 @@ msgstr "sünkroonitud"
 msgid "this device only"
 msgstr "ainult see seade"
 
-#: lib/phoenix_kit/notifications/render.ex:460
+#: lib/phoenix_kit/notifications/render.ex:491
 #, elixir-autogen, elixir-format
 msgid "%{name} mentioned you."
 msgstr "%{name} mainis sind."
 
-#: lib/phoenix_kit/notifications/render.ex:464
+#: lib/phoenix_kit/notifications/render.ex:495
 #, elixir-autogen, elixir-format
 msgid "You were mentioned."
 msgstr "Sind mainiti."
 
-#: lib/phoenix_kit/notifications/types.ex:597
+#: lib/phoenix_kit/notifications/types.ex:634
 #, elixir-autogen, elixir-format
 msgid "When someone mentions you with @"
 msgstr "Kui keegi mainib sind @-iga"
@@ -28525,17 +28527,17 @@ msgstr "Acme Ltd: „Palun saatke arve uuele aadressile.“"
 msgid "Add me"
 msgstr "Lisa mind"
 
-#: lib/phoenix_kit/notifications/types.ex:504
+#: lib/phoenix_kit/notifications/types.ex:541
 #, elixir-autogen, elixir-format
 msgid "An administrator gave you the Editor role."
 msgstr "Administraator andis teile rolli „Toimetaja“."
 
-#: lib/phoenix_kit/notifications/types.ex:546
+#: lib/phoenix_kit/notifications/types.ex:583
 #, elixir-autogen, elixir-format
 msgid "Anna commented on your post “Spring update”."
 msgstr "Anna kommenteeris teie postitust „Kevadine uudis“."
 
-#: lib/phoenix_kit/notifications/types.ex:577
+#: lib/phoenix_kit/notifications/types.ex:614
 #, elixir-autogen, elixir-format
 msgid "Anna replied to your comment."
 msgstr "Anna vastas teie kommentaarile."
@@ -28550,8 +28552,8 @@ msgstr "Sirvi veel"
 msgid "Connect"
 msgstr "Ühenda"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:666
-#: lib/phoenix_kit_web/live/notifications/settings.ex:667
+#: lib/phoenix_kit_web/live/notifications/settings.ex:676
+#: lib/phoenix_kit_web/live/notifications/settings.ex:677
 #, elixir-autogen, elixir-format
 msgid "Connect %{channel} first"
 msgstr "Ühendage kõigepealt %{channel}"
@@ -28562,12 +28564,12 @@ msgid "Could not save — the switches show what is stored."
 msgstr "Salvestamine ebaõnnestus — lülitid näitavad salvestatud olekut."
 
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1777
-#: lib/phoenix_kit_web/live/notifications/settings.ex:650
+#: lib/phoenix_kit_web/live/notifications/settings.ex:653
 #, elixir-autogen, elixir-format
 msgid "For example: %{example}"
 msgstr "Näiteks: %{example}"
 
-#: lib/phoenix_kit/notifications/types.ex:598
+#: lib/phoenix_kit/notifications/types.ex:635
 #, elixir-autogen, elixir-format
 msgid "Max wrote “@Anna, can you check this?” in a comment."
 msgstr "Max kirjutas kommentaaris: „@Anna, kas saad seda vaadata?“"
@@ -28607,7 +28609,7 @@ msgstr "Otsi nime või e-posti järgi"
 msgid "Search results"
 msgstr "Otsingutulemused"
 
-#: lib/phoenix_kit/notifications/render.ex:187
+#: lib/phoenix_kit/notifications/render.ex:206
 #, elixir-autogen, elixir-format
 msgid "You get this because “%{line}” is on."
 msgstr "Saate selle, sest „%{line}“ on sees."
@@ -28617,7 +28619,7 @@ msgstr "Saate selle, sest „%{line}“ on sees."
 msgid "You get this because “Comments” is on."
 msgstr "Saate selle, sest „Kommentaarid“ on sees."
 
-#: lib/phoenix_kit/notifications/types.ex:489
+#: lib/phoenix_kit/notifications/types.ex:522
 #, elixir-autogen, elixir-format
 msgid "You signed in from a new phone in Tallinn."
 msgstr "Logisite sisse uue telefoniga Tallinnas."
@@ -30410,17 +30412,17 @@ msgstr "Ava PDF"
 msgid "This browser cannot show the PDF here."
 msgstr "See brauser ei saa PDF-i siin kuvada."
 
-#: lib/phoenix_kit/notifications/types.ex:610
+#: lib/phoenix_kit/notifications/types.ex:647
 #, elixir-autogen, elixir-format
 msgid "Connections stopped working"
 msgstr "Katkenud ühendused"
 
-#: lib/phoenix_kit/notifications/types.ex:612
+#: lib/phoenix_kit/notifications/types.ex:649
 #, elixir-autogen, elixir-format
 msgid "A connection made by signing in to an account (Google and the like) stopped working and needs to be connected again. It is noticed at the first request that is refused."
 msgstr "Kontole sisselogimisega loodud ühendus (Google jms) lakkas töötamast ja tuleb uuesti luua. See selgub esimese tagasi lükatud päringu juures."
 
-#: lib/phoenix_kit/notifications/types.ex:615
+#: lib/phoenix_kit/notifications/types.ex:652
 #, elixir-autogen, elixir-format
 msgid "The connection “Google Drive” stopped working."
 msgstr "Ühendus „Google Drive“ lakkas töötamast."
@@ -31381,7 +31383,7 @@ msgstr "Prügikasti, bucket’i logi ja ebaõnnestunud sisselogimiste lülitid o
 msgid "A sign-in cannot be approved while you are signed in as another user."
 msgstr "Sisselogimist ei saa kinnitada, kui olete sisse logitud teise kasutajana."
 
-#: lib/phoenix_kit/notifications/render.ex:408
+#: lib/phoenix_kit/notifications/render.ex:427
 #, elixir-autogen, elixir-format
 msgid "An admin edited a note on your account."
 msgstr "Administraator muutis teie konto märkust."
@@ -31728,3 +31730,8 @@ msgstr "Säilita kehtivad väärtused"
 #, elixir-autogen, elixir-format
 msgid "This notification sends an email of its own. The wording here is used only for its summary emails, and whenever it falls back to the standard email."
 msgstr "See teavitus saadab oma e-kirja. Siinset sõnastust kasutatakse ainult selle kokkuvõttekirjades ja siis, kui see kasutab tavalist e-kirja."
+
+#: lib/phoenix_kit/notifications/types.ex:524
+#, elixir-autogen, elixir-format
+msgid "Emails about a new sign-in or a change to your passkeys are sent even with Email off here."
+msgstr "E-kirjad uue sisselogimise või pääsuvõtmete muutmise kohta saadetakse ka siis, kui e-post on siin välja lülitatud."

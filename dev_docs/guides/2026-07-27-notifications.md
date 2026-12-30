@@ -84,6 +84,21 @@ someone chose before still arrives.
 Notification messages. Never apply it to `list/0`: an action two types claim
 belongs to the first one there.
 
+**The host's defaults**: `config :phoenix_kit, :notification_type_defaults,
+%{"security" => %{"inapp" => false, "email" => true}}`, laid over what a type
+declares while it is normalized (`Types.host_defaults/1`), so `default_for/1`,
+`channel_default/2`, the screens and the digests all read the same value. Read a
+default through those two functions, never from a module's declaration.
+
+**Security events core emails itself** (`user.new_login_detected`,
+`user.passkey_added`, `user.passkey_removed`): the email goes out whatever the
+switches say, so `Types.routed?/2` keeps the email channel, its digest included,
+away from them. An event that gets an email of its own in core goes into that
+list, or the person gets two. The person's own sign-in or passkey is a
+self-action the activity never sends, so it goes through `Notifications.create/1`
+with `action:` and `activity:`; the activity is what lets Telegram, push and the
+like have it while the inbox is off.
+
 **Which line sent it** (2026-11-19): every notification names its line and
 links to it — `Render.reason(notification, recipient, locale)` →
 `%{key, label, text, link}` ("You get this because “Projects › Comments” is

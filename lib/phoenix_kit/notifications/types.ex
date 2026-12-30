@@ -120,6 +120,28 @@ defmodule PhoenixKit.Notifications.Types do
   a sub-type's included: sub-types keep the order they are declared in. An
   action two types claim still belongs to the first of `list/0`, which this
   setting does not touch.
+
+  ## What is on before a person chooses
+
+      config :phoenix_kit, :notification_type_defaults, %{
+        "security" => %{"inapp" => false, "email" => true},
+        "mentions" => %{"email" => true}
+      }
+
+  is the host's word on the defaults, by type or sub-type key, core's and the
+  modules' alike. `"inapp"` stands for `default`, any other key for that channel
+  in `channel_defaults`, and it works as if the type had declared it: a stored
+  choice still wins, a sub-type that names the channel itself keeps its own
+  value unless the setting names the sub-type, and what is not named stays as
+  declared. A key no type has is ignored.
+
+  ## Events core emails itself
+
+  A new sign-in and a passkey added or removed have an email of their own
+  (`PhoenixKit.Users.LoginAlerts`, `PhoenixKit.Users.Passkeys`), sent whatever
+  the switches say: it warns of a break-in. The email channel therefore leaves
+  these events out (`routed?/2`), or the person would get two. `email_note` is
+  the line that says so beside the type's switches.
   """
 
   use Gettext, backend: PhoenixKitWeb.Gettext
@@ -435,13 +457,24 @@ defmodule PhoenixKit.Notifications.Types do
 
   def callback(_key, _field), do: nil
 
+  # See "Events core emails itself".
+  @emailed_by_core ~w(user.new_login_detected user.passkey_added user.passkey_removed)
+
   @doc """
-  A type's or sub-type's `:label`, `:description` or `:example` in the current Gettext
-  locale — through the backend the type names (`gettext_backend:`), else
+  Whether a notification of `action` goes out on the channel at all. `false` for
+  email on the events core sends an email of its own for.
+  """
+  @spec routed?(String.t(), String.t()) :: boolean()
+  def routed?(action, channel_key),
+    do: not (channel_key == "email" and action in @emailed_by_core)
+
+  @doc """
+  A type's or sub-type's text (`:label`, `:description`, `:example`,
+  `:email_note`) in the current Gettext locale — through the backend the type names (`gettext_backend:`), else
   core's. Text the backend has no translation for comes back as declared.
   """
-  @spec translate(map(), :label | :description | :example) :: String.t()
-  def translate(type, field) when field in [:label, :description, :example] do
+  @spec translate(map(), :label | :description | :example | :email_note) :: String.t()
+  def translate(type, field) when field in [:label, :description, :example, :email_note] do
     case Map.get(type, field) do
       text when is_binary(text) and text != "" ->
         Gettext.gettext(Map.get(type, :gettext_backend) || PhoenixKitWeb.Gettext, text)
@@ -487,6 +520,10 @@ defmodule PhoenixKit.Notifications.Types do
             "New sign-ins to your account from a new device or country, and sessions opened on your account by someone else"
           ),
         example: gettext_noop("You signed in from a new phone in Tallinn."),
+        email_note:
+          gettext_noop(
+            "Emails about a new sign-in or a change to your passkeys are sent even with Email off here."
+          ),
         actions: [
           "user.new_login_detected",
           "session.account_added",
@@ -664,7 +701,8 @@ defmodule PhoenixKit.Notifications.Types do
       nil
     else
       type = check_callbacks(type)
-      defaults = channel_defaults(type)
+      {default, host_defaults} = host_defaults(k)
+      defaults = type |> channel_defaults() |> Map.merge(host_defaults)
       actions = type |> Map.get(:actions, []) |> Enum.filter(&is_binary/1)
       sub_types = type |> Map.get(:sub_types, []) |> inherit(type) |> normalize_subs(k, defaults)
 
@@ -673,7 +711,7 @@ defmodule PhoenixKit.Notifications.Types do
         label: l,
         description: Map.get(type, :description, ""),
         actions: actions,
-        default: Map.get(type, :default, true) == true,
+        default: default_or(default, type),
         # A type that is only its sub-types' heading sends nothing itself and
         # has no channel switch: a default of its own could not be undone.
         channel_defaults: if(sub_types != [] and actions == [], do: %{}, else: defaults),
@@ -747,6 +785,34 @@ defmodule PhoenixKit.Notifications.Types do
     end
   end
 
+  # What the host says for this key: the inbox's default (`nil` when it says
+  # nothing) and the channels'. See "What is on before a person chooses".
+  defp host_defaults(key) do
+    with %{} = all <- Application.get_env(:phoenix_kit, :notification_type_defaults),
+         %{} = defaults <- all[key] do
+      {good, bad} = Map.split_with(defaults, fn {k, v} -> is_binary(k) and is_boolean(v) end)
+      if bad != %{}, do: warn_host_defaults(key, bad)
+      Map.pop(good, "inapp")
+    else
+      nil ->
+        {nil, %{}}
+
+      other ->
+        warn_host_defaults(key, other)
+        {nil, %{}}
+    end
+  end
+
+  defp warn_host_defaults(key, bad) do
+    Logger.warning(
+      "[Notifications.Types] config :notification_type_defaults for #{inspect(key)} takes " <>
+        "%{\"inapp\" or a channel => true | false}; ignored: #{inspect(bad)}"
+    )
+  end
+
+  defp default_or(nil, line), do: Map.get(line, :default, true) == true
+  defp default_or(host, _line), do: host
+
   defp warn_channel_defaults(line, bad) do
     Logger.warning(
       "[Notifications.Types] channel_defaults of #{inspect(line.key)} takes " <>
@@ -773,14 +839,17 @@ defmodule PhoenixKit.Notifications.Types do
       nil
     else
       sub = check_callbacks(sub)
+      key = "#{base_key}.#{k}"
+      {default, host_defaults} = host_defaults(key)
 
       Map.merge(sub, %{
-        key: "#{base_key}.#{k}",
+        key: key,
         label: l,
         description: Map.get(sub, :description, ""),
         actions: sub |> Map.get(:actions, []) |> Enum.filter(&is_binary/1),
-        default: Map.get(sub, :default, true) == true,
-        channel_defaults: Map.merge(base_defaults, channel_defaults(sub))
+        default: default_or(default, sub),
+        channel_defaults:
+          base_defaults |> Map.merge(channel_defaults(sub)) |> Map.merge(host_defaults)
       })
     end
   end

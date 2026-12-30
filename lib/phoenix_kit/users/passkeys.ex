@@ -459,10 +459,13 @@ defmodule PhoenixKit.Users.Passkeys do
   # ── Telling the person ─────────────────────────────────────────────
 
   defp announce_added(user, passkey, user_agent) do
-    log_activity("user.passkey_added", user.uuid, user.uuid, %{"passkey_name" => passkey.name})
+    action = "user.passkey_added"
+    entry = log_activity(action, user.uuid, user.uuid, %{"passkey_name" => passkey.name})
 
-    notify_in_app(
+    notify(
       user,
+      action,
+      entry,
       gettext("A passkey was added to your account: %{name}.", name: passkey.name)
     )
 
@@ -480,13 +483,14 @@ defmodule PhoenixKit.Users.Passkeys do
 
     # Removed by someone else: the activity reaches the owner's inbox by itself
     # (`target_uuid` differs from `actor_uuid`, rendered by `Notifications.Render`).
-    log_activity("user.passkey_removed", actor.uuid, owner.uuid, %{
-      "passkey_name" => passkey.name
-    })
+    action = "user.passkey_removed"
+    entry = log_activity(action, actor.uuid, owner.uuid, %{"passkey_name" => passkey.name})
 
     if by_owner? do
-      notify_in_app(
+      notify(
         owner,
+        action,
+        entry,
         gettext("A passkey was removed from your account: %{name}.", name: passkey.name)
       )
     end
@@ -513,10 +517,13 @@ defmodule PhoenixKit.Users.Passkeys do
       :ok
   end
 
-  defp notify_in_app(user, text) do
+  # The inbox and the person's channels, with the inbox off too (`entry`). Not the
+  # email channel: `deliver/1` is this event's email.
+  defp notify(user, action, entry, text) do
     Notifications.create(%{
       recipient_uuid: user.uuid,
-      type: "security",
+      action: action,
+      activity: entry,
       icon: "hero-finger-print",
       link: Routes.user_settings_path(tab: "security"),
       text: text
@@ -527,21 +534,25 @@ defmodule PhoenixKit.Users.Passkeys do
       :ok
   end
 
+  # The logged entry, or `nil` when it could not be logged.
   defp log_activity(action, actor_uuid, target_uuid, metadata) do
-    PhoenixKit.Activity.log(%{
-      action: action,
-      module: "users",
-      mode: "manual",
-      actor_uuid: actor_uuid,
-      target_uuid: target_uuid,
-      resource_type: "user",
-      resource_uuid: target_uuid,
-      metadata: metadata
-    })
+    case PhoenixKit.Activity.log(%{
+           action: action,
+           module: "users",
+           mode: "manual",
+           actor_uuid: actor_uuid,
+           target_uuid: target_uuid,
+           resource_type: "user",
+           resource_uuid: target_uuid,
+           metadata: metadata
+         }) do
+      {:ok, entry} -> entry
+      _ -> nil
+    end
   rescue
     error ->
       Logger.warning("[PhoenixKit.Passkeys] activity failed: #{inspect(error.__struct__)}")
-      :ok
+      nil
   end
 
   # ── Helpers ────────────────────────────────────────────────────────

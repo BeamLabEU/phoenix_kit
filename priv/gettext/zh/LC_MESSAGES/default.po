@@ -727,7 +727,7 @@ msgstr "项目符号列表"
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1468
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1721
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:170
-#: lib/phoenix_kit_web/live/notifications/settings.ex:748
+#: lib/phoenix_kit_web/live/notifications/settings.ex:758
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1058
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1177
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1281
@@ -1960,7 +1960,7 @@ msgstr "SWIFT/BIC"
 #: lib/phoenix_kit_web/live/components/push_notifications_card.ex:272
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:437
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1687
-#: lib/phoenix_kit_web/live/notifications/settings.ex:750
+#: lib/phoenix_kit_web/live/notifications/settings.ex:760
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1180
 #: lib/phoenix_kit_web/live/settings/cleanup.ex:264
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:256
@@ -3837,7 +3837,7 @@ msgstr "API 密钥"
 msgid "Accept"
 msgstr "接受"
 
-#: lib/phoenix_kit/notifications/types.ex:501
+#: lib/phoenix_kit/notifications/types.ex:538
 #: lib/phoenix_kit/users/table_columns.ex:314
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:349
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:249
@@ -5552,8 +5552,8 @@ msgstr "可用"
 msgid "Body Saved"
 msgstr "正文已保存"
 
-#: lib/phoenix_kit/notifications/types.ex:544
-#: lib/phoenix_kit/notifications/types.ex:568
+#: lib/phoenix_kit/notifications/types.ex:581
+#: lib/phoenix_kit/notifications/types.ex:605
 #: lib/phoenix_kit/users/auth.ex:4756
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:1100
 #: lib/phoenix_kit_web/live/modules.ex:244
@@ -5967,7 +5967,7 @@ msgstr "实体"
 
 #: lib/modules/sitemap/web/settings.html.heex:174
 #: lib/modules/sitemap/web/settings.html.heex:354
-#: lib/phoenix_kit/notifications/types.ex:528
+#: lib/phoenix_kit/notifications/types.ex:565
 #: lib/phoenix_kit/users/auth.ex:4754
 #: lib/phoenix_kit_web/live/modules.ex:256
 #, elixir-autogen
@@ -6158,7 +6158,7 @@ msgid "48 hours"
 msgstr "48 小时"
 
 #: lib/modules/sitemap/web/settings.html.heex:660
-#: lib/phoenix_kit_web/live/notifications/settings.ex:760
+#: lib/phoenix_kit_web/live/notifications/settings.ex:770
 #, elixir-autogen
 msgid "Weekly"
 msgstr "每周"
@@ -10125,12 +10125,12 @@ msgstr "当前活跃"
 msgid "Devices currently signed in to your account. If you don't recognize one, sign it out."
 msgstr "当前已登录您账户的设备。如果您不认识某台设备，请将其退出登录。"
 
-#: lib/phoenix_kit/users/login_alerts.ex:504
+#: lib/phoenix_kit/notifications/render.ex:157
 #, elixir-autogen, elixir-format
 msgid "New sign-in to your account from %{details}."
 msgstr "您的账户在 %{details} 有新的登录。"
 
-#: lib/phoenix_kit/users/login_alerts.ex:503
+#: lib/phoenix_kit/notifications/render.ex:156
 #, elixir-autogen, elixir-format
 msgid "New sign-in to your account."
 msgstr "您的账户有新的登录。"
@@ -10434,7 +10434,7 @@ msgstr "自动（根据端口）"
 msgid "Auto follows the port: 465 means implicit TLS, anything else STARTTLS (required when a login is set). Choose explicitly for a relay that ignores that convention."
 msgstr "“自动”根据端口判断：465 表示隐式 TLS，其他端口使用 STARTTLS（设置登录名时必须）。如果中继不遵循此约定，请明确选择。"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:728
+#: lib/phoenix_kit_web/live/notifications/settings.ex:738
 #, elixir-autogen, elixir-format
 msgid "Batch high-volume types into periodic summaries — set a cadence per delivery mode."
 msgstr "将高频类型批量合并为定期摘要，并为每种送达方式设置频率。"
@@ -10644,7 +10644,7 @@ msgstr "凭据有效，但无权调用 GetSendQuota，未验证发送能力"
 msgid "Currently effective:"
 msgstr "当前生效："
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:759
+#: lib/phoenix_kit_web/live/notifications/settings.ex:769
 #, elixir-autogen, elixir-format
 msgid "Daily"
 msgstr "每天"
@@ -10729,7 +10729,7 @@ msgstr "加密"
 msgid "Enter a recipient email address"
 msgstr "请输入收件人邮箱地址"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:758
+#: lib/phoenix_kit_web/live/notifications/settings.ex:768
 #, elixir-autogen, elixir-format
 msgid "Every 12 hours"
 msgstr "每 12 小时"
@@ -10772,7 +10772,7 @@ msgstr "发件人名称"
 msgid "Full Access"
 msgstr "完全访问"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:757
+#: lib/phoenix_kit_web/live/notifications/settings.ex:767
 #, elixir-autogen, elixir-format
 msgid "Hourly"
 msgstr "每小时"
@@ -10782,7 +10782,7 @@ msgstr "每小时"
 msgid "If offered (default)"
 msgstr "如果支持（默认）"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:756
+#: lib/phoenix_kit_web/live/notifications/settings.ex:766
 #, elixir-autogen, elixir-format
 msgid "Immediate"
 msgstr "立即"
@@ -10795,7 +10795,7 @@ msgstr "隐式 TLS / SMTPS"
 #: lib/phoenix_kit_web/live/notifications/settings.ex:409
 #: lib/phoenix_kit_web/live/notifications/settings.ex:483
 #: lib/phoenix_kit_web/live/notifications/settings.ex:528
-#: lib/phoenix_kit_web/live/notifications/settings.ex:721
+#: lib/phoenix_kit_web/live/notifications/settings.ex:731
 #, elixir-autogen, elixir-format
 msgid "In-app"
 msgstr "应用内"
@@ -13027,27 +13027,27 @@ msgstr "由 secret_key_base 派生"
 msgid "unrecognised key state"
 msgstr "无法识别的密钥状态"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:503
+#: lib/phoenix_kit/notifications/digest_worker.ex:504
 #, elixir-autogen, elixir-format
 msgid "You have %{count} new %{label} %{period}."
 msgstr "%{period}您有 %{count} 条新的%{label}。"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:514
+#: lib/phoenix_kit/notifications/digest_worker.ex:515
 #, elixir-autogen, elixir-format
 msgid "in the last 12 hours"
 msgstr "过去 12 小时内"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:517
+#: lib/phoenix_kit/notifications/digest_worker.ex:518
 #, elixir-autogen, elixir-format
 msgid "in the last day"
 msgstr "过去一天内"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:511
+#: lib/phoenix_kit/notifications/digest_worker.ex:512
 #, elixir-autogen, elixir-format
 msgid "in the last hour"
 msgstr "过去一小时内"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:520
+#: lib/phoenix_kit/notifications/digest_worker.ex:521
 #, elixir-autogen, elixir-format
 msgid "in the last week"
 msgstr "过去一周内"
@@ -13705,17 +13705,17 @@ msgstr "截止于（%{zone}）"
 msgid "for (minutes)"
 msgstr "持续（分钟）"
 
-#: lib/phoenix_kit/notifications/render.ex:404
+#: lib/phoenix_kit/notifications/render.ex:423
 #, elixir-autogen, elixir-format
 msgid "An admin added a note on your account."
 msgstr "管理员在您的账户上添加了备注。"
 
-#: lib/phoenix_kit/notifications/render.ex:412
+#: lib/phoenix_kit/notifications/render.ex:431
 #, elixir-autogen, elixir-format
 msgid "An admin removed a note from your account."
 msgstr "管理员移除了您账户上的一条备注。"
 
-#: lib/phoenix_kit/notifications/render.ex:437
+#: lib/phoenix_kit/notifications/render.ex:456
 #, elixir-autogen, elixir-format
 msgid "An administrator signed in to your account for support."
 msgstr "管理员为提供支持登录了您的账户。"
@@ -13741,7 +13741,7 @@ msgstr "确认您的邮箱更改"
 msgid "New login to your account"
 msgstr "您的账户有新的登录"
 
-#: lib/phoenix_kit/notifications/render.ex:488
+#: lib/phoenix_kit/notifications/render.ex:519
 #, elixir-autogen, elixir-format
 msgid "New notification."
 msgstr "新通知。"
@@ -13751,32 +13751,32 @@ msgstr "新通知。"
 msgid "Reset your password"
 msgstr "重置您的密码"
 
-#: lib/phoenix_kit/notifications/render.ex:420
+#: lib/phoenix_kit/notifications/render.ex:439
 #, elixir-autogen, elixir-format
 msgid "Someone commented on your post."
 msgstr "有人评论了您的帖子。"
 
-#: lib/phoenix_kit/notifications/render.ex:424
+#: lib/phoenix_kit/notifications/render.ex:443
 #, elixir-autogen, elixir-format
 msgid "Someone liked your comment."
 msgstr "有人赞了您的评论。"
 
-#: lib/phoenix_kit/notifications/render.ex:416
+#: lib/phoenix_kit/notifications/render.ex:435
 #, elixir-autogen, elixir-format
 msgid "Someone liked your post."
 msgstr "有人赞了您的帖子。"
 
-#: lib/phoenix_kit/notifications/render.ex:428
+#: lib/phoenix_kit/notifications/render.ex:447
 #, elixir-autogen, elixir-format
 msgid "Someone started following you."
 msgstr "有人开始关注您。"
 
-#: lib/phoenix_kit/notifications/render.ex:399
+#: lib/phoenix_kit/notifications/render.ex:418
 #, elixir-autogen, elixir-format
 msgid "You appear to be in %{zone}, which is not your saved timezone."
 msgstr "您似乎位于 %{zone}，这与您保存的时区不一致。"
 
-#: lib/phoenix_kit/notifications/render.ex:142
+#: lib/phoenix_kit/notifications/render.ex:144
 #, elixir-autogen, elixir-format
 msgid "You have a new notification."
 msgstr "您有一条新通知。"
@@ -13787,67 +13787,67 @@ msgstr "您有一条新通知。"
 msgid "You've been invited to join {{organization_name}}"
 msgstr "您已被邀请加入 {{organization_name}}"
 
-#: lib/phoenix_kit/notifications/render.ex:325
+#: lib/phoenix_kit/notifications/render.ex:344
 #, elixir-autogen, elixir-format
 msgid "Your account status was updated to %{status}."
 msgstr "您的账户状态已更新为 %{status}。"
 
-#: lib/phoenix_kit/notifications/render.ex:323
+#: lib/phoenix_kit/notifications/render.ex:342
 #, elixir-autogen, elixir-format
 msgid "Your account status was updated."
 msgstr "您的账户状态已更新。"
 
-#: lib/phoenix_kit/notifications/render.ex:468
+#: lib/phoenix_kit/notifications/render.ex:499
 #, elixir-autogen, elixir-format
 msgid "Your account was added to another sign-in session."
 msgstr "您的账户已添加到另一个登录会话。"
 
-#: lib/phoenix_kit/notifications/render.ex:364
+#: lib/phoenix_kit/notifications/render.ex:383
 #, elixir-autogen, elixir-format
 msgid "Your avatar was updated."
 msgstr "您的头像已更新。"
 
-#: lib/phoenix_kit/notifications/render.ex:357
+#: lib/phoenix_kit/notifications/render.ex:376
 #, elixir-autogen, elixir-format
 msgid "Your email is no longer confirmed."
 msgstr "您的邮箱已不再处于已确认状态。"
 
-#: lib/phoenix_kit/notifications/render.ex:346
+#: lib/phoenix_kit/notifications/render.ex:365
 #, elixir-autogen, elixir-format
 msgid "Your email was changed to %{email}."
 msgstr "您的邮箱已更改为 %{email}。"
 
-#: lib/phoenix_kit/notifications/render.ex:344
+#: lib/phoenix_kit/notifications/render.ex:363
 #, elixir-autogen, elixir-format
 msgid "Your email was changed."
 msgstr "您的邮箱已更改。"
 
-#: lib/phoenix_kit/notifications/render.ex:353
+#: lib/phoenix_kit/notifications/render.ex:372
 #, elixir-autogen, elixir-format
 msgid "Your email was confirmed."
 msgstr "您的邮箱已确认。"
 
-#: lib/phoenix_kit/notifications/render.ex:332
+#: lib/phoenix_kit/notifications/render.ex:351
 #, elixir-autogen, elixir-format
 msgid "Your password was changed by an administrator."
 msgstr "您的密码已被管理员更改。"
 
-#: lib/phoenix_kit/notifications/render.ex:336
+#: lib/phoenix_kit/notifications/render.ex:355
 #, elixir-autogen, elixir-format
 msgid "Your password was reset."
 msgstr "您的密码已重置。"
 
-#: lib/phoenix_kit/notifications/render.ex:368
+#: lib/phoenix_kit/notifications/render.ex:387
 #, elixir-autogen, elixir-format
 msgid "Your profile was updated."
 msgstr "您的个人资料已更新。"
 
-#: lib/phoenix_kit/notifications/render.ex:312
+#: lib/phoenix_kit/notifications/render.ex:331
 #, elixir-autogen, elixir-format
 msgid "Your roles were updated (added: %{roles})."
 msgstr "您的角色已更新（新增：%{roles}）。"
 
-#: lib/phoenix_kit/notifications/render.ex:310
+#: lib/phoenix_kit/notifications/render.ex:329
 #, elixir-autogen, elixir-format
 msgid "Your roles were updated."
 msgstr "您的角色已更新。"
@@ -13857,7 +13857,7 @@ msgstr "您的角色已更新。"
 msgid "Your secure login link"
 msgstr "您的安全登录链接"
 
-#: lib/phoenix_kit/notifications/render.ex:395
+#: lib/phoenix_kit/notifications/render.ex:414
 #, elixir-autogen, elixir-format
 msgid "Your timezone looks wrong for where you are."
 msgstr "您的时区与您所在的位置似乎不符。"
@@ -15844,7 +15844,7 @@ msgstr "私有链接有效期（小时）"
 msgid "Role changed"
 msgstr "角色已更改"
 
-#: lib/phoenix_kit/notifications/types.ex:484
+#: lib/phoenix_kit/notifications/types.ex:517
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:350
 #, elixir-autogen, elixir-format
 msgid "Security"
@@ -22008,73 +22008,73 @@ msgstr "审批与限制"
 msgid "The connection check gave an unexpected answer"
 msgstr "连接检查返回了意外的结果"
 
-#: lib/phoenix_kit/notifications/types.ex:503
+#: lib/phoenix_kit/notifications/types.ex:540
 #, elixir-autogen, elixir-format
 msgid "Password, email, role, timezone and profile changes made to your account"
 msgstr "对您账户所做的密码、邮箱、角色、时区和个人资料更改"
 
-#: lib/phoenix_kit/notifications/types.ex:529
+#: lib/phoenix_kit/notifications/types.ex:566
 #, elixir-autogen, elixir-format
 msgid "Likes, comments, mentions, and shares on your posts"
 msgstr "您的帖子收到的点赞、评论、提及和分享"
 
-#: lib/phoenix_kit/notifications/types.ex:537
+#: lib/phoenix_kit/notifications/types.ex:574
 #, elixir-autogen, elixir-format
 msgid "Likes"
 msgstr "点赞"
 
-#: lib/phoenix_kit/notifications/types.ex:538
+#: lib/phoenix_kit/notifications/types.ex:575
 #, elixir-autogen, elixir-format
 msgid "Likes on your posts"
 msgstr "您的帖子收到的点赞"
 
-#: lib/phoenix_kit/notifications/types.ex:545
+#: lib/phoenix_kit/notifications/types.ex:582
 #, elixir-autogen, elixir-format
 msgid "Comments on your posts"
 msgstr "您的帖子收到的评论"
 
-#: lib/phoenix_kit/notifications/types.ex:552
-#: lib/phoenix_kit/notifications/types.ex:596
+#: lib/phoenix_kit/notifications/types.ex:589
+#: lib/phoenix_kit/notifications/types.ex:633
 #, elixir-autogen, elixir-format
 msgid "Mentions"
 msgstr "提及"
 
-#: lib/phoenix_kit/notifications/types.ex:553
+#: lib/phoenix_kit/notifications/types.ex:590
 #, elixir-autogen, elixir-format
 msgid "Mentions of you in posts"
 msgstr "帖子中对您的提及"
 
-#: lib/phoenix_kit/notifications/types.ex:559
+#: lib/phoenix_kit/notifications/types.ex:596
 #, elixir-autogen, elixir-format
 msgid "Shares"
 msgstr "分享"
 
-#: lib/phoenix_kit/notifications/types.ex:560
+#: lib/phoenix_kit/notifications/types.ex:597
 #, elixir-autogen, elixir-format
 msgid "Shares of your posts"
 msgstr "您的帖子被分享"
 
-#: lib/phoenix_kit/notifications/types.ex:569
+#: lib/phoenix_kit/notifications/types.ex:606
 #, elixir-autogen, elixir-format
 msgid "Replies and reactions to your comments"
 msgstr "对您评论的回复和回应"
 
-#: lib/phoenix_kit/notifications/types.ex:575
+#: lib/phoenix_kit/notifications/types.ex:612
 #, elixir-autogen, elixir-format
 msgid "Replies"
 msgstr "回复"
 
-#: lib/phoenix_kit/notifications/types.ex:576
+#: lib/phoenix_kit/notifications/types.ex:613
 #, elixir-autogen, elixir-format
 msgid "Replies to your comments"
 msgstr "对您评论的回复"
 
-#: lib/phoenix_kit/notifications/types.ex:583
+#: lib/phoenix_kit/notifications/types.ex:620
 #, elixir-autogen, elixir-format
 msgid "Reactions"
 msgstr "回应"
 
-#: lib/phoenix_kit/notifications/types.ex:584
+#: lib/phoenix_kit/notifications/types.ex:621
 #, elixir-autogen, elixir-format
 msgid "Likes and reactions to your comments"
 msgstr "对您评论的点赞和回应"
@@ -22340,19 +22340,19 @@ msgstr "您已被邀请管理 {{organization_name}}"
 msgid "invited you to manage their organization."
 msgstr "邀请您管理其组织。"
 
-#: lib/phoenix_kit/notifications/render.ex:373
+#: lib/phoenix_kit/notifications/render.ex:392
 #, elixir-autogen
 msgid "You can now act for %{organization}."
 msgstr "您现在可以代表 %{organization} 操作。"
 
-#: lib/phoenix_kit/notifications/render.ex:380
+#: lib/phoenix_kit/notifications/render.ex:399
 #, elixir-autogen
 msgid "Your access to act for %{organization} was removed."
 msgstr "您代表 %{organization} 操作的权限已被移除。"
 
-#: lib/phoenix_kit/notifications/render.ex:374
-#: lib/phoenix_kit/notifications/render.ex:381
-#: lib/phoenix_kit/notifications/render.ex:388
+#: lib/phoenix_kit/notifications/render.ex:393
+#: lib/phoenix_kit/notifications/render.ex:400
+#: lib/phoenix_kit/notifications/render.ex:407
 #, elixir-autogen
 msgid "the organization"
 msgstr "该组织"
@@ -25055,7 +25055,7 @@ msgstr "所有区域"
 msgid "All sitemaps cleared. Regeneration started..."
 msgstr "已清除所有站点地图。已开始重新生成..."
 
-#: lib/phoenix_kit/notifications/render.ex:480
+#: lib/phoenix_kit/notifications/render.ex:511
 #, elixir-autogen, elixir-format
 msgid "An administrator created your account."
 msgstr "管理员为您创建了账户。"
@@ -26326,7 +26326,7 @@ msgstr "您不能修改自己的角色。"
 msgid "You signed up using OAuth. Consider setting a password above as a backup sign-in method."
 msgstr "您是通过 OAuth 注册的。建议在上方设置密码，作为备用登录方式。"
 
-#: lib/phoenix_kit/notifications/render.ex:476
+#: lib/phoenix_kit/notifications/render.ex:507
 #, elixir-autogen, elixir-format
 msgid "You switched to this account from another signed-in account."
 msgstr "您是从另一个已登录的账户切换到此账户的。"
@@ -26860,7 +26860,7 @@ msgstr "拥有完全访问权限的系统所有者"
 msgid "Use their own storage"
 msgstr "使用自己的存储"
 
-#: lib/phoenix_kit/notifications/render.ex:387
+#: lib/phoenix_kit/notifications/render.ex:406
 #, elixir-autogen, elixir-format
 msgid "Your access to act for %{organization} was updated."
 msgstr "您代表 %{organization} 操作的权限已更新。"
@@ -26898,7 +26898,7 @@ msgstr ""
 "\n"
 "如果按钮无法使用，请打开此链接：[{{security_url}}]({{security_url}})\n"
 
-#: lib/phoenix_kit/notifications/types.ex:486
+#: lib/phoenix_kit/notifications/types.ex:519
 #, elixir-autogen, elixir-format
 msgid "New sign-ins to your account from a new device or country, and sessions opened on your account by someone else"
 msgstr "来自新设备或新国家/地区的新登录，以及他人在您账户上开启的会话"
@@ -26918,7 +26918,8 @@ msgstr "名称需要 1 到 100 个字符。"
 msgid "A passkey was added to your account"
 msgstr "您的账户添加了一个通行密钥"
 
-#: lib/phoenix_kit/users/passkeys.ex:466
+#: lib/phoenix_kit/notifications/render.ex:468
+#: lib/phoenix_kit/users/passkeys.ex:469
 #, elixir-autogen, elixir-format
 msgid "A passkey was added to your account: %{name}."
 msgstr "您的账户添加了一个通行密钥：%{name}。"
@@ -26928,7 +26929,8 @@ msgstr "您的账户添加了一个通行密钥：%{name}。"
 msgid "A passkey was removed from your account"
 msgstr "您的账户移除了一个通行密钥"
 
-#: lib/phoenix_kit/users/passkeys.ex:490
+#: lib/phoenix_kit/notifications/render.ex:164
+#: lib/phoenix_kit/users/passkeys.ex:494
 #, elixir-autogen, elixir-format
 msgid "A passkey was removed from your account: %{name}."
 msgstr "您的账户移除了一个通行密钥：%{name}。"
@@ -26953,12 +26955,12 @@ msgstr "添加于 %{date}"
 msgid "An administrator"
 msgstr "管理员"
 
-#: lib/phoenix_kit/notifications/render.ex:447
+#: lib/phoenix_kit/notifications/render.ex:478
 #, elixir-autogen, elixir-format
 msgid "An administrator removed a passkey from your account."
 msgstr "管理员从您的账户中移除了一个通行密钥。"
 
-#: lib/phoenix_kit/notifications/render.ex:449
+#: lib/phoenix_kit/notifications/render.ex:480
 #, elixir-autogen, elixir-format
 msgid "An administrator removed a passkey from your account: %{name}."
 msgstr "管理员从您的账户中移除了一个通行密钥：%{name}。"
@@ -27164,17 +27166,17 @@ msgstr "已同步"
 msgid "this device only"
 msgstr "仅限此设备"
 
-#: lib/phoenix_kit/notifications/render.ex:460
+#: lib/phoenix_kit/notifications/render.ex:491
 #, elixir-autogen, elixir-format
 msgid "%{name} mentioned you."
 msgstr "%{name} 提到了你。"
 
-#: lib/phoenix_kit/notifications/render.ex:464
+#: lib/phoenix_kit/notifications/render.ex:495
 #, elixir-autogen, elixir-format
 msgid "You were mentioned."
 msgstr "有人提到了你。"
 
-#: lib/phoenix_kit/notifications/types.ex:597
+#: lib/phoenix_kit/notifications/types.ex:634
 #, elixir-autogen, elixir-format
 msgid "When someone mentions you with @"
 msgstr "有人用 @ 提到你时"
@@ -28515,17 +28517,17 @@ msgstr "Acme Ltd：“请把发票寄到新地址。”"
 msgid "Add me"
 msgstr "添加我"
 
-#: lib/phoenix_kit/notifications/types.ex:504
+#: lib/phoenix_kit/notifications/types.ex:541
 #, elixir-autogen, elixir-format
 msgid "An administrator gave you the Editor role."
 msgstr "管理员授予了你“编辑”角色。"
 
-#: lib/phoenix_kit/notifications/types.ex:546
+#: lib/phoenix_kit/notifications/types.ex:583
 #, elixir-autogen, elixir-format
 msgid "Anna commented on your post “Spring update”."
 msgstr "Anna 评论了你的帖子“春季更新”。"
 
-#: lib/phoenix_kit/notifications/types.ex:577
+#: lib/phoenix_kit/notifications/types.ex:614
 #, elixir-autogen, elixir-format
 msgid "Anna replied to your comment."
 msgstr "Anna 回复了你的评论。"
@@ -28540,8 +28542,8 @@ msgstr "浏览更多"
 msgid "Connect"
 msgstr "连接"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:666
-#: lib/phoenix_kit_web/live/notifications/settings.ex:667
+#: lib/phoenix_kit_web/live/notifications/settings.ex:676
+#: lib/phoenix_kit_web/live/notifications/settings.ex:677
 #, elixir-autogen, elixir-format
 msgid "Connect %{channel} first"
 msgstr "请先连接 %{channel}"
@@ -28552,12 +28554,12 @@ msgid "Could not save — the switches show what is stored."
 msgstr "无法保存——开关显示的是已保存的状态。"
 
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1777
-#: lib/phoenix_kit_web/live/notifications/settings.ex:650
+#: lib/phoenix_kit_web/live/notifications/settings.ex:653
 #, elixir-autogen, elixir-format
 msgid "For example: %{example}"
 msgstr "例如：%{example}"
 
-#: lib/phoenix_kit/notifications/types.ex:598
+#: lib/phoenix_kit/notifications/types.ex:635
 #, elixir-autogen, elixir-format
 msgid "Max wrote “@Anna, can you check this?” in a comment."
 msgstr "Max 在评论中写道：“@Anna，你能看一下吗？”"
@@ -28597,7 +28599,7 @@ msgstr "按姓名或邮箱搜索"
 msgid "Search results"
 msgstr "搜索结果"
 
-#: lib/phoenix_kit/notifications/render.ex:187
+#: lib/phoenix_kit/notifications/render.ex:206
 #, elixir-autogen, elixir-format
 msgid "You get this because “%{line}” is on."
 msgstr "你收到此通知，是因为“%{line}”已开启。"
@@ -28607,7 +28609,7 @@ msgstr "你收到此通知，是因为“%{line}”已开启。"
 msgid "You get this because “Comments” is on."
 msgstr "你收到此通知，是因为“评论”已开启。"
 
-#: lib/phoenix_kit/notifications/types.ex:489
+#: lib/phoenix_kit/notifications/types.ex:522
 #, elixir-autogen, elixir-format
 msgid "You signed in from a new phone in Tallinn."
 msgstr "你在塔林用一部新手机登录了。"
@@ -30395,17 +30397,17 @@ msgstr "打开 PDF"
 msgid "This browser cannot show the PDF here."
 msgstr "此浏览器无法在此处显示 PDF。"
 
-#: lib/phoenix_kit/notifications/types.ex:610
+#: lib/phoenix_kit/notifications/types.ex:647
 #, elixir-autogen, elixir-format
 msgid "Connections stopped working"
 msgstr "连接停止工作"
 
-#: lib/phoenix_kit/notifications/types.ex:612
+#: lib/phoenix_kit/notifications/types.ex:649
 #, elixir-autogen, elixir-format
 msgid "A connection made by signing in to an account (Google and the like) stopped working and needs to be connected again. It is noticed at the first request that is refused."
 msgstr "通过登录账户建立的连接（如 Google）已停止工作，需要重新连接。系统会在第一个请求被拒绝时发现这一问题。"
 
-#: lib/phoenix_kit/notifications/types.ex:615
+#: lib/phoenix_kit/notifications/types.ex:652
 #, elixir-autogen, elixir-format
 msgid "The connection “Google Drive” stopped working."
 msgstr "连接“Google Drive”已停止工作。"
@@ -31362,7 +31364,7 @@ msgstr "回收站、存储桶日志和失败登录的开关位于以下页面：
 msgid "A sign-in cannot be approved while you are signed in as another user."
 msgstr "以其他用户身份登录时无法批准登录。"
 
-#: lib/phoenix_kit/notifications/render.ex:408
+#: lib/phoenix_kit/notifications/render.ex:427
 #, elixir-autogen, elixir-format
 msgid "An admin edited a note on your account."
 msgstr "管理员编辑了您账户上的备注。"
@@ -31720,3 +31722,8 @@ msgstr "保留当前值"
 #, elixir-autogen, elixir-format
 msgid "This notification sends an email of its own. The wording here is used only for its summary emails, and whenever it falls back to the standard email."
 msgstr "此通知会发送自己的电子邮件。此处的文字仅用于其汇总邮件，以及改用标准邮件时。"
+
+#: lib/phoenix_kit/notifications/types.ex:524
+#, elixir-autogen, elixir-format
+msgid "Emails about a new sign-in or a change to your passkeys are sent even with Email off here."
+msgstr "即使此处关闭了电子邮件，关于新登录或通行密钥更改的邮件仍会发送。"

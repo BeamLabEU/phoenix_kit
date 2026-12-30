@@ -292,6 +292,11 @@ defmodule PhoenixKit.Notifications do
     * `:action` — optional action string (e.g. `"post.commented"`). When
       given, filtered through `Prefs.user_wants?/2` (which maps the
       action to a type). Use `:type` OR `:action`, not both.
+    * `:activity` — optional, with `:action`: the logged entry this notice is
+      about. With it the external channels are independent of the inbox, as for
+      an activity: someone who muted the type in the inbox still gets it on the
+      channels they have on, rendered from the entry (`Render`). For a notice
+      about the person's own action, which the activity itself never sends.
 
       Notifications.create(%{
         recipient_uuid: user.uuid,
@@ -303,13 +308,14 @@ defmodule PhoenixKit.Notifications do
   Honors the global `notifications_enabled` kill-switch. With neither
   `:type` nor `:action`, it's an unconditional app-driven send (no
   preference filtering). Returns `{:ok, %Notification{}}`,
+  `{:ok, :dispatched}` (no inbox row, sent to external channels),
   `{:ok, :skipped}` (disabled or filtered out by prefs), or
   `{:error, changeset}`. Broadcasts `{:notification_created, n}` on success.
   """
   def create(attrs) when is_map(attrs) do
     cond do
       not enabled?() -> {:ok, :skipped}
-      not wants_standalone?(attrs) -> {:ok, :skipped}
+      not wants_standalone?(attrs) -> dispatch_without_row(attrs)
       true -> do_create_standalone(attrs)
     end
   rescue
@@ -583,11 +589,25 @@ defmodule PhoenixKit.Notifications do
 
   defp wants_standalone?(_attrs), do: true
 
-  # NOTE: standalone external delivery requires the inbox row (`create/1`'s
-  # `wants_standalone?` gate has already passed here) — i.e. standalone
-  # notifications are NOT independently routable the way activity-driven ones
-  # are. Standalone messages are app-authored one-offs; the per-type
-  # "inbox-off, Telegram-on" independence is an activity-driven concern.
+  # Muted in the inbox. The delivery job needs something to render from, and
+  # there is no row, so only a notice that brings its activity goes out.
+  defp dispatch_without_row(%{activity: %Entry{} = entry, recipient_uuid: recipient} = attrs) do
+    case standalone_targets(Auth.get_user(recipient), attrs) do
+      [] ->
+        {:ok, :skipped}
+
+      targets ->
+        source = %{"activity_uuid" => entry.uuid}
+        enqueue_standalone_delivery(targets, source, recipient, standalone_type_key(attrs))
+        {:ok, :dispatched}
+    end
+  end
+
+  defp dispatch_without_row(_attrs), do: {:ok, :skipped}
+
+  # Without an `:activity`, standalone external delivery requires the inbox row
+  # (`create/1`'s `wants_standalone?` gate has already passed here):
+  # app-authored one-offs are not independently routable.
   defp do_create_standalone(attrs) do
     metadata =
       (attrs[:metadata] || %{})
@@ -617,7 +637,8 @@ defmodule PhoenixKit.Notifications do
         # NotLoaded association, which Render's activity clause would choke on).
         notification = %{notification | activity: nil}
         Events.broadcast(notification.recipient_uuid, {:notification_created, notification})
-        enqueue_standalone_delivery(targets, notification.uuid, recipient, type_key)
+        source = %{"notification_uuid" => notification.uuid}
+        enqueue_standalone_delivery(targets, source, recipient, type_key)
         {:ok, notification}
 
       {:error, %Ecto.Changeset{} = cs} ->
@@ -645,20 +666,21 @@ defmodule PhoenixKit.Notifications do
 
   defp standalone_type_key(_attrs), do: nil
 
-  # Delivery jobs for a standalone row — keyed on the inserted notification uuid,
-  # since there's no activity to render from. Best-effort: a failed enqueue must
-  # not cost the user the inbox row that already persisted.
-  defp enqueue_standalone_delivery([], _uuid, _recipient, _type_key), do: :ok
+  # Delivery jobs for a standalone notice — keyed on its `source`: the inserted
+  # row, or the activity it brought when there is none. Best-effort: a failed
+  # enqueue must not cost the user the inbox row that already persisted.
+  defp enqueue_standalone_delivery([], _source, _recipient, _type_key), do: :ok
 
-  defp enqueue_standalone_delivery(targets, notification_uuid, recipient, type_key) do
+  defp enqueue_standalone_delivery(targets, source, recipient, type_key) do
     for {channel, _config} <- targets do
       Oban.insert(
-        DeliveryWorker.build(%{
-          "notification_uuid" => notification_uuid,
-          "recipient_uuid" => recipient,
-          "type_key" => type_key,
-          "channel" => channel.key()
-        })
+        DeliveryWorker.build(
+          Map.merge(source, %{
+            "recipient_uuid" => recipient,
+            "type_key" => type_key,
+            "channel" => channel.key()
+          })
+        )
       )
     end
 

@@ -23,6 +23,79 @@ defmodule PhoenixKit.Notifications.TypeOptionsTest do
     TypedModule.types() |> hd() |> Map.merge(fields) |> List.wrap() |> TypedModule.put()
   end
 
+  describe "the host's defaults" do
+    setup do
+      on_exit(fn -> Application.delete_env(:phoenix_kit, :notification_type_defaults) end)
+    end
+
+    defp host(defaults),
+      do: Application.put_env(:phoenix_kit, :notification_type_defaults, defaults)
+
+    test "decide for core's types and a module's; what is not named stays as declared" do
+      host(%{
+        "security" => %{"inapp" => false, "email" => true},
+        "mentions" => %{"email" => true},
+        "stock" => %{"telegram" => true}
+      })
+
+      refute Types.default_for("security")
+      assert Types.channel_default("security", "email") == true
+      assert Types.channel_default("security", "telegram") == nil
+
+      assert Types.default_for("mentions")
+      assert Types.channel_default("mentions", "email") == true
+
+      assert Types.default_for("stock")
+      assert Types.channel_default("stock", "telegram") == true
+
+      assert Types.default_for("account")
+      assert Types.channel_default("account", "email") == nil
+    end
+
+    test "the screens' types carry them" do
+      host(%{"security" => %{"inapp" => false, "email" => true}})
+      security = Enum.find(Types.shown(), &(&1.key == "security"))
+      assert %{default: false, channel_defaults: %{"email" => true}} = security
+    end
+
+    test "a type's reach its sub-types, except where one says otherwise" do
+      host(%{"orders" => %{"email" => true, "telegram" => true}})
+      assert Types.channel_default("orders.confirmed", "telegram") == true
+      assert Types.channel_default("orders.late", "email") == false
+      assert Types.channel_default("orders", "telegram") == nil
+
+      host(%{"orders.late" => %{"email" => true, "inapp" => false}})
+      assert Types.channel_default("orders.late", "email") == true
+      refute Types.default_for("orders.late")
+      assert Types.default_for("orders.confirmed")
+    end
+
+    test "a stored choice wins" do
+      host(%{"security" => %{"email" => true}})
+      assert ChannelConfig.type_enabled?(%{}, "security", "email")
+
+      refute ChannelConfig.type_enabled?(
+               %{"types" => %{"security" => false}},
+               "security",
+               "email"
+             )
+    end
+
+    test "a value that is no switch is ignored, with a warning" do
+      host(%{"security" => %{"inapp" => "off", "email" => true}, "account" => false})
+
+      log =
+        capture_log(fn ->
+          assert Types.default_for("security")
+          assert Types.channel_default("security", "email") == true
+          assert Types.default_for("account")
+        end)
+
+      assert log =~ ~s(notification_type_defaults for "security")
+      assert log =~ ~s(notification_type_defaults for "account")
+    end
+  end
+
   describe "channel_defaults" do
     test "a sub-type takes its type's, channel by channel, and can say otherwise" do
       assert Types.channel_default("orders.confirmed", "email") == true

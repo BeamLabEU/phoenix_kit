@@ -352,7 +352,8 @@ defmodule PhoenixKit.Notifications.DigestWorker do
   # (`PhoenixKit.Activity.Recipient`, written only for a digest channel, never for
   # the entry's own target, so nothing is counted twice).
   defp count_events(user_uuid, type_key, {since, until}, channel_key, types) do
-    case actions_for_type(type_key, types) do
+    # What core emails itself was told at once, so no email digest counts it.
+    case type_key |> actions_for_type(types) |> Enum.filter(&Types.routed?(&1, channel_key)) do
       [] ->
         0
 

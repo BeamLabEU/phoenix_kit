@@ -111,6 +111,7 @@ defmodule PhoenixKit.Users.LoginAlerts do
   use Gettext, backend: PhoenixKitWeb.Gettext
 
   alias PhoenixKit.Notifications
+  alias PhoenixKit.Notifications.Render
   alias PhoenixKit.RepoHelper
   alias PhoenixKit.Settings
   alias PhoenixKit.Users.Auth.KnownDevice
@@ -336,8 +337,8 @@ defmodule PhoenixKit.Users.LoginAlerts do
       first_seen_at: now
     }
 
-    log_new_login(user, attrs, %{first_device?: false, new_browser?: false, new_country?: true})
-    notify_in_app(user, attrs)
+    facts = %{first_device?: false, new_browser?: false, new_country?: true}
+    notify(user, attrs, log_new_login(user, attrs, facts))
     deliver_alert(user, attrs)
   end
 
@@ -409,7 +410,7 @@ defmodule PhoenixKit.Users.LoginAlerts do
       conflict_target: [:user_uuid, :ip_address, :user_agent_hash]
     )
 
-    log_new_login(user, attrs, facts)
+    entry = log_new_login(user, attrs, facts)
 
     # Reasons to stay quiet, all explained in the moduledoc: the account's
     # first-ever login (registration's own auto-login) is not a security
@@ -419,7 +420,7 @@ defmodule PhoenixKit.Users.LoginAlerts do
     # reader-facing alarms are skipped — the device row and activity entry
     # above still record it, so a genuinely new browser still reads as new.
     if alarm?(facts) do
-      notify_in_app(user, attrs)
+      notify(user, attrs, entry)
       deliver_alert(user, attrs)
     end
 
@@ -471,20 +472,24 @@ defmodule PhoenixKit.Users.LoginAlerts do
     (new_browser? and device_alerts_enabled?()) or (new_country? and country_alerts_enabled?())
   end
 
-  # In-app notification for the new sign-in. The `user.new_login_detected`
-  # activity is self-actor (actor == target), so the activity→notification
-  # hook correctly skips it — this is the sanctioned standalone path for an
-  # app-driven self-notice, filtered through the recipient's "security"
-  # type preference (fail-open). Links to the Sessions tab, where the reader
-  # sees every signed-in device and can end the one that is not theirs.
-  defp notify_in_app(user, attrs) do
+  # The notice of the new sign-in: the inbox and the person's channels. The
+  # `user.new_login_detected` activity is self-actor (actor == target), so the
+  # activity→notification hook correctly skips it — this is the sanctioned
+  # standalone path for an app-driven self-notice, filtered through the
+  # recipient's "security" type preference (fail-open). `entry`, the logged
+  # activity, lets it reach Telegram and the like with the inbox off. Not the
+  # email channel: `deliver_alert/2` is this event's email. Links to the Sessions
+  # tab, where the reader sees every signed-in device and can end the one that is
+  # not theirs.
+  defp notify(user, attrs, entry) do
     if Code.ensure_loaded?(Notifications) do
       Notifications.create(%{
         recipient_uuid: user.uuid,
-        type: "security",
+        action: "user.new_login_detected",
+        activity: entry,
         icon: "hero-shield-exclamation",
         link: Routes.user_settings_path(tab: "sessions"),
-        text: new_login_text(attrs)
+        text: Render.new_sign_in_text([attrs.browser, attrs.os, attrs.location])
       })
     end
   rescue
@@ -493,43 +498,41 @@ defmodule PhoenixKit.Users.LoginAlerts do
       :ok
   end
 
-  defp new_login_text(attrs) do
-    details =
-      [attrs.browser, attrs.os, attrs.location]
-      |> Enum.reject(&(is_nil(&1) or &1 == ""))
-      |> Enum.join(", ")
-
-    case details do
-      "" -> gettext("New sign-in to your account.")
-      _ -> gettext("New sign-in to your account from %{details}.", details: details)
-    end
-  end
-
+  # The logged entry, or `nil` when it could not be logged.
   defp log_new_login(user, attrs, facts) do
-    if Code.ensure_loaded?(PhoenixKit.Activity) do
-      PhoenixKit.Activity.log(%{
-        action: "user.new_login_detected",
-        module: "users",
-        mode: "auto",
-        actor_uuid: user.uuid,
-        target_uuid: user.uuid,
-        resource_type: "user",
-        resource_uuid: user.uuid,
-        metadata: %{
-          "actor_role" => "user",
-          "ip_address" => attrs.ip_address,
-          "browser" => attrs.browser,
-          "os" => attrs.os,
-          "country_code" => attrs.country_code,
-          "first_device" => facts.first_device?,
-          "new_browser" => facts.new_browser?,
-          "new_country" => facts.new_country?
-        }
-      })
+    with true <- Code.ensure_loaded?(PhoenixKit.Activity),
+         {:ok, entry} <- log_entry(user, attrs, facts) do
+      entry
+    else
+      _ -> nil
     end
   rescue
     error ->
       Logger.warning("[PhoenixKit.LoginAlerts] activity log failed: #{inspect(error)}")
+      nil
+  end
+
+  defp log_entry(user, attrs, facts) do
+    PhoenixKit.Activity.log(%{
+      action: "user.new_login_detected",
+      module: "users",
+      mode: "auto",
+      actor_uuid: user.uuid,
+      target_uuid: user.uuid,
+      resource_type: "user",
+      resource_uuid: user.uuid,
+      metadata: %{
+        "actor_role" => "user",
+        "ip_address" => attrs.ip_address,
+        "browser" => attrs.browser,
+        "os" => attrs.os,
+        "country_code" => attrs.country_code,
+        "location" => attrs.location,
+        "first_device" => facts.first_device?,
+        "new_browser" => facts.new_browser?,
+        "new_country" => facts.new_country?
+      }
+    })
   end
 
   defp user_agent_header(conn) do

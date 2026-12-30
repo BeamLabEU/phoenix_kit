@@ -733,7 +733,7 @@ msgstr "Liste à puces"
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1468
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1721
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:170
-#: lib/phoenix_kit_web/live/notifications/settings.ex:748
+#: lib/phoenix_kit_web/live/notifications/settings.ex:758
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1058
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1177
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1281
@@ -1966,7 +1966,7 @@ msgstr "SWIFT/BIC"
 #: lib/phoenix_kit_web/live/components/push_notifications_card.ex:272
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:437
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1687
-#: lib/phoenix_kit_web/live/notifications/settings.ex:750
+#: lib/phoenix_kit_web/live/notifications/settings.ex:760
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1180
 #: lib/phoenix_kit_web/live/settings/cleanup.ex:264
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:256
@@ -3843,7 +3843,7 @@ msgstr "Clé API"
 msgid "Accept"
 msgstr "Accepter"
 
-#: lib/phoenix_kit/notifications/types.ex:501
+#: lib/phoenix_kit/notifications/types.ex:538
 #: lib/phoenix_kit/users/table_columns.ex:314
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:349
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:249
@@ -5558,8 +5558,8 @@ msgstr "Disponible"
 msgid "Body Saved"
 msgstr "Corps enregistré"
 
-#: lib/phoenix_kit/notifications/types.ex:544
-#: lib/phoenix_kit/notifications/types.ex:568
+#: lib/phoenix_kit/notifications/types.ex:581
+#: lib/phoenix_kit/notifications/types.ex:605
 #: lib/phoenix_kit/users/auth.ex:4756
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:1100
 #: lib/phoenix_kit_web/live/modules.ex:244
@@ -5977,7 +5977,7 @@ msgstr "Entités"
 
 #: lib/modules/sitemap/web/settings.html.heex:174
 #: lib/modules/sitemap/web/settings.html.heex:354
-#: lib/phoenix_kit/notifications/types.ex:528
+#: lib/phoenix_kit/notifications/types.ex:565
 #: lib/phoenix_kit/users/auth.ex:4754
 #: lib/phoenix_kit_web/live/modules.ex:256
 #, elixir-autogen
@@ -6168,7 +6168,7 @@ msgid "48 hours"
 msgstr "48 heures"
 
 #: lib/modules/sitemap/web/settings.html.heex:660
-#: lib/phoenix_kit_web/live/notifications/settings.ex:760
+#: lib/phoenix_kit_web/live/notifications/settings.ex:770
 #, elixir-autogen
 msgid "Weekly"
 msgstr "Hebdomadaire"
@@ -10156,12 +10156,12 @@ msgstr "Actif maintenant"
 msgid "Devices currently signed in to your account. If you don't recognize one, sign it out."
 msgstr "Appareils actuellement connectés à votre compte. Si vous n'en reconnaissez pas un, déconnectez-le."
 
-#: lib/phoenix_kit/users/login_alerts.ex:504
+#: lib/phoenix_kit/notifications/render.ex:157
 #, elixir-autogen, elixir-format
 msgid "New sign-in to your account from %{details}."
 msgstr "Nouvelle connexion à votre compte depuis %{details}."
 
-#: lib/phoenix_kit/users/login_alerts.ex:503
+#: lib/phoenix_kit/notifications/render.ex:156
 #, elixir-autogen, elixir-format
 msgid "New sign-in to your account."
 msgstr "Nouvelle connexion à votre compte."
@@ -10468,7 +10468,7 @@ msgstr "Automatique (d'après le port)"
 msgid "Auto follows the port: 465 means implicit TLS, anything else STARTTLS (required when a login is set). Choose explicitly for a relay that ignores that convention."
 msgstr "« Automatique » suit le port : 465 signifie TLS implicite, tout autre port STARTTLS (obligatoire si un identifiant est défini). Choisissez explicitement pour un relais qui ne respecte pas cette convention."
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:728
+#: lib/phoenix_kit_web/live/notifications/settings.ex:738
 #, elixir-autogen, elixir-format
 msgid "Batch high-volume types into periodic summaries — set a cadence per delivery mode."
 msgstr "Regroupez les types à fort volume dans des résumés périodiques — définissez une fréquence par mode de livraison."
@@ -10676,7 +10676,7 @@ msgstr "Les identifiants sont valides mais non autorisés pour GetSendQuota — 
 msgid "Currently effective:"
 msgstr "Actuellement en vigueur :"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:759
+#: lib/phoenix_kit_web/live/notifications/settings.ex:769
 #, elixir-autogen, elixir-format
 msgid "Daily"
 msgstr "Quotidien"
@@ -10761,7 +10761,7 @@ msgstr "Chiffrement"
 msgid "Enter a recipient email address"
 msgstr "Saisissez l'adresse e-mail d'un destinataire"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:758
+#: lib/phoenix_kit_web/live/notifications/settings.ex:768
 #, elixir-autogen, elixir-format
 msgid "Every 12 hours"
 msgstr "Toutes les 12 heures"
@@ -10804,7 +10804,7 @@ msgstr "Nom de l'expéditeur"
 msgid "Full Access"
 msgstr "Accès complet"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:757
+#: lib/phoenix_kit_web/live/notifications/settings.ex:767
 #, elixir-autogen, elixir-format
 msgid "Hourly"
 msgstr "Toutes les heures"
@@ -10814,7 +10814,7 @@ msgstr "Toutes les heures"
 msgid "If offered (default)"
 msgstr "Si proposé (par défaut)"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:756
+#: lib/phoenix_kit_web/live/notifications/settings.ex:766
 #, elixir-autogen, elixir-format
 msgid "Immediate"
 msgstr "Immédiat"
@@ -10827,7 +10827,7 @@ msgstr "TLS implicite / SMTPS"
 #: lib/phoenix_kit_web/live/notifications/settings.ex:409
 #: lib/phoenix_kit_web/live/notifications/settings.ex:483
 #: lib/phoenix_kit_web/live/notifications/settings.ex:528
-#: lib/phoenix_kit_web/live/notifications/settings.ex:721
+#: lib/phoenix_kit_web/live/notifications/settings.ex:731
 #, elixir-autogen, elixir-format
 msgid "In-app"
 msgstr "Dans l'application"
@@ -13059,27 +13059,27 @@ msgstr "dérivée de secret_key_base"
 msgid "unrecognised key state"
 msgstr "état de clé non reconnu"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:503
+#: lib/phoenix_kit/notifications/digest_worker.ex:504
 #, elixir-autogen, elixir-format
 msgid "You have %{count} new %{label} %{period}."
 msgstr "Vous avez %{count} nouvelles %{label} %{period}."
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:514
+#: lib/phoenix_kit/notifications/digest_worker.ex:515
 #, elixir-autogen, elixir-format
 msgid "in the last 12 hours"
 msgstr "au cours des 12 dernières heures"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:517
+#: lib/phoenix_kit/notifications/digest_worker.ex:518
 #, elixir-autogen, elixir-format
 msgid "in the last day"
 msgstr "au cours du dernier jour"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:511
+#: lib/phoenix_kit/notifications/digest_worker.ex:512
 #, elixir-autogen, elixir-format
 msgid "in the last hour"
 msgstr "au cours de la dernière heure"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:520
+#: lib/phoenix_kit/notifications/digest_worker.ex:521
 #, elixir-autogen, elixir-format
 msgid "in the last week"
 msgstr "au cours de la dernière semaine"
@@ -13738,17 +13738,17 @@ msgstr "Jusqu'à (%{zone})"
 msgid "for (minutes)"
 msgstr "pendant (minutes)"
 
-#: lib/phoenix_kit/notifications/render.ex:404
+#: lib/phoenix_kit/notifications/render.ex:423
 #, elixir-autogen, elixir-format
 msgid "An admin added a note on your account."
 msgstr "Un administrateur a ajouté une note sur votre compte."
 
-#: lib/phoenix_kit/notifications/render.ex:412
+#: lib/phoenix_kit/notifications/render.ex:431
 #, elixir-autogen, elixir-format
 msgid "An admin removed a note from your account."
 msgstr "Un administrateur a supprimé une note de votre compte."
 
-#: lib/phoenix_kit/notifications/render.ex:437
+#: lib/phoenix_kit/notifications/render.ex:456
 #, elixir-autogen, elixir-format
 msgid "An administrator signed in to your account for support."
 msgstr "Un administrateur s'est connecté à votre compte pour vous assister."
@@ -13774,7 +13774,7 @@ msgstr "Confirmez le changement de votre e-mail"
 msgid "New login to your account"
 msgstr "Nouvelle connexion à votre compte"
 
-#: lib/phoenix_kit/notifications/render.ex:488
+#: lib/phoenix_kit/notifications/render.ex:519
 #, elixir-autogen, elixir-format
 msgid "New notification."
 msgstr "Nouvelle notification."
@@ -13784,32 +13784,32 @@ msgstr "Nouvelle notification."
 msgid "Reset your password"
 msgstr "Réinitialisez votre mot de passe"
 
-#: lib/phoenix_kit/notifications/render.ex:420
+#: lib/phoenix_kit/notifications/render.ex:439
 #, elixir-autogen, elixir-format
 msgid "Someone commented on your post."
 msgstr "Quelqu'un a commenté votre publication."
 
-#: lib/phoenix_kit/notifications/render.ex:424
+#: lib/phoenix_kit/notifications/render.ex:443
 #, elixir-autogen, elixir-format
 msgid "Someone liked your comment."
 msgstr "Quelqu'un a aimé votre commentaire."
 
-#: lib/phoenix_kit/notifications/render.ex:416
+#: lib/phoenix_kit/notifications/render.ex:435
 #, elixir-autogen, elixir-format
 msgid "Someone liked your post."
 msgstr "Quelqu'un a aimé votre publication."
 
-#: lib/phoenix_kit/notifications/render.ex:428
+#: lib/phoenix_kit/notifications/render.ex:447
 #, elixir-autogen, elixir-format
 msgid "Someone started following you."
 msgstr "Quelqu'un a commencé à vous suivre."
 
-#: lib/phoenix_kit/notifications/render.ex:399
+#: lib/phoenix_kit/notifications/render.ex:418
 #, elixir-autogen, elixir-format
 msgid "You appear to be in %{zone}, which is not your saved timezone."
 msgstr "Vous semblez être dans le fuseau %{zone}, qui n'est pas votre fuseau horaire enregistré."
 
-#: lib/phoenix_kit/notifications/render.ex:142
+#: lib/phoenix_kit/notifications/render.ex:144
 #, elixir-autogen, elixir-format
 msgid "You have a new notification."
 msgstr "Vous avez une nouvelle notification."
@@ -13820,67 +13820,67 @@ msgstr "Vous avez une nouvelle notification."
 msgid "You've been invited to join {{organization_name}}"
 msgstr "Vous avez été invité à rejoindre {{organization_name}}"
 
-#: lib/phoenix_kit/notifications/render.ex:325
+#: lib/phoenix_kit/notifications/render.ex:344
 #, elixir-autogen, elixir-format
 msgid "Your account status was updated to %{status}."
 msgstr "Le statut de votre compte est passé à %{status}."
 
-#: lib/phoenix_kit/notifications/render.ex:323
+#: lib/phoenix_kit/notifications/render.ex:342
 #, elixir-autogen, elixir-format
 msgid "Your account status was updated."
 msgstr "Le statut de votre compte a été mis à jour."
 
-#: lib/phoenix_kit/notifications/render.ex:468
+#: lib/phoenix_kit/notifications/render.ex:499
 #, elixir-autogen, elixir-format
 msgid "Your account was added to another sign-in session."
 msgstr "Votre compte a été ajouté à une autre session de connexion."
 
-#: lib/phoenix_kit/notifications/render.ex:364
+#: lib/phoenix_kit/notifications/render.ex:383
 #, elixir-autogen, elixir-format
 msgid "Your avatar was updated."
 msgstr "Votre avatar a été mis à jour."
 
-#: lib/phoenix_kit/notifications/render.ex:357
+#: lib/phoenix_kit/notifications/render.ex:376
 #, elixir-autogen, elixir-format
 msgid "Your email is no longer confirmed."
 msgstr "Votre e-mail n'est plus confirmé."
 
-#: lib/phoenix_kit/notifications/render.ex:346
+#: lib/phoenix_kit/notifications/render.ex:365
 #, elixir-autogen, elixir-format
 msgid "Your email was changed to %{email}."
 msgstr "Votre e-mail a été remplacé par %{email}."
 
-#: lib/phoenix_kit/notifications/render.ex:344
+#: lib/phoenix_kit/notifications/render.ex:363
 #, elixir-autogen, elixir-format
 msgid "Your email was changed."
 msgstr "Votre e-mail a été modifié."
 
-#: lib/phoenix_kit/notifications/render.ex:353
+#: lib/phoenix_kit/notifications/render.ex:372
 #, elixir-autogen, elixir-format
 msgid "Your email was confirmed."
 msgstr "Votre e-mail a été confirmé."
 
-#: lib/phoenix_kit/notifications/render.ex:332
+#: lib/phoenix_kit/notifications/render.ex:351
 #, elixir-autogen, elixir-format
 msgid "Your password was changed by an administrator."
 msgstr "Votre mot de passe a été modifié par un administrateur."
 
-#: lib/phoenix_kit/notifications/render.ex:336
+#: lib/phoenix_kit/notifications/render.ex:355
 #, elixir-autogen, elixir-format
 msgid "Your password was reset."
 msgstr "Votre mot de passe a été réinitialisé."
 
-#: lib/phoenix_kit/notifications/render.ex:368
+#: lib/phoenix_kit/notifications/render.ex:387
 #, elixir-autogen, elixir-format
 msgid "Your profile was updated."
 msgstr "Votre profil a été mis à jour."
 
-#: lib/phoenix_kit/notifications/render.ex:312
+#: lib/phoenix_kit/notifications/render.ex:331
 #, elixir-autogen, elixir-format
 msgid "Your roles were updated (added: %{roles})."
 msgstr "Vos rôles ont été mis à jour (ajoutés : %{roles})."
 
-#: lib/phoenix_kit/notifications/render.ex:310
+#: lib/phoenix_kit/notifications/render.ex:329
 #, elixir-autogen, elixir-format
 msgid "Your roles were updated."
 msgstr "Vos rôles ont été mis à jour."
@@ -13890,7 +13890,7 @@ msgstr "Vos rôles ont été mis à jour."
 msgid "Your secure login link"
 msgstr "Votre lien de connexion sécurisé"
 
-#: lib/phoenix_kit/notifications/render.ex:395
+#: lib/phoenix_kit/notifications/render.ex:414
 #, elixir-autogen, elixir-format
 msgid "Your timezone looks wrong for where you are."
 msgstr "Votre fuseau horaire ne semble pas correspondre à l'endroit où vous vous trouvez."
@@ -15882,7 +15882,7 @@ msgstr "Durée des liens privés (heures)"
 msgid "Role changed"
 msgstr "Rôle modifié"
 
-#: lib/phoenix_kit/notifications/types.ex:484
+#: lib/phoenix_kit/notifications/types.ex:517
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:350
 #, elixir-autogen, elixir-format
 msgid "Security"
@@ -22017,73 +22017,73 @@ msgstr "Approbations et limites"
 msgid "The connection check gave an unexpected answer"
 msgstr "La vérification de la connexion a donné une réponse inattendue"
 
-#: lib/phoenix_kit/notifications/types.ex:503
+#: lib/phoenix_kit/notifications/types.ex:540
 #, elixir-autogen, elixir-format
 msgid "Password, email, role, timezone and profile changes made to your account"
 msgstr "Modifications du mot de passe, de l'adresse e-mail, du rôle, du fuseau horaire et du profil apportées à votre compte"
 
-#: lib/phoenix_kit/notifications/types.ex:529
+#: lib/phoenix_kit/notifications/types.ex:566
 #, elixir-autogen, elixir-format
 msgid "Likes, comments, mentions, and shares on your posts"
 msgstr "J'aime, commentaires, mentions et partages sur vos publications"
 
-#: lib/phoenix_kit/notifications/types.ex:537
+#: lib/phoenix_kit/notifications/types.ex:574
 #, elixir-autogen, elixir-format
 msgid "Likes"
 msgstr "J'aime"
 
-#: lib/phoenix_kit/notifications/types.ex:538
+#: lib/phoenix_kit/notifications/types.ex:575
 #, elixir-autogen, elixir-format
 msgid "Likes on your posts"
 msgstr "J'aime sur vos publications"
 
-#: lib/phoenix_kit/notifications/types.ex:545
+#: lib/phoenix_kit/notifications/types.ex:582
 #, elixir-autogen, elixir-format
 msgid "Comments on your posts"
 msgstr "Commentaires sur vos publications"
 
-#: lib/phoenix_kit/notifications/types.ex:552
-#: lib/phoenix_kit/notifications/types.ex:596
+#: lib/phoenix_kit/notifications/types.ex:589
+#: lib/phoenix_kit/notifications/types.ex:633
 #, elixir-autogen, elixir-format
 msgid "Mentions"
 msgstr "Mentions"
 
-#: lib/phoenix_kit/notifications/types.ex:553
+#: lib/phoenix_kit/notifications/types.ex:590
 #, elixir-autogen, elixir-format
 msgid "Mentions of you in posts"
 msgstr "Mentions de vous dans des publications"
 
-#: lib/phoenix_kit/notifications/types.ex:559
+#: lib/phoenix_kit/notifications/types.ex:596
 #, elixir-autogen, elixir-format
 msgid "Shares"
 msgstr "Partages"
 
-#: lib/phoenix_kit/notifications/types.ex:560
+#: lib/phoenix_kit/notifications/types.ex:597
 #, elixir-autogen, elixir-format
 msgid "Shares of your posts"
 msgstr "Partages de vos publications"
 
-#: lib/phoenix_kit/notifications/types.ex:569
+#: lib/phoenix_kit/notifications/types.ex:606
 #, elixir-autogen, elixir-format
 msgid "Replies and reactions to your comments"
 msgstr "Réponses et réactions à vos commentaires"
 
-#: lib/phoenix_kit/notifications/types.ex:575
+#: lib/phoenix_kit/notifications/types.ex:612
 #, elixir-autogen, elixir-format
 msgid "Replies"
 msgstr "Réponses"
 
-#: lib/phoenix_kit/notifications/types.ex:576
+#: lib/phoenix_kit/notifications/types.ex:613
 #, elixir-autogen, elixir-format
 msgid "Replies to your comments"
 msgstr "Réponses à vos commentaires"
 
-#: lib/phoenix_kit/notifications/types.ex:583
+#: lib/phoenix_kit/notifications/types.ex:620
 #, elixir-autogen, elixir-format
 msgid "Reactions"
 msgstr "Réactions"
 
-#: lib/phoenix_kit/notifications/types.ex:584
+#: lib/phoenix_kit/notifications/types.ex:621
 #, elixir-autogen, elixir-format
 msgid "Likes and reactions to your comments"
 msgstr "J'aime et réactions à vos commentaires"
@@ -22349,19 +22349,19 @@ msgstr "Invitation à gérer {{organization_name}}"
 msgid "invited you to manage their organization."
 msgstr "vous a invité à gérer son organisation."
 
-#: lib/phoenix_kit/notifications/render.ex:373
+#: lib/phoenix_kit/notifications/render.ex:392
 #, elixir-autogen
 msgid "You can now act for %{organization}."
 msgstr "Vous pouvez maintenant agir pour %{organization}."
 
-#: lib/phoenix_kit/notifications/render.ex:380
+#: lib/phoenix_kit/notifications/render.ex:399
 #, elixir-autogen
 msgid "Your access to act for %{organization} was removed."
 msgstr "Votre droit d’agir pour %{organization} a été retiré."
 
-#: lib/phoenix_kit/notifications/render.ex:374
-#: lib/phoenix_kit/notifications/render.ex:381
-#: lib/phoenix_kit/notifications/render.ex:388
+#: lib/phoenix_kit/notifications/render.ex:393
+#: lib/phoenix_kit/notifications/render.ex:400
+#: lib/phoenix_kit/notifications/render.ex:407
 #, elixir-autogen
 msgid "the organization"
 msgstr "l’organisation"
@@ -25071,7 +25071,7 @@ msgstr "Toutes les régions"
 msgid "All sitemaps cleared. Regeneration started..."
 msgstr "Tous les plans du site ont été supprimés. Régénération lancée..."
 
-#: lib/phoenix_kit/notifications/render.ex:480
+#: lib/phoenix_kit/notifications/render.ex:511
 #, elixir-autogen, elixir-format
 msgid "An administrator created your account."
 msgstr "Un administrateur a créé votre compte."
@@ -26342,7 +26342,7 @@ msgstr "Vous ne pouvez pas modifier vos propres rôles."
 msgid "You signed up using OAuth. Consider setting a password above as a backup sign-in method."
 msgstr "Vous vous êtes inscrit via OAuth. Pensez à définir un mot de passe ci-dessus comme méthode de connexion de secours."
 
-#: lib/phoenix_kit/notifications/render.ex:476
+#: lib/phoenix_kit/notifications/render.ex:507
 #, elixir-autogen, elixir-format
 msgid "You switched to this account from another signed-in account."
 msgstr "Vous êtes passé à ce compte depuis un autre compte connecté."
@@ -26877,7 +26877,7 @@ msgstr "Propriétaire du système avec un accès complet"
 msgid "Use their own storage"
 msgstr "Utiliser leur propre stockage"
 
-#: lib/phoenix_kit/notifications/render.ex:387
+#: lib/phoenix_kit/notifications/render.ex:406
 #, elixir-autogen, elixir-format
 msgid "Your access to act for %{organization} was updated."
 msgstr "Votre accès pour agir au nom de %{organization} a été mis à jour."
@@ -26897,7 +26897,7 @@ msgstr "Envoyer un e-mail aux utilisateurs lors d'une connexion depuis un nouvea
 msgid "Hi {{user_email}},\n\nWe noticed a login to your account from a new device or location:\n\n- Time: {{login_time}}\n- IP address: {{ip_address}}\n- Location: {{location}}\n- Device: {{browser_os}}\n\n{{failed_attempts}}\n\nIf this was you, no action is needed.\n\nIf you don't recognize this activity, secure your account:\n\n[Review account security]({{security_url}})\n\nIf the button doesn't work, open this link: [{{security_url}}]({{security_url}})\n"
 msgstr "Bonjour {{user_email}},\n\nNous avons remarqué une connexion à votre compte depuis un nouvel appareil ou un nouveau lieu :\n\n- Heure : {{login_time}}\n- Adresse IP : {{ip_address}}\n- Lieu : {{location}}\n- Appareil : {{browser_os}}\n\n{{failed_attempts}}\n\nSi c'était vous, aucune action n'est nécessaire.\n\nSi vous ne reconnaissez pas cette activité, sécurisez votre compte :\n\n[Vérifier la sécurité du compte]({{security_url}})\n\nSi le bouton ne fonctionne pas, ouvrez ce lien : [{{security_url}}]({{security_url}})\n"
 
-#: lib/phoenix_kit/notifications/types.ex:486
+#: lib/phoenix_kit/notifications/types.ex:519
 #, elixir-autogen, elixir-format
 msgid "New sign-ins to your account from a new device or country, and sessions opened on your account by someone else"
 msgstr "Nouvelles connexions à votre compte depuis un nouvel appareil ou un nouveau pays, et sessions ouvertes sur votre compte par quelqu'un d'autre"
@@ -26917,7 +26917,8 @@ msgstr "Un nom doit comporter de 1 à 100 caractères."
 msgid "A passkey was added to your account"
 msgstr "Une clé d'accès a été ajoutée à votre compte"
 
-#: lib/phoenix_kit/users/passkeys.ex:466
+#: lib/phoenix_kit/notifications/render.ex:468
+#: lib/phoenix_kit/users/passkeys.ex:469
 #, elixir-autogen, elixir-format
 msgid "A passkey was added to your account: %{name}."
 msgstr "Une clé d'accès a été ajoutée à votre compte : %{name}."
@@ -26927,7 +26928,8 @@ msgstr "Une clé d'accès a été ajoutée à votre compte : %{name}."
 msgid "A passkey was removed from your account"
 msgstr "Une clé d'accès a été retirée de votre compte"
 
-#: lib/phoenix_kit/users/passkeys.ex:490
+#: lib/phoenix_kit/notifications/render.ex:164
+#: lib/phoenix_kit/users/passkeys.ex:494
 #, elixir-autogen, elixir-format
 msgid "A passkey was removed from your account: %{name}."
 msgstr "Une clé d'accès a été retirée de votre compte : %{name}."
@@ -26952,12 +26954,12 @@ msgstr "Ajoutée le %{date}"
 msgid "An administrator"
 msgstr "Un administrateur"
 
-#: lib/phoenix_kit/notifications/render.ex:447
+#: lib/phoenix_kit/notifications/render.ex:478
 #, elixir-autogen, elixir-format
 msgid "An administrator removed a passkey from your account."
 msgstr "Un administrateur a retiré une clé d'accès de votre compte."
 
-#: lib/phoenix_kit/notifications/render.ex:449
+#: lib/phoenix_kit/notifications/render.ex:480
 #, elixir-autogen, elixir-format
 msgid "An administrator removed a passkey from your account: %{name}."
 msgstr "Un administrateur a retiré une clé d'accès de votre compte : %{name}."
@@ -27164,17 +27166,17 @@ msgstr "synchronisée"
 msgid "this device only"
 msgstr "cet appareil uniquement"
 
-#: lib/phoenix_kit/notifications/render.ex:460
+#: lib/phoenix_kit/notifications/render.ex:491
 #, elixir-autogen, elixir-format
 msgid "%{name} mentioned you."
 msgstr "%{name} vous a mentionné."
 
-#: lib/phoenix_kit/notifications/render.ex:464
+#: lib/phoenix_kit/notifications/render.ex:495
 #, elixir-autogen, elixir-format
 msgid "You were mentioned."
 msgstr "Vous avez été mentionné."
 
-#: lib/phoenix_kit/notifications/types.ex:597
+#: lib/phoenix_kit/notifications/types.ex:634
 #, elixir-autogen, elixir-format
 msgid "When someone mentions you with @"
 msgstr "Quand quelqu’un vous mentionne avec @"
@@ -28515,17 +28517,17 @@ msgstr "Acme Ltd : « Merci d’envoyer la facture à la nouvelle adresse. »"
 msgid "Add me"
 msgstr "M’ajouter"
 
-#: lib/phoenix_kit/notifications/types.ex:504
+#: lib/phoenix_kit/notifications/types.ex:541
 #, elixir-autogen, elixir-format
 msgid "An administrator gave you the Editor role."
 msgstr "Un administrateur vous a attribué le rôle Éditeur."
 
-#: lib/phoenix_kit/notifications/types.ex:546
+#: lib/phoenix_kit/notifications/types.ex:583
 #, elixir-autogen, elixir-format
 msgid "Anna commented on your post “Spring update”."
 msgstr "Anna a commenté votre publication « Nouveautés du printemps »."
 
-#: lib/phoenix_kit/notifications/types.ex:577
+#: lib/phoenix_kit/notifications/types.ex:614
 #, elixir-autogen, elixir-format
 msgid "Anna replied to your comment."
 msgstr "Anna a répondu à votre commentaire."
@@ -28540,8 +28542,8 @@ msgstr "Voir plus"
 msgid "Connect"
 msgstr "Connecter"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:666
-#: lib/phoenix_kit_web/live/notifications/settings.ex:667
+#: lib/phoenix_kit_web/live/notifications/settings.ex:676
+#: lib/phoenix_kit_web/live/notifications/settings.ex:677
 #, elixir-autogen, elixir-format
 msgid "Connect %{channel} first"
 msgstr "Connectez d’abord %{channel}"
@@ -28552,12 +28554,12 @@ msgid "Could not save — the switches show what is stored."
 msgstr "Impossible d’enregistrer — les interrupteurs montrent ce qui est enregistré."
 
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1777
-#: lib/phoenix_kit_web/live/notifications/settings.ex:650
+#: lib/phoenix_kit_web/live/notifications/settings.ex:653
 #, elixir-autogen, elixir-format
 msgid "For example: %{example}"
 msgstr "Par exemple : %{example}"
 
-#: lib/phoenix_kit/notifications/types.ex:598
+#: lib/phoenix_kit/notifications/types.ex:635
 #, elixir-autogen, elixir-format
 msgid "Max wrote “@Anna, can you check this?” in a comment."
 msgstr "Max a écrit « @Anna, peux-tu vérifier ceci ? » dans un commentaire."
@@ -28597,7 +28599,7 @@ msgstr "Rechercher par nom ou e-mail"
 msgid "Search results"
 msgstr "Résultats de recherche"
 
-#: lib/phoenix_kit/notifications/render.ex:187
+#: lib/phoenix_kit/notifications/render.ex:206
 #, elixir-autogen, elixir-format
 msgid "You get this because “%{line}” is on."
 msgstr "Vous recevez ceci parce que « %{line} » est activé."
@@ -28607,7 +28609,7 @@ msgstr "Vous recevez ceci parce que « %{line} » est activé."
 msgid "You get this because “Comments” is on."
 msgstr "Vous recevez ceci parce que « Commentaires » est activé."
 
-#: lib/phoenix_kit/notifications/types.ex:489
+#: lib/phoenix_kit/notifications/types.ex:522
 #, elixir-autogen, elixir-format
 msgid "You signed in from a new phone in Tallinn."
 msgstr "Vous vous êtes connecté depuis un nouveau téléphone à Tallinn."
@@ -30400,17 +30402,17 @@ msgstr "Ouvrir le PDF"
 msgid "This browser cannot show the PDF here."
 msgstr "Ce navigateur ne peut pas afficher le PDF ici."
 
-#: lib/phoenix_kit/notifications/types.ex:610
+#: lib/phoenix_kit/notifications/types.ex:647
 #, elixir-autogen, elixir-format
 msgid "Connections stopped working"
 msgstr "Connexions en panne"
 
-#: lib/phoenix_kit/notifications/types.ex:612
+#: lib/phoenix_kit/notifications/types.ex:649
 #, elixir-autogen, elixir-format
 msgid "A connection made by signing in to an account (Google and the like) stopped working and needs to be connected again. It is noticed at the first request that is refused."
 msgstr "Une connexion établie en se connectant à un compte (Google, etc.) ne fonctionne plus et doit être rétablie. On le constate à la première requête refusée."
 
-#: lib/phoenix_kit/notifications/types.ex:615
+#: lib/phoenix_kit/notifications/types.ex:652
 #, elixir-autogen, elixir-format
 msgid "The connection “Google Drive” stopped working."
 msgstr "La connexion « Google Drive » ne fonctionne plus."
@@ -31371,7 +31373,7 @@ msgstr "Les réglages de la corbeille, du journal des buckets et des connexions 
 msgid "A sign-in cannot be approved while you are signed in as another user."
 msgstr "Une connexion ne peut pas être approuvée lorsque vous êtes connecté en tant qu'un autre utilisateur."
 
-#: lib/phoenix_kit/notifications/render.ex:408
+#: lib/phoenix_kit/notifications/render.ex:427
 #, elixir-autogen, elixir-format
 msgid "An admin edited a note on your account."
 msgstr "Un administrateur a modifié une note sur votre compte."
@@ -31718,3 +31720,8 @@ msgstr "Conserver les valeurs actuelles"
 #, elixir-autogen, elixir-format
 msgid "This notification sends an email of its own. The wording here is used only for its summary emails, and whenever it falls back to the standard email."
 msgstr "Cette notification envoie son propre e-mail. Le texte ci-dessous ne sert que pour ses e-mails récapitulatifs et lorsqu’elle se rabat sur l’e-mail standard."
+
+#: lib/phoenix_kit/notifications/types.ex:524
+#, elixir-autogen, elixir-format
+msgid "Emails about a new sign-in or a change to your passkeys are sent even with Email off here."
+msgstr "Les e-mails concernant une nouvelle connexion ou une modification de vos clés d'accès sont envoyés même si l'e-mail est désactivé ici."
