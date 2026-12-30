@@ -42,7 +42,7 @@ defmodule PhoenixKitWeb.Components.Core.Checkbox do
         name="settings[oauth_google_enabled]"
         checked={@settings["oauth_google_enabled"] == "true"}
         label="Google Sign-In"
-        wrapper_class={!@settings["oauth_enabled"] == "true" && "pointer-events-none"}
+        wrapper_class={@settings["oauth_enabled"] != "true" && "pointer-events-none"}
       />
 
       <%!-- Locked for the keyboard too (`pointer-events-none` stops only the
