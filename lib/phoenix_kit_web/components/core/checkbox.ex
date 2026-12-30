@@ -34,10 +34,10 @@ defmodule PhoenixKitWeb.Components.Core.Checkbox do
         <:description>Grants full administrative access</:description>
       </.checkbox>
 
-      <%!-- Locked (but still submitted) while a parent switch is off — use
-           `wrapper_class`, not `disabled`, so the field's real stored value
-           keeps submitting instead of collapsing to the hidden "false"
-           fallback: --%>
+      <%!-- Locked for the mouse only (but still submitted) while a parent
+           switch is off — `wrapper_class`, not a bare `disabled`, so the
+           field's real stored value keeps submitting instead of collapsing to
+           the hidden "false" fallback: --%>
       <.checkbox
         name="settings[oauth_google_enabled]"
         checked={@settings["oauth_google_enabled"] == "true"}
@@ -103,7 +103,7 @@ defmodule PhoenixKitWeb.Components.Core.Checkbox do
   attr :wrapper_class, :any,
     default: nil,
     doc:
-      "extra classes merged onto the wrapping `<label>` (e.g. spacing like `mb-3`, or `pointer-events-none` to lock the whole control — box and text — without excluding it from form submission the way `disabled` would)."
+      "extra classes merged onto the wrapping `<label>` (e.g. spacing like `mb-3`, or `pointer-events-none` to lock the whole control — box and text — for the mouse, not the keyboard, without excluding it from form submission the way `disabled` would)."
 
   attr :rest, :global, include: ~w(readonly required)
 
