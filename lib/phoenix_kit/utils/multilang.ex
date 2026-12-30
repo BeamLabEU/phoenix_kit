@@ -107,28 +107,77 @@ defmodule PhoenixKit.Utils.Multilang do
       # entry, and merging it onto itself is a no-op — while a sibling
       # WITH its own entry ("en" override under primary "en-US") still
       # wins, which a same-language short-circuit would wrongly skip.
-      Map.merge(primary_data, language_entry(data, lang_code, primary))
+      Map.merge(primary_data, own_entry(data, lang_code, primary))
     else
       data || %{}
     end
   end
 
-  # Language codes differ per host: the Languages module may register
-  # bare base codes ("en") while the locale pipeline resolves URLs to
-  # full dialects ("en-US") — or the reverse. An exact-key miss
-  # therefore falls back to the base code, then to any stored language
-  # entry sharing the base, so a record translated under "en" still
-  # resolves for a viewer whose `current_locale` is "en-US" (the
-  # sticky-primary-language bug: English UI showing Estonian names).
-  defp language_entry(data, lang_code, primary) do
-    with :error <- fetch_lang_map(data, lang_code),
-         base = DialectMapper.extract_base(lang_code),
-         :error <- fetch_lang_map(data, base),
-         :error <- fetch_same_base(data, base, primary) do
-      %{}
+  @doc """
+  The entry of `entries` for `lang`, or `nil`: the exact code, else its base
+  code, else a stored dialect of the same base.
+
+  `entries` is a map keyed by language code whose values are maps — a
+  multilang `data` map, or a `translations` column shaped
+  `%{"es-ES" => %{"name" => "…"}}`. Language codes differ per host: the
+  Languages module may register bare base codes (`"en"`) while the locale
+  pipeline resolves URLs to full dialects (`"en-US"`), or the reverse, so an
+  exact lookup alone misses a record translated under `"en"` for a viewer on
+  `"en-US"`. A value that is not a map (the `"_primary_language"` marker)
+  is never returned.
+
+  Among several same-base dialects the pick is deterministic: `:prefer` when
+  it is one of them, else the lexicographically first. Map order never
+  decides which translation a viewer sees.
+
+  ## Options
+
+    * `:prefer` — the dialect to take among same-base siblings (the record's
+      primary language, which has the complete field set).
+    * `:siblings` — `false` stops after the exact and base lookups, for a
+      reader whose `lang` is the primary language and whose text is a
+      primary column another dialect must not replace. Default `true`.
+
+  Pair it with `current_locale/0` for the viewer's language.
+
+      iex> PhoenixKit.Utils.Multilang.language_entry(%{"en" => %{"name" => "Pen"}}, "en-US")
+      %{"name" => "Pen"}
+
+      iex> PhoenixKit.Utils.Multilang.language_entry(%{"es-MX" => %{"name" => "a"}, "es-ES" => %{"name" => "b"}}, "es")
+      %{"name" => "b"}
+
+      iex> PhoenixKit.Utils.Multilang.language_entry(%{"et" => %{"name" => "Pliiats"}}, "fr")
+      nil
+  """
+  @spec language_entry(map() | nil, String.t() | nil, keyword()) :: map() | nil
+  def language_entry(entries, lang, opts \\ [])
+
+  def language_entry(entries, lang, opts) when is_map(entries) and is_binary(lang) do
+    with :error <- fetch_lang_map(entries, lang),
+         base = DialectMapper.extract_base(lang),
+         :error <- fetch_lang_map(entries, base),
+         :error <- maybe_same_base(entries, base, opts) do
+      nil
     else
       {:ok, entry} -> entry
     end
+  end
+
+  def language_entry(_entries, _lang, _opts), do: nil
+
+  defp maybe_same_base(entries, base, opts) do
+    if Keyword.get(opts, :siblings, true),
+      do: fetch_same_base(entries, base, Keyword.get(opts, :prefer)),
+      else: :error
+  end
+
+  # The record's own entry for `lang_code`, `%{}` when it has none; among
+  # same-base siblings the record's primary wins.
+  defp own_entry(data, lang_code, primary) do
+    # No language code reads as the base `DialectMapper` gives it ("en"), as
+    # this lookup always has.
+    lang_code = lang_code || DialectMapper.extract_base(nil)
+    language_entry(data, lang_code, prefer: primary) || %{}
   end
 
   defp fetch_lang_map(data, key) do
@@ -174,7 +223,7 @@ defmodule PhoenixKit.Utils.Multilang do
       # marker) must not read as empty.
       case Map.get(data, primary) do
         %{} = entry -> entry
-        _ -> language_entry(data, primary, primary)
+        _ -> own_entry(data, primary, primary)
       end
     else
       data || %{}
@@ -192,7 +241,7 @@ defmodule PhoenixKit.Utils.Multilang do
       # for "en" must find an entry stored under "en-US" (or vice
       # versa) instead of rendering blank — the next save then migrates
       # it to the tab's code via `put_language_data/3`'s normalization.
-      language_entry(data, lang_code, primary_language_from_data(data))
+      own_entry(data, lang_code, primary_language_from_data(data))
     else
       data || %{}
     end

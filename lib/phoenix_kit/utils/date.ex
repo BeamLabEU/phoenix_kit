@@ -28,6 +28,8 @@ defmodule PhoenixKit.Utils.Date do
   **Time Formats:**
   - `H:i` - 15:30 (24-hour format)
   - `h:i A` - 3:30 PM (12-hour format with AM/PM)
+  - `H:i:s` / `h:i:s A` - the same with seconds (not offered as a site
+    setting; `for_viewer/3`'s `seconds: true` uses them)
 
   ## Usage Examples
 
@@ -59,7 +61,9 @@ defmodule PhoenixKit.Utils.Date do
   ## Implementation
 
   This module uses Elixir's built-in Calendar.strftime for robust date/time formatting
-  with extensive format support.
+  with extensive format support. Month and weekday names go through `strftime/3`,
+  which writes them in the current Gettext locale (`month_name/2`,
+  `weekday_name/2`); `Calendar.strftime/2` alone writes English.
   """
 
   use Gettext, backend: PhoenixKitWeb.Gettext
@@ -108,6 +112,105 @@ defmodule PhoenixKit.Utils.Date do
   def short_month(10), do: gettext("Oct")
   def short_month(11), do: gettext("Nov")
   def short_month(12), do: gettext("Dec")
+
+  @doc """
+  The name of `month` in the current Gettext locale: `"January"` in English,
+  `"Jaanuar"` in Estonian. `style: :short` gives `short_month/1`.
+
+  `month` is `1..12`, or anything with a `:month` field (`Date`, `DateTime`,
+  `NaiveDateTime`). The full name is the one a calendar heading uses
+  (nominative), so it reads right on its own; a language that declines the
+  month inside a date writes it differently there.
+
+      iex> PhoenixKit.Utils.Date.month_name(1)
+      "January"
+
+      iex> PhoenixKit.Utils.Date.month_name(~D[2026-05-03], :short)
+      "May"
+  """
+  @spec month_name(1..12 | map(), :full | :short) :: String.t()
+  def month_name(month, style \\ :full)
+  def month_name(%{month: month}, style), do: month_name(month, style)
+  def month_name(month, :short), do: short_month(month)
+  # A context of its own: the full "May" is a different word from the short
+  # one in several languages (es "mayo"/"may", it "maggio"/"mag").
+  def month_name(1, :full), do: pgettext("month", "January")
+  def month_name(2, :full), do: pgettext("month", "February")
+  def month_name(3, :full), do: pgettext("month", "March")
+  def month_name(4, :full), do: pgettext("month", "April")
+  def month_name(5, :full), do: pgettext("month", "May")
+  def month_name(6, :full), do: pgettext("month", "June")
+  def month_name(7, :full), do: pgettext("month", "July")
+  def month_name(8, :full), do: pgettext("month", "August")
+  def month_name(9, :full), do: pgettext("month", "September")
+  def month_name(10, :full), do: pgettext("month", "October")
+  def month_name(11, :full), do: pgettext("month", "November")
+  def month_name(12, :full), do: pgettext("month", "December")
+
+  @doc """
+  The name of a weekday in the current Gettext locale: `"Monday"` in English,
+  `"Esmaspäev"` in Estonian; `style: :short` gives `"Mon"` / `"E"`.
+
+  `day` is ISO numbering (`1` is Monday, `7` is Sunday, as
+  `Date.day_of_week/1` returns), or a `Date`, `DateTime` or `NaiveDateTime`.
+
+      iex> PhoenixKit.Utils.Date.weekday_name(1)
+      "Monday"
+
+      iex> PhoenixKit.Utils.Date.weekday_name(~D[2026-12-27], :short)
+      "Sun"
+  """
+  @spec weekday_name(1..7 | Elixir.Date.t() | DateTime.t() | NaiveDateTime.t(), :full | :short) ::
+          String.t()
+  def weekday_name(day, style \\ :full)
+
+  def weekday_name(%{year: _, month: _, day: _} = date, style),
+    do: weekday_name(Elixir.Date.day_of_week(date), style)
+
+  def weekday_name(1, :full), do: gettext("Monday")
+  def weekday_name(2, :full), do: gettext("Tuesday")
+  def weekday_name(3, :full), do: gettext("Wednesday")
+  def weekday_name(4, :full), do: gettext("Thursday")
+  def weekday_name(5, :full), do: gettext("Friday")
+  def weekday_name(6, :full), do: gettext("Saturday")
+  def weekday_name(7, :full), do: gettext("Sunday")
+  def weekday_name(1, :short), do: gettext("Mon")
+  def weekday_name(2, :short), do: gettext("Tue")
+  def weekday_name(3, :short), do: gettext("Wed")
+  def weekday_name(4, :short), do: gettext("Thu")
+  def weekday_name(5, :short), do: gettext("Fri")
+  def weekday_name(6, :short), do: gettext("Sat")
+  def weekday_name(7, :short), do: gettext("Sun")
+
+  @doc """
+  `Calendar.strftime/3` with the month and weekday names in the current
+  Gettext locale: `%B`, `%b`, `%A` and `%a` come from `month_name/2` and
+  `weekday_name/2` instead of the English ones `Calendar.strftime/2` always
+  writes. Everything else is `Calendar.strftime/3` as is, and `opts` go
+  through to it (an explicit `:month_names` and the like win).
+
+  The value is formatted as given; to show a moment in someone's time zone,
+  see `for_viewer/3`.
+
+      iex> PhoenixKit.Utils.Date.strftime(~D[2026-03-02], "%A, %-d %B %Y")
+      "Monday, 2 March 2026"
+
+      iex> Gettext.with_locale(PhoenixKitWeb.Gettext, "et", fn ->
+      ...>   PhoenixKit.Utils.Date.strftime(~D[2026-03-02], "%a %-d. %b")
+      ...> end)
+      "E 2. Märts"
+  """
+  @spec strftime(map(), String.t(), keyword()) :: String.t()
+  def strftime(value, format, opts \\ []) do
+    names = [
+      month_names: &month_name(&1, :full),
+      abbreviated_month_names: &short_month/1,
+      day_of_week_names: &weekday_name(&1, :full),
+      abbreviated_day_of_week_names: &weekday_name(&1, :short)
+    ]
+
+    Calendar.strftime(value, format, Keyword.merge(names, opts))
+  end
 
   @doc """
   A short, localized day and month — "3 Oct" in English, "3. okt" in
@@ -206,7 +309,9 @@ defmodule PhoenixKit.Utils.Date do
   @doc """
   Formats a date according to the specified format string.
 
-  Uses Calendar.strftime for robust date formatting with extensive format support.
+  `"F j, Y"` writes the month name in the current Gettext locale
+  (`strftime/3`): "January 15, 2024" in English, "Jaanuar 15, 2024" in
+  Estonian. The other formats are digits only.
 
   ## Examples
 
@@ -225,7 +330,7 @@ defmodule PhoenixKit.Utils.Date do
 
   def format_date(date, format) do
     strftime_format = convert_php_to_strftime(format, :date)
-    Calendar.strftime(date, strftime_format)
+    strftime(date, strftime_format)
   end
 
   @doc """
@@ -266,6 +371,8 @@ defmodule PhoenixKit.Utils.Date do
     case format do
       "H:i" -> "%H:%M"
       "h:i A" -> "%I:%M %p"
+      "H:i:s" -> "%H:%M:%S"
+      "h:i:s A" -> "%I:%M:%S %p"
       # Default to 24-hour format
       _ -> "%H:%M"
     end
@@ -516,6 +623,111 @@ defmodule PhoenixKit.Utils.Date do
     time_format = Settings.get_setting("time_format", "H:i")
     format_datetime_full(in_site_zone(datetime), date_format, time_format)
   end
+
+  @doc """
+  A moment as `viewer` reads it: in the viewer's time zone (their own
+  `user_timezone`, else the site's `time_zone`), written in the site's
+  `date_format` (or the viewer's country format, see "Country formats" above)
+  and `time_format`, month names in the current Gettext locale.
+
+  The one call for a timestamp on a page, in place of `Calendar.strftime/2`
+  on a stored UTC value. Settings are read through the cache, so it is fine
+  once per row.
+
+  `viewer` is a `PhoenixKit.Users.Auth.Scope`, a user, or `nil` (the site
+  zone and the process viewer's format). `at` is a `DateTime`, or a
+  `NaiveDateTime` read as UTC; `nil` gives the `:empty` text.
+
+  ## Options
+
+    * `:as` — what to write (default `:datetime`):
+      * `:datetime` — date and time, `"2026-12-30 14:05"`
+      * `:date` — the date alone
+      * `:time` — the time of day alone
+      * `:short` — the time alone when the moment falls on the viewer's
+        today, else the date; for a list column
+    * `:seconds` — add seconds to the time (default `false`)
+    * `:empty` — the text for `nil` (default `""`; pages often want `"—"`)
+
+  ## Examples
+
+      Date.for_viewer(order.inserted_at, socket.assigns.phoenix_kit_current_scope)
+      #=> "30.12.2026 16:05" for a viewer in Tallinn on a DE-format site
+
+      Date.for_viewer(run.started_at, scope, as: :time, seconds: true)
+      #=> "16:05:09"
+
+      Date.for_viewer(nil, scope, empty: "—")
+      #=> "—"
+  """
+  @spec for_viewer(DateTime.t() | NaiveDateTime.t() | nil, term(), keyword()) :: String.t()
+  def for_viewer(at, viewer, opts \\ [])
+
+  def for_viewer(nil, _viewer, opts), do: Keyword.get(opts, :empty, "")
+
+  def for_viewer(at, viewer, opts) do
+    zone = viewer_zone(viewer)
+    local = in_zone(at, zone)
+
+    case Keyword.get(opts, :as, :datetime) do
+      :datetime -> viewer_date(local, viewer) <> " " <> viewer_time(local, opts)
+      :date -> viewer_date(local, viewer)
+      :time -> viewer_time(local, opts)
+      :short -> short_for_viewer(local, zone, viewer, opts)
+    end
+  end
+
+  defp short_for_viewer(local, zone, viewer, opts) do
+    today = DateTime.utc_now() |> in_zone(zone) |> to_calendar_date()
+
+    if to_calendar_date(local) == today,
+      do: viewer_time(local, opts),
+      else: viewer_date(local, viewer)
+  end
+
+  defp to_calendar_date(%DateTime{} = dt), do: DateTime.to_date(dt)
+  defp to_calendar_date(%NaiveDateTime{} = naive), do: NaiveDateTime.to_date(naive)
+
+  # `TimeZone.for_viewer/1`'s choice, with the site zone read through the
+  # cache (`for_viewer/1` reads it uncached, once per call).
+  defp viewer_zone(%PhoenixKit.Users.Auth.Scope{user: user}), do: viewer_zone(user)
+
+  defp viewer_zone(%{} = user) do
+    case Map.get(user, :user_timezone) do
+      value when is_binary(value) and value != "" -> value
+      _ -> site_time_zone()
+    end
+  end
+
+  defp viewer_zone(_viewer), do: site_time_zone()
+
+  defp viewer_date(local, viewer) do
+    setting = Settings.get_setting_cached("date_format", "Y-m-d")
+
+    format =
+      case viewer_user(viewer) do
+        nil -> viewer_date_format(setting)
+        user -> user_date_format(user, setting)
+      end
+
+    format_date(local, format)
+  end
+
+  defp viewer_user(%PhoenixKit.Users.Auth.Scope{user: user}), do: user
+  defp viewer_user(%PhoenixKit.Users.Auth.User{} = user), do: user
+  defp viewer_user(_viewer), do: nil
+
+  defp viewer_time(local, opts) do
+    format = Settings.get_setting_cached("time_format", "H:i")
+
+    format =
+      if Keyword.get(opts, :seconds, false), do: with_seconds(format), else: format
+
+    format_time(local, format)
+  end
+
+  defp with_seconds("h:i A"), do: "h:i:s A"
+  defp with_seconds(_format), do: "H:i:s"
 
   @doc """
   Formats a datetime using the user's timezone and date format preferences.

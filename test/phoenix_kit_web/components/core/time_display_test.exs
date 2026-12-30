@@ -93,4 +93,62 @@ defmodule PhoenixKitWeb.Components.Core.TimeDisplayTest do
       assert title =~ "2026"
     end
   end
+
+  describe "time_ago/1 live" do
+    defp time_attrs(html) do
+      [{"time", attrs, _}] = html |> Floki.parse_fragment!() |> Floki.find("time")
+      Map.new(attrs)
+    end
+
+    test "without live there is no hook (the output it always had)" do
+      Gettext.put_locale(@backend, "en")
+      assigns = %{datetime: ago(300)}
+      attrs = time_attrs(rendered_to_string(~H|<.time_ago datetime={@datetime} id="t" />|))
+
+      refute Map.has_key?(attrs, "phx-hook")
+      refute Map.has_key?(attrs, "data-locale")
+      refute Map.has_key?(attrs, "data-datetime")
+    end
+
+    test "live mounts the TimeAgo hook in the page's language" do
+      Gettext.put_locale(@backend, "et")
+      at = ~U[2026-12-30 10:00:00Z]
+      assigns = %{datetime: at}
+
+      html = rendered_to_string(~H|<.time_ago datetime={@datetime} id="t" live />|)
+      attrs = time_attrs(html)
+
+      assert attrs["phx-hook"] == "TimeAgo"
+      assert attrs["data-datetime"] == "2026-12-30T10:00:00Z"
+      assert attrs["data-locale"] == "et"
+      # The server's text is there until the hook mounts.
+      assert text(html) != ""
+    end
+
+    test "locale overrides the language" do
+      assigns = %{datetime: ago(60)}
+
+      attrs =
+        time_attrs(
+          rendered_to_string(~H|<.time_ago datetime={@datetime} id="t" live locale="de-DE" />|)
+        )
+
+      assert attrs["data-locale"] == "de-DE"
+    end
+
+    test "live needs an id" do
+      assigns = %{datetime: ago(60)}
+
+      assert_raise ArgumentError, ~r/needs an id/, fn ->
+        rendered_to_string(~H|<.time_ago datetime={@datetime} live />|)
+      end
+    end
+
+    test "nil stays a dash, with no hook" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.time_ago datetime={nil} id="t" live />|)
+      assert text(html) == "—"
+      refute html =~ "phx-hook"
+    end
+  end
 end

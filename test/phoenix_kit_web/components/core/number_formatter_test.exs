@@ -66,4 +66,34 @@ defmodule PhoenixKitWeb.Components.Core.NumberFormatterTest do
       assert render_number(%{number: 1234.5}) =~ "1234.5"
     end
   end
+
+  describe "locale" do
+    @nbsp "\u00A0"
+
+    test "groups and marks decimals the language's way" do
+      assert render_number(%{number: 1_234_567, locale: "et"}) =~ "1#{@nbsp}234#{@nbsp}567"
+      assert render_number(%{number: 1234.5, decimals: 2, locale: "de"}) =~ "1.234,50"
+      assert render_number(%{number: 1234.5, decimals: 2, locale: "en"}) =~ "1,234.50"
+    end
+
+    test "groups a float even without decimals" do
+      assert render_number(%{number: 1234.5, locale: "ru"}) =~ "1#{@nbsp}234,5"
+    end
+
+    test ":short takes the decimal mark" do
+      assert render_number(%{number: 1_234_567, format: :short, locale: "et"}) =~ "1,2M"
+      assert render_number(%{number: 1_234_567, format: :short, locale: "en"}) =~ "1.2M"
+    end
+
+    test ":short rounds a float to decimals first, as without a locale" do
+      assert render_number(%{number: 999.99, format: :short, decimals: 0}) =~ "1.0K"
+      assert render_number(%{number: 999.99, format: :short, decimals: 0, locale: "en"}) =~ "1.0K"
+    end
+
+    test ":current reads the page's language" do
+      Gettext.with_locale(PhoenixKitWeb.Gettext, "fr", fn ->
+        assert render_number(%{number: 2_500, locale: :current}) =~ "2#{@nbsp}500"
+      end)
+    end
+  end
 end

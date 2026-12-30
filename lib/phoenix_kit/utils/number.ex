@@ -36,6 +36,144 @@ defmodule PhoenixKit.Utils.Number do
 
   def format(_number), do: "0"
 
+  # Languages that group thousands with a comma and mark decimals with a
+  # point; those that group with a point and mark with a comma. Every other
+  # language groups with a no-break space and marks with a comma (et, ru, fr,
+  # pl, uk, …), where `1,234` would read as one and a bit.
+  @point_languages ~w(en ja ko zh he th hi ms fil ga)
+  @dot_group_languages ~w(de es it nl pt id da tr el sl hr sr ro is vi)
+  @nbsp "\u00A0"
+
+  @doc """
+  Formats a number the way a language writes it: thousands grouped, and the
+  decimal mark that language uses.
+
+  Without `:locale` the separators are `format/1`'s (`1,234,567`, a point
+  for decimals), so a non-negative integer prints exactly as `format/1`
+  prints it. A negative one prints right here (`-123`) where `format/1`
+  writes `-,123`.
+
+  ## Options
+
+    * `:locale` — a language code (`"et"`, `"de-CH"`; only the base language
+      counts), or `:current` for the current `PhoenixKitWeb.Gettext` locale,
+      which core sets for the page. See `separators/1`.
+    * `:decimals` — round to this many decimal places and always show them
+      (`decimals: 2` writes `5` as `5.00`). Without it an integer has no
+      fraction and a float or `Decimal` keeps the digits it has.
+
+  Integers, floats and `Decimal`s are accepted; anything else gives `"0"`, as
+  `format/1` does.
+
+  ## Examples
+
+      iex> PhoenixKit.Utils.Number.format(1234567, locale: "en")
+      "1,234,567"
+
+      iex> PhoenixKit.Utils.Number.format(1234567.5, locale: "de")
+      "1.234.567,5"
+
+      iex> PhoenixKit.Utils.Number.format(1048576, locale: "et")
+      "1\u00A0048\u00A0576"
+
+      iex> PhoenixKit.Utils.Number.format(Decimal.new("2.5"), locale: "ru", decimals: 2)
+      "2,50"
+
+      iex> PhoenixKit.Utils.Number.format(-1234.567, decimals: 1)
+      "-1,234.6"
+  """
+  @spec format(number() | Decimal.t() | nil, keyword()) :: String.t()
+  def format(number, opts) when is_list(opts) do
+    case number_parts(number, Keyword.get(opts, :decimals)) do
+      nil ->
+        "0"
+
+      {sign, whole, fraction} ->
+        {group, mark} = separators(Keyword.get(opts, :locale))
+        grouped = group_thousands(whole, group)
+        if fraction == "", do: sign <> grouped, else: sign <> grouped <> mark <> fraction
+    end
+  end
+
+  @doc """
+  The thousands separator and decimal mark of a language, as
+  `{group, decimal}`: `{",", "."}` for English, `{".", ","}` for German,
+  `{"\\u00A0", ","}` (a no-break space) for Estonian, Russian, French and
+  most others. `nil` gives English's; `:current` reads the current
+  `PhoenixKitWeb.Gettext` locale.
+
+      iex> PhoenixKit.Utils.Number.separators("pt-BR")
+      {".", ","}
+  """
+  @spec separators(String.t() | :current | nil) :: {String.t(), String.t()}
+  def separators(nil), do: {",", "."}
+  def separators(:current), do: separators(Gettext.get_locale(PhoenixKitWeb.Gettext))
+
+  def separators(locale) when is_binary(locale) do
+    language = locale |> String.split(["-", "_"]) |> hd() |> String.downcase()
+
+    cond do
+      language in @point_languages -> {",", "."}
+      language in @dot_group_languages -> {".", ","}
+      true -> {@nbsp, ","}
+    end
+  end
+
+  def separators(_locale), do: separators(nil)
+
+  # {sign, whole digits, fraction digits} or nil for a non-number. A value
+  # that rounds to zero carries no sign ("-0.00" reads as a mistake).
+  defp number_parts(number, decimals) when is_integer(number) and is_integer(decimals),
+    do: number_parts(Decimal.new(number), decimals)
+
+  defp number_parts(number, nil) when is_integer(number) do
+    {if(number < 0, do: "-", else: ""), Integer.to_string(abs(number)), ""}
+  end
+
+  defp number_parts(number, decimals) when is_float(number),
+    do: number_parts(Decimal.from_float(number), decimals)
+
+  defp number_parts(%Decimal{} = number, decimals) do
+    if Decimal.nan?(number) or Decimal.inf?(number) do
+      nil
+    else
+      rounded = if is_integer(decimals), do: round_exact(number, decimals), else: number
+      # The sign is dropped on the struct: `Decimal.abs/1` would round to the
+      # context's precision.
+      text = Decimal.to_string(%{rounded | sign: 1}, :normal)
+      negative = Decimal.negative?(rounded) and not Decimal.eq?(rounded, 0)
+
+      {whole, fraction} =
+        case String.split(text, ".", parts: 2) do
+          [whole, fraction] -> {whole, fraction}
+          [whole] -> {whole, ""}
+        end
+
+      # A zero with an exponent (`0E+3`) prints as "0000".
+      whole = String.trim_leading(whole, "0")
+      whole = if whole == "", do: "0", else: whole
+
+      {if(negative, do: "-", else: ""), whole, fraction}
+    end
+  end
+
+  defp number_parts(_number, _decimals), do: nil
+
+  # `Decimal.round/3` rounds to the context's precision (28 digits) as well;
+  # give it room for every digit the value has.
+  defp round_exact(%Decimal{coef: coef, exp: exp} = number, decimals) do
+    digits = length(Integer.digits(coef)) + max(exp, 0) + decimals + 1
+    context = %{Decimal.Context.get() | precision: max(digits, 28)}
+    Decimal.Context.with(context, fn -> Decimal.round(number, decimals) end)
+  end
+
+  defp group_thousands(digits, group) do
+    digits
+    |> String.reverse()
+    |> String.replace(~r/(\d{3})(?=\d)/, "\\1" <> group)
+    |> String.reverse()
+  end
+
   @doc """
   Formats a number with abbreviations (K, M, B).
 

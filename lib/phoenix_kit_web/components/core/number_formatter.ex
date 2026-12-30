@@ -8,6 +8,8 @@ defmodule PhoenixKitWeb.Components.Core.NumberFormatter do
 
   use Phoenix.Component
 
+  alias PhoenixKit.Utils.Number
+
   @doc """
   Displays a formatted number with thousand separators.
 
@@ -18,6 +20,10 @@ defmodule PhoenixKitWeb.Components.Core.NumberFormatter do
     - `:short` - Abbreviate large numbers (1.2M, 3.5K)
   - `decimals` - Decimal places to keep. Required to format a float at all —
     see below.
+  - `locale` - Write the number the way this language does (`"et"`, `"de"`, or
+    `:current` for the page's language): `1 234 567` and `2,5` in Estonian,
+    `1.234.567` in German. Default `nil` keeps the output below. See
+    `PhoenixKit.Utils.Number.format/2`.
   - `class` - Additional CSS classes
 
   ## Floats
@@ -47,6 +53,9 @@ defmodule PhoenixKitWeb.Components.Core.NumberFormatter do
 
       <.formatted_number number={0} />
       # Renders: 0
+
+      <.formatted_number number={1234.5} decimals={2} locale={:current} />
+      # Renders: 1 234,50 on an Estonian page, 1,234.50 on an English one
   """
   attr :number, :any, required: true
   attr :format, :atom, default: :grouped, values: [:grouped, :short]
@@ -55,10 +64,18 @@ defmodule PhoenixKitWeb.Components.Core.NumberFormatter do
     default: nil,
     doc: "Decimal places. Opt-in for floats; omitting it preserves existing output."
 
+  attr :locale, :any,
+    default: nil,
+    doc: ~s|A language code or `:current`. Opt-in; `nil` writes `1,234,567` as before.|
+
   attr :class, :string, default: ""
 
   def formatted_number(assigns) do
-    formatted = format_number_value(assigns.number, assigns.format, assigns[:decimals])
+    formatted =
+      case assigns[:locale] do
+        nil -> format_number_value(assigns.number, assigns.format, assigns[:decimals])
+        locale -> format_localized(assigns.number, assigns.format, assigns[:decimals], locale)
+      end
 
     assigns = assign(assigns, :formatted, formatted)
 
@@ -68,6 +85,35 @@ defmodule PhoenixKitWeb.Components.Core.NumberFormatter do
   end
 
   # Private helper functions
+
+  # With a locale every number is grouped, floats included: the attribute is
+  # new, so no existing caller's output changes. `:short` keeps its K/M/B and
+  # takes the language's decimal mark.
+  defp format_localized(number, :short, decimals, locale) do
+    {_group, mark} = Number.separators(locale)
+
+    number
+    |> short_input(decimals)
+    |> format_number_value(:short)
+    |> String.replace(".", mark)
+  end
+
+  defp format_localized(number, _format, decimals, locale) when is_number(number) do
+    Number.format(number, locale: locale, decimals: decimals)
+  end
+
+  defp format_localized(%Decimal{} = number, _format, decimals, locale) do
+    Number.format(number, locale: locale, decimals: decimals)
+  end
+
+  defp format_localized(number, _format, _decimals, _locale), do: to_string(number)
+
+  # As the unlocalized path: a float is rounded to `decimals` first.
+  defp short_input(number, decimals) when is_float(number) and is_integer(decimals),
+    do: trunc(Float.round(number, decimals))
+
+  defp short_input(number, _decimals) when is_float(number), do: trunc(number)
+  defp short_input(number, _decimals), do: number
 
   # A float with an explicit precision: round, then group the whole part and
   # reattach the fraction. Guarded on `decimals` so an existing float caller,
