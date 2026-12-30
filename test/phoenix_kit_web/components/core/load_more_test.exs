@@ -89,4 +89,99 @@ defmodule PhoenixKitWeb.Components.Core.LoadMoreTest do
       assert result =~ "Load more"
     end
   end
+
+  describe "load_more/1 without a total" do
+    test "has_more shows the button and no Showing line" do
+      assigns = %{}
+
+      result =
+        rendered_to_string(~H"""
+        <.load_more loaded={25} has_more={true} />
+        """)
+
+      assert result =~ "Load more"
+      refute result =~ "Showing"
+    end
+
+    test "has_more=false with rows loaded keeps the footer, without a button" do
+      assigns = %{}
+
+      result =
+        rendered_to_string(~H"""
+        <.load_more id="lm" loaded={25} has_more={false} infinite />
+        """)
+
+      assert result =~ ~s(id="lm")
+      refute result =~ "Load more"
+      refute result =~ "InfiniteScroll"
+    end
+
+    test "nothing loaded and nothing more renders nothing" do
+      assigns = %{}
+
+      result =
+        rendered_to_string(~H"""
+        <.load_more loaded={0} has_more={false} />
+        """)
+
+      refute result =~ "<div"
+    end
+
+    test "infinite with has_more attaches the hook" do
+      assigns = %{}
+
+      result =
+        rendered_to_string(~H"""
+        <.load_more id="lm" loaded={25} has_more={true} infinite cursor="c2" />
+        """)
+
+      assert result =~ ~s(phx-hook="InfiniteScroll")
+      assert result =~ ~s(data-cursor="c2")
+    end
+
+    test "has_more wins over loaded < total when both are given" do
+      assigns = %{}
+
+      result =
+        rendered_to_string(~H"""
+        <.load_more loaded={10} total={50} has_more={false} />
+        """)
+
+      assert result =~ "Showing 10 of 50"
+      refute result =~ "Load more"
+    end
+
+    test "has_more=true shows the button even when total says 0" do
+      assigns = %{}
+
+      result =
+        rendered_to_string(~H"""
+        <.load_more id="lm" loaded={0} total={0} has_more={true} infinite />
+        """)
+
+      assert result =~ "Load more"
+      assert result =~ ~s(phx-hook="InfiniteScroll")
+    end
+
+    test "target is the button's phx-target" do
+      assigns = %{}
+
+      result =
+        rendered_to_string(~H"""
+        <.load_more loaded={10} total={50} target="#browser" />
+        """)
+
+      assert result =~ ~s(phx-target="#browser")
+    end
+
+    test "neither total nor has_more raises" do
+      assigns = %{}
+
+      assert_raise ArgumentError, ~r/total. or .has_more/, fn ->
+        rendered_to_string(~H"""
+        <.load_more loaded={10} />
+        """)
+      end
+    end
+  end
 end

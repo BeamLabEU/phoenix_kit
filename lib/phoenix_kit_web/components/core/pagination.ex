@@ -13,6 +13,10 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
       `<.pagination_bar>` is the three together, the footer every admin list
       uses, with the size remembered per person (`PhoenixKitWeb.PageSize`).
 
+    * Cursor (`<.cursor_pager>`) — Previous/Next (or Newer/Older) and
+      nothing else, for keyset paging that knows only whether another
+      page exists, not how many there are.
+
     * Load-more (`<.load_more>`) — click-driven LV event that grows
       the loaded set in place. Suits embeddable LVs (no URL routing),
       lists with DnD reorder (rows append, don't replace), and lists
@@ -22,6 +26,8 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
 
   use Phoenix.Component
   use Gettext, backend: PhoenixKitWeb.Gettext
+
+  import PhoenixKitWeb.Components.Core.Icon, only: [icon: 1]
 
   @doc """
   Displays pagination controls with page numbers and navigation buttons.
@@ -589,6 +595,125 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
   end
 
   @doc """
+  Previous / next paging for cursor (keyset) lists that know only whether
+  another page exists, not how many pages there are.
+
+  Each side is a patch link (`prev_path` / `next_path`) or a button sending
+  an event (`on_prev` / `on_next`, with `target` for a LiveComponent). A
+  side with nothing before or after it shows disabled, so the row does not
+  jump. `labels={:newer_older}` reads "Newer" / "Older" for feeds newest
+  first. The inner block sits between the two (a page number, "Showing the
+  latest 50"). Nothing renders when there is no other page and no inner
+  block.
+
+  ## Examples
+
+      <.cursor_pager
+        has_prev={@page > 1}
+        has_next={@has_more?}
+        on_prev="prev_page"
+        on_next="next_page"
+      >
+        {gettext("Page %{n}", n: @page)}
+      </.cursor_pager>
+
+      <.cursor_pager
+        has_prev={@newer_cursor != nil}
+        has_next={@older_cursor != nil}
+        prev_path={@newer_path}
+        next_path={@older_path}
+        labels={:newer_older}
+      />
+  """
+  attr :has_prev, :boolean, required: true, doc: "Whether a previous (newer) page exists."
+  attr :has_next, :boolean, required: true, doc: "Whether a next (older) page exists."
+  attr :prev_path, :string, default: nil, doc: "Patch path of the previous page (links mode)."
+  attr :next_path, :string, default: nil, doc: "Patch path of the next page (links mode)."
+  attr :on_prev, :string, default: nil, doc: "Event sent for the previous page (events mode)."
+  attr :on_next, :string, default: nil, doc: "Event sent for the next page (events mode)."
+  attr :target, :any, default: nil, doc: "`phx-target` of the events (a LiveComponent)."
+
+  attr :labels, :atom,
+    default: :prev_next,
+    values: [:prev_next, :newer_older],
+    doc: "\"Previous\" / \"Next\", or \"Newer\" / \"Older\" for newest-first feeds."
+
+  attr :class, :any, default: nil
+  slot :inner_block, doc: "Shown between the two buttons."
+
+  def cursor_pager(assigns) do
+    {prev_label, next_label} =
+      case assigns.labels do
+        :newer_older -> {gettext("Newer"), gettext("Older")}
+        _ -> {gettext("Previous"), gettext("Next")}
+      end
+
+    assigns = assign(assigns, prev_label: prev_label, next_label: next_label)
+
+    ~H"""
+    <div
+      :if={@has_prev or @has_next or @inner_block != []}
+      class={["flex items-center justify-between gap-2", @class]}
+    >
+      <.cursor_pager_button
+        enabled={@has_prev}
+        path={@prev_path}
+        event={@on_prev}
+        target={@target}
+        rel="prev"
+      >
+        <.icon name="hero-chevron-left" class="w-4 h-4" /> {@prev_label}
+      </.cursor_pager_button>
+      <span :if={@inner_block != []} class="text-sm text-base-content/60">
+        {render_slot(@inner_block)}
+      </span>
+      <.cursor_pager_button
+        enabled={@has_next}
+        path={@next_path}
+        event={@on_next}
+        target={@target}
+        rel="next"
+      >
+        {@next_label} <.icon name="hero-chevron-right" class="w-4 h-4" />
+      </.cursor_pager_button>
+    </div>
+    """
+  end
+
+  attr :enabled, :boolean, required: true
+  attr :path, :string, default: nil
+  attr :event, :string, default: nil
+  attr :target, :any, default: nil
+  attr :rel, :string, required: true
+  slot :inner_block, required: true
+
+  # A side that cannot move (no page there, or neither a path nor an event
+  # given) is a disabled button, so the row keeps its shape.
+  defp cursor_pager_button(assigns) do
+    ~H"""
+    <%= cond do %>
+      <% @enabled and is_binary(@path) and @path != "" -> %>
+        <.link patch={@path} rel={@rel} class="btn btn-sm btn-ghost gap-1">
+          {render_slot(@inner_block)}
+        </.link>
+      <% @enabled and is_binary(@event) and @event != "" -> %>
+        <button
+          type="button"
+          phx-click={@event}
+          phx-target={@target}
+          class="btn btn-sm btn-ghost gap-1"
+        >
+          {render_slot(@inner_block)}
+        </button>
+      <% true -> %>
+        <button type="button" class="btn btn-sm btn-ghost gap-1" disabled>
+          {render_slot(@inner_block)}
+        </button>
+    <% end %>
+    """
+  end
+
+  @doc """
   Load-more footer for incrementally-loaded lists.
 
   Renders a centered "Showing N of M %{noun}" line and a "Load more"
@@ -603,7 +728,13 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
   ## Attributes
 
   - `loaded` — number of rows currently rendered (required)
-  - `total` — total rows matching the current filter/sort (required)
+  - `total` — total rows matching the current filter/sort (required
+    unless `has_more` is given)
+  - `has_more` — whether another page exists, for cursor/keyset paging
+    with no count. Given, it decides whether the button shows; without a
+    `total` there is no "Showing N of M" line
+  - `target` — `phx-target` of the button (a LiveComponent's `@myself`);
+    the infinite-scroll hook already sends to the component it sits in
   - `on_load_more` — LV event name pushed on button click
     (default `"load_more"`)
   - `noun_plural` — used in the "Showing N of M %{noun}" line, already
@@ -637,9 +768,33 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
         infinite
         cursor={"items-\#{@offset}"}
       />
+
+      <%!-- Cursor paging with no count, inside a LiveComponent --%>
+      <.load_more
+        id="browse-load-more"
+        loaded={length(@items)}
+        has_more={not @exhausted?}
+        infinite
+        cursor={@next_cursor}
+        target={@myself}
+      />
   """
   attr :loaded, :integer, required: true
-  attr :total, :integer, required: true
+
+  attr :total, :integer,
+    default: nil,
+    doc: "Rows matching the filter. Required unless `has_more` is given."
+
+  attr :has_more, :boolean,
+    default: nil,
+    doc:
+      "Whether another page exists, for cursor or keyset paging that does not count. Given, it decides whether the button shows instead of `loaded < total`; without a `total` the footer shows no \"Showing N of M\" line."
+
+  attr :target, :any,
+    default: nil,
+    doc:
+      "`phx-target` of the button — a LiveComponent's `@myself`. The infinite-scroll hook already sends to the component it sits in."
+
   attr :on_load_more, :string, default: "load_more"
   attr :noun_plural, :string, default: nil
   attr :class, :string, default: ""
@@ -660,22 +815,35 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
             "<.load_more infinite> requires an `id` (the InfiniteScroll JS hook needs it)"
     end
 
+    if is_nil(assigns.total) and is_nil(assigns.has_more) do
+      raise ArgumentError, "<.load_more> needs `total` or `has_more`"
+    end
+
+    more? =
+      if is_nil(assigns.has_more), do: assigns.loaded < assigns.total, else: assigns.has_more
+
+    # Shown while another page exists, and otherwise while there is
+    # anything to count: with a total, anything matching; without, rows loaded.
+    visible? =
+      more? or if(is_nil(assigns.total), do: assigns.loaded > 0, else: assigns.total > 0)
+
     # Only the infinite variant renders data-cursor; skip the work otherwise.
     assigns =
       assigns
       |> assign(:effective_cursor, if(assigns.infinite, do: resolve_cursor(assigns), else: ""))
       |> assign(:noun_plural, assigns.noun_plural || gettext("results"))
+      |> assign(more?: more?, visible?: visible?)
 
     ~H"""
     <div
-      :if={@total > 0}
+      :if={@visible?}
       id={@id}
-      phx-hook={if @infinite and @loaded < @total, do: "InfiniteScroll"}
+      phx-hook={if @infinite and @more?, do: "InfiniteScroll"}
       data-load-more-event={@on_load_more}
       data-cursor={@infinite && @effective_cursor}
       class={["flex flex-col items-center gap-2 p-4", @class]}
     >
-      <p class="text-sm text-base-content/60">
+      <p :if={@total} class="text-sm text-base-content/60">
         {gettext("Showing %{loaded} of %{total} %{noun}",
           loaded: @loaded,
           total: @total,
@@ -683,10 +851,11 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
         )}
       </p>
       <button
-        :if={@loaded < @total}
+        :if={@more?}
         type="button"
         class="btn btn-sm"
         phx-click={@on_load_more}
+        phx-target={@target}
         phx-disable-with={gettext("Loading…")}
         {@rest}
       >
