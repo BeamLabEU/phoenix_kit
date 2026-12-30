@@ -110,6 +110,75 @@ defmodule PhoenixKit.Utils.Date do
   def short_month(12), do: gettext("Dec")
 
   @doc """
+  The name of `month` in the current Gettext locale: `"January"` in English,
+  `"Jaanuar"` in Estonian. `style: :short` gives `short_month/1`.
+
+  `month` is `1..12`, or anything with a `:month` field (`Date`, `DateTime`,
+  `NaiveDateTime`). The full name is the one a calendar heading uses
+  (nominative), so it reads right on its own; a language that declines the
+  month inside a date writes it differently there.
+
+      iex> PhoenixKit.Utils.Date.month_name(1)
+      "January"
+
+      iex> PhoenixKit.Utils.Date.month_name(~D[2026-05-03], :short)
+      "May"
+  """
+  @spec month_name(1..12 | map(), :full | :short) :: String.t()
+  def month_name(month, style \\ :full)
+  def month_name(%{month: month}, style), do: month_name(month, style)
+  def month_name(month, :short), do: short_month(month)
+  # A context of its own: the full "May" is a different word from the short
+  # one in several languages (es "mayo"/"may", it "maggio"/"mag").
+  def month_name(1, :full), do: pgettext("month", "January")
+  def month_name(2, :full), do: pgettext("month", "February")
+  def month_name(3, :full), do: pgettext("month", "March")
+  def month_name(4, :full), do: pgettext("month", "April")
+  def month_name(5, :full), do: pgettext("month", "May")
+  def month_name(6, :full), do: pgettext("month", "June")
+  def month_name(7, :full), do: pgettext("month", "July")
+  def month_name(8, :full), do: pgettext("month", "August")
+  def month_name(9, :full), do: pgettext("month", "September")
+  def month_name(10, :full), do: pgettext("month", "October")
+  def month_name(11, :full), do: pgettext("month", "November")
+  def month_name(12, :full), do: pgettext("month", "December")
+
+  @doc """
+  The name of a weekday in the current Gettext locale: `"Monday"` in English,
+  `"Esmaspäev"` in Estonian; `style: :short` gives `"Mon"` / `"E"`.
+
+  `day` is ISO numbering (`1` is Monday, `7` is Sunday, as
+  `Date.day_of_week/1` returns), or a `Date`, `DateTime` or `NaiveDateTime`.
+
+      iex> PhoenixKit.Utils.Date.weekday_name(1)
+      "Monday"
+
+      iex> PhoenixKit.Utils.Date.weekday_name(~D[2026-12-27], :short)
+      "Sun"
+  """
+  @spec weekday_name(1..7 | Elixir.Date.t() | DateTime.t() | NaiveDateTime.t(), :full | :short) ::
+          String.t()
+  def weekday_name(day, style \\ :full)
+
+  def weekday_name(%{year: _, month: _, day: _} = date, style),
+    do: weekday_name(Elixir.Date.day_of_week(date), style)
+
+  def weekday_name(1, :full), do: gettext("Monday")
+  def weekday_name(2, :full), do: gettext("Tuesday")
+  def weekday_name(3, :full), do: gettext("Wednesday")
+  def weekday_name(4, :full), do: gettext("Thursday")
+  def weekday_name(5, :full), do: gettext("Friday")
+  def weekday_name(6, :full), do: gettext("Saturday")
+  def weekday_name(7, :full), do: gettext("Sunday")
+  def weekday_name(1, :short), do: gettext("Mon")
+  def weekday_name(2, :short), do: gettext("Tue")
+  def weekday_name(3, :short), do: gettext("Wed")
+  def weekday_name(4, :short), do: gettext("Thu")
+  def weekday_name(5, :short), do: gettext("Fri")
+  def weekday_name(6, :short), do: gettext("Sat")
+  def weekday_name(7, :short), do: gettext("Sun")
+
+  @doc """
   A short, localized day and month — "3 Oct" in English, "3. okt" in
   Estonian. The order and punctuation come from the translation of
   `"%{day} %{month}"`, so each language writes it its own way.

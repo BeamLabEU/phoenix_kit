@@ -2259,7 +2259,7 @@ msgstr "Непідтверджений"
 #: lib/phoenix_kit/users/auth/user_notifier.ex:506
 #: lib/phoenix_kit/users/auth/user_notifier.ex:511
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:64
-#: lib/phoenix_kit_web/components/core/time_display.ex:180
+#: lib/phoenix_kit_web/components/core/time_display.ex:210
 #: lib/phoenix_kit_web/components/language_switcher.ex:880
 #: lib/phoenix_kit_web/live/components/library_activity.ex:287
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:108
@@ -5522,7 +5522,7 @@ msgstr "У розділі **Supported account types** виберіть ауди�
 msgid "You may need to verify your phone number before creating API keys"
 msgstr "Перш ніж створювати ключі API, можливо, доведеться підтвердити номер телефону"
 
-#: lib/phoenix_kit/utils/date.ex:152
+#: lib/phoenix_kit/utils/date.ex:255
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:72
 #: lib/phoenix_kit_web/live/settings/integration_form.ex:1039
 #, elixir-autogen, elixir-format
@@ -5745,20 +5745,20 @@ msgstr "Термін дії минув"
 msgid "Transactional"
 msgstr "Транзакційний"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:219
+#: lib/phoenix_kit_web/components/core/time_display.ex:249
 #, elixir-autogen, elixir-format
 msgid "No expiration"
 msgstr "Без терміну дії"
 
 #: lib/phoenix_kit_web/components/core/date_input.ex:572
 #: lib/phoenix_kit_web/components/core/date_nav.ex:124
-#: lib/phoenix_kit_web/components/core/time_display.ex:225
+#: lib/phoenix_kit_web/components/core/time_display.ex:255
 #: lib/phoenix_kit_web/live/notifications/inbox.ex:221
 #, elixir-autogen, elixir-format
 msgid "Today"
 msgstr "Сьогодні"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:189
+#: lib/phoenix_kit_web/components/core/time_display.ex:219
 #, elixir-autogen, elixir-format
 msgid "%{count}s ago"
 msgid_plural "%{count}s ago"
@@ -5766,7 +5766,7 @@ msgstr[0] "%{count} с тому"
 msgstr[1] "%{count} с тому"
 msgstr[2] "%{count} с тому"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:192
+#: lib/phoenix_kit_web/components/core/time_display.ex:222
 #, elixir-autogen, elixir-format
 msgid "%{count}m ago"
 msgid_plural "%{count}m ago"
@@ -5774,7 +5774,7 @@ msgstr[0] "%{count} хв тому"
 msgstr[1] "%{count} хв тому"
 msgstr[2] "%{count} хв тому"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:195
+#: lib/phoenix_kit_web/components/core/time_display.ex:225
 #, elixir-autogen, elixir-format
 msgid "%{count}h ago"
 msgid_plural "%{count}h ago"
@@ -5782,7 +5782,7 @@ msgstr[0] "%{count} год тому"
 msgstr[1] "%{count} год тому"
 msgstr[2] "%{count} год тому"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:198
+#: lib/phoenix_kit_web/components/core/time_display.ex:228
 #, elixir-autogen, elixir-format
 msgid "%{count}d ago"
 msgid_plural "%{count}d ago"
@@ -6743,73 +6743,73 @@ msgstr "Частково успішно: %{uploaded}, %{failed}."
 msgid "Upload successful! %{added}. %{duplicates}."
 msgstr "Завантаження успішне! %{added}. %{duplicates}."
 
-#: lib/phoenix_kit/utils/date.ex:99
+#: lib/phoenix_kit/utils/date.ex:103
 #: lib/phoenix_kit_web/projects_gettext_manifest.ex:36
 #, elixir-autogen, elixir-format
 msgid "Jan"
 msgstr "січ."
 
-#: lib/phoenix_kit/utils/date.ex:100
+#: lib/phoenix_kit/utils/date.ex:104
 #: lib/phoenix_kit_web/projects_gettext_manifest.ex:37
 #, elixir-autogen, elixir-format
 msgid "Feb"
 msgstr "лют."
 
-#: lib/phoenix_kit/utils/date.ex:101
+#: lib/phoenix_kit/utils/date.ex:105
 #: lib/phoenix_kit_web/projects_gettext_manifest.ex:38
 #, elixir-autogen, elixir-format
 msgid "Mar"
 msgstr "бер."
 
-#: lib/phoenix_kit/utils/date.ex:102
+#: lib/phoenix_kit/utils/date.ex:106
 #: lib/phoenix_kit_web/projects_gettext_manifest.ex:39
 #, elixir-autogen, elixir-format
 msgid "Apr"
 msgstr "квіт."
 
-#: lib/phoenix_kit/utils/date.ex:103
+#: lib/phoenix_kit/utils/date.ex:107
 #: lib/phoenix_kit_web/projects_gettext_manifest.ex:40
 #, elixir-autogen, elixir-format
 msgid "May"
 msgstr "трав."
 
-#: lib/phoenix_kit/utils/date.ex:104
+#: lib/phoenix_kit/utils/date.ex:108
 #: lib/phoenix_kit_web/projects_gettext_manifest.ex:41
 #, elixir-autogen, elixir-format
 msgid "Jun"
 msgstr "черв."
 
-#: lib/phoenix_kit/utils/date.ex:105
+#: lib/phoenix_kit/utils/date.ex:109
 #: lib/phoenix_kit_web/projects_gettext_manifest.ex:42
 #, elixir-autogen, elixir-format
 msgid "Jul"
 msgstr "лип."
 
-#: lib/phoenix_kit/utils/date.ex:106
+#: lib/phoenix_kit/utils/date.ex:110
 #: lib/phoenix_kit_web/projects_gettext_manifest.ex:43
 #, elixir-autogen, elixir-format
 msgid "Aug"
 msgstr "серп."
 
-#: lib/phoenix_kit/utils/date.ex:107
+#: lib/phoenix_kit/utils/date.ex:111
 #: lib/phoenix_kit_web/projects_gettext_manifest.ex:44
 #, elixir-autogen, elixir-format
 msgid "Sep"
 msgstr "вер."
 
-#: lib/phoenix_kit/utils/date.ex:108
+#: lib/phoenix_kit/utils/date.ex:112
 #: lib/phoenix_kit_web/projects_gettext_manifest.ex:45
 #, elixir-autogen, elixir-format
 msgid "Oct"
 msgstr "жовт."
 
-#: lib/phoenix_kit/utils/date.ex:109
+#: lib/phoenix_kit/utils/date.ex:113
 #: lib/phoenix_kit_web/projects_gettext_manifest.ex:46
 #, elixir-autogen, elixir-format
 msgid "Nov"
 msgstr "лист."
 
-#: lib/phoenix_kit/utils/date.ex:110
+#: lib/phoenix_kit/utils/date.ex:114
 #: lib/phoenix_kit_web/projects_gettext_manifest.ex:47
 #, elixir-autogen, elixir-format
 msgid "Dec"
@@ -6820,7 +6820,7 @@ msgstr "груд."
 msgid "%{month} %{day}, %{year}"
 msgstr "%{day} %{month} %{year}"
 
-#: lib/phoenix_kit/utils/date.ex:176
+#: lib/phoenix_kit/utils/date.ex:279
 #: lib/phoenix_kit_web/projects_gettext_manifest.ex:50
 #, elixir-autogen, elixir-format
 msgid "%{month} %{day}, %{year} at %{time}"
@@ -8373,11 +8373,11 @@ msgstr "Моніторинг і керування активними сеанс
 #: lib/modules/sitemap/web/settings.ex:720
 #: lib/modules/storage/web/bucket_page.html.heex:379
 #: lib/phoenix_kit/integrations/providers.ex:1630
-#: lib/phoenix_kit/utils/date.ex:338
-#: lib/phoenix_kit/utils/date.ex:490
-#: lib/phoenix_kit/utils/date.ex:579
-#: lib/phoenix_kit/utils/date.ex:724
-#: lib/phoenix_kit/utils/date.ex:826
+#: lib/phoenix_kit/utils/date.ex:445
+#: lib/phoenix_kit/utils/date.ex:597
+#: lib/phoenix_kit/utils/date.ex:791
+#: lib/phoenix_kit/utils/date.ex:936
+#: lib/phoenix_kit/utils/date.ex:1038
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:406
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:844
 #: lib/phoenix_kit_web/live/settings/api.html.heex:504
@@ -10389,17 +10389,17 @@ msgstr[2] "%{count} профілів"
 msgid "%{count}/hr"
 msgstr "%{count}/год"
 
-#: lib/phoenix_kit/utils/date.ex:155
+#: lib/phoenix_kit/utils/date.ex:258
 #, elixir-autogen, elixir-format
 msgid "%{n}d ago"
 msgstr "%{n} дн. тому"
 
-#: lib/phoenix_kit/utils/date.ex:154
+#: lib/phoenix_kit/utils/date.ex:257
 #, elixir-autogen, elixir-format
 msgid "%{n}h ago"
 msgstr "%{n} год тому"
 
-#: lib/phoenix_kit/utils/date.ex:153
+#: lib/phoenix_kit/utils/date.ex:256
 #, elixir-autogen, elixir-format
 msgid "%{n}m ago"
 msgstr "%{n} хв тому"
@@ -16770,12 +16770,12 @@ msgstr "Особисті інтеграції збережено"
 msgid "Users who hold the Integrations permission can connect these services with their own accounts, under My Integrations in their profile. Only services that support personal use are listed."
 msgstr "Користувачі з дозволом «Інтеграції» можуть підключати ці сервіси зі своїми обліковими записами в розділі «Мої інтеграції» свого профілю. Перелічено лише сервіси, що підтримують особисте використання."
 
-#: lib/phoenix_kit/utils/date.ex:123
+#: lib/phoenix_kit/utils/date.ex:226
 #, elixir-autogen, elixir-format
 msgid "%{day} %{month}"
 msgstr "%{day} %{month}"
 
-#: lib/phoenix_kit/utils/date.ex:134
+#: lib/phoenix_kit/utils/date.ex:237
 #, elixir-autogen, elixir-format
 msgid "%{day} %{month} %{year}"
 msgstr "%{day} %{month} %{year}"
@@ -31826,3 +31826,145 @@ msgstr "Після відкриття ви перемкнетеся на %{organ
 #, elixir-autogen, elixir-format
 msgid "This is for your work at %{organization}"
 msgstr "Це стосується вашої роботи в %{organization}"
+
+#: lib/phoenix_kit/utils/date.ex:181
+#, elixir-autogen, elixir-format
+msgid "Fri"
+msgstr "пт"
+
+#: lib/phoenix_kit/utils/date.ex:174
+#, elixir-autogen, elixir-format
+msgid "Friday"
+msgstr "пʼятниця"
+
+#: lib/phoenix_kit/utils/date.ex:177
+#, elixir-autogen, elixir-format
+msgid "Mon"
+msgstr "пн"
+
+#: lib/phoenix_kit/utils/date.ex:170
+#, elixir-autogen, elixir-format
+msgid "Monday"
+msgstr "понеділок"
+
+#: lib/phoenix_kit/utils/date.ex:182
+#, elixir-autogen, elixir-format
+msgid "Sat"
+msgstr "сб"
+
+#: lib/phoenix_kit/utils/date.ex:175
+#, elixir-autogen, elixir-format
+msgid "Saturday"
+msgstr "субота"
+
+#: lib/phoenix_kit/utils/date.ex:183
+#, elixir-autogen, elixir-format
+msgid "Sun"
+msgstr "нд"
+
+#: lib/phoenix_kit/utils/date.ex:176
+#, elixir-autogen, elixir-format
+msgid "Sunday"
+msgstr "неділя"
+
+#: lib/phoenix_kit/utils/date.ex:180
+#, elixir-autogen, elixir-format
+msgid "Thu"
+msgstr "чт"
+
+#: lib/phoenix_kit/utils/date.ex:173
+#, elixir-autogen, elixir-format
+msgid "Thursday"
+msgstr "четвер"
+
+#: lib/phoenix_kit/utils/date.ex:178
+#, elixir-autogen, elixir-format
+msgid "Tue"
+msgstr "вт"
+
+#: lib/phoenix_kit/utils/date.ex:171
+#, elixir-autogen, elixir-format
+msgid "Tuesday"
+msgstr "вівторок"
+
+#: lib/phoenix_kit/utils/date.ex:179
+#, elixir-autogen, elixir-format
+msgid "Wed"
+msgstr "ср"
+
+#: lib/phoenix_kit/utils/date.ex:172
+#, elixir-autogen, elixir-format
+msgid "Wednesday"
+msgstr "середа"
+
+#: lib/phoenix_kit/utils/date.ex:140
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "April"
+msgstr "квітень"
+
+#: lib/phoenix_kit/utils/date.ex:144
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "August"
+msgstr "серпень"
+
+#: lib/phoenix_kit/utils/date.ex:148
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "December"
+msgstr "грудень"
+
+#: lib/phoenix_kit/utils/date.ex:138
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "February"
+msgstr "лютий"
+
+#: lib/phoenix_kit/utils/date.ex:137
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "January"
+msgstr "січень"
+
+#: lib/phoenix_kit/utils/date.ex:143
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "July"
+msgstr "липень"
+
+#: lib/phoenix_kit/utils/date.ex:142
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "June"
+msgstr "червень"
+
+#: lib/phoenix_kit/utils/date.ex:139
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "March"
+msgstr "березень"
+
+#: lib/phoenix_kit/utils/date.ex:141
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "May"
+msgstr "травень"
+
+#: lib/phoenix_kit/utils/date.ex:147
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "November"
+msgstr "листопад"
+
+#: lib/phoenix_kit/utils/date.ex:146
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "October"
+msgstr "жовтень"
+
+#: lib/phoenix_kit/utils/date.ex:145
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "September"
+msgstr "вересень"
