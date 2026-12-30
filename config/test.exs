@@ -102,7 +102,8 @@ config :phoenix_kit, PhoenixKit.Users.RateLimiter,
   magic_link_global_limit: nil,
   password_reset_global_limit: nil,
   confirmation_resend_global_limit: nil,
-  registration_global_limit: nil
+  registration_global_limit: nil,
+  referral_validation_global_limit: nil
 
 # Configure session fingerprinting for tests
 config :phoenix_kit,

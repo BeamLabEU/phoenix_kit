@@ -315,16 +315,6 @@ defmodule PhoenixKit.Users.RateLimiterTest do
 
       assert :ok = RateLimiter.check_referral_validation_rate_limit(other)
     end
-
-    # On a host that passes no peer data to the socket every visitor is
-    # "unknown": one shared bucket would refuse a valid code to all of them.
-    test "an address nobody knows is not limited" do
-      limit = Keyword.fetch!(RateLimiter.get_config(), :referral_validation_limit)
-
-      for address <- ["unknown", "", nil], _ <- 1..(limit + 1) do
-        assert :ok = RateLimiter.check_referral_validation_rate_limit(address)
-      end
-    end
   end
 
   describe "the handoff buckets" do
@@ -696,6 +686,37 @@ defmodule PhoenixKit.Users.RateLimiterTest do
                RateLimiter.check_registration_rate_limit("reg_p_#{id}@e.com", "10.4.0.3",
                  site_wide: true
                )
+    end
+
+    # "unknown" is what every visitor is on a host that passes no peer data (or,
+    # behind a proxy, no forwarded headers) to the socket.
+    test "referral checks from an unknown address share it, past the limit of one address",
+         %{previous: previous} do
+      key = :referral_validation_global_limit
+      one_address = Keyword.fetch!(RateLimiter.get_config(), :referral_validation_limit)
+      window = Keyword.fetch!(RateLimiter.get_config(), :referral_validation_global_window_ms)
+      used = Backend.get("auth:referral_validation:global", window)
+      with_global_limit(previous, key, used + one_address + 3)
+
+      # A known address does not spend it, whether let through or refused.
+      ip = RateLimitIsolation.unique_ip()
+      for _ <- 1..(one_address + 5), do: RateLimiter.check_referral_validation_rate_limit(ip)
+
+      for address <- List.duplicate("unknown", one_address) ++ ["", nil, :not_a_string] do
+        assert :ok = RateLimiter.check_referral_validation_rate_limit(address)
+      end
+
+      for address <- ["unknown", "", nil] do
+        assert {:error, :rate_limit_exceeded} =
+                 RateLimiter.check_referral_validation_rate_limit(address)
+      end
+
+      # And a spent one does not stop a visitor whose address is known.
+      assert :ok =
+               RateLimiter.check_referral_validation_rate_limit(RateLimitIsolation.unique_ip())
+
+      with_global_limit(previous, key, nil)
+      assert :ok = RateLimiter.check_referral_validation_rate_limit("unknown")
     end
 
     test "overview/0 reports the limits and what the site-wide bucket holds",
