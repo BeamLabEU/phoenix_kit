@@ -31740,6 +31740,16 @@ msgstr "Beim Öffnen wechselst du auf dieser Website zu %{organization}, auch in
 msgid "This is for your work at %{organization}"
 msgstr "Das betrifft deine Arbeit bei %{organization}"
 
+#: lib/phoenix_kit_web/components/core/stat_card.ex:282
+#, elixir-autogen, elixir-format
+msgid "More information"
+msgstr "Weitere Informationen"
+
+#: lib/phoenix_kit_web/components/core/stat_card.ex:312
+#, elixir-autogen, elixir-format
+msgid "%{delta} pp"
+msgstr "%{delta} Pp."
+
 #: lib/phoenix_kit_web/components/core/column_settings.ex:163
 #, elixir-autogen, elixir-format
 msgid "Filter by this column"

@@ -738,4 +738,58 @@ defmodule PhoenixKitWeb.Components.Core.TableDefaultTest do
       assert result =~ "w-5 h-5"
     end
   end
+
+  describe "search_toolbar/1 clearable" do
+    test "a ✕ shows while the field holds text and sends on_change with it emptied" do
+      assigns = %{}
+
+      result =
+        rendered_to_string(~H"""
+        <.search_toolbar value="foo" clearable on_change="filter" name="q" target="#c" />
+        """)
+
+      [button] = Regex.run(~r/<button[^>]*>/, result)
+      [_, click] = Regex.run(~r/phx-click="([^"]*)"/, button)
+
+      assert [["push", %{"event" => "filter", "value" => %{"q" => ""}, "target" => "#c"}]] =
+               click |> String.replace("&quot;", "\"") |> Jason.decode!()
+
+      assert button =~ ~s(aria-label="Clear search")
+      assert result =~ "hero-x-mark"
+      # A label may hold one control: the clearable field is a div.
+      refute result =~ "<label"
+    end
+
+    test "the cleared key keeps the name's case" do
+      assigns = %{}
+
+      result =
+        rendered_to_string(~H"""
+        <.search_toolbar value="foo" clearable name="searchQuery" />
+        """)
+
+      [_, click] = Regex.run(~r/<button[^>]*phx-click="([^"]*)"/, result)
+
+      assert [["push", %{"value" => %{"searchQuery" => ""}}]] =
+               click |> String.replace("&quot;", "\"") |> Jason.decode!()
+    end
+
+    test "no ✕ while empty, nor without clearable" do
+      assigns = %{}
+
+      empty =
+        rendered_to_string(~H"""
+        <.search_toolbar value="" clearable />
+        """)
+
+      off =
+        rendered_to_string(~H"""
+        <.search_toolbar value="foo" />
+        """)
+
+      refute empty =~ "<button"
+      refute off =~ "<button"
+      assert off =~ "<label"
+    end
+  end
 end

@@ -56,6 +56,7 @@ defmodule PhoenixKitWeb.Components.Core.TableDefault do
 
   import PhoenixKitWeb.Components.Core.Icon, only: [icon: 1]
 
+  alias Phoenix.LiveView.JS
   alias PhoenixKitWeb.Components.Core.Sortable
 
   @doc """
@@ -1163,6 +1164,16 @@ defmodule PhoenixKitWeb.Components.Core.TableDefault do
   branch rendered exactly that trap and its first real caller hit it).
   Pressing Enter fires `on_submit` when given, otherwise the same
   `on_change` event — so Enter always means "search now".
+
+  With `clearable`, a ✕ button shows inside the field while it holds text.
+  It sends `on_change` with the field's `name` set to `""` — what the
+  handler reads when the user deletes the text — so the existing handler
+  clears the search with no extra event. The param is flat (a bracketed
+  `name` such as `"filter[q]"` arrives as the key `"filter[q]"`, not nested)
+  and carries no `"_target"`. A clearable field's wrapper is a `<div>`
+  rather than a `<label>`, since a label may hold no second control.
+
+      <.search_toolbar value={@search} clearable />
   """
   attr :value, :string, required: true
   attr :on_change, :string, default: "search"
@@ -1182,6 +1193,11 @@ defmodule PhoenixKitWeb.Components.Core.TableDefault do
     doc:
       "Show a spinner while the change event is in flight (LiveView's `phx-change-loading` on the input). Pass false when results appear instantly anyway — e.g. a client-side filter (TableLocalSearch) — where a spinner would be noise."
 
+  attr :clearable, :boolean,
+    default: false,
+    doc:
+      "Show a ✕ button while the field holds text; it sends `on_change` with the field emptied."
+
   attr :class, :any, default: ""
 
   def search_toolbar(assigns) do
@@ -1199,8 +1215,13 @@ defmodule PhoenixKitWeb.Components.Core.TableDefault do
       class={["flex items-center gap-2", @class]}
     >
       <%!-- daisyUI 5's input-with-icon pattern: the field is the label,
-           the magnifier and the spinner sit inside it. --%>
-      <label class="input input-sm flex-1 min-w-0">
+           the magnifier and the spinner sit inside it. A clearable field is
+           a <div>: a label may hold no control but its input, and the ✕ is
+           a button. --%>
+      <.dynamic_tag
+        tag_name={if @clearable, do: "div", else: "label"}
+        class="input input-sm flex-1 min-w-0"
+      >
         <.icon name="hero-magnifying-glass" class="w-4 h-4 text-base-content/50 shrink-0" />
         <input
           type="text"
@@ -1221,10 +1242,26 @@ defmodule PhoenixKitWeb.Components.Core.TableDefault do
           :if={@loading_indicator}
           class="hidden [.phx-change-loading~&]:inline-block loading loading-spinner loading-xs shrink-0 text-base-content/50"
         ></span>
-      </label>
+        <button
+          :if={@clearable and @value not in [nil, ""]}
+          type="button"
+          phx-click={clear_search(@on_change, @name, @target)}
+          class="btn btn-ghost btn-xs btn-circle shrink-0 -mr-1"
+          aria-label={gettext("Clear search")}
+          title={gettext("Clear search")}
+        >
+          <.icon name="hero-x-mark" class="w-4 h-4" />
+        </button>
+      </.dynamic_tag>
     </form>
     """
   end
+
+  # The ✕ of a clearable search: the change event with the field emptied,
+  # keyed by the field's name as given (a `phx-value-*` attribute would be
+  # lowercased by the browser).
+  defp clear_search(event, name, nil), do: JS.push(event, value: %{name => ""})
+  defp clear_search(event, name, target), do: JS.push(event, value: %{name => ""}, target: target)
 
   # Private helper functions
 

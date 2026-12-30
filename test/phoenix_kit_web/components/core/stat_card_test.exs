@@ -102,4 +102,159 @@ defmodule PhoenixKitWeb.Components.Core.StatCardTest do
     assert custom =~ "rounded-full"
     refute custom =~ "rounded-box shadow"
   end
+
+  describe "optional icon and subtitle, plain variant, delta and info" do
+    test "a gradient card renders without icon or subtitle" do
+      assigns = %{}
+
+      html =
+        render(~H"""
+        <.stat_card value="7" title="Open" />
+        """)
+
+      assert html =~ "Open"
+      assert html =~ "bg-info"
+      refute html =~ "bg-white/20"
+      refute html =~ "opacity-70"
+    end
+
+    test "the plain variant is a bordered tile, coloured value only when asked" do
+      assigns = %{}
+
+      html =
+        render(~H"""
+        <.stat_card variant="plain" value="12" title="Total posts" />
+        """)
+
+      assert html =~ "border-base-300"
+      refute html =~ "bg-info"
+      refute html =~ "text-primary"
+
+      coloured =
+        render(~H"""
+        <.stat_card variant="plain" color="primary" value="12" title="Total posts" subtitle="this week" />
+        """)
+
+      assert coloured =~ "text-primary"
+      assert coloured =~ "this week"
+    end
+
+    test "delta is signed and toned by delta_good" do
+      assigns = %{}
+
+      up =
+        render(~H"""
+        <.stat_card variant="plain" value="1" title="Visitors" delta={12.5} />
+        """)
+
+      assert up =~ "+12.5%"
+      assert up =~ "text-success"
+
+      cost =
+        render(~H"""
+        <.stat_card
+          variant="plain"
+          value="1"
+          title="Cost"
+          delta={4}
+          delta_good={:down}
+          delta_unit={:none}
+        />
+        """)
+
+      assert cost =~ "+4"
+      assert cost =~ "text-error"
+
+      none =
+        render(~H"""
+        <.stat_card variant="plain" value="1" title="Visitors" />
+        """)
+
+      refute none =~ "text-success"
+      refute none =~ "text-error"
+    end
+
+    test "format_delta" do
+      assert format_delta(12.5, :percent) == "+12.5%"
+      assert format_delta(-3, :percent) == "−3%"
+      assert format_delta(2.0, :percent) == "+2%"
+      assert format_delta(0, :percent) == "0%"
+      assert format_delta(-1.25, :pp) == "−1.3 pp"
+      assert format_delta(7, :none) == "+7"
+      assert format_delta(-0.04, :percent) == "0%"
+      assert format_delta(0.0, :pp) == "0 pp"
+    end
+
+    test "on a gradient card the delta keeps the card's colour, with an arrow" do
+      assigns = %{}
+
+      html =
+        render(~H"""
+        <.stat_card value="1" title="Visitors" delta={-5}>
+          <:icon>i</:icon>
+        </.stat_card>
+        """)
+
+      assert html =~ "−5%"
+      assert html =~ "hero-arrow-trending-down"
+      refute html =~ "text-error"
+    end
+
+    test "the info slot sits behind a labelled (i)" do
+      assigns = %{}
+
+      html =
+        render(~H"""
+        <.stat_card variant="plain" value="1" title="Visitors">
+          <:info>Distinct visitors.</:info>
+        </.stat_card>
+        """)
+
+      assert html =~ "hero-information-circle"
+      assert html =~ ~s(aria-label="More information")
+      assert html =~ "Distinct visitors."
+    end
+
+    test "a card that is a link shows no (i): a button cannot sit in the link" do
+      assigns = %{}
+
+      html =
+        render(~H"""
+        <.stat_card variant="plain" value="1" title="Visitors" navigate="/x">
+          <:info>Distinct visitors.</:info>
+        </.stat_card>
+        """)
+
+      refute html =~ "hero-information-circle"
+      refute html =~ "<button"
+    end
+
+    test "the gradient card's tip sits outside the title's opacity" do
+      assigns = %{}
+
+      html =
+        render(~H"""
+        <.stat_card value="1" title="Visitors">
+          <:info>Distinct visitors.</:info>
+        </.stat_card>
+        """)
+
+      assert html =~ ~s(<span class="opacity-90">Visitors</span>)
+      assert html =~ "focus-within:z-30"
+      refute html =~ "dropdown-end"
+    end
+
+    test "info_align end opens the explanation leftward" do
+      assigns = %{}
+
+      html =
+        render(~H"""
+        <.stat_card variant="plain" value="1" title="Visitors" info_align="end">
+          <:info>Distinct visitors.</:info>
+        </.stat_card>
+        """)
+
+      assert html =~ "dropdown-end"
+    end
+  end
 end

@@ -130,7 +130,7 @@ defmodule PhoenixKitWeb.Components.Core.NavTabs do
   `overflow={:menu}` on a page of its own outside the admin area gets the hook once
   the admin bundle has loaded, not at page load.
 
-  Works with every variant, with `tabs-sm` etc. passed through `class`, and with
+  Works with every variant, with `size` (or `tabs-sm` etc. passed through `class`), and with
   the `trailing` slot (the "⋯" button sits before it). `class` lands on the
   `.tabs` element, which a block-level wrapper surrounds (`flex-1` when there is
   a trailing slot), so layout classes meant for the strip's own row — `flex-1`,
@@ -247,6 +247,12 @@ defmodule PhoenixKitWeb.Components.Core.NavTabs do
     doc:
       "DOM id of the strip. REQUIRED for `overflow={:menu}` (raises without it): the hook binds to it and it must be unique on the page. In :wrap it is rendered only when given"
 
+  attr :size, :atom,
+    values: [nil, :xs, :sm, :md, :lg],
+    default: nil,
+    doc:
+      "daisyUI tab size (`tabs-xs` … `tabs-lg`) — a denser strip inside a card or a drawer. nil keeps daisyUI's default (md)."
+
   attr :class, :string, default: nil
 
   slot :trailing,
@@ -284,7 +290,13 @@ defmodule PhoenixKitWeb.Components.Core.NavTabs do
       <div
         role="tablist"
         data-nav-strip
-        class={tablist_class(@variant, ["flex-nowrap items-center overflow-hidden", @class])}
+        class={
+          tablist_class(@variant, [
+            "flex-nowrap items-center overflow-hidden",
+            size_class(@size),
+            @class
+          ])
+        }
       >
         <%= for tab <- @tabs do %>
           <.link
@@ -381,7 +393,13 @@ defmodule PhoenixKitWeb.Components.Core.NavTabs do
     <div
       id={@id}
       role="tablist"
-      class={tablist_class(@variant, [@class, @trailing != [] && "flex-1 items-center"])}
+      class={
+        tablist_class(@variant, [
+          size_class(@size),
+          @class,
+          @trailing != [] && "flex-1 items-center"
+        ])
+      }
     >
       <%= for tab <- @tabs do %>
         <.link
@@ -413,6 +431,13 @@ defmodule PhoenixKitWeb.Components.Core.NavTabs do
     </div>
     """
   end
+
+  # Written out in full for Tailwind.
+  defp size_class(:xs), do: "tabs-xs"
+  defp size_class(:sm), do: "tabs-sm"
+  defp size_class(:md), do: "tabs-md"
+  defp size_class(:lg), do: "tabs-lg"
+  defp size_class(_), do: nil
 
   # `!= nil` rather than `Map.has_key?/2` throughout: a count that is only
   # shown when non-zero is normally written `badge: if(n > 0, do: n)`, and
