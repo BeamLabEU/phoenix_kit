@@ -7,7 +7,9 @@ defmodule PhoenixKit.Migrations.Modules do
   returning a coordinator with `current_version/0` (what the code needs) and
   `migrated_version_runtime/1` (what the database has). Examples in the wild:
   `phoenix_kit_inbox`, `phoenix_kit_boards`, `phoenix_kit_web_analytics`,
-  `phoenix_kit_legal`, `phoenix_kit_stats`.
+  `phoenix_kit_legal`, `phoenix_kit_stats`. A coordinator reads its own version with
+  `PhoenixKit.Migrations.ModuleChain`, which raises rather than answer `0` when it
+  cannot read it.
 
   This module is the shared read side of that contract. `mix phoenix_kit.status`
   uses it to *report* per-module versions and `mix phoenix_kit.update` uses it

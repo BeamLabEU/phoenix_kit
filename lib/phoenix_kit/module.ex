@@ -91,7 +91,8 @@ defmodule PhoenixKit.Module do
   - `version/0` - Module version string (default: `"0.0.0"`)
   - `migration_module/0` - Module implementing versioned migrations (default: `nil`).
     When set, `mix phoenix_kit.update` will automatically run this module's migrations
-    alongside the core PhoenixKit migrations.
+    alongside the core PhoenixKit migrations. `PhoenixKit.Migrations.ModuleChain` reads
+    and writes the chain's version marker and validates the prefix.
   - `required_modules/0` - Keys of the modules this one needs enabled (default: `[]`)
   - `required_integrations/0` - Integration provider keys this module needs (default: `[]`).
     Used by the Integrations settings page to show relevant providers.
