@@ -187,7 +187,10 @@ defmodule PhoenixKit.Squash.GenerateModule do
       module: config.module,
       owner: config.app,
       invariants: [],
-      header: header(config)
+      header: header(config),
+      # The prefix substitution is core's (`ExpectedSchema.Object`), not a
+      # copy in every module's file.
+      delegate_materialize: true
     )
   end
 
@@ -244,6 +247,43 @@ defmodule PhoenixKit.Squash.GenerateModule do
     true = source =~ "defmodule Some.ExpectedSchema"
     true = source =~ "owner: :some_app"
     true = source == render(kept, config)
+    true = source =~ "Object.materialize(&1, prefix)"
+    false = source =~ "defp materialize_value"
+
+    # The delegating file must answer exactly what the inline form (core's own
+    # manifest template) answers, for public and for a prefix.
+    %{objects: objects} = Differ.catalog(Differ.history([{1, kept}]), kept)
+
+    invariants = [
+      %{since: 1, desc: "fixture", assert: "SELECT NOT EXISTS (SELECT 1 FROM __SCHEMA__.t_a)"}
+    ]
+
+    for {name, delegate?} <- [
+          {"Some.InlineExpectedSchema", false},
+          {"Some.DelegatingExpectedSchema", true}
+        ] do
+      objects
+      |> Emitter.render_manifest(%{chain_hash: "x"},
+        module: name,
+        owner: :some_app,
+        invariants: invariants,
+        header: "",
+        delegate_materialize: delegate?
+      )
+      |> Code.compile_string()
+    end
+
+    for prefix <- [nil, "public", "fix_pfx"], fun <- [:objects, :data_invariants] do
+      inline = apply(Some.InlineExpectedSchema, fun, [prefix])
+      true = inline != []
+      true = inline == apply(Some.DelegatingExpectedSchema, fun, [prefix])
+    end
+
+    true =
+      Enum.all?(
+        Some.DelegatingExpectedSchema.data_invariants("fix_pfx"),
+        &(&1.assert =~ "fix_pfx.t_a")
+      )
 
     IO.puts("OK generate_module_manifest.exs --check")
   end
