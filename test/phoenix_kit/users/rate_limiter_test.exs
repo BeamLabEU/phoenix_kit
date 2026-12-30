@@ -300,6 +300,33 @@ defmodule PhoenixKit.Users.RateLimiterTest do
     end
   end
 
+  describe "check_referral_validation_rate_limit/1" do
+    test "a known address is blocked after the limit, another one is not" do
+      ip = RateLimitIsolation.unique_ip()
+      other = RateLimitIsolation.unique_ip()
+      limit = Keyword.fetch!(RateLimiter.get_config(), :referral_validation_limit)
+
+      for _ <- 1..limit do
+        assert :ok = RateLimiter.check_referral_validation_rate_limit(ip)
+      end
+
+      assert {:error, :rate_limit_exceeded} =
+               RateLimiter.check_referral_validation_rate_limit(ip)
+
+      assert :ok = RateLimiter.check_referral_validation_rate_limit(other)
+    end
+
+    # On a host that passes no peer data to the socket every visitor is
+    # "unknown": one shared bucket would refuse a valid code to all of them.
+    test "an address nobody knows is not limited" do
+      limit = Keyword.fetch!(RateLimiter.get_config(), :referral_validation_limit)
+
+      for address <- ["unknown", "", nil], _ <- 1..(limit + 1) do
+        assert :ok = RateLimiter.check_referral_validation_rate_limit(address)
+      end
+    end
+  end
+
   describe "the handoff buckets" do
     import ExUnit.CaptureLog
 

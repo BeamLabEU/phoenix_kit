@@ -704,11 +704,21 @@ defmodule PhoenixKit.Users.RateLimiter do
   limiter sits behind referral validation, so a wrong code short-circuits before
   reaching it — leaving code checking unthrottled unless it is limited here.
 
+  An unknown address (`nil`, `""`, `"unknown"`) is not limited. On a host that
+  passes no peer data to the socket every visitor has that one address, and a
+  shared bucket would refuse a valid code to the whole site after a few attempts.
+
   ## Examples
 
       iex> PhoenixKit.Users.RateLimiter.check_referral_validation_rate_limit("192.168.1.1")
       :ok
   """
+  # Allowing is deliberate: the alternative is locking out legitimate
+  # registrations on hosts that do not thread peer data through, and the submit
+  # path still runs `Auth.register_user/2`'s own limiter.
+  def check_referral_validation_rate_limit(ip_address) when ip_address in [nil, "", "unknown"],
+    do: :ok
+
   def check_referral_validation_rate_limit(ip_address) when is_binary(ip_address) do
     config = get_config()
 
@@ -726,12 +736,6 @@ defmodule PhoenixKit.Users.RateLimiter do
         error
     end
   end
-
-  # No IP available (an embedded mount, or a socket without peer data). Allowing
-  # is deliberate: the alternative is locking out legitimate registrations on
-  # hosts that do not thread peer data through, and the submit path still runs
-  # `Auth.register_user/2`'s own limiter.
-  def check_referral_validation_rate_limit(_), do: :ok
 
   @doc """
   Checks if a logged-in account's referral-code redemption attempts are within
