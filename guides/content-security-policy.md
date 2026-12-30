@@ -265,8 +265,8 @@ test "every inline tag of the page is allowed by the policy", %{conn: conn} do
 end
 ```
 
-`assert_nonced/2` takes HTML and a nonce, for the connected render of a LiveView;
-`directives/1` gives the policy as a map, to assert on the rest of it. Inline event handlers,
+For the connected render of a LiveView, `assert_nonced(html, conn)` checks its HTML against the
+policy of the first response; `directives/1` gives the policy as a map, to assert on the rest of it. Inline event handlers,
 `style="…"` attributes and what a script inserts later still need a browser.
 
 ## What was checked in a browser

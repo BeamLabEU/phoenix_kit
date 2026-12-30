@@ -16,11 +16,11 @@ defmodule PhoenixKit.Test.CSP do
       end
 
   The page has to be requested through the pipeline that sets the policy. For the HTML of a
-  connected LiveView, take the nonce from the first response:
+  connected LiveView, pass the first response, which holds the policy:
 
       conn = get(conn, ~p"/dashboard")
       {:ok, _view, html} = live(conn)
-      PhoenixKit.Test.CSP.assert_nonced(html, PhoenixKit.Test.CSP.nonce(conn))
+      PhoenixKit.Test.CSP.assert_nonced(html, conn)
 
   Only opening tags are read. Inline event handlers and `style="…"` attributes, which no nonce
   covers, scripts loaded with `src` and tags a script adds later are not checked.
@@ -45,8 +45,9 @@ defmodule PhoenixKit.Test.CSP do
   The policy of a `conn` (its `content-security-policy` response header) or of a header value, as
   a map of directive to its list of sources. A `conn` without the header gives `%{}`.
 
-  Of a directive written twice the first is kept, as in a browser. A `conn` with several policies
-  raises: a browser applies all of them, which one map cannot say.
+  Of a directive written twice the first is kept, as in a browser. Several policies, in headers
+  of their own or in one separated by commas, raise: a browser applies all of them, which one map
+  cannot say.
 
   ## Examples
 
@@ -58,17 +59,23 @@ defmodule PhoenixKit.Test.CSP do
     case Plug.Conn.get_resp_header(conn, @header) do
       [] -> %{}
       [header] -> directives(header)
-      _several -> raise "the response has several #{@header} headers; check each on its own"
+      _several -> raise_several()
     end
   end
 
   def directives(header) when is_binary(header) do
-    for directive <- String.split(header, ";"),
+    policies = header |> String.split(",") |> Enum.reject(&(String.trim(&1) == ""))
+    if length(policies) > 1, do: raise_several()
+
+    for policy <- policies,
+        directive <- String.split(policy, ";"),
         [name | sources] <- [String.split(directive)],
         reduce: %{} do
       acc -> Map.put_new(acc, String.downcase(name), sources)
     end
   end
+
+  defp raise_several, do: raise("there are several #{@header} policies; check each on its own")
 
   @doc """
   The nonce the policy allows inline tags of `kind` with, or `nil` when it names none.
@@ -114,6 +121,22 @@ defmodule PhoenixKit.Test.CSP do
   """
   @spec assert_nonced(Plug.Conn.t()) :: Plug.Conn.t()
   def assert_nonced(%Plug.Conn{} = conn) do
+    conn.resp_body |> IO.iodata_to_binary() |> assert_nonced(conn)
+    conn
+  end
+
+  @doc """
+  Checks the inline tags of `html` against the policy of `conn`, as `assert_nonced/1` does for
+  its own page, and returns `html`.
+
+  Instead of a `conn` it takes one nonce for both kinds, or a map with one for each to check:
+  `%{script: "abc", style: "def"}`.
+  """
+  @spec assert_nonced(
+          String.t(),
+          Plug.Conn.t() | String.t() | %{optional(kind) => String.t() | nil} | nil
+        ) :: String.t()
+  def assert_nonced(html, %Plug.Conn{} = conn) when is_binary(html) do
     if directives(conn) == %{} do
       raise "the response has no #{@header} header: request the page through the pipeline that sets it"
     end
@@ -123,19 +146,9 @@ defmodule PhoenixKit.Test.CSP do
         {kind, nonce(conn, kind)}
       end
 
-    check!(conn.resp_body |> IO.iodata_to_binary() |> inline_elements(), nonces)
-    conn
+    assert_nonced(html, nonces)
   end
 
-  @doc """
-  Checks that every inline tag of `html` carries `nonce`, and returns `html`.
-
-  `nonce` is one nonce for both kinds, or a map with one for each to check:
-  `%{script: "abc", style: "def"}`. Raises with the list of the tags that carry another one or
-  none.
-  """
-  @spec assert_nonced(String.t(), String.t() | %{optional(kind) => String.t() | nil} | nil) ::
-          String.t()
   def assert_nonced(html, nonces) when is_binary(html) and is_map(nonces) do
     html |> inline_elements() |> check!(nonces)
     html

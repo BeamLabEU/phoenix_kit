@@ -46,6 +46,14 @@ defmodule PhoenixKit.TestCSPTest do
         ])
 
       assert_raise RuntimeError, ~r/several/, fn -> CSP.directives(conn) end
+
+      # The same two in one header.
+      joined = "default-src 'self', script-src 'unsafe-inline'"
+      assert_raise RuntimeError, ~r/several/, fn -> CSP.directives(joined) end
+
+      assert_raise RuntimeError, ~r/several/, fn ->
+        CSP.assert_nonced(page(joined, "<script>1</script>"))
+      end
     end
   end
 
@@ -157,5 +165,21 @@ defmodule PhoenixKit.TestCSPTest do
     assert_raise RuntimeError, ~r/<style nonce="b">/, fn -> CSP.assert_nonced(html, "a") end
     # A nonce that was looked up and not found must not let everything through.
     assert_raise RuntimeError, ~r/names no nonce/, fn -> CSP.assert_nonced(html, nil) end
+  end
+
+  test "assert_nonced/2 with a conn checks other HTML against its policy" do
+    policy = "script-src 'nonce-a'; style-src 'nonce-b'"
+    html = ~s(<script nonce="a">1</script><style nonce="b">p {}</style>)
+
+    assert CSP.assert_nonced(html, page(policy, "")) == html
+    assert CSP.assert_nonced("<script>1</script>", page("script-src 'unsafe-inline'", ""))
+
+    assert_raise RuntimeError, ~r/it has no nonce/, fn ->
+      CSP.assert_nonced("<script>1</script>", page(policy, ""))
+    end
+
+    assert_raise RuntimeError, ~r/no content-security-policy header/, fn ->
+      CSP.assert_nonced(html, page(nil, ""))
+    end
   end
 end
