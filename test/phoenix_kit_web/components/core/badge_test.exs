@@ -93,4 +93,34 @@ defmodule PhoenixKitWeb.Components.Core.BadgeTest do
       refute html =~ "h-auto"
     end
   end
+
+  describe "status_badge/1 icon and loading" do
+    import Phoenix.Component, only: [sigil_H: 2]
+
+    test "loading puts a spinner before the label" do
+      html = render_component(&Badge.status_badge/1, status: "running", loading: true)
+      assert html =~ "loading-spinner"
+      assert html =~ "gap-1"
+      assert html =~ "Running"
+    end
+
+    test "the icon slot renders before the label" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <Badge.status_badge status="failed">
+          <:icon><i class="my-icon"></i></:icon>
+        </Badge.status_badge>
+        """)
+
+      assert html =~ ~r/my-icon.*Failed/s
+    end
+
+    test "without either the badge is unchanged" do
+      html = render_component(&Badge.status_badge/1, status: "active")
+      refute html =~ "loading-spinner"
+      refute html =~ "gap-1"
+    end
+  end
 end

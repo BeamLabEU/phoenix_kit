@@ -223,11 +223,18 @@ defmodule PhoenixKitWeb.Components.Core.Badge do
     table cells, where a narrow column would otherwise break a two-word status
     in two
   - `size` - Badge size (default: :sm)
+  - `loading` - A small spinner before the label, for a status that is
+    still moving ("running", "syncing")
   - `class` - Additional CSS classes
+  - `:icon` slot - Rendered before the label (an icon, a dot)
 
   ## Examples
 
       <.status_badge status="active" />
+      <.status_badge status="running" label={gettext("Running")} color="info" loading={@run.status == "running"} />
+      <.status_badge status="failed">
+        <:icon><.icon name="hero-exclamation-triangle-mini" class="w-3 h-3" /></:icon>
+      </.status_badge>
       <.status_badge status="deleted" size={:xs} />
       <.status_badge status="discontinued" class="ml-2" />
       <.status_badge status="active" label={gettext("Active")} />
@@ -238,11 +245,23 @@ defmodule PhoenixKitWeb.Components.Core.Badge do
   attr :color, :string, default: nil
   attr :wrap, :boolean, default: true
   attr :size, :atom, default: :sm, values: [:xs, :sm, :md, :lg]
+  attr :loading, :boolean, default: false, doc: "A spinner before the label."
   attr :class, :string, default: ""
+  slot :icon, doc: "Rendered before the label."
+
+  def status_badge(%{loading: false, icon: []} = assigns) do
+    ~H"""
+    <span class={["badge", color_class(@color, @status), size_class(@size, @wrap), @class]}>
+      {@label || status_label(@status)}
+    </span>
+    """
+  end
 
   def status_badge(assigns) do
     ~H"""
-    <span class={["badge", color_class(@color, @status), size_class(@size, @wrap), @class]}>
+    <span class={["badge gap-1", color_class(@color, @status), size_class(@size, @wrap), @class]}>
+      <span :if={@loading} class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+      {render_slot(@icon)}
       {@label || status_label(@status)}
     </span>
     """

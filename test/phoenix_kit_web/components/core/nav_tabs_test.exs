@@ -785,4 +785,31 @@ defmodule PhoenixKitWeb.Components.Core.NavTabsTest do
       refute render_tabs(%{tabs: [%{id: "a", label: "A", navigate: "/x"}]}) =~ " id="
     end
   end
+
+  describe "size" do
+    import Phoenix.Component, only: [sigil_H: 2]
+    import Phoenix.LiveViewTest, only: [rendered_to_string: 1]
+
+    test "size adds the daisyUI tab size class, nil adds none" do
+      assigns = %{tabs: [%{id: "a", label: "A"}, %{id: "b", label: "B"}]}
+
+      sm =
+        rendered_to_string(~H"""
+        <PhoenixKitWeb.Components.Core.NavTabs.nav_tabs
+          active_tab="a"
+          tabs={@tabs}
+          on_change="t"
+          size={:sm}
+        />
+        """)
+
+      plain =
+        rendered_to_string(~H"""
+        <PhoenixKitWeb.Components.Core.NavTabs.nav_tabs active_tab="a" tabs={@tabs} on_change="t" />
+        """)
+
+      assert sm =~ "tabs-sm"
+      refute plain =~ ~r/tabs-(xs|sm|md|lg)/
+    end
+  end
 end
