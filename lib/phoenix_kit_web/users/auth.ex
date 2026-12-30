@@ -3558,12 +3558,57 @@ defmodule PhoenixKitWeb.Users.Auth do
     end
   end
 
-  @doc false
-  # The same account gate the admin pages apply (email confirmation when
-  # required, the referral code), as a yes/no for endpoints that answer
-  # with data instead of a redirect (the person card).
-  @spec account_gate_ok?(term()) :: boolean()
-  def account_gate_ok?(scope), do: Scope.authenticated?(scope) and account_gate(scope) == :ok
+  @doc """
+  Whether the account gate lets this scope (or user) use the application: signed in, the
+  e-mail confirmed while the site requires it, the referral code entered while the site is
+  invite-only.
+
+  The yes/no form of `account_gate_path/1`, for an endpoint that answers with data instead of
+  a redirect. `false` when nobody is signed in. It is not a permission check: ask the scope
+  for that.
+  """
+  @spec account_gate_ok?(Scope.t() | User.t() | nil) :: boolean()
+  def account_gate_ok?(subject), do: signed_in?(subject) and account_gate(subject) == :ok
+
+  @doc """
+  The page that unblocks an account the application does not admit yet, or `nil` for an
+  admitted one.
+
+  The plugs and `on_mount` hooks of this module redirect there by themselves. This is for a
+  host endpoint that answers in its own way (JSON, a 403, a page of its own) and still has to
+  say where to go, without a copy of the rule:
+
+      case PhoenixKitWeb.Users.Auth.account_gate_path(conn.assigns.phoenix_kit_current_scope) do
+        nil -> json(conn, data)
+        path -> conn |> put_status(403) |> json(%{error: "account_not_ready", continue_at: path})
+      end
+
+  Takes a scope or a user. The answer is a path ready for `redirect(to: path)`, with the
+  mount prefix and the locale of the current process (`Routes.path/1`):
+
+    * nobody signed in (an anonymous scope, `nil`): the sign-in page, never `nil`, so `nil`
+      always means "admitted";
+    * the e-mail is not confirmed and the site requires it: the confirmation page;
+    * the site is invite-only and no referral code was entered: the code page;
+    * otherwise `nil`.
+
+  With both conditions unmet it is the confirmation page; ask again after each step. The path
+  carries no `return_to`: append `Routes.return_to_query/1` to bring the person back.
+  """
+  @spec account_gate_path(Scope.t() | User.t() | nil) :: String.t() | nil
+  def account_gate_path(subject) do
+    if signed_in?(subject) do
+      case account_gate(subject) do
+        :ok -> nil
+        {:halt, _kind, _message, target} -> Routes.path(target)
+      end
+    else
+      Routes.path("/users/log-in")
+    end
+  end
+
+  defp signed_in?(%User{}), do: true
+  defp signed_in?(subject), do: Scope.authenticated?(subject)
 
   # Whether unconfirmed accounts are blocked from authenticated routes.
   # Host-configurable via the `require_email_confirmation` setting (default
