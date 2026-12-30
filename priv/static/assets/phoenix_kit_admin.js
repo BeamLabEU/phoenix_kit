@@ -205,6 +205,11 @@
           }, 1200);
         });
 
+        // Keyboard moves (`data-sortable-keyboard`): on the container, so
+        // they work before SortableJS has loaded and need no re-binding.
+        this._onKey = function(event) { self.onKey(event); };
+        this.el.addEventListener("keydown", this._onKey);
+
         loadSortableJS(function() {
           setTimeout(function() {
             self.initSortable();
@@ -223,16 +228,151 @@
       },
 
       destroyed: function() {
+        if (this._onKey) this.el.removeEventListener("keydown", this._onKey);
         if (this.sortable) {
           this.sortable.destroy();
           this.sortable = null;
         }
       },
 
+      // Where a key moves the item at `from` in a list whose last index is
+      // `last`: one earlier or later, or to either end. `undefined` for a key
+      // that moves nothing; out-of-range moves come back as they are and are
+      // dropped by the caller.
+      keyTarget: function(key, from, last) {
+        return {
+          ArrowUp: from - 1,
+          ArrowLeft: from - 1,
+          ArrowDown: from + 1,
+          ArrowRight: from + 1,
+          Home: 0,
+          End: last
+        }[key];
+      },
+
+      onKey: function(event) {
+        var container = this.el;
+        if (container.dataset.sortableKeyboard !== "true") return;
+        // The item itself has the focus: keys inside its own inputs and
+        // buttons are theirs.
+        var item = event.target;
+        if (!item || item.parentElement !== container || !item.classList.contains("sortable-item")) return;
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+        var items = this.items(container);
+        var from = items.indexOf(item);
+        var last = items.length - 1;
+        var to = this.keyTarget(event.key, from, last);
+        if (to === undefined || from < 0) return;
+        event.preventDefault();
+        if (to < 0 || to > last || to === from) return;
+
+        if (to > from) items[to].after(item);
+        else items[to].before(item);
+        item.focus();
+        if (item.scrollIntoView) item.scrollIntoView({ block: "nearest" });
+        this.reordered(container, container, item);
+      },
+
+      items: function(container) {
+        return Array.prototype.filter.call(container.children, function(el) {
+          return el.classList.contains("sortable-item") && el.dataset.id !== undefined;
+        });
+      },
+
+      // Every data-sortable-scope-* attribute of an element, as `{key: value}`
+      // (dataset keys are camelCase already; the prefix comes off and the
+      // first letter goes lower case).
+      readScope: function(el) {
+        var out = {};
+        for (var key in el.dataset) {
+          if (key.indexOf("sortableScope") === 0 && key.length > "sortableScope".length) {
+            var fieldName = key.substring("sortableScope".length);
+            fieldName = fieldName.charAt(0).toLowerCase() + fieldName.slice(1);
+            out[fieldName] = el.dataset[key];
+          }
+        }
+        return out;
+      },
+
+      // After a drop or a key move: the destination's order goes to the
+      // server as an event (when the list names one), and — form mode, a
+      // `data-sortable-input` name — into the form, whose hidden inputs moved
+      // with their items. An `input` event from the moved item's input lets
+      // the form's phx-change see the new order.
+      // An item's own order input: a direct child, never one of a list
+      // nested inside the item.
+      orderInput: function(item) {
+        var kids = item.children || [];
+        for (var i = 0; i < kids.length; i++) {
+          if (kids[i].tagName === "INPUT" && kids[i].hasAttribute("data-sortable-order")) return kids[i];
+        }
+        return null;
+      },
+
+      reordered: function(fromContainer, toContainer, movedItem) {
+        // The destination's items in their new order (the source lost one,
+        // its remaining order unchanged, so it needs no reorder of its own).
+        var orderedIds = Array.prototype.map.call(
+          toContainer.querySelectorAll(".sortable-item[data-id]"),
+          function(el) { return el.dataset.id; }
+        );
+        var payload = { ordered_ids: orderedIds, moved_id: movedItem.dataset.id };
+        var destScope = this.readScope(toContainer);
+        for (var k in destScope) payload[k] = destScope[k];
+
+        var crossContainer = fromContainer !== toContainer;
+        if (crossContainer) {
+          var fromScope = this.readScope(fromContainer);
+          for (var k2 in fromScope) {
+            // Capitalize first letter so `categoryUuid` becomes
+            // `fromCategoryUuid` (camelCase preserved).
+            var capped = k2.charAt(0).toUpperCase() + k2.slice(1);
+            payload["from" + capped] = fromScope[k2];
+          }
+        }
+
+        var inputName = toContainer.dataset.sortableInput;
+        var input = this.orderInput(movedItem);
+        if (inputName) {
+          // The item posts with the list it is in now; one that came from a
+          // list without form mode gets its input here.
+          if (!input) {
+            input = document.createElement("input");
+            input.type = "hidden";
+            input.setAttribute("data-sortable-order", "");
+            input.value = movedItem.dataset.id;
+            movedItem.appendChild(input);
+          }
+          input.name = inputName;
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        } else if (input && crossContainer) {
+          // Into a list without form mode: it no longer posts with the old
+          // form, which hears about it through an input that stayed behind.
+          // (A list emptied this way has no input left to tell it; its
+          // form sees the change on its next input.)
+          input.remove();
+          var rest = this.items(fromContainer);
+          var left = rest.length ? this.orderInput(rest[0]) : null;
+          if (left) left.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+
+        // Form mode without an event name sends nothing; otherwise the
+        // destination's event, so the handler sits with the list the item
+        // ended up in.
+        var ev =
+          toContainer.dataset.sortableEvent ||
+          this.el.dataset.sortableEvent ||
+          (inputName ? null : "reorder_items");
+        if (!ev) return;
+        var target = toContainer.dataset.sortableTarget;
+        if (target) this.pushEventTo(target, ev, payload);
+        else this.pushEvent(ev, payload);
+      },
+
       initSortable: function() {
         var self = this;
         var container = this.el;
-        var eventName = container.dataset.sortableEvent || "reorder_items";
         var hideSource = container.dataset.sortableHideSource === "true";
         var groupName = container.dataset.sortableGroup;
         // Optional drag-handle selector. When set, SortableJS only initiates
@@ -245,33 +385,6 @@
         injectStyles();
 
         this._itemCount = container.querySelectorAll(".sortable-item[data-id]").length;
-
-        // Helper: read all data-sortable-scope-* attrs off an element and
-        // turn them into a `{key: value}` map. dataset already gives
-        // camelCase keys; we just strip the "sortableScope" prefix and
-        // lowercase the first letter.
-        var readScope = function(el) {
-          var out = {};
-          for (var key in el.dataset) {
-            if (key.indexOf("sortableScope") === 0 && key.length > "sortableScope".length) {
-              var fieldName = key.substring("sortableScope".length);
-              fieldName = fieldName.charAt(0).toLowerCase() + fieldName.slice(1);
-              out[fieldName] = el.dataset[key];
-            }
-          }
-          return out;
-        };
-
-        // `pushEventTo` routes to the LiveComponent named by the selector;
-        // plain `pushEvent` reaches only the host LiveView. LiveView consumers
-        // omit `data-sortable-target`, so they keep the original behavior.
-        var emitReorder = function(targetSelector, ev, payload) {
-          if (targetSelector) {
-            self.pushEventTo(targetSelector, ev, payload);
-          } else {
-            self.pushEvent(ev, payload);
-          }
-        };
 
         // SortableJS `group` controls which sortables can exchange items.
         // - String form: simple shared group (any matching name accepts/donates).
@@ -338,42 +451,7 @@
           // initialized state with the LV unable to reorder again.
           onEnd: function(evt) {
             try {
-              var fromContainer = evt.from;
-              var toContainer = evt.to;
-              var crossContainer = fromContainer !== toContainer;
-
-              // The destination container's items reflect the new ordering;
-              // the source's lost one but its remaining order is preserved
-              // by SortableJS, so we don't need a server reorder there.
-              var destItems = toContainer.querySelectorAll(".sortable-item[data-id]");
-              var orderedIds = Array.from(destItems).map(function(el) {
-                return el.dataset.id;
-              });
-
-              // `moved_id` is always included so the LV can push back
-               // a sortable:flash event keyed to the just-moved row.
-              var payload = {
-                ordered_ids: orderedIds,
-                moved_id: evt.item.dataset.id
-              };
-              var destScope = readScope(toContainer);
-              for (var k in destScope) payload[k] = destScope[k];
-
-              if (crossContainer) {
-                var fromScope = readScope(fromContainer);
-                for (var k2 in fromScope) {
-                  // Capitalize first letter so `categoryUuid` becomes
-                  // `fromCategoryUuid` (camelCase preserved).
-                  var capped = k2.charAt(0).toUpperCase() + k2.slice(1);
-                  payload["from" + capped] = fromScope[k2];
-                }
-                // Use the destination's event name so the LV handler is
-                // co-located with the table the item ended up in.
-                var destEvent = toContainer.dataset.sortableEvent || eventName;
-                emitReorder(toContainer.dataset.sortableTarget, destEvent, payload);
-              } else {
-                emitReorder(container.dataset.sortableTarget, eventName, payload);
-              }
+              self.reordered(evt.from, evt.to, evt.item);
             } catch (err) {
               console.error("PhoenixKitAdminHooks.SortableGrid.onEnd failed:", err);
             }
@@ -386,6 +464,15 @@
 
         if (handleSelector) {
           sortableOpts.handle = handleSelector;
+        }
+
+        // A finger holds an item a moment before it lifts, so a swipe over
+        // the list still scrolls the page; a mouse drags at once.
+        var touchDelay = parseInt(container.dataset.sortableTouchDelay, 10);
+        if (touchDelay > 0) {
+          sortableOpts.delay = touchDelay;
+          sortableOpts.delayOnTouchOnly = true;
+          sortableOpts.touchStartThreshold = 6;
         }
 
         this.sortable = window.Sortable.create(container, sortableOpts);

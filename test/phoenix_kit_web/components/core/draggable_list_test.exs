@@ -128,4 +128,109 @@ defmodule PhoenixKitWeb.Components.Core.DraggableListTest do
     assert html =~ ~s(id="v")
     assert html =~ "SortableGrid"
   end
+
+  describe "form mode, keyboard and touch delay" do
+    test "input_name puts a hidden input holding its id in every item" do
+      assigns = %{items: items()}
+
+      html =
+        rendered_to_string(~H"""
+        <.draggable_list id="order" items={@items} input_name="order[]">
+          <:item :let={item}>{item.name}</:item>
+        </.draggable_list>
+        """)
+
+      assert html =~ ~s(data-sortable-input="order[]")
+      assert length(Regex.scan(~r/<input type="hidden" name="order\[\]"/, html)) == 2
+      assert html =~ ~s(value="a" data-sortable-order)
+      # No event name: the form carries the order.
+      refute html =~ "data-sortable-event"
+
+      # The inputs sit inside their items, in item order.
+      [a, b] =
+        Regex.scan(~r/data-id="(\w)"[^>]*>\s*<input[^>]*value="(\w)"/, html,
+          capture: :all_but_first
+        )
+
+      assert a == ["a", "a"] and b == ["b", "b"]
+    end
+
+    test "with on_reorder too, both are set" do
+      assigns = %{items: items()}
+
+      html =
+        rendered_to_string(~H"""
+        <.draggable_list id="order" items={@items} input_name="order[]" on_reorder="moved">
+          <:item :let={item}>{item.name}</:item>
+        </.draggable_list>
+        """)
+
+      assert html =~ ~s(data-sortable-event="moved")
+      assert html =~ ~s(data-sortable-input="order[]")
+    end
+
+    test "needs on_reorder or input_name" do
+      assigns = %{items: items()}
+
+      assert_raise ArgumentError, ~r/on_reorder or input_name/, fn ->
+        rendered_to_string(~H"""
+        <.draggable_list id="order" items={@items}>
+          <:item :let={item}>{item.name}</:item>
+        </.draggable_list>
+        """)
+      end
+
+      # A list that does not drag needs neither.
+      assert rendered_to_string(~H"""
+             <.draggable_list id="order" items={@items} draggable={false}>
+               <:item :let={item}>{item.name}</:item>
+             </.draggable_list>
+             """) =~ ~s(id="order")
+    end
+
+    test "keyboard makes each item a Tab stop and flags the container" do
+      assigns = %{items: items()}
+
+      html =
+        rendered_to_string(~H"""
+        <.draggable_list id="k" items={@items} on_reorder="r" keyboard touch_delay={250}>
+          <:item :let={item}>{item.name}</:item>
+        </.draggable_list>
+        """)
+
+      assert html =~ ~s(data-sortable-keyboard="true")
+      assert html =~ ~s(data-sortable-touch-delay="250")
+      assert length(Regex.scan(~r/tabindex="0"/, html)) == 2
+    end
+
+    test "a list that does not drag takes none of it" do
+      assigns = %{items: items()}
+
+      html =
+        rendered_to_string(~H"""
+        <.draggable_list id="k" items={@items} on_reorder="r" keyboard touch_delay={250} draggable={false}>
+          <:item :let={item}>{item.name}</:item>
+        </.draggable_list>
+        """)
+
+      refute html =~ "tabindex"
+      refute html =~ "data-sortable-keyboard"
+      refute html =~ "data-sortable-touch-delay"
+    end
+
+    test "without the new options nothing new renders" do
+      assigns = %{items: items()}
+
+      html =
+        rendered_to_string(~H"""
+        <.draggable_list id="k" items={@items} on_reorder="r">
+          <:item :let={item}>{item.name}</:item>
+        </.draggable_list>
+        """)
+
+      for attr <-
+            ~w(tabindex data-sortable-input data-sortable-keyboard data-sortable-touch-delay <input),
+          do: refute(html =~ attr)
+    end
+  end
 end
