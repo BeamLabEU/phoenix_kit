@@ -949,6 +949,54 @@ defmodule PhoenixKitWeb.Components.Core.TableDefault do
   end
 
   @doc """
+  Inline drag handle — the `hero-bars-3` grip outside a table cell.
+
+  The twin of `<.drag_handle_cell>` for lists that are not tables: a
+  `<.draggable_list sortable_handle=".pk-drag-handle">` row, a SortableGrid
+  `<ul>`, a card. Renders a `<span>` carrying `.pk-drag-handle` (the selector
+  the SortableGrid hook is told to grab by), the grab cursor and a muted tone
+  that strengthens on hover, like the cell.
+
+  `title` defaults to the translated "Drag to reorder" and doubles as the
+  `aria-label`. Extra attributes (`data-*`, `id`) pass through.
+
+  ## Examples
+
+      <.draggable_list id="steps" items={@steps} on_reorder="reorder_steps"
+        layout={:list} sortable_handle=".pk-drag-handle">
+        <:item :let={step}>
+          <.drag_handle />
+          <span class="flex-1">{step.name}</span>
+        </:item>
+      </.draggable_list>
+
+      <.drag_handle size="w-5 h-5" class="mr-2" />
+  """
+  attr :class, :any, default: nil, doc: "Extra classes on the `<span>`."
+  attr :size, :string, default: "w-4 h-4", doc: "Classes for the icon's size."
+  attr :title, :string, default: nil, doc: "Tooltip and accessible label."
+  attr :rest, :global
+
+  def drag_handle(assigns) do
+    assigns = assign(assigns, :title, assigns.title || gettext("Drag to reorder"))
+
+    ~H"""
+    <span
+      class={[
+        "pk-drag-handle inline-flex items-center shrink-0 cursor-grab active:cursor-grabbing",
+        "text-base-content/40 hover:text-base-content/70 transition-colors",
+        @class
+      ]}
+      title={@title}
+      aria-label={@title}
+      {@rest}
+    >
+      <.icon name="hero-bars-3" class={@size} />
+    </span>
+    """
+  end
+
+  @doc """
   Renders a sortable table header cell.
 
   When `sort` is nil, renders an inert `<th>` label. When `sort` is a map,
@@ -968,8 +1016,18 @@ defmodule PhoenixKitWeb.Components.Core.TableDefault do
     back to the inactive up-down hint rather than rendering no icon.
 
   Atom or string `sort.dir` values are accepted (`:asc`/`:desc`/`"asc"`/`"desc"`).
+
+  `field` is an atom or a string. A string suits sort keys that are not
+  atoms — a custom field (`"ext:<uuid>"`), a column id read from params. An
+  atom `field` and a string `sort.by` (or the reverse) name the same column
+  when their text matches, so `field={:name}` is active under
+  `%{by: "name"}`. `phx-value-by` carries the text either way.
+
+      <.sort_header_cell field={"ext:" <> col.id} sort={@sort}>{col.label}</.sort_header_cell>
   """
-  attr :field, :atom, required: true
+  attr :field, :any,
+    required: true,
+    doc: "The column's sort key: an atom or a string. Sent as `phx-value-by`."
 
   attr :sort, :map,
     default: nil,
@@ -1064,13 +1122,15 @@ defmodule PhoenixKitWeb.Components.Core.TableDefault do
   # Returns `:asc` / `:desc` when the given column is the active sort with a
   # recognised direction, otherwise `nil`. Tolerates atom or string `dir`
   # so consumers can pass either shape without crashing the render.
-  defp active_direction(%{by: by, dir: dir}, field) when by == field do
-    case dir do
-      :asc -> :asc
-      :desc -> :desc
-      "asc" -> :asc
-      "desc" -> :desc
-      _ -> nil
+  defp active_direction(%{by: by, dir: dir}, field) do
+    if same_sort_field?(by, field) do
+      case dir do
+        :asc -> :asc
+        :desc -> :desc
+        "asc" -> :asc
+        "desc" -> :desc
+        _ -> nil
+      end
     end
   end
 
@@ -1078,14 +1138,30 @@ defmodule PhoenixKitWeb.Components.Core.TableDefault do
 
   defp sort_header_aria_sort(nil, _field), do: nil
 
-  defp sort_header_aria_sort(%{by: field, dir: dir}, field) when dir in [:asc, "asc"],
-    do: "ascending"
-
-  defp sort_header_aria_sort(%{by: field, dir: dir}, field) when dir in [:desc, "desc"],
-    do: "descending"
+  defp sort_header_aria_sort(%{by: by, dir: dir}, field) do
+    cond do
+      not same_sort_field?(by, field) -> "none"
+      dir in [:asc, "asc"] -> "ascending"
+      dir in [:desc, "desc"] -> "descending"
+      true -> "none"
+    end
+  end
 
   defp sort_header_aria_sort(%{} = _sort, _field), do: "none"
   defp sort_header_aria_sort(_other, _field), do: nil
+
+  # An atom and a string name the same column when their text matches, so a
+  # string key read back from params still lights up an atom `field`.
+  # `nil` never matches: a sort with no column is no column's sort.
+  defp same_sort_field?(nil, _field), do: false
+  defp same_sort_field?(_by, nil), do: false
+  defp same_sort_field?(by, by), do: true
+
+  defp same_sort_field?(by, field)
+       when (is_atom(by) or is_binary(by)) and (is_atom(field) or is_binary(field)),
+       do: to_string(by) == to_string(field)
+
+  defp same_sort_field?(_by, _field), do: false
 
   @doc """
   Renders a search input with a magnifying glass icon and debounce.
