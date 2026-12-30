@@ -49,6 +49,9 @@ defmodule PhoenixKitWeb.Components.Core.Chart do
 
   alias PhoenixKitWeb.Components.Core.ChartScale
 
+  # `bar_chart`'s `y_axis` draws at most this many steps.
+  @max_y_ticks 20
+
   @doc """
   A line chart for a numeric series, optionally filled.
 
@@ -433,6 +436,49 @@ defmodule PhoenixKitWeb.Components.Core.Chart do
   left out. `y_max` fixes the top of the scale (a round figure the page
   also prints beside its own axis); without it the tallest bar touches the
   top.
+
+  ## Readout, axes and keyboard
+
+  Four options, each off by default, turn the bare bars into a trend chart.
+  Labels and figures are HTML beside the SVG, never `<text>` inside it, so
+  the stretched viewBox cannot distort them.
+
+      <div class="h-48">
+        <.bar_chart
+          id="daily-views"
+          data={Enum.map(@days, &%{label: &1.date, value: &1.views})}
+          hover={:overlay}
+          focusable
+          x_labels={:auto}
+          x_format={&Calendar.strftime(&1, "%-d.%m")}
+          y_axis
+          aria_label="Page views per day"
+          class="text-primary"
+        />
+      </div>
+
+  - `hover={:overlay}` lays one column per bar over the chart, its whole
+    height, so hovering anywhere above a bar (an empty one with a value of
+    zero included) shows its label and value at once, in a CSS tooltip with
+    no browser delay and no JavaScript. The bars' native `<title>`s are
+    dropped, so no second tooltip follows; each column is a list item named
+    with its label and value for a screen reader instead.
+  - `focusable` makes every bar with a non-zero value a Tab stop that shows
+    the same readout on keyboard focus (empty bars are skipped, so a month of
+    days is not thirty stops). It brings the columns with it, with or without
+    `hover={:overlay}`.
+  - `x_labels` writes labels under the bars, each centred under its own bar:
+    `:auto` names about `x_ticks` of them (7 by default), counted from the
+    last bar so the latest is always named; a list gives one label per bar
+    (`nil` for none). `x_format` formats each label term for the axis (a
+    `Date` to `"2.01"`), while the readout keeps the label as given.
+    `show_labels` is the older "every label, truncated" row and is ignored
+    when `x_labels` is set.
+  - `y_axis` puts the scale on round steps (`0, 5, 10, 15` — about `y_ticks`
+    of them, whole numbers while every value is), with a figure per step to
+    the left and a gridline across, the zero line solid. The top is the
+    tallest bar (or `y_max`) rounded up to a whole step. `y_format` formats
+    the figures (default: `value_format`, then the compact rendering).
   """
   attr :id, :string, required: true, doc: "Unique id (applied to the SVG element)"
 
@@ -467,6 +513,41 @@ defmodule PhoenixKitWeb.Components.Core.Chart do
         "write `&\"$\#{&1}\"`, not `&Money.to_string/1`. Defaults to a compact " <>
         "numeric rendering."
 
+  attr :hover, :atom,
+    default: :native,
+    values: [:native, :overlay],
+    doc:
+      "`:native` (the bars' SVG `<title>`s) or `:overlay` (an instant HTML readout over " <>
+        "each bar's whole column, empty bars included)"
+
+  attr :focusable, :boolean,
+    default: false,
+    doc: "A Tab stop per non-empty bar, showing its readout on keyboard focus"
+
+  attr :x_labels, :any,
+    default: nil,
+    doc:
+      "Labels under the bars: `:auto` (about `x_ticks` of the bars' labels, the last " <>
+        "always named) or a list with one label per bar (`nil` for none)"
+
+  attr :x_ticks, :integer, default: 7, doc: "How many labels `x_labels={:auto}` aims for"
+
+  attr :x_format, :any,
+    default: nil,
+    doc: "1-arity fun formatting a label term for the axis under the bars"
+
+  attr :y_axis, :boolean,
+    default: false,
+    doc: "A scale on round steps with a figure per step and gridlines"
+
+  attr :y_ticks, :integer,
+    default: 4,
+    doc: "About how many steps `y_axis` divides the scale into (1 to #{@max_y_ticks})"
+
+  attr :y_format, :any,
+    default: nil,
+    doc: "1-arity fun formatting the scale's figures (default: `value_format`)"
+
   attr :rest, :global, doc: "Extra attributes for the wrapper"
 
   slot :empty, doc: "Rendered instead of the SVG when there is no usable data"
@@ -474,6 +555,19 @@ defmodule PhoenixKitWeb.Components.Core.Chart do
   def bar_chart(assigns) do
     assigns = assign(assigns, :geometry, bar_geometry(assigns))
 
+    if enhanced_bars?(assigns),
+      do: enhanced_bar_chart(assigns),
+      else: plain_bar_chart(assigns)
+  end
+
+  # Any of the readout / axis options. Without one the chart renders exactly
+  # the markup it always did, from its own template.
+  defp enhanced_bars?(assigns) do
+    assigns.hover == :overlay or assigns.focusable or not is_nil(assigns.x_labels) or
+      assigns.y_axis
+  end
+
+  defp plain_bar_chart(assigns) do
     ~H"""
     <div class={["pk-chart w-full h-full flex flex-col", @class]} {@rest}>
       <svg
@@ -546,6 +640,211 @@ defmodule PhoenixKitWeb.Components.Core.Chart do
       <div :if={!@geometry}>{render_slot(@empty)}</div>
     </div>
     """
+  end
+
+  # The readout / axis variant: the SVG keeps drawing the bars, and every
+  # word and figure is HTML laid over or beside it. The plot area is one
+  # positioned box, so gridlines, bars and columns share its percentages.
+  defp enhanced_bar_chart(assigns) do
+    columns? = assigns.hover == :overlay or assigns.focusable
+
+    assigns =
+      assign(assigns,
+        columns?: columns?,
+        x_ticks_row: x_tick_labels(assigns),
+        y_scale: assigns.geometry && assigns.y_axis && y_scale_labels(assigns)
+      )
+
+    ~H"""
+    <div
+      class={["pk-chart w-full h-full flex flex-col", @class]}
+      role={@columns? && "group"}
+      aria-label={@columns? && @aria_label}
+      {@rest}
+    >
+      <div :if={@geometry} class="flex flex-1 min-h-0 gap-2">
+        <div
+          :if={@y_scale}
+          class="relative w-10 shrink-0 text-[11px] leading-none text-base-content/60 tabular-nums"
+          aria-hidden="true"
+        >
+          <span
+            :for={tick <- @y_scale}
+            class="absolute right-0 -translate-y-1/2 whitespace-nowrap"
+            style={"top: #{tick.top}%"}
+          >
+            {tick.label}
+          </span>
+        </div>
+
+        <div class="relative flex-1 min-w-0">
+          <div
+            :for={tick <- @y_scale || []}
+            class={[
+              "absolute inset-x-0 border-t pointer-events-none",
+              if(tick.value == 0,
+                do: "border-base-content/25",
+                else: "border-dashed border-base-content/10"
+              )
+            ]}
+            style={"top: #{tick.top}%"}
+          >
+          </div>
+
+          <svg
+            id={@id}
+            viewBox={"0 0 #{@width} #{@height}"}
+            preserveAspectRatio="none"
+            class="absolute inset-0 w-full h-full block"
+            role={!@columns? && "img"}
+            aria-label={!@columns? && @aria_label}
+            aria-hidden={(@columns? || is_nil(@aria_label)) && "true"}
+          >
+            <title :if={!@columns? && @aria_label}>{@aria_label}</title>
+            <line
+              :if={@baseline && @geometry.show_baseline? && !@y_scale}
+              x1="0"
+              y1={@geometry.baseline}
+              x2={@width}
+              y2={@geometry.baseline}
+              stroke="currentColor"
+              stroke-opacity="0.25"
+              stroke-width="1"
+              vector-effect="non-scaling-stroke"
+            />
+            <%= for bar <- @geometry.bars do %>
+              <rect
+                :if={bar.segments == []}
+                x={bar.x}
+                y={bar.y}
+                width={bar.w}
+                height={bar.h}
+                rx="2"
+                fill="currentColor"
+                fill-opacity="0.75"
+                class={bar.class}
+              >
+                <title :if={@hover == :native}>{bar.title}</title>
+              </rect>
+              <g :if={bar.segments != []}>
+                <title :if={@hover == :native}>{bar.title}</title>
+                <rect
+                  :for={seg <- bar.segments}
+                  x={bar.x}
+                  y={seg.y}
+                  width={bar.w}
+                  height={seg.h}
+                  fill="currentColor"
+                  class={seg.class}
+                />
+              </g>
+            <% end %>
+          </svg>
+
+          <%!-- One column per bar, the plot's whole height, so the readout
+               shows wherever the pointer is above a bar, an empty one too.
+               `focus-visible`, so a column clicked earlier keeps no second
+               readout open beside the hovered one. --%>
+          <div :if={@columns?} class="absolute inset-0 flex" role="list">
+            <div
+              :for={bar <- @geometry.bars}
+              role="listitem"
+              tabindex={@focusable && bar.value != 0 && "0"}
+              aria-label={String.replace(bar.title, "\n", ", ")}
+              data-chart-bar
+              class="group/bar relative h-full min-w-0 flex-1 outline-none hover:bg-base-content/5 focus-visible:bg-base-content/5 focus-visible:ring-2 focus-visible:ring-primary/60"
+            >
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute left-1/2 z-10 mb-1.5 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-neutral px-2 py-1 text-xs text-neutral-content shadow group-hover/bar:block group-focus-visible/bar:block"
+                style={"bottom: #{bar.top_percent}%"}
+              >
+                <div :if={bar.label} class="text-neutral-content/70">{bar.label}</div>
+                <div :for={line <- bar.readout} class="font-semibold tabular-nums">{line}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        :if={@geometry && @x_ticks_row}
+        class={[
+          "flex mt-1 shrink-0 text-[11px] text-base-content/60 tabular-nums",
+          @y_scale && "pl-12"
+        ]}
+        aria-hidden="true"
+      >
+        <span
+          :for={tick <- @x_ticks_row}
+          class="flex justify-center whitespace-nowrap"
+          style={"width: #{@geometry.slot_width}%"}
+        >
+          {tick}
+        </span>
+      </div>
+
+      <div
+        :if={@geometry && !@x_ticks_row && @show_labels}
+        class={["flex text-xs opacity-60 font-mono mt-1 shrink-0", @y_scale && "pl-12"]}
+      >
+        <span
+          :for={bar <- @geometry.bars}
+          class="text-center truncate px-0.5"
+          style={"width: #{@geometry.slot_width}%"}
+        >
+          {bar.label}
+        </span>
+      </div>
+
+      <div :if={!@geometry}>{render_slot(@empty)}</div>
+    </div>
+    """
+  end
+
+  # `:auto`: about `x_ticks` labels, counted from the last bar so the latest
+  # (today, on a trend) is always named. A list: one entry per bar, padded or
+  # cut to the bars. Each label goes through `x_format` when given.
+  defp x_tick_labels(%{geometry: nil}), do: nil
+  defp x_tick_labels(%{x_labels: nil}), do: nil
+
+  defp x_tick_labels(%{x_labels: :auto, geometry: %{bars: bars}} = assigns) do
+    n = length(bars)
+    every = max(ceil(n / max(assigns.x_ticks, 1)), 1)
+
+    bars
+    |> Enum.with_index()
+    |> Enum.map(fn {bar, i} ->
+      if rem(n - 1 - i, every) == 0, do: axis_label(bar.raw_label, assigns.x_format)
+    end)
+  end
+
+  defp x_tick_labels(%{x_labels: labels, geometry: %{bars: bars}} = assigns)
+       when is_list(labels) do
+    labels
+    |> Stream.concat(Stream.repeatedly(fn -> nil end))
+    |> Enum.take(length(bars))
+    |> Enum.map(&axis_label(&1, assigns.x_format))
+  end
+
+  defp x_tick_labels(_assigns), do: nil
+
+  defp axis_label(nil, _format), do: nil
+
+  defp axis_label(label, format) when is_function(format, 1) do
+    label_text(format.(label))
+  rescue
+    _ -> label_text(label)
+  end
+
+  defp axis_label(label, _format), do: label_text(label)
+
+  defp y_scale_labels(%{geometry: %{scale_ticks: []}}), do: nil
+
+  defp y_scale_labels(%{geometry: %{scale_ticks: ticks}} = assigns) do
+    formatter = assigns.y_format || assigns.value_format
+
+    Enum.map(ticks, fn tick -> Map.put(tick, :label, display(tick.value, formatter)) end)
   end
 
   ## Data normalisation ---------------------------------------------------
@@ -962,6 +1261,14 @@ defmodule PhoenixKitWeb.Components.Core.Chart do
         # on one side of it.
         v_min = values |> Enum.min() |> min(0)
         v_max = values |> Enum.max() |> max(0) |> top_of(numeric(Map.get(assigns, :y_max)))
+
+        # A round scale widens the domain to whole steps, so the bars and the
+        # figures beside them are drawn on one scale.
+        {v_min, v_max, step} =
+          if Map.get(assigns, :y_axis),
+            do: round_scale(v_min, v_max, Map.get(assigns, :y_ticks, 4), values),
+            else: {v_min, v_max, nil}
+
         span = max(v_max - v_min, 1.0e-9)
 
         plot_h = height - 4
@@ -978,12 +1285,26 @@ defmodule PhoenixKitWeb.Components.Core.Chart do
           # series the baseline sits at the TOP, which nothing else implies.
           show_baseline?: v_min < 0,
           slot_percent: round1(100 / n),
-          bars: position_bars(bars, slot_w, bar_w, height, baseline, scale, formatter)
+          # The enhanced chart's label slots: four places, as at 120 bars one
+          # place drifts a label five bars off.
+          slot_width: Float.round(100 / n, 4),
+          bars:
+            position_bars(
+              bars,
+              slot_w,
+              bar_w,
+              height,
+              baseline,
+              scale,
+              formatter,
+              enhanced_bars?(assigns)
+            ),
+          scale_ticks: scale_ticks(step, v_min, v_max, height, scale)
         }
     end
   end
 
-  defp position_bars(bars, slot_w, bar_w, height, baseline, scale, formatter) do
+  defp position_bars(bars, slot_w, bar_w, height, baseline, scale, formatter, enhanced?) do
     bars
     |> Enum.with_index()
     |> Enum.map(fn {bar, i} ->
@@ -1013,12 +1334,102 @@ defmodule PhoenixKitWeb.Components.Core.Chart do
         w: bar_w,
         h: h,
         label: label_text(bar.label),
+        raw_label: bar.label,
+        value: bar.value,
         class: bar.class,
         title: bar_title(bar, formatter),
+        # The overlay readout and where it sits (just above the bar's top
+        # edge), only for the chart that draws one: `value_format` runs once
+        # per bar on the plain chart, as it always did.
+        readout: enhanced? && readout_lines(bar, formatter),
+        top_percent: enhanced? && percent_of(height - y, height),
         segments: segments(bar, round1(y), h)
       }
     end)
   end
+
+  # The value lines of the overlay readout: the figure, then a stacked bar's
+  # parts, one per line.
+  defp readout_lines(%{parts: [_ | _] = parts, value: total}, formatter) do
+    [
+      display(total, formatter)
+      | Enum.map(parts, fn part ->
+          case label_text(part.label) do
+            nil -> display(part.value, formatter)
+            label -> "#{label}: #{display(part.value, formatter)}"
+          end
+        end)
+    ]
+  end
+
+  defp readout_lines(%{value: value}, formatter), do: [display(value, formatter)]
+
+  # `y_axis`: a step of 1, 2, 2.5 or 5 times a power of ten giving about
+  # `ticks` steps, and the domain widened to whole steps on both sides (zero
+  # always among them). While every value is whole, so is every step: no
+  # "2.5 visits".
+  #
+  # A scale it cannot draw sensibly (values past ±1e300, or a span too small
+  # for a float step to survive rounding) is left off: the bars are drawn
+  # as without `y_axis`.
+  defp round_scale(v_min, v_max, ticks, values) do
+    whole? = Enum.all?(values, &is_integer/1)
+    ticks = ticks |> max(1) |> min(@max_y_ticks)
+
+    with true <- abs(v_min) < 1.0e300 and abs(v_max) < 1.0e300,
+         step = nice_step((v_max - v_min) / ticks, whole?),
+         clean_step when clean_step > 0 <- clean(step, whole?) do
+      lo = Float.floor(v_min / step) * step
+      hi = max(Float.ceil(v_max / step) * step, step)
+      {clean(lo, whole?, step), clean(hi, whole?, step), clean_step}
+    else
+      _ -> {v_min, v_max, nil}
+    end
+  end
+
+  defp nice_step(raw, whole?) when raw <= 0, do: if(whole?, do: 1, else: 1.0)
+
+  defp nice_step(raw, whole?) do
+    magnitude = :math.pow(10, Float.floor(:math.log10(raw)))
+
+    [1, 2, 2.5, 5, 10]
+    |> Enum.map(&(&1 * magnitude))
+    |> Enum.reject(&(whole? and (&1 < 1 or &1 != Float.round(&1))))
+    |> Enum.find(&(&1 >= raw))
+    |> Kernel.||(if whole?, do: 1, else: raw)
+  end
+
+  # Float steps carry noise (0.1 * 3); whole scales are integers. A step is
+  # cleaned to twelve significant digits; a value on the scale to six past
+  # its step's first, so the zero of `-0.3 + 3 * 0.1` is zero.
+  defp clean(value, true), do: round(value)
+  defp clean(value, false), do: round_places(value, 11 - exponent(value))
+
+  defp clean(value, true, _step), do: round(value)
+  defp clean(value, false, step), do: round_places(value, 5 - exponent(step))
+
+  defp exponent(value) when value == 0, do: 0
+  defp exponent(value), do: value |> abs() |> :math.log10() |> Float.floor() |> trunc()
+
+  # Beyond what `Float.round/2` takes, the value as it is.
+  defp round_places(value, places) do
+    rounded = if places in 0..15, do: Float.round(value * 1.0, places), else: value * 1.0
+    if rounded == 0, do: 0.0, else: rounded
+  end
+
+  defp scale_ticks(nil, _lo, _hi, _height, _scale), do: []
+
+  defp scale_ticks(step, lo, hi, height, scale) do
+    count = round((hi - lo) / step)
+
+    for i <- 0..count do
+      value = clean(lo + i * step, is_integer(step), step)
+      %{value: value, top: percent_of(height - scale.(value), height)}
+    end
+  end
+
+  defp percent_of(_part, height) when height <= 0, do: 0.0
+  defp percent_of(part, height), do: round1(part / height * 100)
 
   # The scale's top: the caller's `y_max` when it clears the tallest bar (a
   # smaller one would push bars out of the box, so it is ignored).
