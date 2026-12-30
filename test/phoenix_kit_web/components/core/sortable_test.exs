@@ -116,4 +116,76 @@ defmodule PhoenixKitWeb.Components.Core.SortableTest do
       assert result =~ ~s(data-x="y")
     end
   end
+
+  describe "sortable_tbody/1 scope, group and target" do
+    test "scope becomes data-sortable-scope-* attrs, group and target pass through" do
+      assigns = %{}
+
+      result =
+        rendered_to_string(~H"""
+        <.sortable_tbody
+          id="cat-body"
+          event="reorder_items"
+          scope={%{category_uuid: "c1", parent: nil}}
+          group="items"
+          target="#catalogue"
+        >
+          <tr>
+            <td>row</td>
+          </tr>
+        </.sortable_tbody>
+        """)
+
+      assert result =~ ~s(data-sortable-scope-category-uuid="c1")
+      assert result =~ ~s(data-sortable-scope-parent="")
+      assert result =~ ~s(data-sortable-group="items")
+      assert result =~ ~s(data-sortable-target="#catalogue")
+    end
+
+    test "disabled drops scope, group and target with the hook" do
+      assigns = %{}
+
+      result =
+        rendered_to_string(~H"""
+        <.sortable_tbody id="b" event="e" enabled={false} scope={%{k: "v"}} group="g" target="#t">
+          <tr>
+            <td>row</td>
+          </tr>
+        </.sortable_tbody>
+        """)
+
+      refute result =~ "data-sortable-scope"
+      refute result =~ "data-sortable-group"
+      refute result =~ "data-sortable-target"
+    end
+
+    test "without them the body renders no scope, group or target" do
+      assigns = %{}
+
+      result =
+        rendered_to_string(~H"""
+        <.sortable_tbody id="b" event="e">
+          <tr>
+            <td>row</td>
+          </tr>
+        </.sortable_tbody>
+        """)
+
+      refute result =~ "data-sortable-scope"
+      refute result =~ "data-sortable-group"
+      refute result =~ "data-sortable-target"
+    end
+  end
+
+  describe "scope_attrs/1" do
+    test "dasherizes and lowercases keys, stringifies values, nil is empty" do
+      assert Enum.sort(scope_attrs(%{"Group_Uuid" => "g", n: 3, none: nil})) == [
+               {"data-sortable-scope-group-uuid", "g"},
+               {"data-sortable-scope-n", "3"},
+               {"data-sortable-scope-none", ""}
+             ]
+
+      assert scope_attrs(nil) == []
+    end
+  end
 end

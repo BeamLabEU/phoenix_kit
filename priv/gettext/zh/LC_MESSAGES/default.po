@@ -31742,6 +31742,11 @@ msgstr "打开后，你在本网站上（包括其他标签页）将切换到 %{
 msgid "This is for your work at %{organization}"
 msgstr "这与你在 %{organization} 的工作有关"
 
+#: lib/phoenix_kit_web/components/core/column_settings.ex:163
+#, elixir-autogen, elixir-format
+msgid "Filter by this column"
+msgstr "按此列筛选"
+
 #: lib/phoenix_kit/utils/date.ex:181
 #, elixir-autogen, elixir-format
 msgid "Fri"

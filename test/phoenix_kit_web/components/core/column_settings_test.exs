@@ -130,4 +130,71 @@ defmodule PhoenixKitWeb.Components.Core.ColumnSettingsTest do
 
     refute html =~ "Shown"
   end
+
+  describe "per-column filter toggle" do
+    defp render_filters(columns, selected, filters) do
+      assigns = %{columns: columns, selected: selected, filters: filters}
+
+      rendered_to_string(~H"""
+      <.column_settings_modal show={true} columns={@columns} selected={@selected} filters={@filters} />
+      """)
+    end
+
+    test "only a shown, filterable column gets the funnel, pressed when its filter is on" do
+      columns = [
+        %{id: "sku", label: "SKU", filterable: true},
+        %{id: "price", label: "Price", filterable: true},
+        %{id: "status", label: "Status"},
+        %{id: "hidden", label: "Hidden", filterable: true}
+      ]
+
+      html = render_filters(columns, ~w(sku price status), ~w(price))
+
+      buttons =
+        Regex.scan(~r/<button[^>]*phx-click="toggle_column_filter"[^>]*>/, html)
+        |> List.flatten()
+
+      assert length(buttons) == 2
+
+      assert Enum.any?(
+               buttons,
+               &(&1 =~ ~s(phx-value-column_id="sku") and &1 =~ ~s(aria-pressed="false"))
+             )
+
+      assert Enum.any?(
+               buttons,
+               &(&1 =~ ~s(phx-value-column_id="price") and &1 =~ ~s(aria-pressed="true"))
+             )
+
+      assert html =~ "hero-funnel"
+    end
+
+    test "without filterable columns there is no funnel" do
+      html = render_modal(["sku", "price"])
+      refute html =~ "toggle_column_filter"
+      refute html =~ "hero-funnel"
+    end
+
+    test "sections carry their own filters and the section id" do
+      assigns = %{
+        sections: [
+          %{
+            id: "items",
+            title: "Items",
+            columns: [%{id: "sku", label: "SKU", filterable: true}],
+            selected: ["sku"],
+            filters: ["sku"]
+          }
+        ]
+      }
+
+      html =
+        rendered_to_string(~H"""
+        <.column_settings_modal show={true} sections={@sections} />
+        """)
+
+      assert html =~ ~s(phx-value-section="items")
+      assert html =~ ~s(aria-pressed="true")
+    end
+  end
 end

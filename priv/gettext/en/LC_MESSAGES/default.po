@@ -31731,6 +31731,11 @@ msgstr ""
 msgid "This is for your work at %{organization}"
 msgstr ""
 
+#: lib/phoenix_kit_web/components/core/column_settings.ex:163
+#, elixir-autogen, elixir-format
+msgid "Filter by this column"
+msgstr ""
+
 #: lib/phoenix_kit/utils/date.ex:181
 #, elixir-autogen, elixir-format
 msgid "Fri"

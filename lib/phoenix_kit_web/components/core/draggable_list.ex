@@ -72,8 +72,41 @@ defmodule PhoenixKitWeb.Components.Core.DraggableList do
 
   Without `target`, a LiveComponent's `handle_event("reorder_…")` never fires and
   the event lands on the host LiveView instead.
+
+  ## A handle, scope and group
+
+  With `sortable_handle=".pk-drag-handle"` only the handle starts a drag;
+  `<.drag_handle />` renders one. `scope` (a map, sent back with the drop as
+  `data-sortable-scope-*` — a key `:group_uuid` arrives as `"groupUuid"`) and
+  `group` (a SortableJS group: lists sharing one let items move between them)
+  work as on `<.table_default>` and `<.sortable_tbody>`:
+
+      <.draggable_list
+        :for={group <- @groups}
+        id={"group-\#{group.uuid}-items"}
+        items={group.items}
+        on_reorder="reorder_items"
+        layout={:list}
+        sortable_handle=".pk-drag-handle"
+        scope={%{group_uuid: group.uuid}}
+        group="attribute-values"
+      >
+        <:item :let={item}>
+          <.drag_handle />
+          <span>{item.name}</span>
+        </:item>
+        <:empty>{gettext("No values yet.")}</:empty>
+      </.draggable_list>
+
+  `:empty` renders when `items` is empty, inside the container as a
+  `.sortable-ignore` block, so the hook never counts it as an item and a
+  grouped list that is empty still takes a drop. Without it an
+  empty list renders the (empty) container, as before. Other attributes
+  (`data-*`, `aria-*`, `role`) pass through to the container.
   """
   use Phoenix.Component
+
+  alias PhoenixKitWeb.Components.Core.Sortable
 
   attr :id, :string, required: true, doc: "Unique ID for the container"
   attr :items, :list, required: true, doc: "List of items to display"
@@ -110,8 +143,23 @@ defmodule PhoenixKitWeb.Components.Core.DraggableList do
     doc:
       "When false, the container renders without the SortableGrid hook and items skip the grab-cursor styling — useful when the list is too short to reorder (length <= 1). `data-id` is still emitted on each item so click-to-select handlers and test selectors work in both modes."
 
+  attr :scope, :map,
+    default: %{},
+    doc:
+      "Values sent back with the drop, as `data-sortable-scope-*` attributes on the container (keys dasherized; they reach the handler camelCased)."
+
+  attr :group, :string,
+    default: nil,
+    doc: "SortableJS group name: lists sharing one let items move between them."
+
+  attr :rest, :global, doc: "Other attributes for the container (`data-*`, `aria-*`, `role`)."
+
   slot :item, required: true, doc: "Slot to render each item, receives the item as let"
   slot :add_button, doc: "Optional slot for add button at end of container"
+
+  slot :empty,
+    doc:
+      "Rendered when `items` is empty, inside the container but ignored by the drag hook. Without it an empty list renders the empty container."
 
   def draggable_list(assigns) do
     item_id_fn = assigns[:item_id] || fn item -> item.id end
@@ -127,7 +175,12 @@ defmodule PhoenixKitWeb.Components.Core.DraggableList do
     assigns =
       assign(assigns,
         item_id_fn: item_id_fn,
-        container_class: container_class
+        container_class: container_class,
+        scope_attrs:
+          if(assigns[:draggable] != false,
+            do: Sortable.scope_attrs(assigns[:scope] || %{}),
+            else: []
+          )
       )
 
     ~H"""
@@ -139,8 +192,11 @@ defmodule PhoenixKitWeb.Components.Core.DraggableList do
       data-sortable-items={if @draggable, do: ".sortable-item"}
       data-sortable-hide-source={if @draggable, do: to_string(@hide_source)}
       data-sortable-handle={if @draggable, do: @sortable_handle}
+      data-sortable-group={if @draggable, do: @group}
       phx-hook={if @draggable, do: "SortableGrid"}
       class={@container_class}
+      {@scope_attrs}
+      {@rest}
     >
       <%= for item <- @items do %>
         <div
@@ -154,6 +210,12 @@ defmodule PhoenixKitWeb.Components.Core.DraggableList do
           {render_slot(@item, item)}
         </div>
       <% end %>
+
+      <%!-- Inside the container, so a grouped list that is empty still
+           takes a drop; `.sortable-ignore` keeps it out of the items. --%>
+      <div :if={@items == [] and @empty != []} class="sortable-ignore col-span-full">
+        {render_slot(@empty)}
+      </div>
 
       <%= if @add_button != [] do %>
         <div class="sortable-ignore">

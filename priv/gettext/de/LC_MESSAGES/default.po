@@ -31740,6 +31740,11 @@ msgstr "Beim Öffnen wechselst du auf dieser Website zu %{organization}, auch in
 msgid "This is for your work at %{organization}"
 msgstr "Das betrifft deine Arbeit bei %{organization}"
 
+#: lib/phoenix_kit_web/components/core/column_settings.ex:163
+#, elixir-autogen, elixir-format
+msgid "Filter by this column"
+msgstr "Nach dieser Spalte filtern"
+
 #: lib/phoenix_kit/utils/date.ex:181
 #, elixir-autogen, elixir-format
 msgid "Fri"

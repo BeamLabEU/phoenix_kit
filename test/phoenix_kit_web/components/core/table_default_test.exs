@@ -652,4 +652,90 @@ defmodule PhoenixKitWeb.Components.Core.TableDefaultTest do
       assert html =~ ~s(aria-label="Filter posts…")
     end
   end
+
+  describe "sort_header_cell/1 with a string field" do
+    test "a string field is sent as phx-value-by and lights up under a string sort" do
+      assigns = %{}
+
+      result =
+        rendered_to_string(~H"""
+        <.sort_header_cell field="ext:abc" sort={%{by: "ext:abc", dir: "desc"}}>X</.sort_header_cell>
+        """)
+
+      assert result =~ ~s(phx-value-by="ext:abc")
+      assert result =~ ~s(aria-sort="descending")
+      assert result =~ "hero-chevron-down-mini"
+    end
+
+    test "an atom field matches a string sort.by of the same text, and the reverse" do
+      assigns = %{}
+
+      atom_field =
+        rendered_to_string(~H"""
+        <.sort_header_cell field={:name} sort={%{by: "name", dir: :asc}}>Name</.sort_header_cell>
+        """)
+
+      string_field =
+        rendered_to_string(~H"""
+        <.sort_header_cell field="name" sort={%{by: :name, dir: :asc}}>Name</.sort_header_cell>
+        """)
+
+      for html <- [atom_field, string_field] do
+        assert html =~ ~s(aria-sort="ascending")
+        assert html =~ "hero-chevron-up-mini"
+      end
+    end
+
+    test "another column, or a sort with no column, stays inactive" do
+      assigns = %{}
+
+      other =
+        rendered_to_string(~H"""
+        <.sort_header_cell field="ext:a" sort={%{by: "ext:b", dir: :asc}}>A</.sort_header_cell>
+        """)
+
+      none =
+        rendered_to_string(~H"""
+        <.sort_header_cell field="a" sort={%{by: nil, dir: :asc}}>A</.sort_header_cell>
+        """)
+
+      for html <- [other, none] do
+        assert html =~ ~s(aria-sort="none")
+        assert html =~ "hero-chevron-up-down-mini"
+      end
+    end
+  end
+
+  describe "drag_handle/1" do
+    test "renders the grip in a span the SortableGrid handle selector finds" do
+      assigns = %{}
+
+      result =
+        rendered_to_string(~H"""
+        <.drag_handle data-tree-item="x" class="mr-2" />
+        """)
+
+      assert result =~ "<span"
+      refute result =~ "<td"
+      assert result =~ "pk-drag-handle"
+      assert result =~ "cursor-grab"
+      assert result =~ "mr-2"
+      assert result =~ "hero-bars-3"
+      assert result =~ ~s(title="Drag to reorder")
+      assert result =~ ~s(aria-label="Drag to reorder")
+      assert result =~ ~s(data-tree-item="x")
+    end
+
+    test "title and size can be set" do
+      assigns = %{}
+
+      result =
+        rendered_to_string(~H"""
+        <.drag_handle title="Move step" size="w-5 h-5" />
+        """)
+
+      assert result =~ ~s(title="Move step")
+      assert result =~ "w-5 h-5"
+    end
+  end
 end

@@ -49,6 +49,40 @@ defmodule PhoenixKitWeb.TableColumns do
   A modal with several tables (`sections`) sends a `"section"` param with
   add, remove and reorder — pick the spec by it and pass that. Reset carries
   no section: it resets every table the modal shows, so handle it apart.
+
+  ## Per-column filters
+
+  A column marked `filterable: true` in the spec gets a funnel toggle in
+  the modal: it says whether the table shows a filter input for that
+  column. Which filters are on is a second list per user, stored as the
+  `"column_filters"` field next to `"columns"`; only the choice is kept, not
+  what was typed into a filter (a filter value remembered for a week reads
+  as an empty table nobody can explain). A spec may set `default_filters`
+  (ids) for a user who has not chosen.
+
+      @column_events TableColumns.events(filters: true)
+
+      def mount(_params, _session, socket) do
+        user = socket.assigns.phoenix_kit_current_user
+
+        {:ok,
+         socket
+         |> assign(:columns, TableColumns.load(user, spec()))
+         |> assign(:column_filters, TableColumns.load_filters(user, spec()))}
+      end
+
+      def handle_event(event, params, socket)
+          when event in @column_events do
+        {:noreply,
+         TableColumns.handle_event(event, params, socket, spec(), :columns,
+           filters: :column_filters
+         )}
+      end
+
+  and the modal gets `filters={@column_filters}`. With `filters:` given,
+  `"toggle_column_filter"` updates that assign and Reset puts both lists
+  back to their defaults. A filter stays on while its column is hidden; the
+  table draws a filter only for a column it shows (`filters_shown/2`).
   """
 
   require Logger
@@ -57,20 +91,74 @@ defmodule PhoenixKitWeb.TableColumns do
   alias PhoenixKitWeb.Actor
 
   @field "columns"
+  @filters_field "column_filters"
   @events ~w(add_column remove_column reorder_columns reset_columns)
+  @filter_event "toggle_column_filter"
 
-  @type column :: %{required(:id) => String.t(), required(:label) => String.t() | (-> String.t())}
+  @type column :: %{
+          required(:id) => String.t(),
+          required(:label) => String.t() | (-> String.t()),
+          optional(:filterable) => boolean()
+        }
   @type spec :: %{
           required(:key) => String.t(),
           required(:columns) => [column()],
           optional(:defaults) => [String.t()],
           optional(:site_default) => (-> [String.t()] | nil),
-          optional(:min) => non_neg_integer()
+          optional(:min) => non_neg_integer(),
+          optional(:default_filters) => [String.t()]
         }
 
-  @doc "The events `handle_event/5` answers."
-  @spec events() :: [String.t()]
-  def events, do: @events
+  @doc """
+  The events `handle_event/5` answers. `events(filters: true)` adds
+  `"toggle_column_filter"`, for a table with per-column filters.
+  """
+  @spec events(keyword()) :: [String.t()]
+  def events(opts \\ []) do
+    if Keyword.get(opts, :filters, false), do: @events ++ [@filter_event], else: @events
+  end
+
+  @doc """
+  The columns whose filter `user` has on for the table `spec` describes —
+  only `filterable` ones. A user who has not chosen gets the spec's
+  `default_filters` (none when absent).
+  """
+  @spec load_filters(ViewPrefs.user(), spec()) :: [String.t()]
+  def load_filters(user, spec) do
+    user
+    |> ViewPrefs.get(spec.key)
+    |> Map.get(@filters_field)
+    |> resolve_filters(spec)
+  end
+
+  @doc """
+  The filters a stored choice turns on: the stored list's filterable ids,
+  or `default_filters` when nothing is stored. An empty list is a choice.
+  """
+  @spec resolve_filters(term(), spec()) :: [String.t()]
+  def resolve_filters(stored, spec) when is_list(stored), do: filterable(stored, spec)
+  def resolve_filters(_stored, spec), do: default_filters(spec)
+
+  @doc "The filters a user who has not chosen has on: the spec's `default_filters`."
+  @spec default_filters(spec()) :: [String.t()]
+  def default_filters(spec), do: filterable(Map.get(spec, :default_filters) || [], spec)
+
+  @doc "`filters` with `id` turned on or off — when `id` is a filterable column."
+  @spec toggle_filter([String.t()], term(), spec()) :: [String.t()]
+  def toggle_filter(filters, id, spec) do
+    cond do
+      id not in filterable_ids(spec) -> filters
+      id in filters -> List.delete(filters, id)
+      true -> filters ++ [id]
+    end
+  end
+
+  @doc """
+  The filters a table draws: those on whose column is shown, in the order
+  the columns are shown.
+  """
+  @spec filters_shown([String.t()], [String.t()]) :: [String.t()]
+  def filters_shown(filters, columns), do: Enum.filter(columns, &(&1 in filters))
 
   @doc "The columns `user` sees for the table `spec` describes."
   @spec load(ViewPrefs.user(), spec()) :: [String.t()]
@@ -162,32 +250,72 @@ defmodule PhoenixKitWeb.TableColumns do
   def reorder(current, _ordered, _spec), do: current
 
   @doc """
-  Applies one of the modal's events (`events/0`) to the list in assign
+  Applies one of the modal's events (`events/1`) to the list in assign
   `name`, saves it for the signed-in user, and answers the socket.
   Anything else — an unknown event, a malformed param — leaves it alone.
+
+  `opts`: `filters:` names the assign holding the per-column filters (see
+  "Per-column filters"). With it, `"toggle_column_filter"` updates that
+  list and Reset resets it too; without it the toggle is ignored.
   """
-  @spec handle_event(String.t(), map(), Phoenix.LiveView.Socket.t(), spec(), atom()) ::
+  @spec handle_event(String.t(), map(), Phoenix.LiveView.Socket.t(), spec(), atom(), keyword()) ::
           Phoenix.LiveView.Socket.t()
-  def handle_event("reset_columns", _params, socket, spec, name) do
-    case ViewPrefs.delete_fields(Actor.uuid(socket), spec.key, [@field]) do
+  def handle_event(event, params, socket, spec, name, opts \\ [])
+
+  def handle_event("reset_columns", _params, socket, spec, name, opts) do
+    filters = filters_assign(opts, name)
+    fields = if filters, do: [@field, @filters_field], else: [@field]
+
+    case ViewPrefs.delete_fields(Actor.uuid(socket), spec.key, fields) do
       {:ok, _prefs} -> :ok
       {:error, :no_user} -> :ok
       {:error, reason} -> log_failure(spec, reason)
     end
 
-    Phoenix.Component.assign(socket, name, default(spec))
+    socket = Phoenix.Component.assign(socket, name, default(spec))
+
+    if filters,
+      do: Phoenix.Component.assign(socket, filters, default_filters(spec)),
+      else: socket
   end
 
-  def handle_event(event, params, socket, spec, name) when event in @events do
+  def handle_event(@filter_event, %{"column_id" => id}, socket, spec, name, opts) do
+    case filters_assign(opts, name) do
+      nil ->
+        socket
+
+      filters ->
+        current = Map.get(socket.assigns, filters) || []
+
+        case toggle_filter(current, id, spec) do
+          ^current -> socket
+          changed -> save(socket, spec, filters, @filters_field, changed)
+        end
+    end
+  end
+
+  def handle_event(event, params, socket, spec, name, _opts) when event in @events do
     current = Map.get(socket.assigns, name) || []
 
     case apply_event(event, params, current, spec) do
       ^current -> socket
-      changed -> save(socket, spec, name, changed)
+      changed -> save(socket, spec, name, @field, changed)
     end
   end
 
-  def handle_event(_event, _params, socket, _spec, _name), do: socket
+  def handle_event(_event, _params, socket, _spec, _name, _opts), do: socket
+
+  # The assign `filters:` names — an atom other than nil/true/false and the
+  # columns' own assign; anything else means "no filters".
+  defp filters_assign(opts, name) do
+    case Keyword.get(opts, :filters) do
+      filters when is_atom(filters) and filters not in [nil, true, false] and filters != name ->
+        filters
+
+      _ ->
+        nil
+    end
+  end
 
   defp apply_event("add_column", %{"column_id" => id}, current, spec), do: add(current, id, spec)
 
@@ -199,14 +327,14 @@ defmodule PhoenixKitWeb.TableColumns do
 
   defp apply_event(_event, _params, current, _spec), do: current
 
-  defp save(socket, spec, name, columns) do
-    case ViewPrefs.put(Actor.uuid(socket), spec.key, %{@field => columns}) do
+  defp save(socket, spec, name, field, list) do
+    case ViewPrefs.put(Actor.uuid(socket), spec.key, %{field => list}) do
       {:ok, _prefs} -> :ok
       {:error, :no_user} -> :ok
       {:error, reason} -> log_failure(spec, reason)
     end
 
-    Phoenix.Component.assign(socket, name, columns)
+    Phoenix.Component.assign(socket, name, list)
   end
 
   # The reason's shape only: a database error can carry the query's values.
@@ -219,6 +347,14 @@ defmodule PhoenixKitWeb.TableColumns do
   defp shape(_reason), do: "an error"
 
   defp ids(spec), do: Enum.map(spec.columns, & &1.id)
+
+  defp filterable_ids(spec),
+    do: for(%{id: id} = c <- spec.columns, Map.get(c, :filterable) == true, do: id)
+
+  defp filterable(list, spec) do
+    offered = MapSet.new(filterable_ids(spec))
+    list |> Enum.filter(&(is_binary(&1) and MapSet.member?(offered, &1))) |> Enum.uniq()
+  end
 
   defp known(list, spec) do
     offered = MapSet.new(ids(spec))

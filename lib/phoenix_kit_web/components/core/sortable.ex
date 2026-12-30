@@ -64,16 +64,54 @@ defmodule PhoenixKitWeb.Components.Core.Sortable do
   Useful for view modes where the rendered order doesn't reflect
   the manual position field (e.g. sort-by-name views), since
   dragging in that state would write inconsistent positions.
+
+  ## Several bodies, one drag
+
+  `scope` and `group` are `<.table_default>`'s `reorder_scope` /
+  `reorder_group` for a hand-built body. `scope` is a map put on the
+  `<tbody>` as `data-sortable-scope-*` attributes, which the hook sends
+  back with the drop — one `<tbody>` per category, say, tells the handler
+  which category it reordered. A key `:category_uuid` arrives camelCased,
+  as `"categoryUuid"`. `group` names a SortableJS group: bodies sharing one
+  let a row move between them, and the drop goes to the receiving body's
+  `event` with both scopes.
+
+      <.sortable_tbody
+        :for={cat <- @categories}
+        id={"cat-\#{cat.uuid}-body"}
+        event="reorder_items"
+        scope={%{category_uuid: cat.uuid}}
+        group="catalogue-items"
+      >
+        ...
+      </.sortable_tbody>
   """
   attr :id, :string, required: true
   attr :enabled, :boolean, default: true
   attr :event, :string, required: true, doc: "LV event name pushed when the user drops a row."
+
+  attr :scope, :map,
+    default: %{},
+    doc:
+      "Values sent back with the drop, as `data-sortable-scope-*` attributes (keys dasherized; they reach the handler camelCased)."
+
+  attr :group, :string,
+    default: nil,
+    doc: "SortableJS group name: bodies sharing one let rows move between them."
+
+  attr :target, :string,
+    default: nil,
+    doc:
+      "CSS selector of the LiveComponent that handles `event` (e.g. `\"#my-table\"`); without it the event goes to the LiveView."
 
   attr :rest, :global
 
   slot :inner_block, required: true
 
   def sortable_tbody(assigns) do
+    assigns =
+      assign(assigns, :scope_attrs, if(assigns.enabled, do: scope_attrs(assigns.scope), else: []))
+
     ~H"""
     <tbody
       id={@id}
@@ -82,6 +120,9 @@ defmodule PhoenixKitWeb.Components.Core.Sortable do
       data-sortable-event={if @enabled, do: @event}
       data-sortable-items={if @enabled, do: ".sortable-item"}
       data-sortable-handle={if @enabled, do: ".pk-drag-handle"}
+      data-sortable-group={if @enabled, do: @group}
+      data-sortable-target={if @enabled, do: @target}
+      {@scope_attrs}
       {@rest}
     >
       {render_slot(@inner_block)}
@@ -116,4 +157,25 @@ defmodule PhoenixKitWeb.Components.Core.Sortable do
     </PhoenixKitWeb.Components.Core.TableDefault.table_default_row>
     """
   end
+
+  @doc false
+  # A `%{key => value}` scope map as `{"data-sortable-scope-<key>", value}`
+  # pairs the SortableGrid hook reads off its container and sends with the
+  # drop. Keys are dasherized and lowercased for the DOM (the hook hands them
+  # back camelCased); nil becomes "" so the handler can tell "no scope"
+  # (uncategorized) apart without ambiguity.
+  @spec scope_attrs(map()) :: [{String.t(), String.t()}]
+  def scope_attrs(scope) when is_map(scope) do
+    Enum.map(scope, fn {key, value} ->
+      {"data-sortable-scope-" <> scope_dash(to_string(key)), scope_value(value)}
+    end)
+  end
+
+  def scope_attrs(_scope), do: []
+
+  defp scope_dash(name), do: name |> String.replace("_", "-") |> String.downcase()
+
+  defp scope_value(nil), do: ""
+  defp scope_value(v) when is_binary(v), do: v
+  defp scope_value(v), do: to_string(v)
 end

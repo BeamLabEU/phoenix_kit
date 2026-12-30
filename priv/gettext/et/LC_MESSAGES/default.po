@@ -31750,6 +31750,11 @@ msgstr "Avamisel lülitud sellel saidil ümber organisatsioonile %{organization}
 msgid "This is for your work at %{organization}"
 msgstr "See puudutab sinu tööd organisatsioonis %{organization}"
 
+#: lib/phoenix_kit_web/components/core/column_settings.ex:163
+#, elixir-autogen, elixir-format
+msgid "Filter by this column"
+msgstr "Filtreeri selle veeru järgi"
+
 #: lib/phoenix_kit/utils/date.ex:181
 #, elixir-autogen, elixir-format
 msgid "Fri"
