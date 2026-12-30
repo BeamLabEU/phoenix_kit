@@ -1815,6 +1815,7 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
                PhoenixKit.Modules.Legal.consent_widget_enabled?() do %>
           <% config = PhoenixKit.Modules.Legal.get_consent_widget_config() %>
           <PhoenixKit.Modules.Legal.CookieConsent.cookie_consent
+            phoenix_kit_current_scope={assigns[:phoenix_kit_current_scope]}
             frameworks={config.frameworks}
             consent_mode={config.consent_mode}
             icon_position={config.icon_position}
