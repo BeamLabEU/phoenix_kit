@@ -151,7 +151,8 @@ defmodule PhoenixKit.API.OAuth.Tokens do
 
   The actor of a grant that no owner has approved yet carries `awaiting_approval: true`
   (`PhoenixKit.API.OAuth.Grants.awaiting?/1`): the token itself is good, and what the actor may
-  not do is decided by the executor.
+  not do is decided by the executor. Every actor returned here names its connection and the
+  application (`oauth_grant_uuid`, `oauth_client_uuid`).
   """
   @spec verify(term(), String.t() | nil) ::
           {:ok, Actor.t()}
