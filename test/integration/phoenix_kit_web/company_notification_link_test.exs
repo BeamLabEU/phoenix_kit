@@ -422,6 +422,67 @@ defmodule PhoenixKitWeb.CompanyNotificationLinkTest do
       end
     end
 
+    test "a company notice with no record opens the default page", s do
+      n =
+        notification(s.anna, s.oak, %{
+          metadata: %{
+            "notification_text" => "News on WM-7",
+            "notification_organization_uuid" => s.oak.uuid
+          }
+        })
+
+      assert OpenLink.path(n, nil, s.anna.uuid) == nil
+      [row] = Notifications.recent_for_user(s.anna.uuid, 5)
+      admin = Routes.path("/admin")
+
+      {:ok, bell, _} =
+        live_isolated(s.conn, NotificationsBell, session: %{"user_uuid" => s.anna.uuid})
+
+      assert {:error, {:live_redirect, %{to: ^admin}}} =
+               bell |> element("button[phx-value-uuid='#{row.uuid}']") |> render_click()
+
+      # The open URL is the switcher. After it, the default page — never "/".
+      page = s.conn |> get(open(n)) |> html_response(200)
+      assert page =~ "Switch and open"
+
+      switched = post(s.conn, open(n))
+      assert redirected_to(switched) == admin
+      assert acting_as(switched) == s.oak.uuid
+      assert switched |> recycle() |> get(open(n)) |> redirected_to() == admin
+
+      {:ok, _} = Roles.assign_role(s.anna, "Admin")
+      {:ok, inbox, _} = live(s.conn, Routes.path("/admin/notifications"))
+
+      assert inbox
+             |> element("button.leading-snug[phx-value-uuid='#{row.uuid}']")
+             |> render_click() =~ "News on WM-7"
+    end
+
+    test "a blank default still lands on the admin index after a switch", s do
+      on_exit(fn -> Settings.update_setting("notification_default_link", "/admin") end)
+      {:ok, _} = Settings.update_setting("notification_default_link", "")
+
+      n =
+        notification(s.anna, s.oak, %{
+          metadata: %{
+            "notification_text" => "News on WM-7",
+            "notification_organization_uuid" => s.oak.uuid
+          }
+        })
+
+      [row] = Notifications.recent_for_user(s.anna.uuid, 5)
+
+      {:ok, bell, html} =
+        live_isolated(s.conn, NotificationsBell, session: %{"user_uuid" => s.anna.uuid})
+
+      assert html =~ "cursor-default"
+      assert bell |> element("button[phx-value-uuid='#{row.uuid}']") |> render_click() =~ "News"
+
+      switched = post(s.conn, open(n))
+      assert redirected_to(switched) == Routes.path("/admin")
+      assert acting_as(switched) == s.oak.uuid
+    end
+
     test "the bell and the inbox", s do
       n = notification(s.anna, s.oak)
       [row] = Notifications.recent_for_user(s.anna.uuid, 5)

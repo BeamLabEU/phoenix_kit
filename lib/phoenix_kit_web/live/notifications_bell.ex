@@ -30,7 +30,6 @@ defmodule PhoenixKitWeb.Live.NotificationsBell do
   alias PhoenixKit.Notifications.Events
   alias PhoenixKit.Notifications.OpenLink
   alias PhoenixKit.Notifications.Render
-  alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Users.Auth, as: UserAuth
 
@@ -73,19 +72,18 @@ defmodule PhoenixKitWeb.Live.NotificationsBell do
 
     case Notifications.mark_seen(user_uuid, uuid) do
       {:ok, notification} ->
-        # Effective target: the notification's own link, else the host's
-        # configured catch-all default. Both are nil → no navigation (the row
-        # is informational; the click still cleared its unread state above).
+        # Only the record's own link may go through the company switcher.
+        # The catch-all is this person's page: a company notice with no
+        # record opens it directly, and does not switch accounts first.
         link = Render.render(notification, socket.assigns.locale).link
-        target = link || socket.assigns.default_link
 
-        case target do
+        case OpenLink.path(notification, link, user_uuid) || socket.assigns.default_link do
           nil ->
             warn_unlinked(notification)
             {:noreply, refresh(socket)}
 
-          target ->
-            {:noreply, open(socket, OpenLink.path(notification, target, user_uuid))}
+          path ->
+            {:noreply, open(socket, path)}
         end
 
       _ ->
@@ -260,44 +258,9 @@ defmodule PhoenixKitWeb.Live.NotificationsBell do
     end
   end
 
-  # Catch-all destination for notifications without a link of their own, from
-  # the `notification_default_link` setting. Defaults to `/admin` — the one page
-  # core declares unconditionally AND admits every authenticated visitor to
-  # (`PhoenixKitWeb.Users.Auth.landing_view?/1` exempts the index from the
-  # admin-area gate, so a recipient holding no permissions is greeted rather
-  # than bounced). Blank → nil (non-navigating). Built through Routes.path so it
-  # carries the URL prefix + the recipient's locale.
-  #
-  # It used to default to `/dashboard`. That page is DEPRECATED
-  # (`PhoenixKit.Install.Deprecations.user_dashboard_warning/0`) and hosts can
-  # compile it out with `user_dashboard_enabled: false`, so core must not steer
-  # anyone there by default. Same reasoning as the terminal of
-  # `PhoenixKit.Utils.Routes.safe_destination/2`.
-  defp default_link(locale) do
-    # Cache-backed read: refresh/1 runs on mount (twice) and on every notification
-    # PubSub event, so this is a hot path — the uncached get_setting/2 would hit
-    # the DB each time. The cache is invalidated when the setting is saved.
-    case Settings.get_setting_cached("notification_default_link", "/admin")
-         |> to_string()
-         |> String.trim() do
-      "" ->
-        nil
-
-      # Kept for hosts that saved the OLD default into the settings row while it
-      # was still the prefilled value: /dashboard 404s when the user dashboard is
-      # disabled, so fall back to no-op rather than send the user to a dead route.
-      "/dashboard" ->
-        if PhoenixKit.Config.user_dashboard_enabled?(),
-          do: Routes.path("/dashboard", locale: locale),
-          else: nil
-
-      "/" <> _ = path ->
-        Routes.path(path, locale: locale)
-
-      _ ->
-        nil
-    end
-  end
+  # `OpenLink.default_path/1`. Read on every refresh, so it stays on the
+  # settings cache rather than an uncached settings read.
+  defp default_link(locale), do: OpenLink.default_path(locale)
 
   # Dev nudge: when a clicked notification has neither its own link nor a
   # configured default, log how to wire it. Off unless the host opts in with

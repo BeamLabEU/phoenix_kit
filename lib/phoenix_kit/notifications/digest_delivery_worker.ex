@@ -101,14 +101,19 @@ defmodule PhoenixKit.Notifications.DigestDeliveryWorker do
         end
 
       :error ->
-        # Only a hand-inserted job reaches this — DigestWorker always writes
-        # ISO 8601 — and retrying a malformed value would burn every attempt.
-        Logger.warning("[DigestDeliveryWorker] #{about(args)} given up: unreadable expiry")
-        {:cancel, :expired}
+        give_up(args)
     end
   end
 
-  def perform(_job), do: :ok
+  # A job with no expiry, or one that is not a string. DigestWorker always
+  # writes ISO 8601; succeeding here would mark a digest delivered that was
+  # never sent, and retrying a malformed value would burn every attempt.
+  def perform(%Oban.Job{args: args}), do: give_up(args)
+
+  defp give_up(args) do
+    Logger.warning("[DigestDeliveryWorker] #{about(args)} given up: unreadable expiry")
+    {:cancel, :expired}
+  end
 
   defp parse_expires_at(value) when is_binary(value) do
     case DateTime.from_iso8601(value) do
@@ -119,7 +124,8 @@ defmodule PhoenixKit.Notifications.DigestDeliveryWorker do
 
   defp parse_expires_at(_value), do: :error
 
-  defp about(args), do: "#{args["channel"]} digest to #{args["recipient_uuid"]}"
+  defp about(%{} = args), do: "#{args["channel"]} digest to #{args["recipient_uuid"]}"
+  defp about(_args), do: "digest"
 
   defp deliver(%{"recipient_uuid" => recipient, "channel" => channel_key} = args) do
     type_key = args["type_key"]

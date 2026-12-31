@@ -417,6 +417,20 @@ defmodule PhoenixKit.Modules.Storage.Manager do
       end
   end
 
+  @doc false
+  # A local folder that is empty while records say it holds files is a disk
+  # that is not mounted. `file_exists?/1` reads the object as missing. Writing
+  # it there stores the bytes on the root filesystem, under the mount point.
+  @spec empty_mount?(String.t()) :: boolean()
+  def empty_mount?(file_path) when is_binary(file_path) do
+    {located, fallback} = read_order(file_path, [], :read)
+
+    Enum.any?(located ++ fallback, fn bucket ->
+      bucket.provider == "local" and
+        match?({:unknown, :empty_folder}, object_status(bucket, file_path))
+    end)
+  end
+
   @doc """
   Gets a public URL for a file from the highest priority bucket that has it.
   """

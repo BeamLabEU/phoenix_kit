@@ -323,6 +323,107 @@ test("nested sortable lists do not leak child ids into the outer list's ordered_
   ]);
 });
 
+test("emptying a form-mode list posts a blank value for the list that was left", () => {
+  const from = list(["a"], { sortableInput: "left[]" });
+  const to = list(["b"], { sortableInput: "right[]" });
+  const h = setup(from);
+  const item = from.children[0];
+  to.append(item);
+  from.children.splice(0, 1);
+
+  h.reordered(from, to, item);
+
+  const blank = from.children.find((c) => c.tagName === "INPUT");
+  assert.equal(blank.name, "left[]");
+  assert.equal(blank.value, "");
+  assert.equal(blank.attrs["data-sortable-blank"], "");
+  assert.deepEqual(item.events, ["input:input"]);
+});
+
+test("emptying a form-mode list into another form tells the source form", () => {
+  const from = list(["a"], { sortableInput: "left[]" });
+  const to = list([], { sortableInput: "right[]" });
+  const otherForm = {};
+  const h = setup(from);
+  const item = from.children[0];
+  item.input.form = otherForm;
+  to.append(item);
+  from.children.splice(0, 1);
+
+  h.reordered(from, to, item);
+
+  const blank = from.children.find((c) => c.tagName === "INPUT");
+  assert.equal(blank.name, "left[]");
+  assert.deepEqual(blank.events, ["input"]);
+});
+
+test("emptying a form-mode list into a list outside any form tells the source form", () => {
+  const from = list(["a"], { sortableInput: "left[]" });
+  const to = list([], { sortableInput: "right[]" });
+  const h = setup(from);
+  const item = from.children[0];
+  // The destination is in no form; the blank the source gets is in the source's.
+  item.input.form = null;
+  const created = [];
+  const make = h.env.window.document.createElement;
+  h.env.window.document.createElement = function (tag) {
+    const el = make.call(this, tag);
+    el.form = { name: "source" };
+    created.push(el);
+    return el;
+  };
+  to.append(item);
+  from.children.splice(0, 1);
+
+  h.reordered(from, to, item);
+
+  assert.equal(created.length, 1);
+  assert.deepEqual(created[0].events, ["input"]);
+});
+
+test("a list that takes an item drops the blank value it posted while empty", () => {
+  const from = list(["a", "c"], { sortableInput: "left[]" });
+  const to = list([], { sortableInput: "right[]" });
+  const blank = {
+    tagName: "INPUT",
+    name: "right[]",
+    value: "",
+    removed: false,
+    classList: { contains: () => false },
+    hasAttribute: (a) => a === "data-sortable-blank",
+    remove() { this.removed = true; },
+  };
+  to.children.push(blank);
+  const h = setup(from);
+  const item = from.children[0];
+  to.append(item);
+  from.children.splice(0, 1);
+
+  h.reordered(from, to, item);
+
+  assert.equal(blank.removed, true);
+  assert.equal(item.input.name, "right[]");
+  // The source still has an item, so it gets no blank of its own.
+  assert.equal(from.children.some((c) => c.tagName === "INPUT"), false);
+});
+
+test("a move inside one list leaves a blank input alone", () => {
+  const el = list(["a", "b"], { sortableInput: "order[]" });
+  const blank = {
+    tagName: "INPUT",
+    removed: false,
+    classList: { contains: () => false },
+    hasAttribute: (a) => a === "data-sortable-blank",
+    remove() { this.removed = true; },
+  };
+  el.children.push(blank);
+  const h = setup(el);
+
+  h.reordered(el, el, el.children[0]);
+
+  assert.equal(blank.removed, false);
+});
+
 test("two form-mode lists in the same form fire one input event on a cross-list move", () => {
   const sharedForm = {};
   const from = list(["a", "c"], { sortableInput: "left[]" });

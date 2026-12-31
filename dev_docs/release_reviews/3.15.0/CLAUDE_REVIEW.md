@@ -55,3 +55,54 @@ Good after the fixes below. Most of the change holds. One of its fixes did not w
 - Compile with warnings as errors (dev, test, prod), format, credo, dialyzer, gettext, docs: pass. JS: 1,799 passed.
 - Full suite in four partitions on fresh databases: 20,790 tests, 1 failure, the timing one above; its whole partition passed when run again.
 - Not run: `mix test.browser`. The upload panel fix was checked with the shipped script, not in a real browser.
+
+---
+
+## Second pass, before publishing (2026-12-31)
+
+**Scope:** the work done after the first pass: the Gemini follow-up (`3a12a8de7`), the Vibe fixes (`3f966fe27`) and the Grok fixes, which were uncommitted (`GROK_REVIEW.md`). Read line by line, run, and the whole gate run on the result. Not another review of the `v3.14.1..` range.
+
+### Verdict
+
+Ready to publish. The three sets of fixes hold. The Grok set needed three corrections, below. They are in the same commit as the Grok fixes.
+
+### Findings (fixed)
+
+#### BUG - MEDIUM: dialyzer failed on the `:short` number change
+- **File:** `lib/phoenix_kit_web/components/core/number_formatter.ex`
+- `if decimals >= 0 and abs(rounded) < 1_000` came after `Float.round(number, decimals)`, which takes `0..15` only, so the first half was always true and `quality.ci` stopped on `pattern_match`. Neither the Vibe nor the Grok pass ran dialyzer, so `mix precommit` and `mix prerelease` would both have failed.
+- **Fix:** the check is gone. A negative `decimals` is refused by `Float.round/2` before that line, as before.
+
+#### BUG - LOW: a blank order input stayed beside the real ids
+- **File:** `priv/static/assets/phoenix_kit_admin.js` (`SortableGrid.reordered`)
+- The new blank input of an empty form-mode list (`[""]`) was added but never taken away. An item dropped into a list rendered empty posted `["", "a"]` until the server rendered the list again, and for good under `phx-update="ignore"`, which the component's own doc offers.
+- **Fix:** `dropBlankOrderInput/1` removes it from the list an item arrives in, before the `input` event. Two JS tests.
+
+#### BUG - LOW: an emptied list's form was not told when the destination was in no form
+- **File:** the same function.
+- The blank's `input` event was sent only when the moved item's input had a form (`input.form && …`). With the destination outside any form the source form heard nothing and kept the item. The branch beside it, for a list that still has items, has no such condition.
+- **Fix:** `blank.form !== input.form`. One JS test, which fails on the old condition.
+
+#### NITPICK: which of `"email"` and `:email` wins depended on map order
+- **File:** `lib/phoenix_kit/notifications/types.ex` (`host_defaults/1`)
+- The channel keys of one type were stringified with `Map.new/2`, so the documented "a string key wins" held only because a small map lists atoms first. Sorted now, and tested.
+
+### Checked and sound
+
+- **Short numbers and byte sizes:** run over the edges (`999_949`, `999_950`, `999_999_999`, `1_023_948`, `1_023_949`, 2 TB, `decimals: 0` and `2`, base 1000 and 1024, a `Decimal`). No scientific notation left. Two changes of output to know: a size of 1000 to 1023 units now steps up (`1005.9 KB` is `1.0 MB`), and `decimals: 0` prints `2 KB`, where it printed `2.0 KB`.
+- **The empty-mount check:** asks local buckets only, so no extra HEAD. It covers the duplicate re-upload path, not a first upload, which still writes into an empty folder. The uploader sees the general "The server could not save it"; the log names the bucket and `empty_folder`.
+- **`DigestDeliveryWorker`** is new in this release, so cancelling a job with no expiry cannot meet jobs queued by an older version.
+- **The bell and the open controller:** a company notice with no record no longer switches and then opens `/`. `OpenLink.path/3` is `nil` without a record link, as the inbox already relied on.
+- **Vibe's fixes** (`fail_closed/1`, `actions/1`, the `:type` path of standalone notices, `ask/4` answering `:failed`, the storage page asking the library) and **Gemini's follow-up** (`safe_frame/1`, the CSP scan, `doneBytes`): no problem found.
+
+### Not fixed
+
+- **NITPICK:** `in_order/1` calls `to_string/1` on every `notification_type_order` entry, so an entry that is neither an atom nor a string (a tuple) raises. It is the host's own config, and `hidden_keys/0` does the same.
+- **NITPICK:** a first upload into an empty local folder that records say holds files is still written. Only the duplicate path refuses it.
+- The three owner decisions Vibe recorded in `dev_docs/todos.md` stand.
+
+### Verification
+
+- `mix precommit` parts: compile with warnings as errors, unused deps, `test.compile`, format, credo (no issues), dialyzer (passed, after the fix above), JS (1,804 passed).
+- Full suite on a fresh database, `--max-cases 8`: 139 doctests, 20,805 tests, 0 failures, 34 skipped, 2 excluded (both `:requires_createrole`).
+- `mix prerelease` on the committed tree: passed, release check 7 of 7, no vulnerabilities, no retired packages. The browser test needs Chromium's system libraries, which this container lacks; it passed with them on `LD_LIBRARY_PATH`.

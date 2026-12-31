@@ -7,7 +7,7 @@ defmodule PhoenixKit.Utils.NumberFormatLocaleTest do
 
   alias PhoenixKit.Utils.Number
 
-  doctest PhoenixKit.Utils.Number, only: [format: 2, separators: 1]
+  doctest PhoenixKit.Utils.Number, only: [format: 2, separators: 1, format_short: 1]
 
   @nbsp "\u00A0"
 

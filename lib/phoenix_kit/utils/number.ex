@@ -194,25 +194,37 @@ defmodule PhoenixKit.Utils.Number do
 
       iex> PhoenixKit.Utils.Number.format_short(123)
       "123"
+
+      iex> PhoenixKit.Utils.Number.format_short(999_950)
+      "1.0M"
   """
   @spec format_short(integer() | nil) :: String.t()
   def format_short(number) when is_integer(number) do
     cond do
-      number >= 1_000_000_000 ->
-        "#{Float.round(number / 1_000_000_000, 1)}B"
-
-      number >= 1_000_000 ->
-        "#{Float.round(number / 1_000_000, 1)}M"
-
-      number >= 1_000 ->
-        "#{Float.round(number / 1_000, 1)}K"
-
-      true ->
-        to_string(number)
+      number >= 1_000_000_000 -> abbreviate(number / 1_000_000_000, "B")
+      number >= 1_000_000 -> abbreviate(number / 1_000_000, "M")
+      number >= 1_000 -> abbreviate(number / 1_000, "K")
+      true -> Integer.to_string(number)
     end
   end
 
   def format_short(_number), do: "0"
+
+  # `"#{1000.0}"` is `"1.0e3"`. A coefficient that rounds to 1000 steps up a
+  # suffix (`999_950` is `1.0M`, not `1.0e3K`); billions stay `1000.0B`.
+  defp abbreviate(value, suffix) do
+    {text, suffix} =
+      value
+      |> Float.round(1)
+      |> :erlang.float_to_binary(decimals: 1)
+      |> carry_suffix(suffix)
+
+    text <> suffix
+  end
+
+  defp carry_suffix("1000.0", "K"), do: {"1.0", "M"}
+  defp carry_suffix("1000.0", "M"), do: {"1.0", "B"}
+  defp carry_suffix(text, suffix), do: {text, suffix}
 
   @doc """
   Formats a number as a percentage.

@@ -155,6 +155,22 @@ defmodule PhoenixKitWeb.Components.Core.DraggableListTest do
       assert a == ["a", "a"] and b == ["b", "b"]
     end
 
+    test "an empty list posts one blank value so the field stays in the form" do
+      assigns = %{items: []}
+
+      html =
+        rendered_to_string(~H"""
+        <.draggable_list id="order" items={@items} input_name="order[]">
+          <:item :let={item}>{item.name}</:item>
+        </.draggable_list>
+        """)
+
+      assert html =~ ~s(name="order[]")
+      assert html =~ ~s(value="")
+      assert html =~ "data-sortable-blank"
+      refute html =~ "data-sortable-order"
+    end
+
     test "with on_reorder too, both are set" do
       assigns = %{items: items()}
 

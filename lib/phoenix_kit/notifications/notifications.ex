@@ -188,6 +188,13 @@ defmodule PhoenixKit.Notifications do
     e ->
       Logger.warning("Notifications digest recipient insert failed: #{inspect(e.__struct__)}")
       :ok
+  catch
+    # A dead pool exits. Letting it escape skips the inbox row that
+    # `route_activity/2` writes next: `create_from_activity/2` then answers
+    # skipped. The exit reason can carry the request, so it stays out of the log.
+    :exit, _reason ->
+      Logger.warning("Notifications digest recipient insert failed: exit")
+      :ok
   end
 
   # Whether in-app delivery for this action's type is immediate (the default) vs

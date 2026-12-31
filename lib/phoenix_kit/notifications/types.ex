@@ -129,11 +129,13 @@ defmodule PhoenixKit.Notifications.Types do
       }
 
   is the host's word on the defaults, by type or sub-type key, core's and the
-  modules' alike. `"inapp"` stands for `default`, any other key for that channel
-  in `channel_defaults`, and it works as if the type had declared it: a stored
-  choice still wins, a sub-type that names the channel itself keeps its own
-  value unless the setting names the sub-type, and what is not named stays as
-  declared. A key no type has is ignored.
+  modules' alike. A key may be written as the atom of the same name
+  (`security:`) — the same reading as `:notification_type_order` — and a string
+  key wins when both are set. `"inapp"` (or `:inapp`) stands for `default`, any
+  other key for that channel in `channel_defaults`, and it works as if the type
+  had declared it: a stored choice still wins, a sub-type that names the channel
+  itself keeps its own value unless the setting names the sub-type, and what is
+  not named stays as declared. A key no type has is ignored.
 
   ## Events core emails itself
 
@@ -687,8 +689,9 @@ defmodule PhoenixKit.Notifications.Types do
     List.wrap(mod.notification_types())
   rescue
     e ->
+      # The message can quote what the callback read. The class is enough.
       Logger.warning(
-        "[Notifications.Types] #{inspect(mod)}.notification_types/0 failed: #{Exception.message(e)}"
+        "[Notifications.Types] #{inspect(mod)}.notification_types/0 failed: #{inspect(e.__struct__)}"
       )
 
       []
@@ -818,10 +821,18 @@ defmodule PhoenixKit.Notifications.Types do
 
   # What the host says for this key: the inbox's default (`nil` when it says
   # nothing) and the channels'. See "What is on before a person chooses".
+  # A string key wins over the atom of the same name. Either form of a channel
+  # key (`"email"` or `:email`) is the switch.
   defp host_defaults(key) do
     with %{} = all <- Application.get_env(:phoenix_kit, :notification_type_defaults),
-         %{} = defaults <- all[key] do
-      {good, bad} = Map.split_with(defaults, fn {k, v} -> is_binary(k) and is_boolean(v) end)
+         %{} = defaults <- fetch_host_defaults(all, key) do
+      {good, bad} = Map.split_with(defaults, fn {k, v} -> switch_key?(k) and is_boolean(v) end)
+      # Atom keys first, so the string of the same name is the one kept.
+      good =
+        good
+        |> Enum.sort_by(fn {k, _v} -> is_binary(k) end)
+        |> Map.new(fn {k, v} -> {to_string(k), v} end)
+
       if bad != %{}, do: warn_host_defaults(key, bad)
       Map.pop(good, "inapp")
     else
@@ -833,6 +844,39 @@ defmodule PhoenixKit.Notifications.Types do
         {nil, %{}}
     end
   end
+
+  # `nil` when this key is not in the setting. The value itself when it is,
+  # even when it is not a map, so the caller can warn about it.
+  defp fetch_host_defaults(all, key) do
+    case Map.fetch(all, key) do
+      {:ok, value} -> value
+      :error -> fetch_atom_key(all, key)
+    end
+  end
+
+  defp fetch_atom_key(all, key) do
+    case atom_form(key) do
+      nil ->
+        nil
+
+      atom ->
+        case Map.fetch(all, atom) do
+          {:ok, value} -> value
+          :error -> nil
+        end
+    end
+  end
+
+  # The atom exists only when the host's config (or this code) already used it.
+  defp atom_form(key) do
+    String.to_existing_atom(key)
+  rescue
+    ArgumentError -> nil
+  end
+
+  defp switch_key?(key) when is_binary(key), do: true
+  defp switch_key?(key) when is_atom(key) and key not in [nil, true, false], do: true
+  defp switch_key?(_key), do: false
 
   defp warn_host_defaults(key, bad) do
     Logger.warning(

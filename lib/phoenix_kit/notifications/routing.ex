@@ -80,6 +80,10 @@ defmodule PhoenixKit.Notifications.Routing do
     :exit, _reason ->
       Logger.warning("[Notifications.Routing] target check failed: exit")
       []
+
+    :throw, _value ->
+      Logger.warning("[Notifications.Routing] target check failed: throw")
+      []
   end
 
   @doc """

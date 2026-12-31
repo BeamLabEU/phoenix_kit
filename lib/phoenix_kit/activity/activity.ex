@@ -98,20 +98,29 @@ defmodule PhoenixKit.Activity do
           {:ok, entry}
 
         {:error, changeset} ->
-          Logger.warning("Failed to log activity: #{inspect(changeset.errors)}")
+          # The error values can repeat what was refused. The field names,
+          # and which action, are enough to find the call.
+          Logger.warning(
+            "Failed to log activity (#{action_name(attrs)}): " <>
+              "#{inspect(Keyword.keys(changeset.errors))}"
+          )
+
           {:error, changeset}
       end
     end)
   rescue
+    # Same rule as `log_many/2`: a database error's message can print the
+    # value it choked on. Only the exception's module is logged.
     e ->
-      Logger.warning("Activity logging error: #{inspect(e)}")
+      Logger.warning("Activity logging error: ** (#{inspect(e.__struct__)})")
       {:error, e}
   catch
     # A dead pool / checkout timeout exits rather than raises, and a throw
     # must not unwind into the caller either — on a checkout that caller is
-    # the shopper's LiveView.
+    # the shopper's LiveView. The reason can be the request itself
+    # (`{:timeout, {GenServer, :call, [pool, request, timeout]}}`).
     kind, reason when kind in [:exit, :throw] ->
-      Logger.warning("Activity logging error: #{inspect(kind)} #{inspect(reason)}")
+      Logger.warning("Activity logging error: #{kind}: #{shape(reason)}")
       {:error, reason}
   end
 

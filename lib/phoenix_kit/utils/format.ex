@@ -37,6 +37,9 @@ defmodule PhoenixKit.Utils.Format do
 
       iex> PhoenixKit.Utils.Format.bytes(nil, unknown: "0 B")
       "0 B"
+
+      iex> PhoenixKit.Utils.Format.bytes(1_023_949)
+      "1.0 MB"
   """
   @spec bytes(integer() | Decimal.t() | nil, keyword()) :: String.t()
   def bytes(value, opts \\ [])
@@ -53,9 +56,9 @@ defmodule PhoenixKit.Utils.Format do
     {kb, mb, gb} = unit_thresholds(Keyword.get(opts, :base, 1024))
 
     cond do
-      n >= gb -> "#{Float.round(n / gb, decimals)} GB"
-      n >= mb -> "#{Float.round(n / mb, decimals)} MB"
-      n >= kb -> "#{Float.round(n / kb, decimals)} KB"
+      n >= gb -> sized(n / gb, decimals, "GB")
+      n >= mb -> sized(n, mb, gb, decimals, "MB", "GB")
+      n >= kb -> sized(n, kb, mb, decimals, "KB", "MB")
       true -> "#{n} B"
     end
   end
@@ -85,4 +88,36 @@ defmodule PhoenixKit.Utils.Format do
 
   defp unit_thresholds(1000), do: {1_000, 1_000_000, 1_000_000_000}
   defp unit_thresholds(_), do: {1024, 1_048_576, 1_073_741_824}
+
+  # `"#{1000.0}"` is `"1.0e3"`. A unit that rounds to 1000 steps up
+  # (`1_023_949` bytes is `1.0 MB`, not `1.0e3 KB`). Gigabytes stay `1000.0 GB`.
+  defp sized(n, unit, next, decimals, suffix, next_suffix) do
+    if is_integer(decimals) and decimals >= 0 and Float.round(n / unit, decimals) >= 1000 do
+      sized(n / next, decimals, next_suffix)
+    else
+      sized(n / unit, decimals, suffix)
+    end
+  end
+
+  defp sized(value, decimals, suffix) do
+    rounded = if is_integer(decimals), do: Float.round(value, decimals), else: value
+    coefficient(rounded, decimals) <> " " <> suffix
+  end
+
+  # Fixed decimals, then the trailing zeros `"#{float}"` used to drop, so
+  # `1.50` stays `1.5`. A whole number keeps one place (`1.0`), and `1000.0`
+  # stays `1000.0` rather than `1.0e3`.
+  defp coefficient(rounded, decimals) when is_integer(decimals) and decimals >= 0 do
+    case rounded |> :erlang.float_to_binary(decimals: decimals) |> String.split(".", parts: 2) do
+      [whole, fraction] ->
+        fraction = String.trim_trailing(fraction, "0")
+        fraction = if fraction == "", do: "0", else: fraction
+        whole <> "." <> fraction
+
+      [whole] ->
+        whole
+    end
+  end
+
+  defp coefficient(rounded, _decimals), do: to_string(rounded)
 end

@@ -265,8 +265,15 @@ defmodule PhoenixKitWeb.PushOpenController do
     end
   end
 
+  # The record, or the notification default (`/admin`). Never `/`: that path
+  # belongs to the host and may 404. A notice with no record still switches
+  # when this URL was opened on purpose, then lands on the default page.
   defp link(notification, user) do
-    Render.render(notification, RecipientLocale.for_rendering(user)).link || Routes.path("/")
+    locale = RecipientLocale.for_rendering(user)
+
+    Render.render(notification, locale).link ||
+      OpenLink.default_path(locale) ||
+      Routes.path("/admin")
   end
 
   # Whose organizations this session may enter: the person acting, else the

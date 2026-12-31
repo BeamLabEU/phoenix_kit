@@ -92,16 +92,24 @@ defmodule PhoenixKitWeb.Components.Core.NumberFormatter do
   defp format_localized(number, :short, decimals, locale) do
     {_group, mark} = Number.separators(locale)
 
-    if keep_fraction?(number, decimals) do
-      # Below the first abbreviation the unlocalized path writes the number as
-      # it is — fraction included. Truncating here (short_input/2) rendered
-      # 4.7 as "4" and 999.95 as "999".
-      Number.format(number, locale: locale)
-    else
-      number
-      |> short_input(decimals)
-      |> format_number_value(:short)
-      |> String.replace(".", mark)
+    cond do
+      keep_fraction?(number, decimals) ->
+        # Below the first abbreviation the unlocalized path writes the number as
+        # it is — fraction included. Truncating here (short_input/2) rendered
+        # 4.7 as "4" and 999.95 as "999".
+        Number.format(number, locale: locale)
+
+      fixed_short?(number, decimals) ->
+        # `decimals:` is places to keep. Below 1,000 that is the number itself
+        # (`4.7` with `decimals: 1` was `4`). At 1,000 or more it only decides
+        # which suffix, as the unlocalized path does.
+        Number.format(number, locale: locale, decimals: decimals)
+
+      true ->
+        number
+        |> short_input(decimals)
+        |> format_number_value(:short)
+        |> String.replace(".", mark)
     end
   end
 
@@ -129,6 +137,21 @@ defmodule PhoenixKitWeb.Components.Core.NumberFormatter do
   end
 
   defp keep_fraction?(_number, _decimals), do: false
+
+  defp fixed_short?(number, decimals)
+       when is_float(number) and is_integer(decimals) and decimals >= 0 do
+    abs(Float.round(number, decimals)) < 1_000
+  end
+
+  defp fixed_short?(%Decimal{} = number, decimals)
+       when is_integer(decimals) and decimals >= 0 do
+    rounded = Decimal.round(number, decimals)
+
+    not (Decimal.nan?(rounded) or Decimal.inf?(rounded)) and
+      Decimal.compare(Decimal.abs(rounded), Decimal.new(1000)) == :lt
+  end
+
+  defp fixed_short?(_number, _decimals), do: false
 
   # As the unlocalized path: a float or Decimal is rounded to `decimals` first.
   defp short_input(number, decimals) when is_float(number) and is_integer(decimals),
@@ -160,7 +183,12 @@ defmodule PhoenixKitWeb.Components.Core.NumberFormatter do
 
     case format do
       :short ->
-        format_number_value(trunc(rounded), :short, nil)
+        # `Float.round/2` above has already refused a negative `decimals`.
+        if abs(rounded) < 1_000 do
+          :erlang.float_to_binary(rounded, decimals: decimals)
+        else
+          format_number_value(trunc(rounded), :short, nil)
+        end
 
       _ ->
         # `decimals: 0` renders no decimal point at all.
@@ -183,19 +211,7 @@ defmodule PhoenixKitWeb.Components.Core.NumberFormatter do
 
   # Format number with abbreviations (K, M, B)
   defp format_number_value(number, :short) when is_integer(number) do
-    cond do
-      number >= 1_000_000_000 ->
-        "#{Float.round(number / 1_000_000_000, 1)}B"
-
-      number >= 1_000_000 ->
-        "#{Float.round(number / 1_000_000, 1)}M"
-
-      number >= 1_000 ->
-        "#{Float.round(number / 1_000, 1)}K"
-
-      true ->
-        to_string(number)
-    end
+    Number.format_short(number)
   end
 
   # Fallback for non-integers

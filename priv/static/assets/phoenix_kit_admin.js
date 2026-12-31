@@ -330,6 +330,42 @@
         return null;
       },
 
+      // One hidden input named for the list, value blank, so an emptied
+      // form-mode list still posts the field (`[""]`). Not an item: a blank
+      // entry is not an id.
+      blankOrderInput: function(container) {
+        var name = container.dataset.sortableInput;
+        var kids = container.children || [];
+        for (var i = 0; i < kids.length; i++) {
+          if (kids[i].tagName === "INPUT" && kids[i].hasAttribute && kids[i].hasAttribute("data-sortable-blank")) {
+            kids[i].name = name;
+            kids[i].value = "";
+            return kids[i];
+          }
+        }
+        var blank = document.createElement("input");
+        blank.type = "hidden";
+        blank.name = name;
+        blank.value = "";
+        blank.setAttribute("data-sortable-blank", "");
+        if (blank.classList && blank.classList.add) blank.classList.add("sortable-ignore");
+        container.appendChild(blank);
+        return blank;
+      },
+
+      // A list that holds an item again posts no blank: the one it was
+      // rendered with while empty, or the one a move left behind, would
+      // otherwise stay beside the real ids (a list the page does not render
+      // again, `phx-update="ignore"`, keeps what is in the DOM).
+      dropBlankOrderInput: function(container) {
+        var kids = container.children || [];
+        for (var i = kids.length - 1; i >= 0; i--) {
+          if (kids[i].tagName === "INPUT" && kids[i].hasAttribute && kids[i].hasAttribute("data-sortable-blank")) {
+            kids[i].remove();
+          }
+        }
+      },
+
       reordered: function(fromContainer, toContainer, movedItem) {
         // The destination's direct items in their new order (the source lost
         // one, its remaining order unchanged, so it needs no reorder of its
@@ -364,29 +400,39 @@
             movedItem.appendChild(input);
           }
           input.name = inputName;
+          if (crossContainer) this.dropBlankOrderInput(toContainer);
+          // A source list with nothing left posts one blank value, so the
+          // form still names it. The blank is in place before the event:
+          // that event serializes the whole form.
+          var blank = null;
+          if (broughtInput && crossContainer && this.items(fromContainer).length === 0) {
+            blank = this.blankOrderInput(fromContainer);
+          }
           input.dispatchEvent(new Event("input", { bubbles: true }));
-          // An item that brought its input came from a form-mode list, whose
-          // form has heard only the destination so far (when it is a different
-          // form): it learns of the loss through an input that stayed behind,
-          // as in the branch below, or its next render puts the item back
-          // beside the destination's copy. (A list emptied this way has no
-          // input left to tell it.)
+          // An item that brought its input came from a form-mode list. When
+          // that list's form is not the destination's, it hears the loss
+          // through an input that stayed behind, or through the blank one
+          // an emptied list now holds.
           if (broughtInput && crossContainer) {
             var restFrom = this.items(fromContainer);
             var leftFrom = restFrom.length ? this.orderInput(restFrom[0]) : null;
             if (leftFrom && (!leftFrom.form || leftFrom.form !== input.form)) {
               leftFrom.dispatchEvent(new Event("input", { bubbles: true }));
+            } else if (blank && blank.form !== input.form) {
+              blank.dispatchEvent(new Event("input", { bubbles: true }));
             }
           }
         } else if (input && crossContainer) {
           // Into a list without form mode: it no longer posts with the old
-          // form, which hears about it through an input that stayed behind.
-          // (A list emptied this way has no input left to tell it; its
-          // form sees the change on its next input.)
+          // form, which hears about it through an input that stayed behind,
+          // or through the blank one an emptied list now holds.
           input.remove();
           var rest = this.items(fromContainer);
           var left = rest.length ? this.orderInput(rest[0]) : null;
           if (left) left.dispatchEvent(new Event("input", { bubbles: true }));
+          else if (fromContainer.dataset.sortableInput) {
+            this.blankOrderInput(fromContainer).dispatchEvent(new Event("input", { bubbles: true }));
+          }
         }
 
         // Form mode without an event name sends nothing; otherwise the

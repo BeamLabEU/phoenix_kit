@@ -95,6 +95,30 @@ defmodule PhoenixKitWeb.Components.Core.NumberFormatterTest do
       assert render_number(%{number: 999.99, format: :short, decimals: 0, locale: "en"}) =~ "1.0K"
     end
 
+    test ":short steps up instead of printing scientific notation" do
+      # `"#{1000.0}"` is `"1.0e3"`, so 999_950 used to render as "1.0e3K".
+      assert render_number(%{number: 999_950, format: :short}) =~ "1.0M"
+      refute render_number(%{number: 999_950, format: :short}) =~ "e3"
+      assert render_number(%{number: 999_949, format: :short}) =~ "999.9K"
+      assert render_number(%{number: 999_950, format: :short, locale: "de"}) =~ "1,0M"
+      assert render_number(%{number: 999_950_000_000, format: :short}) =~ "1000.0B"
+    end
+
+    test ":short below 1000 keeps the decimals it was given" do
+      assert render_number(%{number: 4.7, format: :short, decimals: 1}) =~ "4.7"
+      assert render_number(%{number: 4.7, format: :short, decimals: 1, locale: "de"}) =~ "4,7"
+      assert render_number(%{number: -4.7, format: :short, decimals: 1, locale: "de"}) =~ "-4,7"
+
+      assert render_number(%{
+               number: Decimal.new("4.7"),
+               format: :short,
+               decimals: 1,
+               locale: "de"
+             }) =~ "4,7"
+
+      assert render_number(%{number: 999.99, format: :short, decimals: 0}) =~ "1.0K"
+    end
+
     test ":short below the first abbreviation keeps the fraction" do
       # Without a locale the path writes the number as it is; truncating the
       # localized one rendered 4.7 as "4" and 999.95 as "999".

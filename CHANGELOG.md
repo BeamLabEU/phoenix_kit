@@ -184,6 +184,37 @@ No new core database migration (latest stays V243). Reload the kit's vendored Ja
     the system temp dir on a hard kill, and its job's enqueue survives a dead pool.
   - `CountryData.get_standard_vat_rate/1` accepts the float rates the countries data ships
     (CH 7.7, FI 25.5) instead of raising.
+  - A host's `notification_type_defaults` written with atom keys (`security:`,
+    `:email`) is read, as the order setting already is. A string key still wins
+    when both are set.
+  - `Activity.log/1` logs an exception's class and an exit's shape only, as
+    `log_many/2` already did. A changeset that is refused names the action and
+    the fields, not the values.
+  - A digest delivery job with no readable expiry is cancelled. Marking it done
+    would record a summary that was never sent.
+  - A throw while choosing notification channels answers no external targets, as
+    a raise or an exit already did, so the inbox row is still created.
+  - A module `notification_types/0` that raises is logged by the exception's
+    class only.
+  - `<.formatted_number format={:short}>` no longer prints scientific notation
+    when a value rounds to the next suffix (`999_950` was `1.0e3K`; it is
+    `1.0M`). The same rounding in file sizes (`1_023_949` bytes was `1.0e3 KB`)
+    steps up a unit. Below 1,000, `decimals` keeps that many places (`4.7`
+    with `decimals={1}` was `4`).
+  - Re-uploading a file onto an empty mount (the folder is there, empty, and
+    records say it holds files) does not write the bytes onto that folder.
+    A bucket that says the object is gone still receives them.
+  - `<.draggable_list input_name>` posts one blank value (`[""]`) while the
+    list is empty, rendered that way or emptied by a move, so the form still
+    names that list. A blank entry is not an id, and it goes when an item is
+    dropped in. A source list whose form is not the destination's is told of
+    the move also when the destination is in no form at all.
+  - A company notice with no record link opens the notification default
+    (`/admin`) directly. Opening its switcher URL on purpose still switches,
+    then lands on that default. A blank default still lands on `/admin`
+    after the switch.
+  - Recording a digest recipient that exits (a dead pool) no longer skips
+    the inbox row written after it. The log names the exit, not the reason.
 
 ## 3.14.1 - 2026-12-27
 

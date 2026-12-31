@@ -27,9 +27,9 @@ defmodule PhoenixKit.Activity.LogNeverUnwindsTest do
     def get_by(_queryable, _clauses, _opts \\ []), do: throw(:fan_out_thrown)
     def get(_queryable, _id, _opts \\ []), do: throw(:fan_out_thrown)
 
-    defp fail("raise"), do: raise("boom")
-    defp fail("exit"), do: exit(:pool_down)
-    defp fail("throw"), do: throw(:thrown)
+    defp fail("raise"), do: raise("SECRET-LOG-4711")
+    defp fail("exit"), do: exit({:timeout, {GenServer, :call, [:pool, "SECRET-EXIT-4711", 5000]}})
+    defp fail("throw"), do: throw("SECRET-THROW-4711")
   end
 
   setup do
@@ -64,6 +64,8 @@ defmodule PhoenixKit.Activity.LogNeverUnwindsTest do
         end)
 
       assert log =~ "Activity logging error"
+      # The message, the exit's request and a thrown term stay out of the log.
+      refute log =~ "SECRET"
     end
   end
 end

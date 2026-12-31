@@ -62,6 +62,15 @@ defmodule PhoenixKit.Notifications.DigestDeliveryWorkerTest do
     assert DigestDeliveryWorker.perform(job) == {:cancel, :expired}
   end
 
+  test "a job with no readable expiry is cancelled, not marked delivered" do
+    job = %Oban.Job{args: %{"recipient_uuid" => Ecto.UUID.generate(), "channel" => "email"}}
+
+    assert DigestDeliveryWorker.perform(job) == {:cancel, :expired}
+
+    assert DigestDeliveryWorker.perform(%Oban.Job{args: %{"expires_at" => "yesterday"}}) ==
+             {:cancel, :expired}
+  end
+
   test "an hourly summary lasts three hours, the others their window up to a day" do
     ends = ~U[2026-12-02 10:00:00.000000Z]
     lasts = &DateTime.diff(DigestDeliveryWorker.expires_at(ends, &1), ends)

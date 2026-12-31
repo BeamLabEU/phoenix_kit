@@ -42,10 +42,12 @@ defmodule PhoenixKit.Notifications.OpenLink do
 
   alias PhoenixKit.Activity
   alias PhoenixKit.Activity.Entry
+  alias PhoenixKit.Config
   alias PhoenixKit.Notifications.Notification
   alias PhoenixKit.Notifications.Render
   alias PhoenixKit.RepoHelper
   alias PhoenixKit.ResourceLinks
+  alias PhoenixKit.Settings
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.ManagedOrganizations.Sessions, as: OrganizationSessions
   alias PhoenixKit.Utils.RecipientLocale
@@ -69,6 +71,40 @@ defmodule PhoenixKit.Notifications.OpenLink do
       open_path(id)
     else
       _ -> link
+    end
+  end
+
+  @doc """
+  Where a notification with no link of its own opens, from the
+  `notification_default_link` setting.
+
+  Defaults to `/admin`: that page exists on every install and admits every
+  signed-in visitor. A blank value is `nil` (the click stays put). A saved
+  `/dashboard` is `nil` when the user dashboard is compiled out, because that
+  route then 404s. Built through `Routes.path/2`, so it carries the URL prefix
+  and `locale`.
+
+  This is not a record link. `path/3` must not be given it: a company notice
+  with no record would switch accounts and then have nowhere to open.
+  """
+  @spec default_path(String.t() | nil) :: String.t() | nil
+  def default_path(locale) do
+    case Settings.get_setting_cached("notification_default_link", "/admin")
+         |> to_string()
+         |> String.trim() do
+      "" ->
+        nil
+
+      "/dashboard" ->
+        if Config.user_dashboard_enabled?(),
+          do: Routes.path("/dashboard", locale: locale),
+          else: nil
+
+      "/" <> _ = path ->
+        Routes.path(path, locale: locale)
+
+      _ ->
+        nil
     end
   end
 

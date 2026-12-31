@@ -119,12 +119,17 @@ defmodule PhoenixKitWeb.Components.Core.DraggableList do
         </.draggable_list>
       </.form>
 
-  Save receives `%{"order" => [id1, id2, …]}`. A `phx-change` handler that
-  re-renders the list must render it in the posted order (or the patch puts
-  the items back); one that does not care can pass `phx-update="ignore"`,
-  which keeps whatever the person arranged until the next mount. An item
-  dragged into another form-mode list of the same `group` takes that list's
-  `input_name`.
+  Save receives `%{"order" => [id1, id2, …]}`. An empty list, whether it was
+  rendered empty or a move emptied it, posts one blank value (`[""]`) so the
+  field is still in the form; a blank entry is not an id (an
+  `Ecto.Changeset.cast/4` of an array field drops it). Without it the field
+  would be missing and a cast would leave the old order in place, drawing the
+  moved item in both lists. The blank goes when an item is dropped in. A
+  `phx-change` handler that re-renders the list must render it in the posted
+  order (or the patch puts the items back); one that does not care can pass
+  `phx-update="ignore"`, which keeps whatever the person arranged until the
+  next mount. An item dragged into another form-mode list of the same
+  `group` takes that list's `input_name`.
 
   `keyboard` makes every item a Tab stop that moves with the arrow keys (up
   or left earlier, down or right later, one place at a time, a grid
@@ -261,6 +266,14 @@ defmodule PhoenixKitWeb.Components.Core.DraggableList do
       {@scope_attrs}
       {@rest}
     >
+      <input
+        :if={@input_name && @items == []}
+        type="hidden"
+        name={@input_name}
+        value=""
+        data-sortable-blank
+        class="sortable-ignore"
+      />
       <%= for item <- @items do %>
         <div
           class={[

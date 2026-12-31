@@ -81,6 +81,21 @@ defmodule PhoenixKit.Notifications.TypeOptionsTest do
              )
     end
 
+    test "an atom key is the same switch as its string, and the string wins" do
+      host(%{security: %{inapp: false, email: true}, mentions: %{email: true}})
+
+      refute Types.default_for("security")
+      assert Types.channel_default("security", "email") == true
+      assert Types.channel_default("mentions", "email") == true
+
+      host(%{"security" => %{"email" => false}, security: %{email: true}})
+      assert Types.channel_default("security", "email") == false
+
+      # The same for a channel key written both ways inside one type.
+      host(%{"security" => %{"email" => false, email: true}})
+      assert Types.channel_default("security", "email") == false
+    end
+
     test "a value that is no switch is ignored, with a warning" do
       host(%{"security" => %{"inapp" => "off", "email" => true}, "account" => false})
 

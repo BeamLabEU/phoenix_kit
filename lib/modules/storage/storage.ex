@@ -7471,9 +7471,17 @@ defmodule PhoenixKit.Modules.Storage do
                 _ = queue_variant_generation(existing_file, user_uuid, original_filename)
                 {:ok, existing_file, :duplicate}
 
+              :unchecked ->
+                # An empty mount looks like a missing object. Writing it stores
+                # the bytes on the root filesystem and reports a restore.
+                Logger.warning(
+                  "Duplicate file #{existing_file.uuid} was not written again: storage could not be checked"
+                )
+
+                {:error, :storage_unchecked}
+
               :missing ->
-                # The object is not there (or no bucket says it is): write
-                # the uploaded bytes again
+                # Every bucket that was asked says the object is not there.
                 Logger.warning(
                   "Duplicate file detected but missing from storage: #{existing_file.uuid}"
                 )
@@ -8836,11 +8844,11 @@ defmodule PhoenixKit.Modules.Storage do
   end
 
   defp verify_file_in_storage(stored_file_path) do
-    # Check if file actually exists in storage buckets
-    Logger.info("Verifying file in storage: #{stored_file_path}")
-    exists = Manager.file_exists?(stored_file_path)
-    Logger.info("File exists? #{exists}")
-    if exists, do: :exists, else: :missing
+    cond do
+      Manager.file_exists?(stored_file_path) -> :exists
+      Manager.empty_mount?(stored_file_path) -> :unchecked
+      true -> :missing
+    end
   end
 
   # Writes the uploaded bytes again, under the key the original row names.

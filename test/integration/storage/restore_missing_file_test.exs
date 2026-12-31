@@ -251,6 +251,17 @@ defmodule PhoenixKit.Integration.Storage.RestoreMissingFileTest do
   end
 
   describe "a write that fails changes nothing that is recorded" do
+    test "an empty folder that records say holds files is not written into", ctx do
+      stored = stored!(ctx)
+      before = records(stored.file)
+      File.rm_rf!(ctx.root)
+      File.mkdir_p!(ctx.root)
+
+      assert {:error, :storage_unchecked} = stored.upload.()
+      assert records(stored.file) == before
+      assert File.ls!(ctx.root) == []
+    end
+
     test "the folder of the only bucket is gone", ctx do
       stored = stored!(ctx)
       before = records(stored.file)
