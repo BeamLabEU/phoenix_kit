@@ -982,6 +982,7 @@ test("a refused row that arrives after the entry has gone turns the file from up
   assert.deepStrictEqual(q.observe([row("r2", b), refused], 115), ["r1"]);
   assert.strictEqual(a.state, "failed");
   assert.strictEqual(a.errorText, "Not received in full");
+  assert.strictEqual(q.doneBytes, 0);
   assert.strictEqual(b.state, "uploading");
 
   // The row goes once cancelled; the failure stays, and can be tried again.

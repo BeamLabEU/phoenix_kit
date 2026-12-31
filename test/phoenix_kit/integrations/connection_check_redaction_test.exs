@@ -43,6 +43,8 @@ defmodule PhoenixKit.Integrations.ConnectionCheckRedactionTest do
           {{:timeout, {GenServer, :call, [:pool, {:get, "/bot#{@secret}/getMe"}, 5000]}},
            "{:timeout, {GenServer, :call, 3}}"},
           {{{:badmatch, @secret}, [{Pool, :go, [@secret], []}]}, "details_not_logged"},
+          {{%RuntimeError{message: @secret},
+            [@secret, {Pool, :go, [@secret], [secret: @secret]}]}, "frame_not_logged"},
           {{:bad, @secret}, "{:bad, :details_not_logged}"},
           {@secret, "details_not_logged"},
           {:normal, ":normal"}

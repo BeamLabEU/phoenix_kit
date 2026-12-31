@@ -327,7 +327,10 @@ defmodule PhoenixKitWeb.Components.Core.StatCard do
       >
         <.icon name="hero-information-circle" class="w-4 h-4" />
       </button>
-      <span class="dropdown-content block z-20 w-64 rounded-box bg-base-100 text-base-content shadow-lg border border-base-300 p-3 text-sm font-normal normal-case tracking-normal">
+      <span
+        tabindex="-1"
+        class="dropdown-content block z-20 w-64 rounded-box bg-base-100 text-base-content shadow-lg border border-base-300 p-3 text-sm font-normal normal-case tracking-normal"
+      >
         {render_slot(@info)}
       </span>
     </span>

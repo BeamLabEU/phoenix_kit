@@ -117,3 +117,10 @@ Ready for `3.15.0` release preparation (`mix.exs` bumped to `3.15.0` and `CHANGE
 - **`mix precommit`:** Passed (compile with `--warnings-as-errors`, `deps.unlock --check-unused`, `test.compile`, `format --check-formatted`, `credo --strict` 0 issues across 2,551 files, `dialyzer` clean, 1,797/1,797 JS tests).
 - **PostgreSQL test run:** All regression, feature, invariant (`schema_prefix_test`, `module_owned_tables_test`, `oban_unique_states_test`, `expected_schema/object_test`, `csp_inline_tags_test`), and modified suites passed (`FanOutDigestTest`, `ExecutorSessionTest`, `LogManyTest` verified 0 failures; only 1 unrelated shared-DB state assertion in `MediaStorageTest` where the persistent scratch DB's Default profile was at revision 9 instead of fresh revision 1).
 - **Release gates:** Verified `deps.get --check-locked`, `MIX_ENV=prod mix compile --force --warnings-as-errors`, `deps.audit` (0 vulnerabilities), `hex.audit` (0 retired/advisory packages), `docs` (`doc/PhoenixKit.Migrations.ModuleChain.html` generated), `hex.build`, `phoenix_kit.release_check` (6/7 passed; only `Git Tree Clean` awaits committing), and `package.clean`.
+
+## Follow-up polish (after `499ad2e62`)
+
+- **Upload queue `doneBytes` on late refused rows (`phoenix_kit_upload_manager.js` & `phoenix_kit_admin.js`):** Subtracted `Math.max(0, over.size - over.base)` from `this.doneBytes` when a late refused row flips an item from `"done"` back to `"failed"`.
+- **`Probe.exit_shape/1` frame sanitization (`lib/phoenix_kit/integrations/probe.ex`):** Restricted `{error, stack}` frames to valid BEAM stack tuples with `:file`/`:line` location keys only, replacing non-frame entries with `:frame_not_logged`.
+- **`PhoenixKit.Test.CSP` linear scan on unclosed tags (`lib/phoenix_kit/test/csp.ex`):** Excluded `<` from unquoted attribute scans (`[^'"<>]`), eliminating quadratic rescanning on unclosed opening tags.
+- **`StatCard` info popover (`lib/phoenix_kit_web/components/core/stat_card.ex`):** Added `tabindex="-1"` to `.dropdown-content` so clicking/selecting text inside the popover keeps it open without adding a keyboard Tab stop.

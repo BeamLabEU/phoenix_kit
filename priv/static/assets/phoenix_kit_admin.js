@@ -10485,6 +10485,7 @@
         over.error = late.error;
         over.errorText = late.errorText || null;
         over.bytes = 0;
+        this.doneBytes = Math.max(0, this.doneBytes - Math.max(0, over.size - over.base));
       }
     }
 

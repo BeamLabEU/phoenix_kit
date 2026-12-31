@@ -220,6 +220,8 @@ defmodule PhoenixKitWeb.Components.Core.StatCardTest do
 
       assert html =~ "hero-information-circle"
       assert html =~ ~s(aria-label="More information")
+      assert html =~ ~s(tabindex="-1")
+      refute html =~ ~s(tabindex="0")
       assert html =~ "Distinct visitors."
     end
 

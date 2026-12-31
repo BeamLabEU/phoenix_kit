@@ -276,5 +276,11 @@ defmodule PhoenixKit.TestCSPTest do
     assert CSP.inline_tags(~s(<div data-x="<script>1</script>"></div>)) == []
     assert CSP.inline_tags("<textarea><script>1</script></textarea>") == []
     assert CSP.inline_tags("<title><style>p{}</style></title>") == []
+
+    # Unclosed opening tags stay linear-time rather than rescanning to EOF quadratically.
+    unclosed = String.duplicate("<div a=\"b\" ", 10_000) <> "<script>1</script>"
+    {elapsed_us, tags} = :timer.tc(fn -> CSP.inline_tags(unclosed) end)
+    assert tags == ["<script>"]
+    assert elapsed_us < 1_000_000
   end
 end

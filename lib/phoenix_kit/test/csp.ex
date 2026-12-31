@@ -60,7 +60,7 @@ defmodule PhoenixKit.Test.CSP do
   # `<script>` or `<style>` element (self-closing `/>` or with its body), or
   # any other opening tag (so `<!--` or `<script>` inside a quoted attribute is
   # consumed and cannot mislead the scan).
-  @element ~r{<!--(?:>|->|.*?(?:-->|\z))|<(textarea|title)(?=[\s/>])(?:"[^"]*"|'[^']*'|[^'">])*(?:/\s*>|>.*?(?:</\1\s*>|\z))|<(script|style)(?=[\s/>])((?:"[^"]*"|'[^']*'|[^'">])*?)(?:(/\s*>)|>.*?(?:</\2\s*>|\z))|<[a-z](?:"[^"]*"|'[^']*'|[^'">])*>}is
+  @element ~r{<!--(?:>|->|.*?(?:-->|\z))|<(textarea|title)(?=[\s/>])(?:"[^"]*"|'[^']*'|[^'"<>])*(?:/\s*>|>.*?(?:</\1\s*>|\z))|<(script|style)(?=[\s/>])((?:"[^"]*"|'[^']*'|[^'"<>])*?)(?:(/\s*>)|>.*?(?:</\2\s*>|\z))|<[a-z](?:"[^"]*"|'[^']*'|[^'"<>])*>}is
   @attribute ~r{([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?}
 
   @type policy :: Plug.Conn.t() | String.t()

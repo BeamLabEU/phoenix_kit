@@ -170,13 +170,33 @@ defmodule PhoenixKit.Integrations.Probe do
        do: {exit_shape(reason), {module, function, length(arguments)}}
 
   defp exit_shape({error, stack}) when is_exception(error) and is_list(stack),
-    do: {error, Enum.map(stack, &Stacktrace.without_arguments/1)}
+    do: {error, Enum.map(stack, &safe_frame/1)}
 
   defp exit_shape(reason)
        when is_tuple(reason) and tuple_size(reason) > 0 and is_atom(elem(reason, 0)),
        do: {elem(reason, 0), :details_not_logged}
 
   defp exit_shape(_reason), do: :details_not_logged
+
+  defp safe_frame({module, function, arity_or_args, location})
+       when is_atom(module) and is_atom(function) and
+              (is_integer(arity_or_args) or is_list(arity_or_args)) and is_list(location) do
+    arity = if is_list(arity_or_args), do: length(arity_or_args), else: arity_or_args
+    {module, function, arity, safe_location(location)}
+  end
+
+  defp safe_frame({fun, arity_or_args, location})
+       when is_function(fun) and (is_integer(arity_or_args) or is_list(arity_or_args)) and
+              is_list(location) do
+    arity = if is_list(arity_or_args), do: length(arity_or_args), else: arity_or_args
+    {fun, arity, safe_location(location)}
+  end
+
+  defp safe_frame(_other), do: :frame_not_logged
+
+  defp safe_location(location) do
+    if Keyword.keyword?(location), do: Keyword.take(location, [:file, :line]), else: []
+  end
 
   # A result that lands in the instant the deadline fires must not be left behind
   # in the caller's mailbox: the caller is a LiveView, and it would log the stray
