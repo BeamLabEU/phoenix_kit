@@ -697,11 +697,11 @@ msgstr "Lista wypunktowana"
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:420
 #: lib/phoenix_kit_web/components/image_editor.ex:1050
 #: lib/phoenix_kit_web/components/image_editor.ex:1074
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:109
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:761
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:893
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:938
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1146
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:110
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:762
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:894
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:939
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1147
 #: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex:82
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:669
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:973
@@ -863,7 +863,7 @@ msgstr "Konfiguruj"
 #: lib/phoenix_kit_web/components/core/confirm_button.ex:173
 #: lib/phoenix_kit_web/components/core/modal.ex:441
 #: lib/phoenix_kit_web/components/core/modal.ex:442
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:770
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:771
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:91
 #: lib/phoenix_kit_web/live/users/user_details.ex:400
 #: lib/phoenix_kit_web/live/users/users.ex:409
@@ -1835,7 +1835,7 @@ msgstr "Odrzuć wszystkie"
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:702
 #: lib/phoenix_kit_web/live/components/passkeys.ex:337
 #: lib/phoenix_kit_web/live/components/passkeys.ex:364
-#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:290
+#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:304
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:364
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:397
 #: lib/phoenix_kit_web/live/settings.html.heex:147
@@ -1963,8 +1963,8 @@ msgstr "SWIFT/BIC"
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:370
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:768
 #: lib/phoenix_kit_web/live/components/passkeys.ex:295
-#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:272
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:437
+#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:286
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:443
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1687
 #: lib/phoenix_kit_web/live/notifications/settings.ex:760
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1180
@@ -2086,7 +2086,7 @@ msgstr "Ustawienia"
 msgid "Shared across modules"
 msgstr "Wspólne dla modułów"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:387
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:437
 #: lib/phoenix_kit_web/users/registration.html.heex:256
 #, elixir-autogen, elixir-format
 msgid "Sign in"
@@ -2265,7 +2265,7 @@ msgstr "Niepotwierdzony"
 #: lib/phoenix_kit/users/auth/user_notifier.ex:506
 #: lib/phoenix_kit/users/auth/user_notifier.ex:511
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:64
-#: lib/phoenix_kit_web/components/core/time_display.ex:218
+#: lib/phoenix_kit_web/components/core/time_display.ex:221
 #: lib/phoenix_kit_web/components/language_switcher.ex:880
 #: lib/phoenix_kit_web/live/components/library_activity.ex:287
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:108
@@ -4116,7 +4116,7 @@ msgid "Copy the key and paste it into the form above"
 msgstr "Skopiuj klucz i wklej go do formularza powyżej"
 
 #: lib/phoenix_kit/integrations/integrations.ex:1574
-#: lib/phoenix_kit/integrations/probe.ex:141
+#: lib/phoenix_kit/integrations/probe.ex:147
 #, elixir-autogen, elixir-format
 msgid "Could not reach the service"
 msgstr "Nie udało się połączyć z usługą"
@@ -4641,7 +4641,7 @@ msgstr "Ile plików można wybrać lub upuścić naraz (od 1 do %{max}). Pozosta
 msgid "Current limit: %{count} files"
 msgstr "Obecny limit: %{count} plików"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:120
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:121
 #, elixir-autogen, elixir-format
 msgid "%{mb}MB per file, up to %{count} files at once"
 msgstr "%{mb} MB na plik, do %{count} plików naraz"
@@ -5752,20 +5752,20 @@ msgstr "Wygasłe"
 msgid "Transactional"
 msgstr "Transakcyjne"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:257
+#: lib/phoenix_kit_web/components/core/time_display.ex:260
 #, elixir-autogen, elixir-format
 msgid "No expiration"
 msgstr "Bez wygaśnięcia"
 
 #: lib/phoenix_kit_web/components/core/date_input.ex:574
 #: lib/phoenix_kit_web/components/core/date_nav.ex:124
-#: lib/phoenix_kit_web/components/core/time_display.ex:263
+#: lib/phoenix_kit_web/components/core/time_display.ex:266
 #: lib/phoenix_kit_web/live/notifications/inbox.ex:221
 #, elixir-autogen, elixir-format
 msgid "Today"
 msgstr "Dziś"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:227
+#: lib/phoenix_kit_web/components/core/time_display.ex:230
 #, elixir-autogen, elixir-format
 msgid "%{count}s ago"
 msgid_plural "%{count}s ago"
@@ -5773,7 +5773,7 @@ msgstr[0] "%{count} s temu"
 msgstr[1] "%{count} s temu"
 msgstr[2] "%{count} s temu"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:230
+#: lib/phoenix_kit_web/components/core/time_display.ex:233
 #, elixir-autogen, elixir-format
 msgid "%{count}m ago"
 msgid_plural "%{count}m ago"
@@ -5781,7 +5781,7 @@ msgstr[0] "%{count} min temu"
 msgstr[1] "%{count} min temu"
 msgstr[2] "%{count} min temu"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:233
+#: lib/phoenix_kit_web/components/core/time_display.ex:236
 #, elixir-autogen, elixir-format
 msgid "%{count}h ago"
 msgid_plural "%{count}h ago"
@@ -5789,7 +5789,7 @@ msgstr[0] "%{count} godz. temu"
 msgstr[1] "%{count} godz. temu"
 msgstr[2] "%{count} godz. temu"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:236
+#: lib/phoenix_kit_web/components/core/time_display.ex:239
 #, elixir-autogen, elixir-format
 msgid "%{count}d ago"
 msgid_plural "%{count}d ago"
@@ -6218,7 +6218,7 @@ msgstr "Źródło mapy witryny"
 msgid "Open in Browser"
 msgstr "Otwórz w przeglądarce"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5664
+#: lib/phoenix_kit_web/components/media_browser.ex:5733
 #, elixir-autogen, elixir-format
 msgid "%{count} file permanently deleted"
 msgid_plural "%{count} files permanently deleted"
@@ -6226,8 +6226,8 @@ msgstr[0] "%{count} plik trwale usunięty"
 msgstr[1] "%{count} pliki trwale usunięte"
 msgstr[2] "%{count} plików trwale usuniętych"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5118
-#: lib/phoenix_kit_web/components/media_browser.ex:6653
+#: lib/phoenix_kit_web/components/media_browser.ex:5187
+#: lib/phoenix_kit_web/components/media_browser.ex:6722
 #, elixir-autogen, elixir-format
 msgid "%{count} item moved"
 msgid_plural "%{count} items moved"
@@ -6261,12 +6261,12 @@ msgstr "Dodaj media"
 msgid "All Files"
 msgstr "Wszystkie pliki"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:118
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:119
 #, elixir-autogen, elixir-format
 msgid "All file types supported"
 msgstr "Obsługiwane są wszystkie typy plików"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8218
+#: lib/phoenix_kit_web/components/media_browser.ex:8290
 #, elixir-autogen, elixir-format
 msgid "Already have %{count} duplicate file. No new files were added."
 msgid_plural "Already have %{count} duplicate files. No new files were added."
@@ -6274,29 +6274,29 @@ msgstr[0] "Jest już %{count} zduplikowany plik. Nie dodano nowych plików."
 msgstr[1] "Są już %{count} zduplikowane pliki. Nie dodano nowych plików."
 msgstr[2] "Jest już %{count} zduplikowanych plików. Nie dodano nowych plików."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4619
+#: lib/phoenix_kit_web/components/media_browser.ex:4688
 #, elixir-autogen, elixir-format
 msgid "Cannot change folder outside the allowed scope"
 msgstr "Nie można zmienić folderu poza dozwolonym zakresem"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3728
+#: lib/phoenix_kit_web/components/media_browser.ex:3797
 #, elixir-autogen, elixir-format
 msgid "Cannot create folder outside the allowed scope"
 msgstr "Nie można utworzyć folderu poza dozwolonym zakresem"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3785
+#: lib/phoenix_kit_web/components/media_browser.ex:3854
 #, elixir-autogen, elixir-format
 msgid "Cannot delete folder outside the allowed scope"
 msgstr "Nie można usunąć folderu poza dozwolonym zakresem"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3890
-#: lib/phoenix_kit_web/components/media_browser.ex:3964
-#: lib/phoenix_kit_web/components/media_browser.ex:6616
+#: lib/phoenix_kit_web/components/media_browser.ex:3959
+#: lib/phoenix_kit_web/components/media_browser.ex:4033
+#: lib/phoenix_kit_web/components/media_browser.ex:6685
 #, elixir-autogen, elixir-format
 msgid "Cannot move file outside the allowed scope"
 msgstr "Nie można przenieść pliku poza dozwolony zakres"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4342
+#: lib/phoenix_kit_web/components/media_browser.ex:4411
 #, elixir-autogen, elixir-format
 msgid "Cannot rename folder outside the allowed scope"
 msgstr "Nie można zmienić nazwy folderu poza dozwolonym zakresem"
@@ -6327,7 +6327,7 @@ msgstr "Przeciągnij, aby zmienić szerokość, kliknij dwukrotnie, aby przywró
 msgid "Color"
 msgstr "Kolor"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:136
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:137
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:167
 #, elixir-autogen, elixir-format
 msgid "Configure Storage Buckets"
@@ -6349,7 +6349,7 @@ msgstr "Data"
 msgid "Delete permanently"
 msgstr "Usuń trwale"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:571
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:572
 #, elixir-autogen, elixir-format
 msgid "Deleted files will appear here"
 msgstr "Usunięte pliki pojawią się tutaj"
@@ -6367,7 +6367,7 @@ msgstr "Usunięte pliki pojawią się tutaj"
 msgid "Download"
 msgstr "Pobierz"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:593
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:594
 #, elixir-autogen, elixir-format
 msgid "Drop files here or click \"Add Media\" to upload"
 msgstr "Przeciągnij pliki tutaj lub kliknij „Dodaj media”, aby je przesłać"
@@ -6377,45 +6377,45 @@ msgstr "Przeciągnij pliki tutaj lub kliknij „Dodaj media”, aby je przesła�
 msgid "Empty Trash"
 msgstr "Opróżnij kosz"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4622
+#: lib/phoenix_kit_web/components/media_browser.ex:4691
 #, elixir-autogen, elixir-format
 msgid "Failed to change color"
 msgstr "Nie udało się zmienić koloru"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3731
+#: lib/phoenix_kit_web/components/media_browser.ex:3800
 #, elixir-autogen, elixir-format
 msgid "Failed to create folder"
 msgstr "Nie udało się utworzyć folderu"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3893
-#: lib/phoenix_kit_web/components/media_browser.ex:6618
-#: lib/phoenix_kit_web/components/media_browser.ex:7177
+#: lib/phoenix_kit_web/components/media_browser.ex:3962
+#: lib/phoenix_kit_web/components/media_browser.ex:6687
+#: lib/phoenix_kit_web/components/media_browser.ex:7246
 #: lib/phoenix_kit_web/components/media_gallery.ex:657
 #, elixir-autogen, elixir-format
 msgid "Failed to move file"
 msgstr "Nie udało się przenieść pliku"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4345
+#: lib/phoenix_kit_web/components/media_browser.ex:4414
 #, elixir-autogen, elixir-format
 msgid "Failed to rename folder"
 msgstr "Nie udało się zmienić nazwy folderu"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3841
-#: lib/phoenix_kit_web/components/media_browser.ex:3886
+#: lib/phoenix_kit_web/components/media_browser.ex:3910
+#: lib/phoenix_kit_web/components/media_browser.ex:3955
 #, elixir-autogen, elixir-format
 msgid "File moved"
 msgstr "Plik przeniesiony"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2431
+#: lib/phoenix_kit_web/components/media_browser.ex:2450
 #, elixir-autogen, elixir-format
 msgid "Folder not accessible — showing root"
 msgstr "Folder niedostępny — wyświetlany katalog główny"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3816
-#: lib/phoenix_kit_web/components/media_browser.ex:3917
-#: lib/phoenix_kit_web/components/media_browser.ex:3994
-#: lib/phoenix_kit_web/components/media_browser.ex:6617
-#: lib/phoenix_kit_web/components/media_browser.ex:8683
+#: lib/phoenix_kit_web/components/media_browser.ex:3885
+#: lib/phoenix_kit_web/components/media_browser.ex:3986
+#: lib/phoenix_kit_web/components/media_browser.ex:4063
+#: lib/phoenix_kit_web/components/media_browser.ex:6686
+#: lib/phoenix_kit_web/components/media_browser.ex:8755
 #, elixir-autogen, elixir-format
 msgid "Folder not found"
 msgstr "Nie znaleziono folderu"
@@ -6473,7 +6473,7 @@ msgstr[1] "Przenieść %{count} pliki do kosza?"
 msgstr[2] "Przenieść %{count} plików do kosza?"
 
 #: lib/phoenix_kit_web/components/folder_explorer.ex:343
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:906
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:907
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:1033
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:57
 #, elixir-autogen, elixir-format
@@ -6506,18 +6506,18 @@ msgstr "Dalej"
 msgid "Next (→)"
 msgstr "Dalej (→)"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:130
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:131
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:158
 #, elixir-autogen, elixir-format
 msgid "No Storage Buckets Configured"
 msgstr "Brak skonfigurowanych zasobników magazynu"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:600
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:601
 #, elixir-autogen, elixir-format
 msgid "No files found."
 msgstr "Nie znaleziono plików."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:607
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:608
 #, elixir-autogen, elixir-format
 msgid "No media uploaded yet. Upload your first file above!"
 msgstr "Nie przesłano jeszcze mediów. Prześlij pierwszy plik powyżej!"
@@ -6610,12 +6610,12 @@ msgstr "Pokaż obraz %{number}"
 msgid "Size:"
 msgstr "Rozmiar:"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:92
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:93
 #, elixir-autogen, elixir-format
 msgid "The configured scope folder no longer exists. The media browser is disabled until the scope is reconfigured."
 msgstr "Skonfigurowany folder zakresu już nie istnieje. Przeglądarka mediów jest wyłączona do czasu ponownej konfiguracji zakresu."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:591
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:592
 #, elixir-autogen, elixir-format
 msgid "This folder is empty."
 msgstr "Ten folder jest pusty."
@@ -6628,7 +6628,7 @@ msgstr "Ten folder jest pusty."
 msgid "Trash"
 msgstr "Kosz"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:569
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:570
 #, elixir-autogen, elixir-format
 msgid "Trash is empty."
 msgstr "Kosz jest pusty."
@@ -6642,22 +6642,22 @@ msgstr "Kosz jest pusty."
 msgid "Type:"
 msgstr "Typ:"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:103
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:104
 #, elixir-autogen, elixir-format
 msgid "Upload Media"
 msgstr "Prześlij media"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:115
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:116
 #, elixir-autogen, elixir-format
 msgid "Upload Media Files"
 msgstr "Prześlij pliki multimedialne"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8185
+#: lib/phoenix_kit_web/components/media_browser.ex:8257
 #, elixir-autogen, elixir-format
 msgid "Upload processed"
 msgstr "Przesyłanie przetworzone"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8236
+#: lib/phoenix_kit_web/components/media_browser.ex:8308
 #, elixir-autogen, elixir-format
 msgid "Upload successful! %{count} new file processed"
 msgid_plural "Upload successful! %{count} new files processed"
@@ -6675,8 +6675,8 @@ msgstr "Przesłano:"
 msgid "Your browser does not support the video tag."
 msgstr "Twoja przeglądarka nie obsługuje elementu wideo."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8205
-#: lib/phoenix_kit_web/components/media_browser.ex:8229
+#: lib/phoenix_kit_web/components/media_browser.ex:8277
+#: lib/phoenix_kit_web/components/media_browser.ex:8301
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:325
 #, elixir-autogen, elixir-format
 msgid "%{count} failed"
@@ -6701,7 +6701,7 @@ msgstr[0] "%{count} plik"
 msgstr[1] "%{count} pliki"
 msgstr[2] "%{count} plików"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8204
+#: lib/phoenix_kit_web/components/media_browser.ex:8276
 #, elixir-autogen, elixir-format
 msgid "%{count} file uploaded"
 msgid_plural "%{count} files uploaded"
@@ -6709,7 +6709,7 @@ msgstr[0] "przesłano %{count} plik"
 msgstr[1] "przesłano %{count} pliki"
 msgstr[2] "przesłano %{count} plików"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8247
+#: lib/phoenix_kit_web/components/media_browser.ex:8319
 #, elixir-autogen, elixir-format
 msgid "%{count} file was already uploaded"
 msgid_plural "%{count} files were already uploaded"
@@ -6727,7 +6727,7 @@ msgstr[0] "%{count} folder"
 msgstr[1] "%{count} foldery"
 msgstr[2] "%{count} folderów"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8244
+#: lib/phoenix_kit_web/components/media_browser.ex:8316
 #, elixir-autogen, elixir-format
 msgid "%{count} new file added"
 msgid_plural "%{count} new files added"
@@ -6741,12 +6741,12 @@ msgstr[2] "dodano %{count} nowych plików"
 msgid "FILE"
 msgstr "PLIK"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8208
+#: lib/phoenix_kit_web/components/media_browser.ex:8280
 #, elixir-autogen, elixir-format
 msgid "Partially successful: %{uploaded}, %{failed}."
 msgstr "Częściowo udane: %{uploaded}, %{failed}."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8254
+#: lib/phoenix_kit_web/components/media_browser.ex:8326
 #, elixir-autogen, elixir-format
 msgid "Upload successful! %{added}. %{duplicates}."
 msgstr "Przesyłanie udane! %{added}. %{duplicates}."
@@ -6975,7 +6975,7 @@ msgstr "Odpowiedz"
 msgid "Are you sure you want to delete this comment?"
 msgstr "Czy na pewno chcesz usunąć ten komentarz?"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5640
+#: lib/phoenix_kit_web/components/media_browser.ex:5709
 #, elixir-autogen, elixir-format
 msgid "%{count} item restored"
 msgid_plural "%{count} items restored"
@@ -7003,24 +7003,24 @@ msgstr "Załączniki są wyłączone"
 msgid "Auth failed"
 msgstr "Uwierzytelnianie nie powiodło się"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8764
+#: lib/phoenix_kit_web/components/media_browser.ex:8836
 #, elixir-autogen, elixir-format
 msgid "Cannot create folders in the all-files view"
 msgstr "Nie można tworzyć folderów w widoku wszystkich plików"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8761
+#: lib/phoenix_kit_web/components/media_browser.ex:8833
 #, elixir-autogen, elixir-format
 msgid "Cannot create folders in trash"
 msgstr "Nie można tworzyć folderów w koszu"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3934
+#: lib/phoenix_kit_web/components/media_browser.ex:4003
 #, elixir-autogen, elixir-format
 msgid "Cannot move a folder into its own descendant"
 msgstr "Nie można przenieść folderu do jego własnego podfolderu"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3930
-#: lib/phoenix_kit_web/components/media_browser.ex:3998
-#: lib/phoenix_kit_web/components/media_browser.ex:4011
+#: lib/phoenix_kit_web/components/media_browser.ex:3999
+#: lib/phoenix_kit_web/components/media_browser.ex:4067
+#: lib/phoenix_kit_web/components/media_browser.ex:4080
 #, elixir-autogen, elixir-format
 msgid "Cannot move folder outside the allowed scope"
 msgstr "Nie można przenieść folderu poza dozwolony zakres"
@@ -7049,12 +7049,12 @@ msgstr "Usuwanie…"
 msgid "Disconnecting…"
 msgstr "Odłączanie…"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3937
+#: lib/phoenix_kit_web/components/media_browser.ex:4006
 #, elixir-autogen, elixir-format
 msgid "Failed to move folder"
 msgstr "Nie udało się przenieść folderu"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4014
+#: lib/phoenix_kit_web/components/media_browser.ex:4083
 #, elixir-autogen, elixir-format
 msgid "Failed to move folder to trash"
 msgstr "Nie udało się przenieść folderu do kosza"
@@ -7064,26 +7064,26 @@ msgstr "Nie udało się przenieść folderu do kosza"
 msgid "File / Image"
 msgstr "Plik / obraz"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7175
+#: lib/phoenix_kit_web/components/media_browser.ex:7244
 #, elixir-autogen, elixir-format
 msgid "File moved to trash"
 msgstr "Plik przeniesiony do kosza"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7176
+#: lib/phoenix_kit_web/components/media_browser.ex:7245
 #, elixir-autogen, elixir-format
 msgid "File removed from this folder"
 msgstr "Plik usunięto z tego folderu"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3960
-#: lib/phoenix_kit_web/components/media_browser.ex:8684
+#: lib/phoenix_kit_web/components/media_browser.ex:4029
+#: lib/phoenix_kit_web/components/media_browser.ex:8756
 #: lib/phoenix_kit_web/components/media_viewer.html.heex:47
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:682
 #, elixir-autogen, elixir-format
 msgid "File not found"
 msgstr "Nie znaleziono pliku"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7152
-#: lib/phoenix_kit_web/components/media_browser.ex:7154
+#: lib/phoenix_kit_web/components/media_browser.ex:7221
+#: lib/phoenix_kit_web/components/media_browser.ex:7223
 #, elixir-autogen, elixir-format
 msgid "File permanently deleted"
 msgstr "Plik trwale usunięty"
@@ -7104,23 +7104,23 @@ msgstr "Niedozwolony typ pliku"
 msgid "Folder"
 msgstr "Folder"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3724
+#: lib/phoenix_kit_web/components/media_browser.ex:3793
 #, elixir-autogen, elixir-format
 msgid "Folder \"%{name}\" created"
 msgstr "Folder „%{name}” został utworzony"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3924
+#: lib/phoenix_kit_web/components/media_browser.ex:3993
 #, elixir-autogen, elixir-format
 msgid "Folder moved"
 msgstr "Folder przeniesiony"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3775
-#: lib/phoenix_kit_web/components/media_browser.ex:4005
+#: lib/phoenix_kit_web/components/media_browser.ex:3844
+#: lib/phoenix_kit_web/components/media_browser.ex:4074
 #, elixir-autogen, elixir-format
 msgid "Folder moved to trash"
 msgstr "Folder przeniesiony do kosza"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3774
+#: lib/phoenix_kit_web/components/media_browser.ex:3843
 #, elixir-autogen, elixir-format
 msgid "Folder permanently deleted"
 msgstr "Folder trwale usunięty"
@@ -7130,7 +7130,7 @@ msgstr "Folder trwale usunięty"
 msgid "Giphy search failed"
 msgstr "Wyszukiwanie w Giphy nie powiodło się"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:803
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:804
 #, elixir-autogen, elixir-format
 msgid "Move %{count} item to folder"
 msgid_plural "Move %{count} items to folder"
@@ -7147,7 +7147,7 @@ msgstr[2] "Przenieś %{count} elementów do folderu"
 msgid "Duplicate"
 msgstr "Duplikuj"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:797
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:798
 #, elixir-autogen, elixir-format
 msgid "Duplicate %{count} file to folder"
 msgid_plural "Duplicate %{count} files to folder"
@@ -7155,12 +7155,12 @@ msgstr[0] "Duplikuj %{count} plik do folderu"
 msgstr[1] "Duplikuj %{count} pliki do folderu"
 msgstr[2] "Duplikuj %{count} plików do folderu"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:812
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:813
 #, elixir-autogen, elixir-format
 msgid "Nothing is copied: the folder gets a link to the same file. Deleting from that folder removes only the link."
 msgstr "Nic nie jest kopiowane: folder otrzymuje link do tego samego pliku. Usunięcie z tego folderu usuwa tylko link."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7370
+#: lib/phoenix_kit_web/components/media_browser.ex:7439
 #, elixir-autogen, elixir-format
 msgid "%{count} file duplicated as a link"
 msgid_plural "%{count} files duplicated as links"
@@ -7168,17 +7168,17 @@ msgstr[0] "%{count} plik zduplikowany jako link"
 msgstr[1] "%{count} pliki zduplikowane jako linki"
 msgstr[2] "%{count} plików zduplikowanych jako linki"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7375
+#: lib/phoenix_kit_web/components/media_browser.ex:7444
 #, elixir-autogen, elixir-format
 msgid "already in that folder: %{count}"
 msgstr "już w tym folderze: %{count}"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7376
+#: lib/phoenix_kit_web/components/media_browser.ex:7445
 #, elixir-autogen, elixir-format
 msgid "not duplicated: %{count}"
 msgstr "nie zduplikowano: %{count}"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7381
+#: lib/phoenix_kit_web/components/media_browser.ex:7450
 #, elixir-autogen, elixir-format
 msgid "Nothing was duplicated"
 msgstr "Nic nie zostało zduplikowane"
@@ -7266,7 +7266,7 @@ msgstr "Napisz notatkę o tej adnotacji…"
 msgid "e.g. Main, Personal, My Company Drive"
 msgstr "np. Główny, Osobisty, Dysk firmowy"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8772
+#: lib/phoenix_kit_web/components/media_browser.ex:8844
 #, elixir-autogen, elixir-format
 msgid "untitled"
 msgstr "bez nazwy"
@@ -8747,19 +8747,19 @@ msgstr "lub przeciągnij i upuść"
 msgid "Manage available languages for your application"
 msgstr "Zarządzaj dostępnymi językami aplikacji"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1837
+#: lib/phoenix_kit_web/components/media_browser.ex:1856
 #: lib/phoenix_kit_web/live/components/media_selector_modal.ex:513
 #, elixir-autogen, elixir-format
 msgid "Only image files can be added here."
 msgstr "Tutaj można dodawać tylko pliki obrazów."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1838
+#: lib/phoenix_kit_web/components/media_browser.ex:1857
 #: lib/phoenix_kit_web/live/components/media_selector_modal.ex:514
 #, elixir-autogen, elixir-format
 msgid "Only video files can be added here."
 msgstr "Tutaj można dodawać tylko pliki wideo."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1840
+#: lib/phoenix_kit_web/components/media_browser.ex:1859
 #: lib/phoenix_kit_web/live/components/media_selector_modal.ex:516
 #, elixir-autogen, elixir-format
 msgid "Only the allowed file types can be added here."
@@ -8840,8 +8840,8 @@ msgstr "Wtapia kształty adnotacji Etchera (prostokąty, pociągnięcia markera 
 msgid "Browse files no longer attached to any record (orphaned media) so you can review or delete them."
 msgstr "Przeglądaj pliki, które nie są już powiązane z żadnym rekordem (osierocone media), aby je sprawdzić lub usunąć."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4430
-#: lib/phoenix_kit_web/components/media_browser.ex:7516
+#: lib/phoenix_kit_web/components/media_browser.ex:4499
+#: lib/phoenix_kit_web/components/media_browser.ex:7585
 #, elixir-autogen, elixir-format
 msgid "Cannot edit a folder outside the allowed scope"
 msgstr "Nie można edytować folderu poza dozwolonym zakresem"
@@ -8888,7 +8888,7 @@ msgstr "Utwórz konto ElevenLabs"
 msgid "Create an OpenAI account"
 msgstr "Utwórz konto OpenAI"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:942
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:943
 #, elixir-autogen, elixir-format
 msgid "Create folder"
 msgstr "Utwórz folder"
@@ -8961,23 +8961,23 @@ msgstr "Wszystko inne"
 msgid "Exit selection"
 msgstr "Zakończ wybieranie"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4434
+#: lib/phoenix_kit_web/components/media_browser.ex:4503
 #, elixir-autogen, elixir-format
 msgid "Failed to save folder description"
 msgstr "Nie udało się zapisać opisu folderu"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7519
+#: lib/phoenix_kit_web/components/media_browser.ex:7588
 #, elixir-autogen, elixir-format
 msgid "Failed to save folder header"
 msgstr "Nie udało się zapisać nagłówka folderu"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2077
-#: lib/phoenix_kit_web/components/media_browser.ex:2108
+#: lib/phoenix_kit_web/components/media_browser.ex:2096
+#: lib/phoenix_kit_web/components/media_browser.ex:2127
 #, elixir-autogen, elixir-format
 msgid "Failed to set the image"
 msgstr "Nie udało się ustawić obrazu"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2145
+#: lib/phoenix_kit_web/components/media_browser.ex:2164
 #, elixir-autogen, elixir-format
 msgid "Failed to update the header"
 msgstr "Nie udało się zaktualizować nagłówka"
@@ -8992,7 +8992,7 @@ msgstr "Znajdź osierocone pliki"
 msgid "Folder name"
 msgstr "Nazwa folderu"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4589
+#: lib/phoenix_kit_web/components/media_browser.ex:4658
 #, elixir-autogen, elixir-format
 msgid "Folder name can't be blank"
 msgstr "Nazwa folderu nie może być pusta"
@@ -9116,7 +9116,7 @@ msgstr "Nazwa A–Z"
 msgid "Name Z–A"
 msgstr "Nazwa Z–A"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:909
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:910
 #, elixir-autogen, elixir-format
 msgid "Name your folder, or leave it blank to use the default."
 msgstr "Nadaj folderowi nazwę lub pozostaw puste, aby użyć domyślnej."
@@ -10224,7 +10224,7 @@ msgstr "Wylogowano z tej sesji."
 msgid "That session is no longer active."
 msgstr "Ta sesja nie jest już aktywna."
 
-#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:281
+#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:295
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1851
 #, elixir-autogen, elixir-format
 msgid "This device"
@@ -10337,12 +10337,12 @@ msgstr "Wybrano %{count} z %{max}"
 msgid "Maximum %{count} files"
 msgstr "Maksymalnie %{count} plików"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:581
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:582
 #, elixir-autogen, elixir-format
 msgid "No files match your search."
 msgstr "Żaden plik nie odpowiada wyszukiwaniu."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:584
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:585
 #, elixir-autogen, elixir-format
 msgid "Try a different term or clear the search"
 msgstr "Spróbuj innego hasła lub wyczyść wyszukiwanie"
@@ -10626,7 +10626,7 @@ msgstr "Nie udało się połączyć z Telegramem"
 msgid "Could not reach the SMTP server"
 msgstr "Nie udało się połączyć z serwerem SMTP"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5363
+#: lib/phoenix_kit_web/components/media_browser.ex:5432
 #, elixir-autogen, elixir-format
 msgid "Could not rotate the image."
 msgstr "Nie udało się obrócić obrazu."
@@ -10746,7 +10746,7 @@ msgstr "Wyłączone profile nigdy nie są używane do wysyłki, nawet jako domy�
 #: lib/phoenix_kit_web/components/core/library_load_notice.ex:86
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:289
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:290
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:348
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:349
 #: lib/phoenix_kit_web/live/notifications/inbox.ex:411
 #, elixir-autogen, elixir-format
 msgid "Dismiss"
@@ -11371,7 +11371,7 @@ msgstr "To już jest Twoje konto."
 msgid "The CA certificate is not a valid PEM bundle (expected a -----BEGIN CERTIFICATE----- block)"
 msgstr "Certyfikat CA nie jest prawidłowym pakietem PEM (oczekiwano bloku -----BEGIN CERTIFICATE-----)"
 
-#: lib/phoenix_kit/integrations/probe.ex:150
+#: lib/phoenix_kit/integrations/probe.ex:156
 #, elixir-autogen, elixir-format
 msgid "The service did not respond in time"
 msgstr "Usługa nie odpowiedziała na czas"
@@ -11551,7 +11551,7 @@ msgstr "Pliki audio"
 msgid "Click on an audio file to select it"
 msgstr "Kliknij plik audio, aby go wybrać"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1839
+#: lib/phoenix_kit_web/components/media_browser.ex:1858
 #: lib/phoenix_kit_web/live/components/media_selector_modal.ex:515
 #, elixir-autogen, elixir-format
 msgid "Only audio files can be added here."
@@ -12232,7 +12232,7 @@ msgid "No videos yet"
 msgstr "Brak wideo"
 
 #: lib/phoenix_kit_web/components/core/file_upload.ex:115
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:366
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:367
 #, elixir-autogen, elixir-format
 msgid "Processing on server…"
 msgstr "Przetwarzanie na serwerze…"
@@ -12254,7 +12254,7 @@ msgstr "Wybierz awatar"
 msgid "Select Background Image"
 msgstr "Wybierz obraz tła"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1182
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1183
 #, elixir-autogen, elixir-format
 msgid "Select Cover Image"
 msgstr "Wybierz obraz okładki"
@@ -12264,7 +12264,7 @@ msgstr "Wybierz obraz okładki"
 msgid "Select Images"
 msgstr "Wybierz obrazy"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1181
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1182
 #: lib/phoenix_kit_web/live/settings.html.heex:826
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:1105
 #, elixir-autogen, elixir-format
@@ -13092,27 +13092,27 @@ msgstr "wyprowadzony z secret_key_base"
 msgid "unrecognised key state"
 msgstr "nierozpoznany stan klucza"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:504
+#: lib/phoenix_kit/notifications/digest_worker.ex:507
 #, elixir-autogen, elixir-format
 msgid "You have %{count} new %{label} %{period}."
 msgstr "Masz %{count} nowych powiadomień typu %{label} %{period}."
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:515
+#: lib/phoenix_kit/notifications/digest_worker.ex:518
 #, elixir-autogen, elixir-format
 msgid "in the last 12 hours"
 msgstr "w ciągu ostatnich 12 godzin"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:518
+#: lib/phoenix_kit/notifications/digest_worker.ex:521
 #, elixir-autogen, elixir-format
 msgid "in the last day"
 msgstr "w ciągu ostatniej doby"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:512
+#: lib/phoenix_kit/notifications/digest_worker.ex:515
 #, elixir-autogen, elixir-format
 msgid "in the last hour"
 msgstr "w ciągu ostatniej godziny"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:521
+#: lib/phoenix_kit/notifications/digest_worker.ex:524
 #, elixir-autogen, elixir-format
 msgid "in the last week"
 msgstr "w ciągu ostatniego tygodnia"
@@ -15762,7 +15762,7 @@ msgstr "Zmieniono nazwę biblioteki na „%{name}”"
 msgid "Only an empty library can be deleted."
 msgstr "Można usunąć tylko pustą bibliotekę."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8136
+#: lib/phoenix_kit_web/components/media_browser.ex:8208
 #, elixir-autogen, elixir-format
 msgid "%{count} file is already in another library, so it was not added here."
 msgid_plural "%{count} files are already in another library, so they were not added here."
@@ -15932,7 +15932,7 @@ msgstr "Bezpieczeństwo"
 msgid "Shared with me"
 msgstr "Udostępnione mi"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8687
+#: lib/phoenix_kit_web/components/media_browser.ex:8759
 #, elixir-autogen, elixir-format
 msgid "That is not in this library"
 msgstr "To nie należy do tej biblioteki"
@@ -16033,7 +16033,7 @@ msgstr "Nie możesz przenieść tej biblioteki do kosza"
 msgid "Other users' libraries"
 msgstr "Biblioteki innych użytkowników"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5727
+#: lib/phoenix_kit_web/components/media_browser.ex:5796
 #, elixir-autogen, elixir-format
 msgid "%{count} orphaned file will be moved to the trash"
 msgid_plural "%{count} orphaned files will be moved to the trash"
@@ -16083,7 +16083,7 @@ msgstr "Przywrócono bibliotekę „%{name}”"
 msgid "The library could not be restored"
 msgstr "Nie udało się przywrócić biblioteki"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3503
+#: lib/phoenix_kit_web/components/media_browser.ex:3572
 #, elixir-autogen, elixir-format
 msgid "You can only change files you uploaded"
 msgstr "Możesz zmieniać tylko pliki przesłane przez siebie"
@@ -16316,23 +16316,23 @@ msgstr "Oczekuje na"
 msgid "standard"
 msgstr "standardowy"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5573
-#: lib/phoenix_kit_web/components/media_browser.ex:5576
+#: lib/phoenix_kit_web/components/media_browser.ex:5642
+#: lib/phoenix_kit_web/components/media_browser.ex:5645
 #, elixir-autogen, elixir-format
 msgid "Failed to restore file"
 msgstr "Nie udało się przywrócić pliku"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5596
+#: lib/phoenix_kit_web/components/media_browser.ex:5665
 #, elixir-autogen, elixir-format
 msgid "Failed to restore folder"
 msgstr "Nie udało się przywrócić folderu"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5567
+#: lib/phoenix_kit_web/components/media_browser.ex:5636
 #, elixir-autogen, elixir-format
 msgid "File restored"
 msgstr "Plik przywrócony"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5592
+#: lib/phoenix_kit_web/components/media_browser.ex:5661
 #, elixir-autogen, elixir-format
 msgid "Folder restored"
 msgstr "Folder przywrócony"
@@ -16460,8 +16460,8 @@ msgstr[2] "zmniejszono profil domyślny do %{count} kopii"
 msgid "continued"
 msgstr "ciąg dalszy"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5423
-#: lib/phoenix_kit_web/components/media_browser.ex:7173
+#: lib/phoenix_kit_web/components/media_browser.ex:5492
+#: lib/phoenix_kit_web/components/media_browser.ex:7242
 #, elixir-autogen, elixir-format
 msgid "Failed to remove file"
 msgstr "Nie udało się usunąć pliku"
@@ -16745,7 +16745,7 @@ msgstr "Moje"
 msgid "Site"
 msgstr "Serwis"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3466
+#: lib/phoenix_kit_web/components/media_browser.ex:3535
 #, elixir-autogen, elixir-format
 msgid "That is not yours"
 msgstr "To nie należy do Ciebie"
@@ -17664,7 +17664,7 @@ msgstr "Ratunki"
 #: lib/modules/storage/web/library_sync.ex:71
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:383
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:384
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:338
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:339
 #: lib/phoenix_kit_web/live/components/library_activity.ex:290
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:147
 #, elixir-autogen, elixir-format
@@ -17678,7 +17678,7 @@ msgstr "Wznowiono"
 
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:410
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:411
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:338
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:339
 #: lib/phoenix_kit_web/live/components/library_activity.ex:292
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:157
 #, elixir-autogen, elixir-format
@@ -18398,7 +18398,7 @@ msgid "Hi {{user_email}},\n\n{{organization_name}} has invited you to join their
 msgstr "Cześć {{user_email}},\n\n{{organization_name}} zaprasza Cię do swojej organizacji.\n\nAby przyjąć zaproszenie, załóż konto, klikając przycisk poniżej.\n\n[Przyjmij zaproszenie]({{registration_url}})\n\nJeśli przycisk nie działa, otwórz ten link: [{{registration_url}}]({{registration_url}})\n\nLink z zaproszeniem wygaśnie za 7 dni.\n\nJeśli nie spodziewasz się tego zaproszenia, możesz spokojnie zignorować tę wiadomość.\n"
 
 #: lib/phoenix_kit/email/core_templates.ex:240
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:347
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:397
 #, elixir-autogen, elixir-format
 msgid "Notification"
 msgstr "Powiadomienie"
@@ -19273,7 +19273,7 @@ msgstr "Odczytuje zdjęcia HEIC (iPhone i wiele telefonów z Androidem), aby two
 msgid "iPhones and many Android phones save photos as HEIC. ImageMagick reads them through libheif and an HEVC decoder, and some builds of it have neither."
 msgstr "iPhone i wiele telefonów z Androidem zapisują zdjęcia jako HEIC. ImageMagick odczytuje je przez libheif i dekoder HEVC, a niektóre kompilacje nie mają żadnego z nich."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:287
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:288
 #, elixir-autogen, elixir-format
 msgid "%{count} file did not upload"
 msgid_plural "%{count} files did not upload"
@@ -19282,93 +19282,93 @@ msgstr[1] "%{count} pliki nie zostały przesłane"
 msgstr[2] "%{count} plików nie zostało przesłanych"
 
 #: lib/phoenix_kit_web/components/core/form_draft.ex:117
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:348
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:349
 #, elixir-autogen, elixir-format
 msgid "Discard"
 msgstr "Odrzuć"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:346
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:347
 #, elixir-autogen, elixir-format
 msgid "Discard %{name}"
 msgstr "Odrzuć %{name}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:311
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:312
 #, elixir-autogen, elixir-format
 msgid "Discard all"
 msgstr "Odrzuć wszystko"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:307
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:308
 #, elixir-autogen, elixir-format
 msgid "Discard every file in this list? They will not be uploaded."
 msgstr "Odrzucić wszystkie pliki z tej listy? Nie zostaną przesłane."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2869
+#: lib/phoenix_kit_web/components/media_browser.ex:2920
 #, elixir-autogen, elixir-format
 msgid "Larger than the %{mb} MB upload limit."
 msgstr "Przekracza limit przesyłania wynoszący %{mb} MB."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7967
+#: lib/phoenix_kit_web/components/media_browser.ex:8036
 #, elixir-autogen, elixir-format
 msgid "No storage is set up to receive files."
 msgstr "Nie skonfigurowano żadnego magazynu do odbierania plików."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:300
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:301
 #, elixir-autogen, elixir-format
 msgid "Retry all"
 msgstr "Ponów wszystkie"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1391
+#: lib/phoenix_kit_web/components/media_browser.ex:1410
 #, elixir-autogen, elixir-format
 msgid "Saving was interrupted before it finished — the page was closed or refreshed."
 msgstr "Zapisywanie zostało przerwane przed końcem — strona została zamknięta lub odświeżona."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1394
-#: lib/phoenix_kit_web/components/media_browser.ex:7979
+#: lib/phoenix_kit_web/components/media_browser.ex:1413
+#: lib/phoenix_kit_web/components/media_browser.ex:8051
 #, elixir-autogen, elixir-format
 msgid "The server could not save it."
 msgstr "Serwer nie mógł go zapisać."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7973
+#: lib/phoenix_kit_web/components/media_browser.ex:8042
 #, elixir-autogen, elixir-format
 msgid "The server ran into an error while saving it."
 msgstr "Podczas zapisywania na serwerze wystąpił błąd."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2883
+#: lib/phoenix_kit_web/components/media_browser.ex:2934
 #, elixir-autogen, elixir-format
 msgid "The upload could not start."
 msgstr "Nie udało się rozpocząć przesyłania."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1572
+#: lib/phoenix_kit_web/components/media_browser.ex:1591
 #, elixir-autogen, elixir-format
 msgid "The upload was cut short — the page was closed or refreshed."
 msgstr "Przesyłanie zostało przerwane — strona została zamknięta lub odświeżona."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1583
+#: lib/phoenix_kit_web/components/media_browser.ex:1602
 #, elixir-autogen, elixir-format
 msgid "The upload was cut short, and the file was too large to keep a copy of. Add it again."
 msgstr "Przesyłanie zostało przerwane, a plik był zbyt duży, by zachować jego kopię. Dodaj go ponownie."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1577
+#: lib/phoenix_kit_web/components/media_browser.ex:1596
 #, elixir-autogen, elixir-format
 msgid "The upload was cut short, and the browser no longer has a copy of the file. Add it again."
 msgstr "Przesyłanie zostało przerwane, a przeglądarka nie ma już kopii pliku. Dodaj go ponownie."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7976
+#: lib/phoenix_kit_web/components/media_browser.ex:8045
 #, elixir-autogen, elixir-format
 msgid "The uploaded file went missing on the server before it could be saved."
 msgstr "Przesłany plik zniknął z serwera, zanim udało się go zapisać."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2874
+#: lib/phoenix_kit_web/components/media_browser.ex:2925
 #, elixir-autogen, elixir-format
 msgid "This type of file is not accepted here."
 msgstr "Ten typ pliku nie jest tutaj akceptowany."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2877
+#: lib/phoenix_kit_web/components/media_browser.ex:2928
 #, elixir-autogen, elixir-format
 msgid "Up to %{count} files upload at once, so this one was not sent. Add it again."
 msgstr "Jednocześnie można przesłać do %{count} plików, więc ten nie został wysłany. Dodaj go ponownie."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1294
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1295
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:189
 #, elixir-autogen, elixir-format
 msgid "Loading full quality…"
@@ -20717,10 +20717,10 @@ msgstr "Asystenci AI i inne programy korzystają z oferty witryny, bez klucza."
 msgid "Some of the chosen scopes are not available to that owner."
 msgstr "Niektóre z wybranych zakresów nie są dostępne dla tego właściciela."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3412
-#: lib/phoenix_kit_web/components/media_browser.ex:3431
-#: lib/phoenix_kit_web/components/media_browser.ex:5025
-#: lib/phoenix_kit_web/components/media_browser.ex:5166
+#: lib/phoenix_kit_web/components/media_browser.ex:3481
+#: lib/phoenix_kit_web/components/media_browser.ex:3500
+#: lib/phoenix_kit_web/components/media_browser.ex:5094
+#: lib/phoenix_kit_web/components/media_browser.ex:5235
 #: lib/phoenix_kit_web/live/approvals.ex:122
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:170
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:148
@@ -22212,7 +22212,7 @@ msgstr "Powrót do mojego konta"
 msgid "My account"
 msgstr "Moje konto"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:165
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:180
 #: lib/phoenix_kit_web/users/session.ex:215
 #, elixir-autogen, elixir-format
 msgid "You are now acting as %{organization}."
@@ -22718,12 +22718,12 @@ msgstr "Właściciel nieaktywny"
 msgid "The expiry date can be %{date} at the latest."
 msgstr "Data wygaśnięcia może być najpóźniej %{date}."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:752
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:753
 #, elixir-autogen, elixir-format
 msgid "Wait for the uploads to finish"
 msgstr "Poczekaj na zakończenie przesyłania"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3239
+#: lib/phoenix_kit_web/components/media_browser.ex:3308
 #, elixir-autogen, elixir-format
 msgid "No open media browser could receive this upload."
 msgstr "Żadna otwarta przeglądarka multimediów nie mogła odebrać tego przesłania."
@@ -22742,18 +22742,18 @@ msgstr[2] "Maksymalnie %{count} plików"
 msgid "Deselect"
 msgstr "Odznacz"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6772
+#: lib/phoenix_kit_web/components/media_browser.ex:6841
 #, elixir-autogen, elixir-format
 msgid "There is nothing left to remove."
 msgstr "Nie ma już nic do usunięcia."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6855
+#: lib/phoenix_kit_web/components/media_browser.ex:6924
 #: lib/phoenix_kit_web/components/media_gallery.ex:606
 #, elixir-autogen, elixir-format
 msgid "The files changed. Check the list and confirm again."
 msgstr "Pliki uległy zmianie. Sprawdź listę i potwierdź ponownie."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6908
+#: lib/phoenix_kit_web/components/media_browser.ex:6977
 #, elixir-autogen, elixir-format
 msgid "%{deleted} deleted, %{kept} kept: in use"
 msgstr "Usunięto: %{deleted}, zachowano: %{kept} — w użyciu"
@@ -22836,7 +22836,7 @@ msgstr[0] "Trwale usunąć %{count} plik?"
 msgstr[1] "Trwale usunąć %{count} pliki?"
 msgstr[2] "Trwale usunąć %{count} plików?"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8535
+#: lib/phoenix_kit_web/components/media_browser.ex:8607
 #, elixir-autogen, elixir-format
 msgid "%{count} item permanently deleted"
 msgid_plural "%{count} items permanently deleted"
@@ -22844,7 +22844,7 @@ msgstr[0] "%{count} element trwale usunięty"
 msgstr[1] "%{count} elementy trwale usunięte"
 msgstr[2] "%{count} elementów trwale usuniętych"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8538
+#: lib/phoenix_kit_web/components/media_browser.ex:8610
 #, elixir-autogen, elixir-format
 msgid "%{count} item moved to trash"
 msgid_plural "%{count} items moved to trash"
@@ -22852,7 +22852,7 @@ msgstr[0] "%{count} element przeniesiony do kosza"
 msgstr[1] "%{count} elementy przeniesione do kosza"
 msgstr[2] "%{count} elementów przeniesionych do kosza"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8497
+#: lib/phoenix_kit_web/components/media_browser.ex:8569
 #, elixir-autogen, elixir-format
 msgid "%{count} item is in use by something else and was kept."
 msgid_plural "%{count} items are in use by something else and were kept."
@@ -22860,7 +22860,7 @@ msgstr[0] "%{count} element jest używany gdzie indziej i został zachowany."
 msgstr[1] "%{count} elementy są używane gdzie indziej i zostały zachowane."
 msgstr[2] "%{count} elementów jest używanych gdzie indziej i zostały zachowane."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8505
+#: lib/phoenix_kit_web/components/media_browser.ex:8577
 #, elixir-autogen, elixir-format
 msgid "%{count} item could not be removed."
 msgid_plural "%{count} items could not be removed."
@@ -22868,22 +22868,22 @@ msgstr[0] "Nie udało się usunąć %{count} elementu."
 msgstr[1] "Nie udało się usunąć %{count} elementy."
 msgstr[2] "Nie udało się usunąć %{count} elementów."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7169
+#: lib/phoenix_kit_web/components/media_browser.ex:7238
 #, elixir-autogen, elixir-format
 msgid "This file is in use by something else (a comment, for instance), so it can't be deleted."
 msgstr "Ten plik jest używany gdzie indziej (na przykład w komentarzu), więc nie można go usunąć."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3798
+#: lib/phoenix_kit_web/components/media_browser.ex:3867
 #, elixir-autogen, elixir-format
 msgid "Some files in this folder are in use by something else, so they and their folders were kept."
 msgstr "Niektóre pliki w tym folderze są używane gdzie indziej, więc one i ich foldery zostały zachowane."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3810
+#: lib/phoenix_kit_web/components/media_browser.ex:3879
 #, elixir-autogen, elixir-format
 msgid "Could not delete the folder. Nothing was removed."
 msgstr "Nie udało się usunąć folderu. Nic nie zostało usunięte."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3811
+#: lib/phoenix_kit_web/components/media_browser.ex:3880
 #, elixir-autogen, elixir-format
 msgid "Could not move the folder to the trash. Nothing was moved."
 msgstr "Nie udało się przenieść folderu do kosza. Nic nie zostało przeniesione."
@@ -23178,7 +23178,7 @@ msgstr "Ukończone, wykryto problemy"
 msgid "Confirm the access or address change before saving."
 msgstr "Przed zapisaniem potwierdź zmianę dostępu lub adresu."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:512
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:518
 #, elixir-autogen, elixir-format
 msgid "Connect Telegram"
 msgstr "Połącz Telegram"
@@ -23370,12 +23370,12 @@ msgstr "Śledź weryfikację, kopiowanie i aktualizacje magazynu. Otwórz operac
 msgid "General and access settings are managed by the owner or a site administrator."
 msgstr "Ustawieniami ogólnymi i dostępu zarządza właściciel lub administrator serwisu."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:488
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:494
 #, elixir-autogen, elixir-format
 msgid "Get a new link"
 msgstr "Uzyskaj nowy link"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:501
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:507
 #, elixir-autogen, elixir-format
 msgid "Connect your Telegram chat to this account: open a link and press Start. It gets the notifications you pick, and the site's bot may let it read your data as you."
 msgstr "Połącz swój czat w Telegramie z tym kontem: otwierasz link i naciskasz „Start”. Czat otrzymuje wybrane przez Ciebie powiadomienia, a bot serwisu może pozwolić mu odczytywać Twoje dane jako Ty."
@@ -23385,8 +23385,8 @@ msgstr "Połącz swój czat w Telegramie z tym kontem: otwierasz link i naciskas
 msgid "I understand and confirm the access or address change for this library and its existing files."
 msgstr "Rozumiem i potwierdzam zmianę dostępu lub adresu tej biblioteki i jej istniejących plików."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:457
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:479
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:463
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:485
 #, elixir-autogen, elixir-format
 msgid "I've sent it"
 msgstr "Wysłane"
@@ -23616,12 +23616,12 @@ msgstr "Tylko Ty i dodani przez Ciebie członkowie."
 msgid "Only you, invited members and site administrators can browse. Previously downloaded or cached copies cannot be recalled. Storage links already issued may remain valid until they expire."
 msgstr "Przeglądać mogą tylko Ty, zaproszeni członkowie i administratorzy serwisu. Wcześniej pobranych ani zapisanych w pamięci podręcznej kopii nie da się wycofać. Wydane już linki do magazynu mogą pozostać ważne do czasu wygaśnięcia."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:448
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:454
 #, elixir-autogen, elixir-format
 msgid "Open Telegram"
 msgstr "Otwórz Telegram"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:442
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:448
 #, elixir-autogen, elixir-format
 msgid "Open the link in Telegram and press Start. This page connects by itself within a few seconds."
 msgstr "Otwórz link w Telegramie i naciśnij „Start”. Ta strona połączy się sama w ciągu kilku sekund."
@@ -24063,7 +24063,7 @@ msgstr "Biblioteka została zawieszona"
 msgid "The link expired before Start was pressed. Get a new one."
 msgstr "Link wygasł przed naciśnięciem „Start”. Uzyskaj nowy."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:461
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:467
 #, elixir-autogen, elixir-format
 msgid "The link works once and expires in %{minutes} minutes."
 msgstr "Link działa jeden raz i wygasa po %{minutes} min."
@@ -24109,7 +24109,7 @@ msgstr "Ten bot ma ustawiony webhook, więc Telegram nie przekaże jego wiadomo�
 msgid "This connection is used by storage. Create another integration to change its destination."
 msgstr "To połączenie jest używane przez magazyn. Utwórz inną integrację, aby zmienić jego miejsce docelowe."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8541
+#: lib/phoenix_kit_web/components/media_browser.ex:8613
 #, elixir-autogen, elixir-format
 msgid "This folder belongs to a module and can't be deleted here."
 msgstr "Ten folder należy do modułu i nie można go tu usunąć."
@@ -24155,7 +24155,7 @@ msgid "Tick **Deliver user notifications through this bot** below. Each user the
 msgstr "Zaznacz poniżej **Dostarczaj powiadomienia użytkowników przez tego bota**. Każdy użytkownik połączy wtedy własny czat w **Profil → Powiadomienia** jednym dotknięciem — bez kopiowania tokenu"
 
 #: lib/phoenix_kit_web/components/folder_explorer.ex:394
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:418
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:419
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:437
 #, elixir-autogen, elixir-format
 msgid "Top level"
@@ -24253,7 +24253,7 @@ msgstr "Widoczność"
 msgid "Waiting for background work"
 msgstr "Oczekiwanie na prace w tle"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:467
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:473
 #, elixir-autogen, elixir-format
 msgid "Waiting for you to press Start in Telegram. If you already did, press the button; otherwise get a new link."
 msgstr "Czekamy, aż naciśniesz „Start” w Telegramie. Jeśli to już zrobione, naciśnij przycisk; w przeciwnym razie uzyskaj nowy link."
@@ -24319,7 +24319,7 @@ msgstr "Osiągnięto liczbę bibliotek, które możesz mieć (%{limit})."
 msgid "You may not change this library's storage"
 msgstr "Nie możesz zmienić magazynu tej biblioteki"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3397
+#: lib/phoenix_kit_web/components/media_browser.ex:3466
 #: lib/phoenix_kit_web/live/users/libraries.ex:178
 #, elixir-autogen, elixir-format
 msgid "You no longer have access to that library"
@@ -24421,13 +24421,13 @@ msgstr "Wysyłaj pliki w częściach, które serwer przechowuje. Wstrzymane prze
 msgid "Unfinished uploads"
 msgstr "Nieukończone przesyłanie"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3835
-#: lib/phoenix_kit_web/components/media_browser.ex:6666
+#: lib/phoenix_kit_web/components/media_browser.ex:3904
+#: lib/phoenix_kit_web/components/media_browser.ex:6735
 #, elixir-autogen, elixir-format
 msgid "Nothing to move"
 msgstr "Nic do przeniesienia"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6657
+#: lib/phoenix_kit_web/components/media_browser.ex:6726
 #, elixir-autogen, elixir-format
 msgid "%{moved} of %{total} items moved"
 msgstr "Przeniesiono: %{moved} z %{total}"
@@ -24462,7 +24462,7 @@ msgstr "Jeśli to Twoje własne konto, usuń je z przełącznika kont i dodaj po
 msgid "Telegram can't be connected on this page."
 msgstr "Nie można połączyć Telegrama na tej stronie."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:493
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:499
 #, elixir-autogen, elixir-format
 msgid "Your Telegram was disconnected because the account was secured (a password change or signing out sessions). Connect it again to receive notifications there."
 msgstr "Twój Telegram został odłączony, ponieważ konto zostało zabezpieczone (zmiana hasła lub wylogowanie sesji). Połącz go ponownie, aby tam otrzymywać powiadomienia."
@@ -24526,7 +24526,7 @@ msgstr "Nie udało się wysłać nagrania. Spróbuj ponownie."
 msgid "The recording is too long."
 msgstr "Nagranie jest zbyt długie."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8144
+#: lib/phoenix_kit_web/components/media_browser.ex:8216
 #, elixir-autogen, elixir-format
 msgid "%{count} file was not stored: there is no storage left for this library."
 msgid_plural "%{count} files were not stored: there is no storage left for this library."
@@ -24534,7 +24534,7 @@ msgstr[0] "%{count} plik nie został zapisany: dla tej biblioteki nie ma już mi
 msgstr[1] "%{count} pliki nie zostały zapisane: dla tej biblioteki nie ma już miejsca w magazynie."
 msgstr[2] "%{count} plików nie zostało zapisanych: dla tej biblioteki nie ma już miejsca w magazynie."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7970
+#: lib/phoenix_kit_web/components/media_browser.ex:8039
 #, elixir-autogen, elixir-format
 msgid "There is no storage left for this library."
 msgstr "Dla tej biblioteki nie ma już miejsca w magazynie."
@@ -26039,12 +26039,12 @@ msgstr "Ustaw nowe hasło dla tego użytkownika (wymagane uprawnienia administra
 msgid "Setting updated"
 msgstr "Zaktualizowano ustawienie"
 
-#: lib/phoenix_kit_web/live/settings.ex:275
+#: lib/phoenix_kit_web/live/settings.ex:283
 #, elixir-autogen, elixir-format
 msgid "Settings reset to defaults successfully"
 msgstr "Pomyślnie przywrócono ustawienia domyślne"
 
-#: lib/phoenix_kit_web/live/settings.ex:376
+#: lib/phoenix_kit_web/live/settings.ex:384
 #: lib/phoenix_kit_web/live/settings/cleanup.ex:70
 #, elixir-autogen, elixir-format
 msgid "Settings updated successfully"
@@ -27273,22 +27273,22 @@ msgstr "Wspomniano o Tobie."
 msgid "When someone mentions you with @"
 msgstr "Gdy ktoś wspomni o Tobie przez @"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1235
+#: lib/phoenix_kit_web/components/media_browser.ex:1254
 #, elixir-autogen, elixir-format
 msgid "This file is already stored as another kind of file, so it cannot be picked here."
 msgstr "Ten plik jest już zapisany jako inny rodzaj pliku, więc nie można go tutaj wybrać."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1243
+#: lib/phoenix_kit_web/components/media_browser.ex:1262
 #, elixir-autogen, elixir-format
 msgid "This file is already stored, but it cannot be picked here."
 msgstr "Ten plik jest już zapisany, ale nie można go tutaj wybrać."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1240
+#: lib/phoenix_kit_web/components/media_browser.ex:1259
 #, elixir-autogen, elixir-format
 msgid "This file is not a kind of file this picker takes."
 msgstr "Ten plik nie jest rodzajem pliku, który przyjmuje ten selektor."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1246
+#: lib/phoenix_kit_web/components/media_browser.ex:1265
 #, elixir-autogen, elixir-format
 msgid "The file was saved, but it cannot be picked here."
 msgstr "Plik został zapisany, ale nie można go tutaj wybrać."
@@ -29219,7 +29219,7 @@ msgstr[0] "%{count} oczekujące powiadomienie — ostatnie: %{line}"
 msgstr[1] "%{count} oczekujące powiadomienia — ostatnie: %{line}"
 msgstr[2] "%{count} oczekujących powiadomień — ostatnie: %{line}"
 
-#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:279
+#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:293
 #, elixir-autogen, elixir-format
 msgid "A browser"
 msgstr "Przeglądarka"
@@ -29244,7 +29244,7 @@ msgstr "Powiadomienia push w przeglądarce"
 msgid "Choose “Add to Home Screen”, then “Add”."
 msgstr "Wybierz „Do ekranu początkowego”, a potem „Dodaj”."
 
-#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:276
+#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:290
 #, elixir-autogen, elixir-format
 msgid "Devices"
 msgstr "Urządzenia"
@@ -29259,8 +29259,8 @@ msgstr "Otrzymuj powiadomienia na tym iPhonie"
 msgid "Group notifications that arrive within"
 msgstr "Grupuj powiadomienia, które przyjdą w ciągu"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:376
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:388
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:426
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:438
 #, elixir-autogen, elixir-format
 msgid "Home"
 msgstr "Strona główna"
@@ -29270,12 +29270,12 @@ msgstr "Strona główna"
 msgid "How to"
 msgstr "Jak to zrobić"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:367
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:417
 #, elixir-autogen, elixir-format
 msgid "It is for %{target}."
 msgstr "Jest dla %{target}."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:382
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:432
 #, elixir-autogen, elixir-format
 msgid "It may be for another account, or it is too old. Sign in with the account it is for to see it."
 msgstr "Może być dla innego konta albo jest zbyt stare. Zaloguj się na konto, dla którego jest, aby je zobaczyć."
@@ -29358,12 +29358,12 @@ msgid "Show what happened on a locked screen (otherwise only “New notification
 msgstr "Pokazuj na zablokowanym ekranie, co się stało (inaczej tylko „Nowe powiadomienie” lub „3 oczekujące powiadomienia”)"
 
 #: lib/phoenix_kit_web/components/core/modal.ex:280
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:402
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:452
 #, elixir-autogen, elixir-format
 msgid "Stay"
 msgstr "Zostań"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:401
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:451
 #, elixir-autogen, elixir-format
 msgid "Switch and open"
 msgstr "Przełącz i otwórz"
@@ -29388,13 +29388,13 @@ msgstr "Ta przeglądarka nie może wyświetlać powiadomień z witryn."
 msgid "This browser's notification service isn't supported."
 msgstr "Usługa powiadomień tej przeglądarki nie jest obsługiwana."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:373
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:380
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:423
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:430
 #, elixir-autogen, elixir-format
 msgid "This notification can't be opened here"
 msgstr "Tego powiadomienia nie można tu otworzyć"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:365
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:415
 #, elixir-autogen, elixir-format
 msgid "This notification is for another account"
 msgstr "To powiadomienie jest dla innego konta"
@@ -29404,8 +29404,8 @@ msgstr "To powiadomienie jest dla innego konta"
 msgid "Turn on in this browser"
 msgstr "Włącz w tej przeglądarce"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:356
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:368
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:406
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:418
 #, elixir-autogen, elixir-format
 msgid "You're using %{current}."
 msgstr "Używasz konta %{current}."
@@ -29797,7 +29797,7 @@ msgstr "Zamknij bez zapisywania"
 msgid "The data entered in this window will be lost."
 msgstr "Dane wprowadzone w tym oknie zostaną utracone."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:732
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:733
 #, elixir-autogen, elixir-format
 msgid "Per page"
 msgstr "Na stronę"
@@ -29809,7 +29809,7 @@ msgstr "Na stronę"
 msgid "Show all folders (%{count})"
 msgstr "Pokaż wszystkie foldery (%{count})"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6081
+#: lib/phoenix_kit_web/components/media_browser.ex:6150
 #, elixir-autogen, elixir-format
 msgid "file"
 msgid_plural "files"
@@ -29817,7 +29817,7 @@ msgstr[0] "plik"
 msgstr[1] "pliki"
 msgstr[2] "plików"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6079
+#: lib/phoenix_kit_web/components/media_browser.ex:6148
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:119
 #, elixir-autogen, elixir-format
 msgctxt "of a total"
@@ -29827,7 +29827,7 @@ msgstr[0] "pliku"
 msgstr[1] "plików"
 msgstr[2] "plików"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:830
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:831
 #, elixir-autogen, elixir-format
 msgid "No folders yet"
 msgstr "Nie ma jeszcze folderów"
@@ -31096,99 +31096,99 @@ msgstr "Zmiany wprowadzone na tym urządzeniu mogą być jeszcze niewysłane. Wy
 msgid "Log out and delete"
 msgstr "Wyloguj i usuń"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:979
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:980
 #, elixir-autogen, elixir-format
 msgid "Offline"
 msgstr "Offline"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:981
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:982
 #, elixir-autogen, elixir-format
 msgid "Downloading “%{name}” for offline use: %{done} of %{total}"
 msgstr "Pobieranie „%{name}” do użytku offline: %{done} z %{total}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:987
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:988
 #, elixir-autogen, elixir-format
 msgid "“%{name}” is available offline on this device."
 msgstr "„%{name}” jest dostępny offline na tym urządzeniu."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:989
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:990
 #, elixir-autogen, elixir-format
 msgid "“%{name}” is not ready offline yet: %{count} files could not be downloaded. Try again to finish."
 msgstr "„%{name}” nie jest jeszcze dostępny offline – nie udało się pobrać plików: %{count}. Spróbuj ponownie, aby dokończyć."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:996
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:997
 #, elixir-autogen, elixir-format
 msgid "“%{name}” is not ready offline yet. Try again to finish."
 msgstr "„%{name}” nie jest jeszcze dostępny offline. Spróbuj ponownie, aby dokończyć."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1000
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1001
 #, elixir-autogen, elixir-format
 msgid "“%{name}” has too many pages to keep offline: %{count}; the limit is %{max}."
 msgstr "„%{name}” ma zbyt wiele stron, aby był dostępny offline: %{count}; limit to %{max}."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1008
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1009
 #, elixir-autogen, elixir-format
 msgid "“%{name}” is not ready offline: this site’s scripts come from another address that does not let them be checked (CORS headers). Ask the site’s administrator."
 msgstr "„%{name}” nie jest gotowy offline: skrypty tej witryny pochodzą z innego adresu, który nie pozwala ich sprawdzić (nagłówki CORS). Skontaktuj się z administratorem witryny."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1014
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1015
 #, elixir-autogen, elixir-format
 msgid "Not enough space on this device: it needs %{need}, and %{free} is free."
 msgstr "Za mało miejsca na tym urządzeniu: potrzeba %{need}, wolne jest %{free}."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1020
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1021
 #: lib/phoenix_kit_web/components/media_browser/helpers.ex:1122
 #, elixir-autogen, elixir-format
 msgid "Too many photos to keep offline: %{count}; the limit is %{max}."
 msgstr "Za dużo zdjęć, by trzymać je offline: %{count}; limit to %{max}."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1026
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1027
 #: lib/phoenix_kit_web/components/media_browser/helpers.ex:1131
 #, elixir-autogen, elixir-format
 msgid "Too large to keep offline: %{size}; the limit is %{max}."
 msgstr "Za duże, by trzymać offline: %{size}; limit to %{max}."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1031
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1032
 #, elixir-autogen, elixir-format
 msgid "The download could not start. Check the connection and try again."
 msgstr "Nie udało się rozpocząć pobierania. Sprawdź połączenie i spróbuj ponownie."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1032
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1033
 #, elixir-autogen, elixir-format
 msgid "This browser cannot keep files offline."
 msgstr "Ta przeglądarka nie może przechowywać plików offline."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1033
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1034
 #, elixir-autogen, elixir-format
 msgid "Stop"
 msgstr "Zatrzymaj"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1034
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1035
 #, elixir-autogen, elixir-format
 msgid "“%{name}” was removed from this device."
 msgstr "„%{name}” usunięto z tego urządzenia."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1053
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1054
 #, elixir-autogen, elixir-format
 msgid "On this device since %{when}. Downloading again updates it."
 msgstr "Na tym urządzeniu od %{when}. Ponowne pobranie je zaktualizuje."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1064
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1065
 #, elixir-autogen, elixir-format
 msgid "Make available offline"
 msgstr "Udostępnij offline"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1067
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1068
 #, elixir-autogen, elixir-format
 msgid "Downloads the photos of “%{name}” and their drawings to this device, to open them with no connection."
 msgstr "Pobiera zdjęcia z „%{name}” i ich rysunki na to urządzenie, by można je było otworzyć bez połączenia."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1083
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1084
 #, elixir-autogen, elixir-format
 msgid "Only this folder"
 msgstr "Tylko ten folder"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1136
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1137
 #, elixir-autogen, elixir-format
 msgid "Remove from this device"
 msgstr "Usuń z tego urządzenia"
@@ -31198,7 +31198,7 @@ msgstr "Usuń z tego urządzenia"
 msgid "No photos"
 msgstr "Brak zdjęć"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3617
+#: lib/phoenix_kit_web/components/media_browser.ex:3686
 #, elixir-autogen, elixir-format
 msgid "This folder cannot be made available offline."
 msgstr "Tego folderu nie można udostępnić offline."
@@ -31233,7 +31233,7 @@ msgstr "Największy folder offline (MB)"
 msgid "What one offline folder may download to a device, at most (1 to %{max} MB). The device also checks its own free space first."
 msgstr "Ile najwyżej może pobrać na urządzenie jeden folder offline (od 1 do %{max} MB). Urządzenie najpierw sprawdza też własne wolne miejsce."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1095
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1096
 #, elixir-autogen, elixir-format
 msgid "With its %{count} subfolder"
 msgid_plural "With its %{count} subfolders"
@@ -31249,48 +31249,48 @@ msgstr[0] "%{count} zdjęcie, %{size}"
 msgstr[1] "%{count} zdjęcia, %{size}"
 msgstr[2] "%{count} zdjęć, %{size}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1042
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1043
 #, elixir-autogen, elixir-format
 msgid "No connection. Changes are kept on this device."
 msgstr "Brak połączenia. Zmiany są zachowywane na tym urządzeniu."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1043
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1044
 #, elixir-autogen, elixir-format
 msgid "Changes not sent yet: %{count}"
 msgstr "Niewysłane zmiany: %{count}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1048
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1049
 #, elixir-autogen, elixir-format
 msgid "The changes made offline were sent."
 msgstr "Zmiany wprowadzone offline zostały wysłane."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1049
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1050
 #, elixir-autogen, elixir-format
 msgid "Some changes could not be sent yet. They stay on this device."
 msgstr "Niektórych zmian nie udało się jeszcze wysłać. Pozostają na tym urządzeniu."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1036
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1037
 #, elixir-autogen, elixir-format
 msgid "Preparing “%{name}” for offline use: %{done} of %{total}"
 msgstr "Przygotowywanie „%{name}” do użytku offline: %{done} z %{total}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1046
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1047
 #, elixir-autogen, elixir-format
 msgid "Back online. Sending the changes made offline: %{count}"
 msgstr "Znów online. Wysyłanie zmian wprowadzonych offline: %{count}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1050
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1051
 #, elixir-autogen, elixir-format
 msgid "This needs a connection."
 msgstr "To wymaga połączenia."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1051
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1052
 #, elixir-autogen, elixir-format
 msgid "This picture was not downloaded for offline use."
 msgstr "To zdjęcie nie zostało pobrane do użytku offline."
 
 #: lib/phoenix_kit_web/components/account_menu.ex:87
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1157
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1158
 #, elixir-autogen, elixir-format
 msgid "Go offline"
 msgstr "Przejdź w tryb offline"
@@ -31307,7 +31307,7 @@ msgstr "Jeszcze niedostępne na tej stronie"
 msgid "Keep this page for use with no connection"
 msgstr "Zachowaj tę stronę do użytku bez połączenia"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1044
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1045
 #, elixir-autogen, elixir-format
 msgid "%{count} to send"
 msgstr "Do wysłania: %{count}"
@@ -31317,7 +31317,7 @@ msgstr "Do wysłania: %{count}"
 msgid "Ready offline. Downloaded %{when}."
 msgstr "Gotowe offline. Pobrano %{when}."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:998
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:999
 #, elixir-autogen, elixir-format
 msgid "The page has changed. Reload it and try the download again."
 msgstr "Strona się zmieniła. Odśwież ją i ponów pobieranie."
@@ -31482,7 +31482,7 @@ msgstr "Nie można zatwierdzić logowania, gdy jesteś zalogowany jako inny uży
 msgid "An admin edited a note on your account."
 msgstr "Administrator edytował notatkę na Twoim koncie."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7162
+#: lib/phoenix_kit_web/components/media_browser.ex:7231
 #, elixir-autogen, elixir-format
 msgid "Deleted; the copy on %{buckets} will be removed when the bucket answers."
 msgstr "Usunięto; kopia w %{buckets} zostanie usunięta, gdy bucket odpowie."
@@ -31510,7 +31510,7 @@ msgstr "Ktoś inny już zmienił tego użytkownika. Nic nie zostało zmienione."
 msgid "Tax rate must be a number from 0 to 100, with at most two decimal places"
 msgstr "Stawka podatku musi być liczbą od 0 do 100 z najwyżej dwoma miejscami po przecinku"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8530
+#: lib/phoenix_kit_web/components/media_browser.ex:8602
 #, elixir-autogen, elixir-format
 msgid "The copies on %{buckets} will be removed when the bucket answers."
 msgstr "Kopie w %{buckets} zostaną usunięte, gdy bucket odpowie."
@@ -31830,22 +31830,22 @@ msgstr "To powiadomienie wysyła własny e-mail. Tutejsza treść jest używana 
 msgid "Emails about a new sign-in or a change to your passkeys are sent even with Email off here."
 msgstr "E-maile o nowym logowaniu lub zmianie kluczy dostępu są wysyłane nawet wtedy, gdy e-mail jest tutaj wyłączony."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:357
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:407
 #, elixir-autogen, elixir-format
 msgid "Opening it switches you to %{organization} on this site, in your other tabs too, until you switch back."
 msgstr "Otwarcie przełączy Cię na %{organization} w tej witrynie, także w innych kartach, dopóki nie przełączysz się z powrotem."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:354
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:404
 #, elixir-autogen, elixir-format
 msgid "This is for your work at %{organization}"
 msgstr "To dotyczy Twojej pracy w %{organization}"
 
-#: lib/phoenix_kit_web/components/core/stat_card.ex:321
+#: lib/phoenix_kit_web/components/core/stat_card.ex:326
 #, elixir-autogen, elixir-format
 msgid "More information"
 msgstr "Więcej informacji"
 
-#: lib/phoenix_kit_web/components/core/stat_card.ex:354
+#: lib/phoenix_kit_web/components/core/stat_card.ex:356
 #, elixir-autogen, elixir-format
 msgid "%{delta} pp"
 msgstr "%{delta} p.p."
@@ -32080,3 +32080,8 @@ msgstr "AM"
 msgctxt "time of day"
 msgid "PM"
 msgstr "PM"
+
+#: lib/phoenix_kit_web/components/media_browser.ex:8048
+#, elixir-autogen, elixir-format
+msgid "The upload did not reach the server in full."
+msgstr "Przesyłany plik nie dotarł na serwer w całości."

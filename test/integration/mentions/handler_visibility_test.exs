@@ -18,6 +18,7 @@ defmodule PhoenixKit.Integration.Mentions.HandlerVisibilityTest do
   alias PhoenixKit.Integrations.ResourceLinks, as: IntegrationLinks
   alias PhoenixKit.Mentions
   alias PhoenixKit.Modules.Storage.File, as: StorageFile
+  alias PhoenixKit.Modules.Storage.Library
   alias PhoenixKit.Settings
   alias PhoenixKit.Users.{Auth, CommentResources, Permissions, Roles}
 
@@ -83,6 +84,24 @@ defmodule PhoenixKit.Integration.Mentions.HandlerVisibilityTest do
       file = file!(viewer, %{system_managed: true})
       assert seen(Annotations, [file.uuid], viewer) == []
     end
+
+    test "a file in a public user library is visible to its owner without admin media access" do
+      owner = user_with([])
+      n = System.unique_integer([:positive])
+
+      library =
+        Repo.insert!(%Library{
+          name: "Public #{n}",
+          slug: "public-#{n}",
+          key_prefix: "pub_#{n}",
+          kind: "user",
+          visibility: "site",
+          owner_uuid: owner.uuid
+        })
+
+      file = file!(owner, %{library_uuid: library.uuid})
+      assert seen(Annotations, [file.uuid], owner) == [file.uuid]
+    end
   end
 
   test "user: only holders of the users key" do
@@ -96,7 +115,9 @@ defmodule PhoenixKit.Integration.Mentions.HandlerVisibilityTest do
     {:ok, %{uuid: uuid}} =
       Integrations.add_connection("openrouter", "vis-#{System.unique_integer([:positive])}")
 
-    assert seen(IntegrationLinks, [uuid], user_with(["integrations_system"])) == [uuid]
+    admin = user_with(["integrations_system"])
+    assert seen(IntegrationLinks, [uuid], admin) == [uuid]
+    assert seen(IntegrationLinks, ["not-a-uuid", uuid], admin) == [uuid]
     assert seen(IntegrationLinks, [uuid], user_with(["integrations"])) == []
   end
 

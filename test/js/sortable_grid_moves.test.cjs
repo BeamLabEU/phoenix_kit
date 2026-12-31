@@ -46,8 +46,18 @@ class Node {
   get input() { return this.children.find((c) => c.tagName === "INPUT") || null; }
   querySelector() { return null; }
   querySelectorAll(sel) {
-    if (sel === ".sortable-item[data-id]") return this.children.filter((c) => c.classList && c.classList.contains("sortable-item"));
-    return [];
+    if (sel !== ".sortable-item[data-id]") return [];
+    const found = [];
+    const walk = (node) => {
+      for (const c of node.children || []) {
+        if (c.classList && c.classList.contains("sortable-item") && c.dataset && c.dataset.id !== undefined) {
+          found.push(c);
+        }
+        walk(c);
+      }
+    };
+    walk(this);
+    return found;
   }
 }
 
@@ -298,4 +308,36 @@ test("touch delay goes to SortableJS for touch only; without it nothing is set",
   await new Promise((r) => setTimeout(r, 150));
   assert.equal(plain.delay, undefined);
   assert.equal(typeof plain.onEnd, "function");
+});
+
+test("nested sortable lists do not leak child ids into the outer list's ordered_ids", () => {
+  const outer = list(["a", "b"], { sortableEvent: "reorder" });
+  const nested = list(["n1", "n2"], { sortableEvent: "reorder_nested" });
+  outer.children[0].append(nested);
+  const h = setup(outer);
+
+  h.reordered(outer, outer, outer.children[0]);
+
+  assert.deepEqual(plain(h.pushed), [
+    ["reorder", { ordered_ids: ["a", "b"], moved_id: "a" }],
+  ]);
+});
+
+test("two form-mode lists in the same form fire one input event on a cross-list move", () => {
+  const sharedForm = {};
+  const from = list(["a", "c"], { sortableInput: "left[]" });
+  const to = list(["b"], { sortableInput: "right[]" });
+  from.children.forEach((c) => { c.input.form = sharedForm; });
+  to.children.forEach((c) => { c.input.form = sharedForm; });
+
+  const h = setup(from);
+  const item = from.children[0];
+  const stayed = from.children[1];
+  to.append(item);
+  from.children.splice(0, 1);
+
+  h.reordered(from, to, item);
+
+  assert.deepEqual(item.events, ["input:input"]);
+  assert.deepEqual(stayed.events, []);
 });

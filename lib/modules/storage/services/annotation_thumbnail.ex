@@ -166,11 +166,30 @@ defmodule PhoenixKit.Modules.Storage.AnnotationThumbnail do
   # No lock is held over the render.
   defp bake(file, file_uuid, drawn, rounds) do
     with {:ok, _} = result <- publish(file, drawn) do
-      case current_draw_args(file, file_uuid) do
+      recheck_after_publish(file_uuid, drawn, rounds, result)
+    end
+  end
+
+  defp recheck_after_publish(file_uuid, drawn, rounds, result) do
+    case Storage.get_file(file_uuid) do
+      %Storage.File{file_type: "image"} = fresh ->
+        continue_baking(fresh, file_uuid, drawn, rounds, result)
+
+      _ ->
+        {:ok, :removed}
+    end
+  end
+
+  defp continue_baking(fresh, file_uuid, drawn, rounds, result) do
+    if enabled_for_file?(fresh) do
+      case current_draw_args(fresh, file_uuid) do
         ^drawn -> result
-        latest when rounds > 1 -> bake(file, file_uuid, latest, rounds - 1)
+        latest when rounds > 1 -> bake(fresh, file_uuid, latest, rounds - 1)
         _ -> {:error, :annotations_changed}
       end
+    else
+      remove_variant(fresh)
+      {:ok, :removed}
     end
   end
 

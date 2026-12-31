@@ -9053,7 +9053,11 @@ defmodule PhoenixKit.Modules.Storage do
       on: f.uuid == fi.file_uuid,
       where:
         fi.file_name == ^key and
-          fragment("lower(coalesce(nullif(?, ''), ?))", fi.checksum, f.file_checksum) not in ^sums
+          fragment(
+            "coalesce(lower(coalesce(nullif(?, ''), nullif(?, ''))), '')",
+            fi.checksum,
+            f.file_checksum
+          ) not in ^sums
     )
     |> repo().exists?()
   end

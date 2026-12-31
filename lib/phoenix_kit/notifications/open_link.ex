@@ -159,15 +159,24 @@ defmodule PhoenixKit.Notifications.OpenLink do
   """
   @spec company_for(Notification.t(), String.t() | nil) :: company() | nil
   def company_for(%Notification{} = notification, user_uuid) when is_binary(user_uuid) do
-    with uuid when is_binary(uuid) <- organization_uuid(notification, user_uuid),
-         true <- Auth.organization_accounts_enabled?() do
-      user_uuid |> OrganizationSessions.list_for() |> Enum.find(&(&1.uuid == uuid))
-    else
+    case organization_uuid(notification, user_uuid) do
+      uuid when is_binary(uuid) -> company_for_uuid(uuid, user_uuid)
       _ -> nil
     end
   end
 
   def company_for(_notification, _user_uuid), do: nil
+
+  @doc false
+  @spec company_for_uuid(String.t() | nil, String.t() | nil) :: company() | nil
+  def company_for_uuid(org_uuid, user_uuid)
+      when is_binary(org_uuid) and is_binary(user_uuid) do
+    if Auth.organization_accounts_enabled?() do
+      user_uuid |> OrganizationSessions.list_for() |> Enum.find(&(&1.uuid == org_uuid))
+    end
+  end
+
+  def company_for_uuid(_org_uuid, _user_uuid), do: nil
 
   @doc """
   The organization `notification` names for `user_uuid`, whether or not they may

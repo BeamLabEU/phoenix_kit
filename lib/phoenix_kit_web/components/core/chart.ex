@@ -747,18 +747,28 @@ defmodule PhoenixKitWeb.Components.Core.Chart do
                shows wherever the pointer is above a bar, an empty one too.
                `focus-visible`, so a column clicked earlier keeps no second
                readout open beside the hovered one. --%>
-          <div :if={@columns?} class="absolute inset-0 flex" role="list">
+          <div
+            :if={@columns?}
+            class={["absolute inset-0 flex", @hover != :overlay && "pointer-events-none"]}
+            role="list"
+          >
             <div
               :for={bar <- @geometry.bars}
               role="listitem"
               tabindex={@focusable && bar.value != 0 && "0"}
               aria-label={String.replace(bar.title, "\n", ", ")}
               data-chart-bar
-              class="group/bar relative h-full min-w-0 flex-1 outline-none hover:bg-base-content/5 focus-visible:bg-base-content/5 focus-visible:ring-2 focus-visible:ring-primary/60"
+              class={[
+                "group/bar relative h-full min-w-0 flex-1 outline-none focus-visible:bg-base-content/5 focus-visible:ring-2 focus-visible:ring-primary/60",
+                @hover == :overlay && "hover:bg-base-content/5"
+              ]}
             >
               <div
                 aria-hidden="true"
-                class="pointer-events-none absolute left-1/2 z-10 mb-1.5 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-neutral px-2 py-1 text-xs text-neutral-content shadow group-hover/bar:block group-focus-visible/bar:block"
+                class={[
+                  "pointer-events-none absolute left-1/2 z-10 mb-1.5 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-neutral px-2 py-1 text-xs text-neutral-content shadow group-focus-visible/bar:block",
+                  @hover == :overlay && "group-hover/bar:block"
+                ]}
                 style={"bottom: #{bar.top_percent}%"}
               >
                 <div :if={bar.label} class="text-neutral-content/70">{bar.label}</div>
@@ -1271,7 +1281,7 @@ defmodule PhoenixKitWeb.Components.Core.Chart do
             do: round_scale(v_min, v_max, Map.get(assigns, :y_ticks, 4), values),
             else: {v_min, v_max, nil}
 
-        span = max(v_max - v_min, 1.0e-9)
+        span = if v_max > v_min, do: v_max - v_min, else: 1.0
 
         plot_h = height - 4
         scale = fn v -> (v - v_min) / span * plot_h end

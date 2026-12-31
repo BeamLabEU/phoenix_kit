@@ -700,11 +700,11 @@ msgstr "Punktloend"
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:420
 #: lib/phoenix_kit_web/components/image_editor.ex:1050
 #: lib/phoenix_kit_web/components/image_editor.ex:1074
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:109
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:761
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:893
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:938
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1146
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:110
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:762
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:894
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:939
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1147
 #: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex:82
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:669
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:973
@@ -866,7 +866,7 @@ msgstr "Seadista"
 #: lib/phoenix_kit_web/components/core/confirm_button.ex:173
 #: lib/phoenix_kit_web/components/core/modal.ex:441
 #: lib/phoenix_kit_web/components/core/modal.ex:442
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:770
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:771
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:91
 #: lib/phoenix_kit_web/live/users/user_details.ex:400
 #: lib/phoenix_kit_web/live/users/users.ex:409
@@ -1838,7 +1838,7 @@ msgstr "Keeldu kõigest"
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:702
 #: lib/phoenix_kit_web/live/components/passkeys.ex:337
 #: lib/phoenix_kit_web/live/components/passkeys.ex:364
-#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:290
+#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:304
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:364
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:397
 #: lib/phoenix_kit_web/live/settings.html.heex:147
@@ -1966,8 +1966,8 @@ msgstr "SWIFT/BIC"
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:370
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:768
 #: lib/phoenix_kit_web/live/components/passkeys.ex:295
-#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:272
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:437
+#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:286
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:443
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1687
 #: lib/phoenix_kit_web/live/notifications/settings.ex:760
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1180
@@ -2090,7 +2090,7 @@ msgid "Shared across modules"
 msgstr "Jagatud moodulite vahel"
 
 ## Login page translations
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:387
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:437
 #: lib/phoenix_kit_web/users/registration.html.heex:256
 #, elixir-autogen, elixir-format
 msgid "Sign in"
@@ -2269,7 +2269,7 @@ msgstr "Kinnitamata"
 #: lib/phoenix_kit/users/auth/user_notifier.ex:506
 #: lib/phoenix_kit/users/auth/user_notifier.ex:511
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:64
-#: lib/phoenix_kit_web/components/core/time_display.ex:218
+#: lib/phoenix_kit_web/components/core/time_display.ex:221
 #: lib/phoenix_kit_web/components/language_switcher.ex:880
 #: lib/phoenix_kit_web/live/components/library_activity.ex:287
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:108
@@ -4121,7 +4121,7 @@ msgid "Copy the key and paste it into the form above"
 msgstr "Kopeeri võti ja kleebi see ülalolevasse vormi"
 
 #: lib/phoenix_kit/integrations/integrations.ex:1574
-#: lib/phoenix_kit/integrations/probe.ex:141
+#: lib/phoenix_kit/integrations/probe.ex:147
 #, elixir-autogen, elixir-format
 msgid "Could not reach the service"
 msgstr "Teenusele ei saanud juurde pääseda"
@@ -4646,7 +4646,7 @@ msgstr "Mitu faili saab korraga valida või lohistada (1 kuni %{max}). Ülejää
 msgid "Current limit: %{count} files"
 msgstr "Praegune piir: %{count} faili"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:120
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:121
 #, elixir-autogen, elixir-format
 msgid "%{mb}MB per file, up to %{count} files at once"
 msgstr "%{mb} MB faili kohta, kuni %{count} faili korraga"
@@ -5757,41 +5757,41 @@ msgstr "Aegunud"
 msgid "Transactional"
 msgstr "Tehinguline"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:257
+#: lib/phoenix_kit_web/components/core/time_display.ex:260
 #, elixir-autogen, elixir-format
 msgid "No expiration"
 msgstr "Aegumiseta"
 
 #: lib/phoenix_kit_web/components/core/date_input.ex:574
 #: lib/phoenix_kit_web/components/core/date_nav.ex:124
-#: lib/phoenix_kit_web/components/core/time_display.ex:263
+#: lib/phoenix_kit_web/components/core/time_display.ex:266
 #: lib/phoenix_kit_web/live/notifications/inbox.ex:221
 #, elixir-autogen, elixir-format
 msgid "Today"
 msgstr "Täna"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:227
+#: lib/phoenix_kit_web/components/core/time_display.ex:230
 #, elixir-autogen, elixir-format
 msgid "%{count}s ago"
 msgid_plural "%{count}s ago"
 msgstr[0] "%{count} s tagasi"
 msgstr[1] "%{count} s tagasi"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:230
+#: lib/phoenix_kit_web/components/core/time_display.ex:233
 #, elixir-autogen, elixir-format
 msgid "%{count}m ago"
 msgid_plural "%{count}m ago"
 msgstr[0] "%{count} min tagasi"
 msgstr[1] "%{count} min tagasi"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:233
+#: lib/phoenix_kit_web/components/core/time_display.ex:236
 #, elixir-autogen, elixir-format
 msgid "%{count}h ago"
 msgid_plural "%{count}h ago"
 msgstr[0] "%{count} t tagasi"
 msgstr[1] "%{count} t tagasi"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:236
+#: lib/phoenix_kit_web/components/core/time_display.ex:239
 #, elixir-autogen, elixir-format
 msgid "%{count}d ago"
 msgid_plural "%{count}d ago"
@@ -6219,15 +6219,15 @@ msgstr "Saidikaardi lähtekood"
 msgid "Open in Browser"
 msgstr "Ava brauseris"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5664
+#: lib/phoenix_kit_web/components/media_browser.ex:5733
 #, elixir-autogen, elixir-format
 msgid "%{count} file permanently deleted"
 msgid_plural "%{count} files permanently deleted"
 msgstr[0] "%{count} fail jäädavalt kustutatud"
 msgstr[1] "%{count} faili jäädavalt kustutatud"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5118
-#: lib/phoenix_kit_web/components/media_browser.ex:6653
+#: lib/phoenix_kit_web/components/media_browser.ex:5187
+#: lib/phoenix_kit_web/components/media_browser.ex:6722
 #, elixir-autogen, elixir-format
 msgid "%{count} item moved"
 msgid_plural "%{count} items moved"
@@ -6259,41 +6259,41 @@ msgstr "Lisa meedia"
 msgid "All Files"
 msgstr "Kõik failid"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:118
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:119
 #, elixir-autogen, elixir-format
 msgid "All file types supported"
 msgstr "Toetatud on kõik failitüübid"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8218
+#: lib/phoenix_kit_web/components/media_browser.ex:8290
 #, elixir-autogen, elixir-format
 msgid "Already have %{count} duplicate file. No new files were added."
 msgid_plural "Already have %{count} duplicate files. No new files were added."
 msgstr[0] "Juba olemas %{count} duplikaatfail. Uusi faile ei lisatud."
 msgstr[1] "Juba olemas %{count} duplikaatfaili. Uusi faile ei lisatud."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4619
+#: lib/phoenix_kit_web/components/media_browser.ex:4688
 #, elixir-autogen, elixir-format
 msgid "Cannot change folder outside the allowed scope"
 msgstr "Kausta ei saa muuta lubatud ulatusest väljaspool"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3728
+#: lib/phoenix_kit_web/components/media_browser.ex:3797
 #, elixir-autogen, elixir-format
 msgid "Cannot create folder outside the allowed scope"
 msgstr "Kausta ei saa luua lubatud ulatusest väljaspool"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3785
+#: lib/phoenix_kit_web/components/media_browser.ex:3854
 #, elixir-autogen, elixir-format
 msgid "Cannot delete folder outside the allowed scope"
 msgstr "Kausta ei saa kustutada lubatud ulatusest väljaspool"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3890
-#: lib/phoenix_kit_web/components/media_browser.ex:3964
-#: lib/phoenix_kit_web/components/media_browser.ex:6616
+#: lib/phoenix_kit_web/components/media_browser.ex:3959
+#: lib/phoenix_kit_web/components/media_browser.ex:4033
+#: lib/phoenix_kit_web/components/media_browser.ex:6685
 #, elixir-autogen, elixir-format
 msgid "Cannot move file outside the allowed scope"
 msgstr "Faili ei saa liigutada lubatud ulatusest väljaspool"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4342
+#: lib/phoenix_kit_web/components/media_browser.ex:4411
 #, elixir-autogen, elixir-format
 msgid "Cannot rename folder outside the allowed scope"
 msgstr "Kausta ei saa ümber nimetada lubatud ulatusest väljaspool"
@@ -6324,7 +6324,7 @@ msgstr "Laiuse muutmiseks lohista, topeltklõps taastab"
 msgid "Color"
 msgstr "Värv"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:136
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:137
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:167
 #, elixir-autogen, elixir-format
 msgid "Configure Storage Buckets"
@@ -6346,7 +6346,7 @@ msgstr "Kuupäev"
 msgid "Delete permanently"
 msgstr "Kustuta jäädavalt"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:571
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:572
 #, elixir-autogen, elixir-format
 msgid "Deleted files will appear here"
 msgstr "Kustutatud failid ilmuvad siia"
@@ -6364,7 +6364,7 @@ msgstr "Kustutatud failid ilmuvad siia"
 msgid "Download"
 msgstr "Lae alla"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:593
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:594
 #, elixir-autogen, elixir-format
 msgid "Drop files here or click \"Add Media\" to upload"
 msgstr "Lohista failid siia või klõpsa „Lisa meedia“, et üles laadida"
@@ -6374,45 +6374,45 @@ msgstr "Lohista failid siia või klõpsa „Lisa meedia“, et üles laadida"
 msgid "Empty Trash"
 msgstr "Tühjenda prügikast"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4622
+#: lib/phoenix_kit_web/components/media_browser.ex:4691
 #, elixir-autogen, elixir-format
 msgid "Failed to change color"
 msgstr "Värvi muutmine ebaõnnestus"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3731
+#: lib/phoenix_kit_web/components/media_browser.ex:3800
 #, elixir-autogen, elixir-format
 msgid "Failed to create folder"
 msgstr "Kausta loomine ebaõnnestus"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3893
-#: lib/phoenix_kit_web/components/media_browser.ex:6618
-#: lib/phoenix_kit_web/components/media_browser.ex:7177
+#: lib/phoenix_kit_web/components/media_browser.ex:3962
+#: lib/phoenix_kit_web/components/media_browser.ex:6687
+#: lib/phoenix_kit_web/components/media_browser.ex:7246
 #: lib/phoenix_kit_web/components/media_gallery.ex:657
 #, elixir-autogen, elixir-format
 msgid "Failed to move file"
 msgstr "Faili liigutamine ebaõnnestus"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4345
+#: lib/phoenix_kit_web/components/media_browser.ex:4414
 #, elixir-autogen, elixir-format
 msgid "Failed to rename folder"
 msgstr "Kausta ümbernimetamine ebaõnnestus"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3841
-#: lib/phoenix_kit_web/components/media_browser.ex:3886
+#: lib/phoenix_kit_web/components/media_browser.ex:3910
+#: lib/phoenix_kit_web/components/media_browser.ex:3955
 #, elixir-autogen, elixir-format
 msgid "File moved"
 msgstr "Fail liigutatud"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2431
+#: lib/phoenix_kit_web/components/media_browser.ex:2450
 #, elixir-autogen, elixir-format
 msgid "Folder not accessible — showing root"
 msgstr "Kaust pole ligipääsetav — näitan juurkausta"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3816
-#: lib/phoenix_kit_web/components/media_browser.ex:3917
-#: lib/phoenix_kit_web/components/media_browser.ex:3994
-#: lib/phoenix_kit_web/components/media_browser.ex:6617
-#: lib/phoenix_kit_web/components/media_browser.ex:8683
+#: lib/phoenix_kit_web/components/media_browser.ex:3885
+#: lib/phoenix_kit_web/components/media_browser.ex:3986
+#: lib/phoenix_kit_web/components/media_browser.ex:4063
+#: lib/phoenix_kit_web/components/media_browser.ex:6686
+#: lib/phoenix_kit_web/components/media_browser.ex:8755
 #, elixir-autogen, elixir-format
 msgid "Folder not found"
 msgstr "Kausta ei leitud"
@@ -6469,7 +6469,7 @@ msgstr[0] "Liiguta %{count} fail prügikasti?"
 msgstr[1] "Liiguta %{count} faili prügikasti?"
 
 #: lib/phoenix_kit_web/components/folder_explorer.ex:343
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:906
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:907
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:1033
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:57
 #, elixir-autogen, elixir-format
@@ -6502,18 +6502,18 @@ msgstr "Järgmine"
 msgid "Next (→)"
 msgstr "Järgmine (→)"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:130
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:131
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:158
 #, elixir-autogen, elixir-format
 msgid "No Storage Buckets Configured"
 msgstr "Salvestushoidlaid pole konfigureeritud"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:600
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:601
 #, elixir-autogen, elixir-format
 msgid "No files found."
 msgstr "Faile ei leitud."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:607
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:608
 #, elixir-autogen, elixir-format
 msgid "No media uploaded yet. Upload your first file above!"
 msgstr "Meediat pole veel üles laaditud. Lae oma esimene fail üles!"
@@ -6604,12 +6604,12 @@ msgstr "Näita pilti %{number}"
 msgid "Size:"
 msgstr "Suurus:"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:92
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:93
 #, elixir-autogen, elixir-format
 msgid "The configured scope folder no longer exists. The media browser is disabled until the scope is reconfigured."
 msgstr "Konfigureeritud ulatusekausta enam ei eksisteeri. Meediabrauser on keelatud, kuni ulatus on uuesti konfigureeritud."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:591
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:592
 #, elixir-autogen, elixir-format
 msgid "This folder is empty."
 msgstr "See kaust on tühi."
@@ -6622,7 +6622,7 @@ msgstr "See kaust on tühi."
 msgid "Trash"
 msgstr "Prügikast"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:569
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:570
 #, elixir-autogen, elixir-format
 msgid "Trash is empty."
 msgstr "Prügikast on tühi."
@@ -6636,22 +6636,22 @@ msgstr "Prügikast on tühi."
 msgid "Type:"
 msgstr "Tüüp:"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:103
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:104
 #, elixir-autogen, elixir-format
 msgid "Upload Media"
 msgstr "Laadi meedia üles"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:115
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:116
 #, elixir-autogen, elixir-format
 msgid "Upload Media Files"
 msgstr "Laadi meediafailid üles"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8185
+#: lib/phoenix_kit_web/components/media_browser.ex:8257
 #, elixir-autogen, elixir-format
 msgid "Upload processed"
 msgstr "Üleslaadimine töödeldud"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8236
+#: lib/phoenix_kit_web/components/media_browser.ex:8308
 #, elixir-autogen, elixir-format
 msgid "Upload successful! %{count} new file processed"
 msgid_plural "Upload successful! %{count} new files processed"
@@ -6668,8 +6668,8 @@ msgstr "Üles laaditud:"
 msgid "Your browser does not support the video tag."
 msgstr "Teie brauser ei toeta video-elementi."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8205
-#: lib/phoenix_kit_web/components/media_browser.ex:8229
+#: lib/phoenix_kit_web/components/media_browser.ex:8277
+#: lib/phoenix_kit_web/components/media_browser.ex:8301
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:325
 #, elixir-autogen, elixir-format
 msgid "%{count} failed"
@@ -6692,14 +6692,14 @@ msgid_plural "%{count} files"
 msgstr[0] "%{count} fail"
 msgstr[1] "%{count} faili"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8204
+#: lib/phoenix_kit_web/components/media_browser.ex:8276
 #, elixir-autogen, elixir-format
 msgid "%{count} file uploaded"
 msgid_plural "%{count} files uploaded"
 msgstr[0] "%{count} fail üles laaditud"
 msgstr[1] "%{count} faili üles laaditud"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8247
+#: lib/phoenix_kit_web/components/media_browser.ex:8319
 #, elixir-autogen, elixir-format
 msgid "%{count} file was already uploaded"
 msgid_plural "%{count} files were already uploaded"
@@ -6715,7 +6715,7 @@ msgid_plural "%{count} folders"
 msgstr[0] "%{count} kaust"
 msgstr[1] "%{count} kausta"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8244
+#: lib/phoenix_kit_web/components/media_browser.ex:8316
 #, elixir-autogen, elixir-format
 msgid "%{count} new file added"
 msgid_plural "%{count} new files added"
@@ -6728,12 +6728,12 @@ msgstr[1] "lisatud %{count} uut faili"
 msgid "FILE"
 msgstr "FAIL"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8208
+#: lib/phoenix_kit_web/components/media_browser.ex:8280
 #, elixir-autogen, elixir-format
 msgid "Partially successful: %{uploaded}, %{failed}."
 msgstr "Osaliselt edukas: %{uploaded}, %{failed}."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8254
+#: lib/phoenix_kit_web/components/media_browser.ex:8326
 #, elixir-autogen, elixir-format
 msgid "Upload successful! %{added}. %{duplicates}."
 msgstr "Üleslaadimine edukas! %{added}. %{duplicates}."
@@ -6962,7 +6962,7 @@ msgstr "Vasta"
 msgid "Are you sure you want to delete this comment?"
 msgstr "Kas oled kindel, et soovid selle kommentaari kustutada?"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5640
+#: lib/phoenix_kit_web/components/media_browser.ex:5709
 #, elixir-autogen, elixir-format
 msgid "%{count} item restored"
 msgid_plural "%{count} items restored"
@@ -6989,24 +6989,24 @@ msgstr "Manused on keelatud"
 msgid "Auth failed"
 msgstr "Autentimine ebaõnnestus"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8764
+#: lib/phoenix_kit_web/components/media_browser.ex:8836
 #, elixir-autogen, elixir-format
 msgid "Cannot create folders in the all-files view"
 msgstr "Kaustu ei saa luua kõigi failide vaates"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8761
+#: lib/phoenix_kit_web/components/media_browser.ex:8833
 #, elixir-autogen, elixir-format
 msgid "Cannot create folders in trash"
 msgstr "Prügikastis ei saa kaustu luua"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3934
+#: lib/phoenix_kit_web/components/media_browser.ex:4003
 #, elixir-autogen, elixir-format
 msgid "Cannot move a folder into its own descendant"
 msgstr "Kausta ei saa teisaldada oma alamkausta"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3930
-#: lib/phoenix_kit_web/components/media_browser.ex:3998
-#: lib/phoenix_kit_web/components/media_browser.ex:4011
+#: lib/phoenix_kit_web/components/media_browser.ex:3999
+#: lib/phoenix_kit_web/components/media_browser.ex:4067
+#: lib/phoenix_kit_web/components/media_browser.ex:4080
 #, elixir-autogen, elixir-format
 msgid "Cannot move folder outside the allowed scope"
 msgstr "Kausta ei saa teisaldada lubatud ulatusest väljaspool"
@@ -7035,12 +7035,12 @@ msgstr "Kustutamine…"
 msgid "Disconnecting…"
 msgstr "Lahtiühendamine…"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3937
+#: lib/phoenix_kit_web/components/media_browser.ex:4006
 #, elixir-autogen, elixir-format
 msgid "Failed to move folder"
 msgstr "Kausta teisaldamine ebaõnnestus"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4014
+#: lib/phoenix_kit_web/components/media_browser.ex:4083
 #, elixir-autogen, elixir-format
 msgid "Failed to move folder to trash"
 msgstr "Kausta prügikasti teisaldamine ebaõnnestus"
@@ -7050,26 +7050,26 @@ msgstr "Kausta prügikasti teisaldamine ebaõnnestus"
 msgid "File / Image"
 msgstr "Fail / Pilt"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7175
+#: lib/phoenix_kit_web/components/media_browser.ex:7244
 #, elixir-autogen, elixir-format
 msgid "File moved to trash"
 msgstr "Fail teisaldati prügikasti"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7176
+#: lib/phoenix_kit_web/components/media_browser.ex:7245
 #, elixir-autogen, elixir-format
 msgid "File removed from this folder"
 msgstr "Fail eemaldati sellest kaustast"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3960
-#: lib/phoenix_kit_web/components/media_browser.ex:8684
+#: lib/phoenix_kit_web/components/media_browser.ex:4029
+#: lib/phoenix_kit_web/components/media_browser.ex:8756
 #: lib/phoenix_kit_web/components/media_viewer.html.heex:47
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:682
 #, elixir-autogen, elixir-format
 msgid "File not found"
 msgstr "Faili ei leitud"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7152
-#: lib/phoenix_kit_web/components/media_browser.ex:7154
+#: lib/phoenix_kit_web/components/media_browser.ex:7221
+#: lib/phoenix_kit_web/components/media_browser.ex:7223
 #, elixir-autogen, elixir-format
 msgid "File permanently deleted"
 msgstr "Fail jäädavalt kustutatud"
@@ -7090,23 +7090,23 @@ msgstr "Failtüüp pole lubatud"
 msgid "Folder"
 msgstr "Kaust"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3724
+#: lib/phoenix_kit_web/components/media_browser.ex:3793
 #, elixir-autogen, elixir-format
 msgid "Folder \"%{name}\" created"
 msgstr "Kaust \"%{name}\" loodud"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3924
+#: lib/phoenix_kit_web/components/media_browser.ex:3993
 #, elixir-autogen, elixir-format
 msgid "Folder moved"
 msgstr "Kaust teisaldatud"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3775
-#: lib/phoenix_kit_web/components/media_browser.ex:4005
+#: lib/phoenix_kit_web/components/media_browser.ex:3844
+#: lib/phoenix_kit_web/components/media_browser.ex:4074
 #, elixir-autogen, elixir-format
 msgid "Folder moved to trash"
 msgstr "Kaust teisaldatud prügikasti"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3774
+#: lib/phoenix_kit_web/components/media_browser.ex:3843
 #, elixir-autogen, elixir-format
 msgid "Folder permanently deleted"
 msgstr "Kaust jäädavalt kustutatud"
@@ -7116,7 +7116,7 @@ msgstr "Kaust jäädavalt kustutatud"
 msgid "Giphy search failed"
 msgstr "Giphy otsing ebaõnnestus"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:803
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:804
 #, elixir-autogen, elixir-format
 msgid "Move %{count} item to folder"
 msgid_plural "Move %{count} items to folder"
@@ -7132,36 +7132,36 @@ msgstr[1] "Teisalda %{count} üksust kausta"
 msgid "Duplicate"
 msgstr "Dubleeri"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:797
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:798
 #, elixir-autogen, elixir-format
 msgid "Duplicate %{count} file to folder"
 msgid_plural "Duplicate %{count} files to folder"
 msgstr[0] "Dubleeri %{count} fail kausta"
 msgstr[1] "Dubleeri %{count} faili kausta"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:812
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:813
 #, elixir-autogen, elixir-format
 msgid "Nothing is copied: the folder gets a link to the same file. Deleting from that folder removes only the link."
 msgstr "Midagi ei kopeerita: kausta lisatakse link samale failile. Sellest kaustast kustutamine eemaldab ainult lingi."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7370
+#: lib/phoenix_kit_web/components/media_browser.ex:7439
 #, elixir-autogen, elixir-format
 msgid "%{count} file duplicated as a link"
 msgid_plural "%{count} files duplicated as links"
 msgstr[0] "%{count} fail dubleeritud lingina"
 msgstr[1] "%{count} faili dubleeritud linkidena"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7375
+#: lib/phoenix_kit_web/components/media_browser.ex:7444
 #, elixir-autogen, elixir-format
 msgid "already in that folder: %{count}"
 msgstr "juba selles kaustas: %{count}"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7376
+#: lib/phoenix_kit_web/components/media_browser.ex:7445
 #, elixir-autogen, elixir-format
 msgid "not duplicated: %{count}"
 msgstr "dubleerimata: %{count}"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7381
+#: lib/phoenix_kit_web/components/media_browser.ex:7450
 #, elixir-autogen, elixir-format
 msgid "Nothing was duplicated"
 msgstr "Midagi ei dubleeritud"
@@ -7249,7 +7249,7 @@ msgstr "Kirjuta märkus selle annotatsiooni kohta..."
 msgid "e.g. Main, Personal, My Company Drive"
 msgstr "nt Peamine, Isiklik, Minu ettevõtte draiv"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8772
+#: lib/phoenix_kit_web/components/media_browser.ex:8844
 #, elixir-autogen, elixir-format
 msgid "untitled"
 msgstr "pealkirjata"
@@ -8728,19 +8728,19 @@ msgstr "või lohista failid siia"
 msgid "Manage available languages for your application"
 msgstr "Halda rakenduse saadaolevaid keeli"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1837
+#: lib/phoenix_kit_web/components/media_browser.ex:1856
 #: lib/phoenix_kit_web/live/components/media_selector_modal.ex:513
 #, elixir-autogen, elixir-format
 msgid "Only image files can be added here."
 msgstr "Siia saab lisada ainult pildifaile."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1838
+#: lib/phoenix_kit_web/components/media_browser.ex:1857
 #: lib/phoenix_kit_web/live/components/media_selector_modal.ex:514
 #, elixir-autogen, elixir-format
 msgid "Only video files can be added here."
 msgstr "Siia saab lisada ainult videofaile."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1840
+#: lib/phoenix_kit_web/components/media_browser.ex:1859
 #: lib/phoenix_kit_web/live/components/media_selector_modal.ex:516
 #, elixir-autogen, elixir-format
 msgid "Only the allowed file types can be added here."
@@ -8821,8 +8821,8 @@ msgstr "Küpseta Etcheri märgistuskujundid (ristkülikud, markerijooned jne) fa
 msgid "Browse files no longer attached to any record (orphaned media) so you can review or delete them."
 msgstr "Sirvi faile, mis pole enam ühegi kirjega seotud (orvuks jäänud meedia), et neid üle vaadata või kustutada."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4430
-#: lib/phoenix_kit_web/components/media_browser.ex:7516
+#: lib/phoenix_kit_web/components/media_browser.ex:4499
+#: lib/phoenix_kit_web/components/media_browser.ex:7585
 #, elixir-autogen, elixir-format
 msgid "Cannot edit a folder outside the allowed scope"
 msgstr "Kausta ei saa muuta lubatud ulatusest väljaspool"
@@ -8869,7 +8869,7 @@ msgstr "Loo ElevenLabsi konto"
 msgid "Create an OpenAI account"
 msgstr "Loo OpenAI konto"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:942
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:943
 #, elixir-autogen, elixir-format
 msgid "Create folder"
 msgstr "Loo kaust"
@@ -8942,23 +8942,23 @@ msgstr "Kõik muu"
 msgid "Exit selection"
 msgstr "Välju valikust"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4434
+#: lib/phoenix_kit_web/components/media_browser.ex:4503
 #, elixir-autogen, elixir-format
 msgid "Failed to save folder description"
 msgstr "Kausta kirjelduse salvestamine ebaõnnestus"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7519
+#: lib/phoenix_kit_web/components/media_browser.ex:7588
 #, elixir-autogen, elixir-format
 msgid "Failed to save folder header"
 msgstr "Kausta päise salvestamine ebaõnnestus"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2077
-#: lib/phoenix_kit_web/components/media_browser.ex:2108
+#: lib/phoenix_kit_web/components/media_browser.ex:2096
+#: lib/phoenix_kit_web/components/media_browser.ex:2127
 #, elixir-autogen, elixir-format
 msgid "Failed to set the image"
 msgstr "Pildi määramine ebaõnnestus"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2145
+#: lib/phoenix_kit_web/components/media_browser.ex:2164
 #, elixir-autogen, elixir-format
 msgid "Failed to update the header"
 msgstr "Päise uuendamine ebaõnnestus"
@@ -8973,7 +8973,7 @@ msgstr "Leia sidumata failid"
 msgid "Folder name"
 msgstr "Kausta nimi"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4589
+#: lib/phoenix_kit_web/components/media_browser.ex:4658
 #, elixir-autogen, elixir-format
 msgid "Folder name can't be blank"
 msgstr "Kausta nimi ei tohi olla tühi"
@@ -9097,7 +9097,7 @@ msgstr "Nimi A–Z"
 msgid "Name Z–A"
 msgstr "Nimi Z–A"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:909
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:910
 #, elixir-autogen, elixir-format
 msgid "Name your folder, or leave it blank to use the default."
 msgstr "Pane kaustale nimi või jäta tühjaks, et kasutada vaikenime."
@@ -10208,7 +10208,7 @@ msgstr "Seanss lõpetatud."
 msgid "That session is no longer active."
 msgstr "See seanss ei ole enam aktiivne."
 
-#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:281
+#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:295
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1851
 #, elixir-autogen, elixir-format
 msgid "This device"
@@ -10319,12 +10319,12 @@ msgstr "%{count} / %{max} valitud"
 msgid "Maximum %{count} files"
 msgstr "Maksimaalselt %{count} faili"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:581
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:582
 #, elixir-autogen, elixir-format
 msgid "No files match your search."
 msgstr "Ühtegi faili ei vasta otsingule."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:584
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:585
 #, elixir-autogen, elixir-format
 msgid "Try a different term or clear the search"
 msgstr "Proovi teist otsingusõna või tühjenda otsing"
@@ -10607,7 +10607,7 @@ msgstr "Telegramiga ei saanud ühendust"
 msgid "Could not reach the SMTP server"
 msgstr "SMTP-serveriga ei saanud ühendust"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5363
+#: lib/phoenix_kit_web/components/media_browser.ex:5432
 #, elixir-autogen, elixir-format
 msgid "Could not rotate the image."
 msgstr "Pilti ei saanud pöörata."
@@ -10727,7 +10727,7 @@ msgstr "Keelatud profiile ei kasutata kunagi saatmiseks, ka mitte vaikimisi prof
 #: lib/phoenix_kit_web/components/core/library_load_notice.ex:86
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:289
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:290
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:348
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:349
 #: lib/phoenix_kit_web/live/notifications/inbox.ex:411
 #, elixir-autogen, elixir-format
 msgid "Dismiss"
@@ -11352,7 +11352,7 @@ msgstr "See on juba teie konto."
 msgid "The CA certificate is not a valid PEM bundle (expected a -----BEGIN CERTIFICATE----- block)"
 msgstr "CA sertifikaat pole kehtiv PEM-komplekt (oodati plokki -----BEGIN CERTIFICATE-----)"
 
-#: lib/phoenix_kit/integrations/probe.ex:150
+#: lib/phoenix_kit/integrations/probe.ex:156
 #, elixir-autogen, elixir-format
 msgid "The service did not respond in time"
 msgstr "Teenus ei vastanud õigeaegselt"
@@ -11532,7 +11532,7 @@ msgstr "Helifailid"
 msgid "Click on an audio file to select it"
 msgstr "Klõpsa helifailil, et see valida"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1839
+#: lib/phoenix_kit_web/components/media_browser.ex:1858
 #: lib/phoenix_kit_web/live/components/media_selector_modal.ex:515
 #, elixir-autogen, elixir-format
 msgid "Only audio files can be added here."
@@ -12213,7 +12213,7 @@ msgid "No videos yet"
 msgstr "Videoid veel pole"
 
 #: lib/phoenix_kit_web/components/core/file_upload.ex:115
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:366
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:367
 #, elixir-autogen, elixir-format
 msgid "Processing on server…"
 msgstr "Serveris töötlemine…"
@@ -12235,7 +12235,7 @@ msgstr "Vali avatar"
 msgid "Select Background Image"
 msgstr "Vali taustapilt"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1182
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1183
 #, elixir-autogen, elixir-format
 msgid "Select Cover Image"
 msgstr "Vali kaanepilt"
@@ -12245,7 +12245,7 @@ msgstr "Vali kaanepilt"
 msgid "Select Images"
 msgstr "Vali pildid"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1181
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1182
 #: lib/phoenix_kit_web/live/settings.html.heex:826
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:1105
 #, elixir-autogen, elixir-format
@@ -13073,27 +13073,27 @@ msgstr "tuletatud secret_key_base'ist"
 msgid "unrecognised key state"
 msgstr "tundmatu võtmeseis"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:504
+#: lib/phoenix_kit/notifications/digest_worker.ex:507
 #, elixir-autogen, elixir-format
 msgid "You have %{count} new %{label} %{period}."
 msgstr "Sul on %{count} uut: %{label} %{period}."
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:515
+#: lib/phoenix_kit/notifications/digest_worker.ex:518
 #, elixir-autogen, elixir-format
 msgid "in the last 12 hours"
 msgstr "viimase 12 tunni jooksul"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:518
+#: lib/phoenix_kit/notifications/digest_worker.ex:521
 #, elixir-autogen, elixir-format
 msgid "in the last day"
 msgstr "viimase päeva jooksul"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:512
+#: lib/phoenix_kit/notifications/digest_worker.ex:515
 #, elixir-autogen, elixir-format
 msgid "in the last hour"
 msgstr "viimase tunni jooksul"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:521
+#: lib/phoenix_kit/notifications/digest_worker.ex:524
 #, elixir-autogen, elixir-format
 msgid "in the last week"
 msgstr "viimase nädala jooksul"
@@ -15738,7 +15738,7 @@ msgstr "Kogu uus nimi on „%{name}“"
 msgid "Only an empty library can be deleted."
 msgstr "Kustutada saab ainult tühja kogu."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8136
+#: lib/phoenix_kit_web/components/media_browser.ex:8208
 #, elixir-autogen, elixir-format
 msgid "%{count} file is already in another library, so it was not added here."
 msgid_plural "%{count} files are already in another library, so they were not added here."
@@ -15907,7 +15907,7 @@ msgstr "Turvalisus"
 msgid "Shared with me"
 msgstr "Minuga jagatud"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8687
+#: lib/phoenix_kit_web/components/media_browser.ex:8759
 #, elixir-autogen, elixir-format
 msgid "That is not in this library"
 msgstr "See ei kuulu sellesse kogusse"
@@ -16008,7 +16008,7 @@ msgstr "Te ei saa seda kogu prügikasti teisaldada"
 msgid "Other users' libraries"
 msgstr "Teiste kasutajate kogud"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5727
+#: lib/phoenix_kit_web/components/media_browser.ex:5796
 #, elixir-autogen, elixir-format
 msgid "%{count} orphaned file will be moved to the trash"
 msgid_plural "%{count} orphaned files will be moved to the trash"
@@ -16055,7 +16055,7 @@ msgstr "Kogu „%{name}” taastatud"
 msgid "The library could not be restored"
 msgstr "Kogu taastamine ebaõnnestus"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3503
+#: lib/phoenix_kit_web/components/media_browser.ex:3572
 #, elixir-autogen, elixir-format
 msgid "You can only change files you uploaded"
 msgstr "Saate muuta ainult enda üles laaditud faile"
@@ -16287,23 +16287,23 @@ msgstr "Ootab"
 msgid "standard"
 msgstr "standardne"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5573
-#: lib/phoenix_kit_web/components/media_browser.ex:5576
+#: lib/phoenix_kit_web/components/media_browser.ex:5642
+#: lib/phoenix_kit_web/components/media_browser.ex:5645
 #, elixir-autogen, elixir-format
 msgid "Failed to restore file"
 msgstr "Faili taastamine ebaõnnestus"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5596
+#: lib/phoenix_kit_web/components/media_browser.ex:5665
 #, elixir-autogen, elixir-format
 msgid "Failed to restore folder"
 msgstr "Kausta taastamine ebaõnnestus"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5567
+#: lib/phoenix_kit_web/components/media_browser.ex:5636
 #, elixir-autogen, elixir-format
 msgid "File restored"
 msgstr "Fail taastatud"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5592
+#: lib/phoenix_kit_web/components/media_browser.ex:5661
 #, elixir-autogen, elixir-format
 msgid "Folder restored"
 msgstr "Kaust taastatud"
@@ -16429,8 +16429,8 @@ msgstr[1] "vaikeprofiil vähendati %{count} koopiale"
 msgid "continued"
 msgstr "jätk"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5423
-#: lib/phoenix_kit_web/components/media_browser.ex:7173
+#: lib/phoenix_kit_web/components/media_browser.ex:5492
+#: lib/phoenix_kit_web/components/media_browser.ex:7242
 #, elixir-autogen, elixir-format
 msgid "Failed to remove file"
 msgstr "Faili eemaldamine ebaõnnestus"
@@ -16712,7 +16712,7 @@ msgstr "Minu omad"
 msgid "Site"
 msgstr "Sait"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3466
+#: lib/phoenix_kit_web/components/media_browser.ex:3535
 #, elixir-autogen, elixir-format
 msgid "That is not yours"
 msgstr "See pole teie oma"
@@ -17630,7 +17630,7 @@ msgstr "Päästmised"
 #: lib/modules/storage/web/library_sync.ex:71
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:383
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:384
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:338
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:339
 #: lib/phoenix_kit_web/live/components/library_activity.ex:290
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:147
 #, elixir-autogen, elixir-format
@@ -17644,7 +17644,7 @@ msgstr "Jätkatud"
 
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:410
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:411
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:338
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:339
 #: lib/phoenix_kit_web/live/components/library_activity.ex:292
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:157
 #, elixir-autogen, elixir-format
@@ -18356,7 +18356,7 @@ msgid "Hi {{user_email}},\n\n{{organization_name}} has invited you to join their
 msgstr "Tere, {{user_email}},\n\n{{organization_name}} kutsus teid oma organisatsiooniga liituma.\n\nKutse vastuvõtmiseks registreerige alloleva nupuga konto.\n\n[Võta kutse vastu]({{registration_url}})\n\nKui nupp ei tööta, avage see link: [{{registration_url}}]({{registration_url}})\n\nSee kutselink aegub 7 päeva pärast.\n\nKui te seda kutset ei oodanud, võite selle e-kirja julgelt tähelepanuta jätta.\n"
 
 #: lib/phoenix_kit/email/core_templates.ex:240
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:347
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:397
 #, elixir-autogen, elixir-format
 msgid "Notification"
 msgstr "Teavitus"
@@ -19229,7 +19229,7 @@ msgstr "Loeb HEIC-fotosid (iPhone ja paljud Androidi telefonid), et neist varian
 msgid "iPhones and many Android phones save photos as HEIC. ImageMagick reads them through libheif and an HEVC decoder, and some builds of it have neither."
 msgstr "iPhone ja paljud Androidi telefonid salvestavad fotod HEIC-vormingus. ImageMagick loeb neid libheifi ja HEVC-dekooderi kaudu ning mõnel ehitusel pole kumbagi."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:287
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:288
 #, elixir-autogen, elixir-format
 msgid "%{count} file did not upload"
 msgid_plural "%{count} files did not upload"
@@ -19237,93 +19237,93 @@ msgstr[0] "%{count} faili ei laaditud üles"
 msgstr[1] "%{count} faili ei laaditud üles"
 
 #: lib/phoenix_kit_web/components/core/form_draft.ex:117
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:348
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:349
 #, elixir-autogen, elixir-format
 msgid "Discard"
 msgstr "Loobu"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:346
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:347
 #, elixir-autogen, elixir-format
 msgid "Discard %{name}"
 msgstr "Loobu failist %{name}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:311
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:312
 #, elixir-autogen, elixir-format
 msgid "Discard all"
 msgstr "Loobu kõigist"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:307
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:308
 #, elixir-autogen, elixir-format
 msgid "Discard every file in this list? They will not be uploaded."
 msgstr "Kas loobuda kõigist selle loendi failidest? Neid ei laadita üles."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2869
+#: lib/phoenix_kit_web/components/media_browser.ex:2920
 #, elixir-autogen, elixir-format
 msgid "Larger than the %{mb} MB upload limit."
 msgstr "Suurem kui üleslaadimise piirang %{mb} MB."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7967
+#: lib/phoenix_kit_web/components/media_browser.ex:8036
 #, elixir-autogen, elixir-format
 msgid "No storage is set up to receive files."
 msgstr "Failide vastuvõtmiseks pole salvestusruumi seadistatud."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:300
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:301
 #, elixir-autogen, elixir-format
 msgid "Retry all"
 msgstr "Proovi kõiki uuesti"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1391
+#: lib/phoenix_kit_web/components/media_browser.ex:1410
 #, elixir-autogen, elixir-format
 msgid "Saving was interrupted before it finished — the page was closed or refreshed."
 msgstr "Salvestamine katkes enne lõppu — leht suleti või laaditi uuesti."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1394
-#: lib/phoenix_kit_web/components/media_browser.ex:7979
+#: lib/phoenix_kit_web/components/media_browser.ex:1413
+#: lib/phoenix_kit_web/components/media_browser.ex:8051
 #, elixir-autogen, elixir-format
 msgid "The server could not save it."
 msgstr "Server ei suutnud seda salvestada."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7973
+#: lib/phoenix_kit_web/components/media_browser.ex:8042
 #, elixir-autogen, elixir-format
 msgid "The server ran into an error while saving it."
 msgstr "Serveris tekkis salvestamisel viga."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2883
+#: lib/phoenix_kit_web/components/media_browser.ex:2934
 #, elixir-autogen, elixir-format
 msgid "The upload could not start."
 msgstr "Üleslaadimist ei õnnestunud alustada."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1572
+#: lib/phoenix_kit_web/components/media_browser.ex:1591
 #, elixir-autogen, elixir-format
 msgid "The upload was cut short — the page was closed or refreshed."
 msgstr "Üleslaadimine katkes — leht suleti või laaditi uuesti."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1583
+#: lib/phoenix_kit_web/components/media_browser.ex:1602
 #, elixir-autogen, elixir-format
 msgid "The upload was cut short, and the file was too large to keep a copy of. Add it again."
 msgstr "Üleslaadimine katkes ja fail oli koopia säilitamiseks liiga suur. Lisage see uuesti."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1577
+#: lib/phoenix_kit_web/components/media_browser.ex:1596
 #, elixir-autogen, elixir-format
 msgid "The upload was cut short, and the browser no longer has a copy of the file. Add it again."
 msgstr "Üleslaadimine katkes ja brauseril pole enam faili koopiat. Lisage see uuesti."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7976
+#: lib/phoenix_kit_web/components/media_browser.ex:8045
 #, elixir-autogen, elixir-format
 msgid "The uploaded file went missing on the server before it could be saved."
 msgstr "Üleslaaditud fail kadus serverist enne, kui seda sai salvestada."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2874
+#: lib/phoenix_kit_web/components/media_browser.ex:2925
 #, elixir-autogen, elixir-format
 msgid "This type of file is not accepted here."
 msgstr "Seda failitüüpi siin ei aktsepteerita."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2877
+#: lib/phoenix_kit_web/components/media_browser.ex:2928
 #, elixir-autogen, elixir-format
 msgid "Up to %{count} files upload at once, so this one was not sent. Add it again."
 msgstr "Korraga saab üles laadida kuni %{count} faili, seega seda ei saadetud. Lisage see uuesti."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1294
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1295
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:189
 #, elixir-autogen, elixir-format
 msgid "Loading full quality…"
@@ -20664,10 +20664,10 @@ msgstr "Tehisintellekti assistendid ja muud programmid kasutavad saidi pakutavat
 msgid "Some of the chosen scopes are not available to that owner."
 msgstr "Mõned valitud ulatused pole sellele omanikule saadaval."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3412
-#: lib/phoenix_kit_web/components/media_browser.ex:3431
-#: lib/phoenix_kit_web/components/media_browser.ex:5025
-#: lib/phoenix_kit_web/components/media_browser.ex:5166
+#: lib/phoenix_kit_web/components/media_browser.ex:3481
+#: lib/phoenix_kit_web/components/media_browser.ex:3500
+#: lib/phoenix_kit_web/components/media_browser.ex:5094
+#: lib/phoenix_kit_web/components/media_browser.ex:5235
 #: lib/phoenix_kit_web/live/approvals.ex:122
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:170
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:148
@@ -22155,7 +22155,7 @@ msgstr "Tagasi minu kontole"
 msgid "My account"
 msgstr "Minu konto"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:165
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:180
 #: lib/phoenix_kit_web/users/session.ex:215
 #, elixir-autogen, elixir-format
 msgid "You are now acting as %{organization}."
@@ -22661,12 +22661,12 @@ msgstr "Omanik pole aktiivne"
 msgid "The expiry date can be %{date} at the latest."
 msgstr "Aegumiskuupäev võib olla hiljemalt %{date}."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:752
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:753
 #, elixir-autogen, elixir-format
 msgid "Wait for the uploads to finish"
 msgstr "Oodake, kuni üleslaadimised lõpevad"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3239
+#: lib/phoenix_kit_web/components/media_browser.ex:3308
 #, elixir-autogen, elixir-format
 msgid "No open media browser could receive this upload."
 msgstr "Ükski avatud meediabrauser ei saanud seda üleslaadimist vastu võtta."
@@ -22684,18 +22684,18 @@ msgstr[1] "Maksimaalselt %{count} faili"
 msgid "Deselect"
 msgstr "Tühista valik"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6772
+#: lib/phoenix_kit_web/components/media_browser.ex:6841
 #, elixir-autogen, elixir-format
 msgid "There is nothing left to remove."
 msgstr "Eemaldada pole enam midagi."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6855
+#: lib/phoenix_kit_web/components/media_browser.ex:6924
 #: lib/phoenix_kit_web/components/media_gallery.ex:606
 #, elixir-autogen, elixir-format
 msgid "The files changed. Check the list and confirm again."
 msgstr "Failid muutusid. Kontrollige loendit ja kinnitage uuesti."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6908
+#: lib/phoenix_kit_web/components/media_browser.ex:6977
 #, elixir-autogen, elixir-format
 msgid "%{deleted} deleted, %{kept} kept: in use"
 msgstr "%{deleted} kustutatud, %{kept} alles jäetud: kasutusel"
@@ -22772,50 +22772,50 @@ msgid_plural "Delete %{count} files for good?"
 msgstr[0] "Kas kustutada %{count} fail jäädavalt?"
 msgstr[1] "Kas kustutada %{count} faili jäädavalt?"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8535
+#: lib/phoenix_kit_web/components/media_browser.ex:8607
 #, elixir-autogen, elixir-format
 msgid "%{count} item permanently deleted"
 msgid_plural "%{count} items permanently deleted"
 msgstr[0] "%{count} üksus jäädavalt kustutatud"
 msgstr[1] "%{count} üksust jäädavalt kustutatud"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8538
+#: lib/phoenix_kit_web/components/media_browser.ex:8610
 #, elixir-autogen, elixir-format
 msgid "%{count} item moved to trash"
 msgid_plural "%{count} items moved to trash"
 msgstr[0] "%{count} üksus teisaldatud prügikasti"
 msgstr[1] "%{count} üksust teisaldatud prügikasti"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8497
+#: lib/phoenix_kit_web/components/media_browser.ex:8569
 #, elixir-autogen, elixir-format
 msgid "%{count} item is in use by something else and was kept."
 msgid_plural "%{count} items are in use by something else and were kept."
 msgstr[0] "%{count} üksust kasutatakse mujal ja see jäeti alles."
 msgstr[1] "%{count} üksust kasutatakse mujal ja need jäeti alles."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8505
+#: lib/phoenix_kit_web/components/media_browser.ex:8577
 #, elixir-autogen, elixir-format
 msgid "%{count} item could not be removed."
 msgid_plural "%{count} items could not be removed."
 msgstr[0] "%{count} üksust ei õnnestunud eemaldada."
 msgstr[1] "%{count} üksust ei õnnestunud eemaldada."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7169
+#: lib/phoenix_kit_web/components/media_browser.ex:7238
 #, elixir-autogen, elixir-format
 msgid "This file is in use by something else (a comment, for instance), so it can't be deleted."
 msgstr "Seda faili kasutatakse mujal (näiteks kommentaaris), seetõttu ei saa seda kustutada."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3798
+#: lib/phoenix_kit_web/components/media_browser.ex:3867
 #, elixir-autogen, elixir-format
 msgid "Some files in this folder are in use by something else, so they and their folders were kept."
 msgstr "Mõnda selle kausta faili kasutatakse mujal, seetõttu need ja nende kaustad jäeti alles."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3810
+#: lib/phoenix_kit_web/components/media_browser.ex:3879
 #, elixir-autogen, elixir-format
 msgid "Could not delete the folder. Nothing was removed."
 msgstr "Kaust ei õnnestunud kustutada. Midagi ei eemaldatud."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3811
+#: lib/phoenix_kit_web/components/media_browser.ex:3880
 #, elixir-autogen, elixir-format
 msgid "Could not move the folder to the trash. Nothing was moved."
 msgstr "Kaust ei õnnestunud prügikasti liigutada. Midagi ei liigutatud."
@@ -23108,7 +23108,7 @@ msgstr "Lõpetatud, leiti probleeme"
 msgid "Confirm the access or address change before saving."
 msgstr "Enne salvestamist kinnitage juurdepääsu või aadressi muudatus."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:512
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:518
 #, elixir-autogen, elixir-format
 msgid "Connect Telegram"
 msgstr "Ühenda Telegram"
@@ -23300,12 +23300,12 @@ msgstr "Jälgige kontrolle, kopeerimist ja salvestuse uuendusi. Avage toiming, e
 msgid "General and access settings are managed by the owner or a site administrator."
 msgstr "Üld- ja juurdepääsuseadeid haldab omanik või saidi administraator."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:488
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:494
 #, elixir-autogen, elixir-format
 msgid "Get a new link"
 msgstr "Hangi uus link"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:501
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:507
 #, elixir-autogen, elixir-format
 msgid "Connect your Telegram chat to this account: open a link and press Start. It gets the notifications you pick, and the site's bot may let it read your data as you."
 msgstr "Ühendage oma Telegrami vestlus selle kontoga: avate lingi ja vajutate „Start“. Vestlus saab teie valitud teavitused ning saidi bot võib lubada tal lugeda teie andmeid teie nimel."
@@ -23315,8 +23315,8 @@ msgstr "Ühendage oma Telegrami vestlus selle kontoga: avate lingi ja vajutate �
 msgid "I understand and confirm the access or address change for this library and its existing files."
 msgstr "Mõistan ja kinnitan selle kogu ja selle olemasolevate failide juurdepääsu või aadressi muudatuse."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:457
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:479
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:463
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:485
 #, elixir-autogen, elixir-format
 msgid "I've sent it"
 msgstr "Olen saatnud"
@@ -23546,12 +23546,12 @@ msgstr "Ainult teie ja teie lisatud liikmed."
 msgid "Only you, invited members and site administrators can browse. Previously downloaded or cached copies cannot be recalled. Storage links already issued may remain valid until they expire."
 msgstr "Sirvida saavad ainult teie, kutsutud liikmed ja saidi administraatorid. Varem alla laaditud või vahemällu salvestatud koopiaid ei saa tagasi võtta. Juba väljastatud salvestuslingid võivad kehtida kuni aegumiseni."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:448
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:454
 #, elixir-autogen, elixir-format
 msgid "Open Telegram"
 msgstr "Ava Telegram"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:442
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:448
 #, elixir-autogen, elixir-format
 msgid "Open the link in Telegram and press Start. This page connects by itself within a few seconds."
 msgstr "Avage link Telegramis ja vajutage „Start“. See leht ühendub mõne sekundi jooksul ise."
@@ -23994,7 +23994,7 @@ msgstr "Kogu on peatatud"
 msgid "The link expired before Start was pressed. Get a new one."
 msgstr "Link aegus enne, kui vajutati „Start“. Hankige uus link."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:461
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:467
 #, elixir-autogen, elixir-format
 msgid "The link works once and expires in %{minutes} minutes."
 msgstr "Link töötab ühe korra ja aegub %{minutes} minuti pärast."
@@ -24040,7 +24040,7 @@ msgstr "Sellel botil on määratud webhook, seega Telegram ei edasta selle sõnu
 msgid "This connection is used by storage. Create another integration to change its destination."
 msgstr "Seda ühendust kasutab salvestus. Sihtkoha muutmiseks looge teine integratsioon."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8541
+#: lib/phoenix_kit_web/components/media_browser.ex:8613
 #, elixir-autogen, elixir-format
 msgid "This folder belongs to a module and can't be deleted here."
 msgstr "See kaust kuulub moodulile ja seda ei saa siin kustutada."
@@ -24086,7 +24086,7 @@ msgid "Tick **Deliver user notifications through this bot** below. Each user the
 msgstr "Märkige allpool **Edasta kasutajate teavitused selle boti kaudu**. Seejärel seob iga kasutaja oma vestluse jaotises **Profiil → Teavitused** ühe puudutusega — tokenit pole vaja kopeerida"
 
 #: lib/phoenix_kit_web/components/folder_explorer.ex:394
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:418
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:419
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:437
 #, elixir-autogen, elixir-format
 msgid "Top level"
@@ -24184,7 +24184,7 @@ msgstr "Nähtavus"
 msgid "Waiting for background work"
 msgstr "Ootab taustatöid"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:467
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:473
 #, elixir-autogen, elixir-format
 msgid "Waiting for you to press Start in Telegram. If you already did, press the button; otherwise get a new link."
 msgstr "Ootame, et vajutaksite Telegramis „Start“. Kui juba vajutasite, vajutage nuppu; muul juhul hankige uus link."
@@ -24250,7 +24250,7 @@ msgstr "Olete jõudnud kogude arvuni, mida võite omada (%{limit})."
 msgid "You may not change this library's storage"
 msgstr "Te ei saa selle kogu salvestust muuta"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3397
+#: lib/phoenix_kit_web/components/media_browser.ex:3466
 #: lib/phoenix_kit_web/live/users/libraries.ex:178
 #, elixir-autogen, elixir-format
 msgid "You no longer have access to that library"
@@ -24352,13 +24352,13 @@ msgstr "Saada failid osadena, mida server säilitab. Peatatud üleslaadimine jä
 msgid "Unfinished uploads"
 msgstr "Lõpetamata üleslaadimised"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3835
-#: lib/phoenix_kit_web/components/media_browser.ex:6666
+#: lib/phoenix_kit_web/components/media_browser.ex:3904
+#: lib/phoenix_kit_web/components/media_browser.ex:6735
 #, elixir-autogen, elixir-format
 msgid "Nothing to move"
 msgstr "Pole midagi liigutada"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6657
+#: lib/phoenix_kit_web/components/media_browser.ex:6726
 #, elixir-autogen, elixir-format
 msgid "%{moved} of %{total} items moved"
 msgstr "Liigutatud: %{moved} / %{total}"
@@ -24393,7 +24393,7 @@ msgstr "Kui see on sinu enda konto, eemalda see kontovahetajast ja lisa uuesti v
 msgid "Telegram can't be connected on this page."
 msgstr "Telegrami ei saa sellel lehel ühendada."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:493
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:499
 #, elixir-autogen, elixir-format
 msgid "Your Telegram was disconnected because the account was secured (a password change or signing out sessions). Connect it again to receive notifications there."
 msgstr "Teie Telegrami ühendus katkestati, sest konto turvati (parooli muutmine või sessioonide lõpetamine). Ühendage see uuesti, et seal teavitusi saada."
@@ -24457,14 +24457,14 @@ msgstr "Salvestist ei õnnestunud saata. Palun proovi uuesti."
 msgid "The recording is too long."
 msgstr "Salvestis on liiga pikk."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8144
+#: lib/phoenix_kit_web/components/media_browser.ex:8216
 #, elixir-autogen, elixir-format
 msgid "%{count} file was not stored: there is no storage left for this library."
 msgid_plural "%{count} files were not stored: there is no storage left for this library."
 msgstr[0] "%{count} faili ei salvestatud: selle kogu jaoks pole enam salvestusruumi."
 msgstr[1] "%{count} faili ei salvestatud: selle kogu jaoks pole enam salvestusruumi."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7970
+#: lib/phoenix_kit_web/components/media_browser.ex:8039
 #, elixir-autogen, elixir-format
 msgid "There is no storage left for this library."
 msgstr "Selle kogu jaoks pole enam salvestusruumi."
@@ -25967,12 +25967,12 @@ msgstr "Määra sellele kasutajale uus parool (nõutav on administraatori õigus
 msgid "Setting updated"
 msgstr "Seade uuendatud"
 
-#: lib/phoenix_kit_web/live/settings.ex:275
+#: lib/phoenix_kit_web/live/settings.ex:283
 #, elixir-autogen, elixir-format
 msgid "Settings reset to defaults successfully"
 msgstr "Seaded lähtestati edukalt vaikeväärtustele"
 
-#: lib/phoenix_kit_web/live/settings.ex:376
+#: lib/phoenix_kit_web/live/settings.ex:384
 #: lib/phoenix_kit_web/live/settings/cleanup.ex:70
 #, elixir-autogen, elixir-format
 msgid "Settings updated successfully"
@@ -27199,22 +27199,22 @@ msgstr "Sind mainiti."
 msgid "When someone mentions you with @"
 msgstr "Kui keegi mainib sind @-iga"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1235
+#: lib/phoenix_kit_web/components/media_browser.ex:1254
 #, elixir-autogen, elixir-format
 msgid "This file is already stored as another kind of file, so it cannot be picked here."
 msgstr "See fail on juba salvestatud teist tüüpi failina, seega seda ei saa siin valida."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1243
+#: lib/phoenix_kit_web/components/media_browser.ex:1262
 #, elixir-autogen, elixir-format
 msgid "This file is already stored, but it cannot be picked here."
 msgstr "See fail on juba salvestatud, kuid seda ei saa siin valida."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1240
+#: lib/phoenix_kit_web/components/media_browser.ex:1259
 #, elixir-autogen, elixir-format
 msgid "This file is not a kind of file this picker takes."
 msgstr "See fail ei ole tüüp, mida see valija vastu võtab."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1246
+#: lib/phoenix_kit_web/components/media_browser.ex:1265
 #, elixir-autogen, elixir-format
 msgid "The file was saved, but it cannot be picked here."
 msgstr "Fail salvestati, kuid seda ei saa siin valida."
@@ -29143,7 +29143,7 @@ msgid_plural "%{count} notifications pending — latest: %{line}"
 msgstr[0] "%{count} ootel teavitus — viimane: %{line}"
 msgstr[1] "%{count} ootel teavitust — viimane: %{line}"
 
-#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:279
+#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:293
 #, elixir-autogen, elixir-format
 msgid "A browser"
 msgstr "Brauser"
@@ -29168,7 +29168,7 @@ msgstr "Brauseri tõuketeavitused"
 msgid "Choose “Add to Home Screen”, then “Add”."
 msgstr "Vali „Lisa avakuvale“, siis „Lisa“."
 
-#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:276
+#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:290
 #, elixir-autogen, elixir-format
 msgid "Devices"
 msgstr "Seadmed"
@@ -29183,8 +29183,8 @@ msgstr "Saa teavitusi sellesse iPhone'i"
 msgid "Group notifications that arrive within"
 msgstr "Ühenda üheks teavitused, mis saabuvad"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:376
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:388
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:426
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:438
 #, elixir-autogen, elixir-format
 msgid "Home"
 msgstr "Avaleht"
@@ -29194,12 +29194,12 @@ msgstr "Avaleht"
 msgid "How to"
 msgstr "Kuidas"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:367
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:417
 #, elixir-autogen, elixir-format
 msgid "It is for %{target}."
 msgstr "See on kasutajale %{target}."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:382
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:432
 #, elixir-autogen, elixir-format
 msgid "It may be for another account, or it is too old. Sign in with the account it is for to see it."
 msgstr "See võib olla teisele kontole või liiga vana. Selle nägemiseks logi sisse kontoga, kellele see on."
@@ -29282,12 +29282,12 @@ msgid "Show what happened on a locked screen (otherwise only “New notification
 msgstr "Näita lukustatud ekraanil, mis juhtus (muidu ainult „Uus teavitus“ või „3 ootel teavitust“)"
 
 #: lib/phoenix_kit_web/components/core/modal.ex:280
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:402
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:452
 #, elixir-autogen, elixir-format
 msgid "Stay"
 msgstr "Jää"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:401
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:451
 #, elixir-autogen, elixir-format
 msgid "Switch and open"
 msgstr "Vaheta ja ava"
@@ -29312,13 +29312,13 @@ msgstr "See brauser ei saa veebisaitide teavitusi näidata."
 msgid "This browser's notification service isn't supported."
 msgstr "Selle brauseri teavitusteenust ei toetata."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:373
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:380
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:423
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:430
 #, elixir-autogen, elixir-format
 msgid "This notification can't be opened here"
 msgstr "Seda teavitust ei saa siin avada"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:365
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:415
 #, elixir-autogen, elixir-format
 msgid "This notification is for another account"
 msgstr "See teavitus on teisele kontole"
@@ -29328,8 +29328,8 @@ msgstr "See teavitus on teisele kontole"
 msgid "Turn on in this browser"
 msgstr "Lülita selles brauseris sisse"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:356
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:368
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:406
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:418
 #, elixir-autogen, elixir-format
 msgid "You're using %{current}."
 msgstr "Kasutad praegu kontot %{current}."
@@ -29721,7 +29721,7 @@ msgstr "Sulge salvestamata"
 msgid "The data entered in this window will be lost."
 msgstr "Sellesse aknasse sisestatud andmed lähevad kaotsi."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:732
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:733
 #, elixir-autogen, elixir-format
 msgid "Per page"
 msgstr "Lehel"
@@ -29733,14 +29733,14 @@ msgstr "Lehel"
 msgid "Show all folders (%{count})"
 msgstr "Näita kõiki kaustu (%{count})"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6081
+#: lib/phoenix_kit_web/components/media_browser.ex:6150
 #, elixir-autogen, elixir-format
 msgid "file"
 msgid_plural "files"
 msgstr[0] "fail"
 msgstr[1] "faili"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6079
+#: lib/phoenix_kit_web/components/media_browser.ex:6148
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:119
 #, elixir-autogen, elixir-format
 msgctxt "of a total"
@@ -29749,7 +29749,7 @@ msgid_plural "files"
 msgstr[0] "fail"
 msgstr[1] "faili"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:830
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:831
 #, elixir-autogen, elixir-format
 msgid "No folders yet"
 msgstr "Kaustu veel pole"
@@ -31015,99 +31015,99 @@ msgstr "Selles seadmes tehtud muudatused võivad olla veel saatmata. Väljalogim
 msgid "Log out and delete"
 msgstr "Logi välja ja kustuta"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:979
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:980
 #, elixir-autogen, elixir-format
 msgid "Offline"
 msgstr "Võrguühenduseta"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:981
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:982
 #, elixir-autogen, elixir-format
 msgid "Downloading “%{name}” for offline use: %{done} of %{total}"
 msgstr "Laadin „%{name}“ võrguühenduseta kasutamiseks: %{done}/%{total}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:987
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:988
 #, elixir-autogen, elixir-format
 msgid "“%{name}” is available offline on this device."
 msgstr "„%{name}“ on selles seadmes võrguühenduseta saadaval."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:989
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:990
 #, elixir-autogen, elixir-format
 msgid "“%{name}” is not ready offline yet: %{count} files could not be downloaded. Try again to finish."
 msgstr "„%{name}“ ei ole veel võrguühenduseta saadaval: %{count} faili ei õnnestunud alla laadida. Lõpetamiseks proovi uuesti."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:996
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:997
 #, elixir-autogen, elixir-format
 msgid "“%{name}” is not ready offline yet. Try again to finish."
 msgstr "„%{name}“ ei ole veel võrguühenduseta saadaval. Lõpetamiseks proovi uuesti."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1000
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1001
 #, elixir-autogen, elixir-format
 msgid "“%{name}” has too many pages to keep offline: %{count}; the limit is %{max}."
 msgstr "„%{name}“ on võrguühenduseta hoidmiseks liiga palju lehti: %{count}; piirang on %{max}."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1008
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1009
 #, elixir-autogen, elixir-format
 msgid "“%{name}” is not ready offline: this site’s scripts come from another address that does not let them be checked (CORS headers). Ask the site’s administrator."
 msgstr "„%{name}“ ei ole võrguühenduseta kasutamiseks valmis: selle saidi skriptid tulevad teiselt aadressilt, mis ei luba neid kontrollida (CORS-päised). Pöördu saidi administraatori poole."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1014
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1015
 #, elixir-autogen, elixir-format
 msgid "Not enough space on this device: it needs %{need}, and %{free} is free."
 msgstr "Selles seadmes pole piisavalt ruumi: vaja on %{need}, vaba on %{free}."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1020
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1021
 #: lib/phoenix_kit_web/components/media_browser/helpers.ex:1122
 #, elixir-autogen, elixir-format
 msgid "Too many photos to keep offline: %{count}; the limit is %{max}."
 msgstr "Liiga palju fotosid võrguühenduseta hoidmiseks: %{count}; piir on %{max}."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1026
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1027
 #: lib/phoenix_kit_web/components/media_browser/helpers.ex:1131
 #, elixir-autogen, elixir-format
 msgid "Too large to keep offline: %{size}; the limit is %{max}."
 msgstr "Liiga suur võrguühenduseta hoidmiseks: %{size}; piir on %{max}."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1031
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1032
 #, elixir-autogen, elixir-format
 msgid "The download could not start. Check the connection and try again."
 msgstr "Allalaadimist ei saanud alustada. Kontrolli ühendust ja proovi uuesti."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1032
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1033
 #, elixir-autogen, elixir-format
 msgid "This browser cannot keep files offline."
 msgstr "See brauser ei saa faile võrguühenduseta hoida."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1033
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1034
 #, elixir-autogen, elixir-format
 msgid "Stop"
 msgstr "Peata"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1034
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1035
 #, elixir-autogen, elixir-format
 msgid "“%{name}” was removed from this device."
 msgstr "„%{name}“ eemaldati sellest seadmest."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1053
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1054
 #, elixir-autogen, elixir-format
 msgid "On this device since %{when}. Downloading again updates it."
 msgstr "Selles seadmes alates %{when}. Uuesti alla laadimine uuendab seda."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1064
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1065
 #, elixir-autogen, elixir-format
 msgid "Make available offline"
 msgstr "Tee võrguühenduseta kättesaadavaks"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1067
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1068
 #, elixir-autogen, elixir-format
 msgid "Downloads the photos of “%{name}” and their drawings to this device, to open them with no connection."
 msgstr "Laadib „%{name}“ fotod ja nende joonised sellesse seadmesse, et neid saaks avada ilma ühenduseta."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1083
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1084
 #, elixir-autogen, elixir-format
 msgid "Only this folder"
 msgstr "Ainult see kaust"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1136
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1137
 #, elixir-autogen, elixir-format
 msgid "Remove from this device"
 msgstr "Eemalda sellest seadmest"
@@ -31117,7 +31117,7 @@ msgstr "Eemalda sellest seadmest"
 msgid "No photos"
 msgstr "Fotosid pole"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3617
+#: lib/phoenix_kit_web/components/media_browser.ex:3686
 #, elixir-autogen, elixir-format
 msgid "This folder cannot be made available offline."
 msgstr "Seda kausta ei saa võrguühenduseta kättesaadavaks teha."
@@ -31152,7 +31152,7 @@ msgstr "Suurim võrguühenduseta kaust (MB)"
 msgid "What one offline folder may download to a device, at most (1 to %{max} MB). The device also checks its own free space first."
 msgstr "Kui palju võib üks võrguühenduseta kaust seadmesse alla laadida (1 kuni %{max} MB). Seade kontrollib enne ka oma vaba ruumi."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1095
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1096
 #, elixir-autogen, elixir-format
 msgid "With its %{count} subfolder"
 msgid_plural "With its %{count} subfolders"
@@ -31166,48 +31166,48 @@ msgid_plural "%{count} photos, %{size}"
 msgstr[0] "%{count} foto, %{size}"
 msgstr[1] "%{count} fotot, %{size}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1042
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1043
 #, elixir-autogen, elixir-format
 msgid "No connection. Changes are kept on this device."
 msgstr "Ühendus puudub. Muudatused hoitakse selles seadmes."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1043
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1044
 #, elixir-autogen, elixir-format
 msgid "Changes not sent yet: %{count}"
 msgstr "Saatmata muudatusi: %{count}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1048
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1049
 #, elixir-autogen, elixir-format
 msgid "The changes made offline were sent."
 msgstr "Võrguühenduseta tehtud muudatused saadeti."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1049
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1050
 #, elixir-autogen, elixir-format
 msgid "Some changes could not be sent yet. They stay on this device."
 msgstr "Mõnda muudatust ei õnnestunud veel saata. Need jäävad sellesse seadmesse."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1036
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1037
 #, elixir-autogen, elixir-format
 msgid "Preparing “%{name}” for offline use: %{done} of %{total}"
 msgstr "„%{name}“ valmistatakse ette võrguühenduseta kasutamiseks: %{done} / %{total}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1046
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1047
 #, elixir-autogen, elixir-format
 msgid "Back online. Sending the changes made offline: %{count}"
 msgstr "Taas võrgus. Võrguühenduseta tehtud muudatuste saatmine: %{count}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1050
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1051
 #, elixir-autogen, elixir-format
 msgid "This needs a connection."
 msgstr "Selleks on vaja ühendust."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1051
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1052
 #, elixir-autogen, elixir-format
 msgid "This picture was not downloaded for offline use."
 msgstr "Seda pilti ei laaditud võrguühenduseta kasutamiseks alla."
 
 #: lib/phoenix_kit_web/components/account_menu.ex:87
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1157
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1158
 #, elixir-autogen, elixir-format
 msgid "Go offline"
 msgstr "Mine võrguühenduseta"
@@ -31224,7 +31224,7 @@ msgstr "Sellel lehel veel pole saadaval"
 msgid "Keep this page for use with no connection"
 msgstr "Hoia see leht ühenduseta kasutamiseks alles"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1044
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1045
 #, elixir-autogen, elixir-format
 msgid "%{count} to send"
 msgstr "%{count} saatmata"
@@ -31234,7 +31234,7 @@ msgstr "%{count} saatmata"
 msgid "Ready offline. Downloaded %{when}."
 msgstr "Valmis ühenduseta kasutamiseks. Alla laaditud %{when}."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:998
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:999
 #, elixir-autogen, elixir-format
 msgid "The page has changed. Reload it and try the download again."
 msgstr "Leht on muutunud. Laadi leht uuesti ja proovi uuesti alla laadida."
@@ -31399,7 +31399,7 @@ msgstr "Sisselogimist ei saa kinnitada, kui olete sisse logitud teise kasutajana
 msgid "An admin edited a note on your account."
 msgstr "Administraator muutis teie konto märkust."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7162
+#: lib/phoenix_kit_web/components/media_browser.ex:7231
 #, elixir-autogen, elixir-format
 msgid "Deleted; the copy on %{buckets} will be removed when the bucket answers."
 msgstr "Kustutatud; koopia asukohas %{buckets} eemaldatakse, kui bucket vastab."
@@ -31427,7 +31427,7 @@ msgstr "Keegi teine on seda kasutajat juba muutnud. Midagi ei muudetud."
 msgid "Tax rate must be a number from 0 to 100, with at most two decimal places"
 msgstr "Maksumäär peab olema arv vahemikus 0 kuni 100, kuni kahe komakohaga"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8530
+#: lib/phoenix_kit_web/components/media_browser.ex:8602
 #, elixir-autogen, elixir-format
 msgid "The copies on %{buckets} will be removed when the bucket answers."
 msgstr "Koopiad asukohas %{buckets} eemaldatakse, kui bucket vastab."
@@ -31747,22 +31747,22 @@ msgstr "See teavitus saadab oma e-kirja. Siinset sõnastust kasutatakse ainult s
 msgid "Emails about a new sign-in or a change to your passkeys are sent even with Email off here."
 msgstr "E-kirjad uue sisselogimise või pääsuvõtmete muutmise kohta saadetakse ka siis, kui e-post on siin välja lülitatud."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:357
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:407
 #, elixir-autogen, elixir-format
 msgid "Opening it switches you to %{organization} on this site, in your other tabs too, until you switch back."
 msgstr "Avamisel lülitud sellel saidil ümber organisatsioonile %{organization}, ka teistel vahekaartidel, kuni tagasi vahetad."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:354
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:404
 #, elixir-autogen, elixir-format
 msgid "This is for your work at %{organization}"
 msgstr "See puudutab sinu tööd organisatsioonis %{organization}"
 
-#: lib/phoenix_kit_web/components/core/stat_card.ex:321
+#: lib/phoenix_kit_web/components/core/stat_card.ex:326
 #, elixir-autogen, elixir-format
 msgid "More information"
 msgstr "Lisateave"
 
-#: lib/phoenix_kit_web/components/core/stat_card.ex:354
+#: lib/phoenix_kit_web/components/core/stat_card.ex:356
 #, elixir-autogen, elixir-format
 msgid "%{delta} pp"
 msgstr "%{delta} pp"
@@ -31997,3 +31997,8 @@ msgstr "AM"
 msgctxt "time of day"
 msgid "PM"
 msgstr "PM"
+
+#: lib/phoenix_kit_web/components/media_browser.ex:8048
+#, elixir-autogen, elixir-format
+msgid "The upload did not reach the server in full."
+msgstr "Üleslaadimine ei jõudnud serverisse täielikult kohale."

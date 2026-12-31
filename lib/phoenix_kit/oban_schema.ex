@@ -314,7 +314,7 @@ defmodule PhoenixKit.ObanSchema do
        when module in [:Migration, :Migrations] do
     with true <- Keyword.keyword?(opts),
          version when is_integer(version) <- opts[:version],
-         ^prefix <- Keyword.get(opts, :prefix, "public") do
+         ^prefix <- Keyword.get(opts, :prefix) || "public" do
       [version]
     else
       _ -> []

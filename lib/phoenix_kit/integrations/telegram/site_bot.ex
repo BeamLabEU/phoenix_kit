@@ -56,7 +56,7 @@ defmodule PhoenixKit.Integrations.Telegram.SiteBot do
 
   @doc "Stops delivering user notifications through the website bot."
   @spec clear(keyword()) :: :ok | {:error, term()}
-  def clear(opts \\ []), do: save("", opts)
+  def clear(opts \\ []), do: write_locked(fn _stored -> "" end, opts)
 
   @doc """
   Stops delivering through `uuid` if it is the bot chosen now, and leaves any
@@ -82,13 +82,6 @@ defmodule PhoenixKit.Integrations.Telegram.SiteBot do
     opts = Keyword.take(opts, [:actor_uuid, :source])
 
     case Settings.modify_setting_with_module(@setting, "telegram", fun, opts) do
-      {:ok, _} -> :ok
-      {:error, _} = error -> error
-    end
-  end
-
-  defp save(value, opts) do
-    case Settings.update_setting(@setting, value, Keyword.take(opts, [:actor_uuid, :source])) do
       {:ok, _} -> :ok
       {:error, _} = error -> error
     end

@@ -268,6 +268,14 @@ defmodule PhoenixKitWeb.Live.Settings do
           |> assign(:saved_settings, updated_settings)
           |> assign(:changeset, changeset)
           |> assign(
+            :setting_options,
+            Map.put(
+              socket.assigns.setting_options,
+              "time_zone",
+              TimeZone.options(selected: updated_settings["time_zone"])
+            )
+          )
+          |> assign(
             :project_title,
             updated_settings["project_title"] ||
               PhoenixKit.Config.project_title()

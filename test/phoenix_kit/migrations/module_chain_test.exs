@@ -264,6 +264,23 @@ defmodule PhoenixKit.Migrations.ModuleChainTest do
       assert sql =~ "n.nspname = 'tenant_a'"
       assert sql =~ "t.relname = '#{@table}'"
       assert sql =~ "ALTER TABLE x ADD CONSTRAINT c_name CHECK (true);"
+      refute sql =~ ";;"
+
+      # A caller passing a `;`-terminated statement does not produce `;;`.
+      sql_semi =
+        ModuleChain.guarded_constraint(
+          "tenant_a",
+          @table,
+          "c_name",
+          "ALTER TABLE x ADD CONSTRAINT c_name CHECK (true); "
+        )
+
+      assert sql_semi =~ "ALTER TABLE x ADD CONSTRAINT c_name CHECK (true);"
+      refute sql_semi =~ ";;"
+    end
+
+    test "refuses non-keyword lists passed to prefix!/1" do
+      assert_raise ArgumentError, fn -> ModuleChain.prefix!([:not_a_keyword]) end
     end
 
     test "refuses identifiers that are not plain names" do

@@ -173,15 +173,38 @@ defmodule PhoenixKit.Modules.Storage.Workers.RemakeLostSizesJob do
   end
 
   # `:present` when any bucket has it. `:gone` when every bucket a record names
-  # (with no record, every enabled one) says it has nothing. Else `:unknown`.
+  # (with no record, every enabled one) says it has nothing — never when there
+  # are no buckets to ask. Else `:unknown`. Each bucket is probed at most once.
   defp state(key) do
     {named, others} = buckets(key)
-    asked = if named == [], do: others, else: named
+    {asked, extra} = if named == [], do: {others, []}, else: {named, others}
 
-    cond do
-      Enum.any?(named ++ others, &holds?(&1, key)) -> :present
-      Enum.all?(asked, &lacks?(&1, key)) -> :gone
-      true -> :unknown
+    if asked == [] do
+      :unknown
+    else
+      probe_buckets(asked, extra, key)
+    end
+  end
+
+  defp probe_buckets(asked, extra, key) do
+    case check_group(asked, key, :gone) do
+      :present ->
+        :present
+
+      outcome ->
+        if Enum.any?(extra, &(Manager.object_status(&1, key) == :present)),
+          do: :present,
+          else: outcome
+    end
+  end
+
+  defp check_group([], _key, outcome), do: outcome
+
+  defp check_group([bucket | rest], key, outcome) do
+    case Manager.object_status(bucket, key) do
+      :present -> :present
+      :absent -> check_group(rest, key, outcome)
+      _ -> check_group(rest, key, :unknown)
     end
   end
 
@@ -195,9 +218,6 @@ defmodule PhoenixKit.Modules.Storage.Workers.RemakeLostSizesJob do
     uuids = MapSet.new(named, & &1.uuid)
     {named, Enum.reject(Storage.list_enabled_buckets(), &MapSet.member?(uuids, &1.uuid))}
   end
-
-  defp holds?(bucket, key), do: Manager.object_status(bucket, key) == :present
-  defp lacks?(bucket, key), do: Manager.object_status(bucket, key) == :absent
 
   # A new key, so nothing is written over.
   defp make_size(file, {dimension, name, format}) do

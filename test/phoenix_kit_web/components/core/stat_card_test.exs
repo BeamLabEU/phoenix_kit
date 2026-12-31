@@ -150,6 +150,14 @@ defmodule PhoenixKitWeb.Components.Core.StatCardTest do
       assert up =~ "+12.5%"
       assert up =~ "text-success"
 
+      dec =
+        render(~H"""
+        <.stat_card variant="plain" value="1" title="Revenue" delta={Decimal.new("-3.2")} />
+        """)
+
+      assert dec =~ "−3.2%"
+      assert dec =~ "text-error"
+
       cost =
         render(~H"""
         <.stat_card

@@ -539,13 +539,15 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.Object do
 
   def valid?(_object), do: false
 
-  defp has_exact_keys?(object), do: object |> Map.keys() |> Enum.sort() == @object_keys
+  defp has_exact_keys?(object),
+    do: object |> Map.keys() |> List.delete(:owner) |> Enum.sort() == @object_keys
 
   defp valid_scalars?(object) do
     is_binary(object.id) and object.id != "" and
       object.class in @classes and
       is_integer(object.since) and object.since > 0 and
-      object.presence in @presences
+      object.presence in @presences and
+      (not Map.has_key?(object, :owner) or is_atom(object.owner))
   end
 
   defp valid_revisions?([{first_version, _} | _] = revisions, since) do

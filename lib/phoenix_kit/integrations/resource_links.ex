@@ -13,8 +13,12 @@ defmodule PhoenixKit.Integrations.ResourceLinks do
   (`Routes.path/1` is applied once at render).
   """
 
+  import Ecto.Query
+
   alias PhoenixKit.Integrations
   alias PhoenixKit.Mentions
+  alias PhoenixKit.RepoHelper
+  alias PhoenixKit.Settings.Setting
   alias PhoenixKit.Users.Auth.Scope
 
   @spec resolve_comment_resources([binary()]) :: %{binary() => map()}
@@ -40,15 +44,34 @@ defmodule PhoenixKit.Integrations.ResourceLinks do
   """
   @spec visible_resource_uuids([binary()], keyword()) :: [binary()]
   def visible_resource_uuids(integration_uuids, opts) when is_list(integration_uuids) do
-    with {:ok, scope} <- Mentions.viewer_scope(opts),
-         true <- Scope.has_module_access?(scope, "integrations_system") do
+    ids =
       integration_uuids
+      |> Enum.filter(&(is_binary(&1) and match?({:ok, _}, Ecto.UUID.cast(&1))))
       |> Enum.uniq()
-      |> Enum.filter(&match?({:ok, _}, Integrations.get_integration_by_uuid(&1, :system)))
+
+    with [_ | _] <- ids,
+         {:ok, scope} <- Mentions.viewer_scope(opts),
+         true <- Scope.has_module_access?(scope, "integrations_system") do
+      from(s in Setting,
+        where: s.uuid in ^ids and s.module == "integrations",
+        select: {s.uuid, s.value_json}
+      )
+      |> RepoHelper.all()
+      |> Enum.filter(fn {_uuid, data} -> system_row?(data) end)
+      |> Enum.map(fn {uuid, _data} -> to_string(uuid) end)
     else
       _ -> []
     end
   end
+
+  defp system_row?(%{} = data) do
+    case Map.get(data, "owner_uuid") do
+      uuid when is_binary(uuid) -> not match?({:ok, _}, Ecto.UUID.cast(uuid))
+      _ -> true
+    end
+  end
+
+  defp system_row?(_), do: false
 
   # Raw path — the caller applies Routes.path/1 (prefix + locale) at render.
   # The title lookup is best-effort: a transient settings error falls back to a

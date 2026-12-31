@@ -234,7 +234,7 @@ defmodule PhoenixKit.Utils.CountryData do
   # A percentage as typed or stored: 0 to 100, with a dot or a comma, and an
   # optional percent sign. Blank is zero.
   @spec parse_tax_percent(term()) :: {:ok, Decimal.t()} | :error
-  def parse_tax_percent(value) do
+  def parse_tax_percent(value) when is_binary(value) or is_number(value) or is_nil(value) do
     case value |> to_string() |> String.trim() do
       "" ->
         {:ok, Decimal.new(0)}
@@ -246,6 +246,9 @@ defmodule PhoenixKit.Utils.CountryData do
         end
     end
   end
+
+  def parse_tax_percent(%Decimal{} = value), do: parse_tax_percent(Decimal.to_string(value))
+  def parse_tax_percent(_other), do: :error
 
   @doc """
   Check if country is an EU member.

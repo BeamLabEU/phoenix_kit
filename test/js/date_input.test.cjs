@@ -1171,3 +1171,11 @@ test("the echo of the value the hook sent does not wipe a rejection typed while 
   assert.deepEqual(h.hook.rejected, { text: "99.99", reason: "format" });
   assert.equal(h.textEl.value, "99.99");
 });
+
+test("F j, Y accepts digit-prefixed month names such as Japanese and Korean", () => {
+  const jaMonths = Array.from({ length: 12 }, (_, i) => `${i + 1}月`);
+  const koMonths = Array.from({ length: 12 }, (_, i) => `${i + 1}월`);
+  assert.equal(parseDateText("1月 15, 2026", "F j, Y", "", "", TODAY, jaMonths), "2026-01-15");
+  assert.equal(parseDateText("12月 31, 2026", "F j, Y", "", "", TODAY, jaMonths), "2026-12-31");
+  assert.equal(parseDateText("3월 5, 2026", "F j, Y", "", "", TODAY, koMonths), "2026-03-05");
+});

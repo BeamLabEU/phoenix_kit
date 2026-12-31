@@ -80,6 +80,11 @@ defmodule PhoenixKitWeb.Components.Core.NumberFormatterTest do
       assert render_number(%{number: 1234.5, locale: "ru"}) =~ "1#{@nbsp}234,5"
     end
 
+    test "short form abbreviates Decimal values too" do
+      assert render_number(%{number: Decimal.new(1_500_000), format: :short, locale: "de"}) =~
+               "1,5M"
+    end
+
     test ":short takes the decimal mark" do
       assert render_number(%{number: 1_234_567, format: :short, locale: "et"}) =~ "1,2M"
       assert render_number(%{number: 1_234_567, format: :short, locale: "en"}) =~ "1.2M"

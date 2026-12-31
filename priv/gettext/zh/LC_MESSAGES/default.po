@@ -691,11 +691,11 @@ msgstr "项目符号列表"
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:420
 #: lib/phoenix_kit_web/components/image_editor.ex:1050
 #: lib/phoenix_kit_web/components/image_editor.ex:1074
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:109
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:761
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:893
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:938
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1146
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:110
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:762
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:894
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:939
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1147
 #: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex:82
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:669
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:973
@@ -857,7 +857,7 @@ msgstr "配置"
 #: lib/phoenix_kit_web/components/core/confirm_button.ex:173
 #: lib/phoenix_kit_web/components/core/modal.ex:441
 #: lib/phoenix_kit_web/components/core/modal.ex:442
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:770
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:771
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:91
 #: lib/phoenix_kit_web/live/users/user_details.ex:400
 #: lib/phoenix_kit_web/live/users/users.ex:409
@@ -1829,7 +1829,7 @@ msgstr "全部拒绝"
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:702
 #: lib/phoenix_kit_web/live/components/passkeys.ex:337
 #: lib/phoenix_kit_web/live/components/passkeys.ex:364
-#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:290
+#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:304
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:364
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:397
 #: lib/phoenix_kit_web/live/settings.html.heex:147
@@ -1957,8 +1957,8 @@ msgstr "SWIFT/BIC"
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:370
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:768
 #: lib/phoenix_kit_web/live/components/passkeys.ex:295
-#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:272
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:437
+#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:286
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:443
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1687
 #: lib/phoenix_kit_web/live/notifications/settings.ex:760
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1180
@@ -2080,7 +2080,7 @@ msgstr "设置"
 msgid "Shared across modules"
 msgstr "跨模块共享"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:387
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:437
 #: lib/phoenix_kit_web/users/registration.html.heex:256
 #, elixir-autogen, elixir-format
 msgid "Sign in"
@@ -2259,7 +2259,7 @@ msgstr "未确认"
 #: lib/phoenix_kit/users/auth/user_notifier.ex:506
 #: lib/phoenix_kit/users/auth/user_notifier.ex:511
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:64
-#: lib/phoenix_kit_web/components/core/time_display.ex:218
+#: lib/phoenix_kit_web/components/core/time_display.ex:221
 #: lib/phoenix_kit_web/components/language_switcher.ex:880
 #: lib/phoenix_kit_web/live/components/library_activity.ex:287
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:108
@@ -4110,7 +4110,7 @@ msgid "Copy the key and paste it into the form above"
 msgstr "复制密钥并粘贴到上方表单中"
 
 #: lib/phoenix_kit/integrations/integrations.ex:1574
-#: lib/phoenix_kit/integrations/probe.ex:141
+#: lib/phoenix_kit/integrations/probe.ex:147
 #, elixir-autogen, elixir-format
 msgid "Could not reach the service"
 msgstr "无法连接到该服务"
@@ -4635,7 +4635,7 @@ msgstr "一次可选择或拖放的文件数量（1 到 %{max}）。超出的文
 msgid "Current limit: %{count} files"
 msgstr "当前限制：%{count} 个文件"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:120
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:121
 #, elixir-autogen, elixir-format
 msgid "%{mb}MB per file, up to %{count} files at once"
 msgstr "每个文件 %{mb}MB，一次最多 %{count} 个文件"
@@ -5746,38 +5746,38 @@ msgstr "已过期"
 msgid "Transactional"
 msgstr "事务性"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:257
+#: lib/phoenix_kit_web/components/core/time_display.ex:260
 #, elixir-autogen, elixir-format
 msgid "No expiration"
 msgstr "永不过期"
 
 #: lib/phoenix_kit_web/components/core/date_input.ex:574
 #: lib/phoenix_kit_web/components/core/date_nav.ex:124
-#: lib/phoenix_kit_web/components/core/time_display.ex:263
+#: lib/phoenix_kit_web/components/core/time_display.ex:266
 #: lib/phoenix_kit_web/live/notifications/inbox.ex:221
 #, elixir-autogen, elixir-format
 msgid "Today"
 msgstr "今天"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:227
+#: lib/phoenix_kit_web/components/core/time_display.ex:230
 #, elixir-autogen, elixir-format
 msgid "%{count}s ago"
 msgid_plural "%{count}s ago"
 msgstr[0] "%{count} 秒前"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:230
+#: lib/phoenix_kit_web/components/core/time_display.ex:233
 #, elixir-autogen, elixir-format
 msgid "%{count}m ago"
 msgid_plural "%{count}m ago"
 msgstr[0] "%{count} 分钟前"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:233
+#: lib/phoenix_kit_web/components/core/time_display.ex:236
 #, elixir-autogen, elixir-format
 msgid "%{count}h ago"
 msgid_plural "%{count}h ago"
 msgstr[0] "%{count} 小时前"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:236
+#: lib/phoenix_kit_web/components/core/time_display.ex:239
 #, elixir-autogen, elixir-format
 msgid "%{count}d ago"
 msgid_plural "%{count}d ago"
@@ -6204,14 +6204,14 @@ msgstr "站点地图源"
 msgid "Open in Browser"
 msgstr "在浏览器中打开"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5664
+#: lib/phoenix_kit_web/components/media_browser.ex:5733
 #, elixir-autogen, elixir-format
 msgid "%{count} file permanently deleted"
 msgid_plural "%{count} files permanently deleted"
 msgstr[0] "已永久删除 %{count} 个文件"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5118
-#: lib/phoenix_kit_web/components/media_browser.ex:6653
+#: lib/phoenix_kit_web/components/media_browser.ex:5187
+#: lib/phoenix_kit_web/components/media_browser.ex:6722
 #, elixir-autogen, elixir-format
 msgid "%{count} item moved"
 msgid_plural "%{count} items moved"
@@ -6241,40 +6241,40 @@ msgstr "添加媒体"
 msgid "All Files"
 msgstr "所有文件"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:118
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:119
 #, elixir-autogen, elixir-format
 msgid "All file types supported"
 msgstr "支持所有文件类型"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8218
+#: lib/phoenix_kit_web/components/media_browser.ex:8290
 #, elixir-autogen, elixir-format
 msgid "Already have %{count} duplicate file. No new files were added."
 msgid_plural "Already have %{count} duplicate files. No new files were added."
 msgstr[0] "已有 %{count} 个重复文件，未添加新文件。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4619
+#: lib/phoenix_kit_web/components/media_browser.ex:4688
 #, elixir-autogen, elixir-format
 msgid "Cannot change folder outside the allowed scope"
 msgstr "无法更改允许范围之外的文件夹"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3728
+#: lib/phoenix_kit_web/components/media_browser.ex:3797
 #, elixir-autogen, elixir-format
 msgid "Cannot create folder outside the allowed scope"
 msgstr "无法在允许范围之外创建文件夹"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3785
+#: lib/phoenix_kit_web/components/media_browser.ex:3854
 #, elixir-autogen, elixir-format
 msgid "Cannot delete folder outside the allowed scope"
 msgstr "无法删除允许范围之外的文件夹"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3890
-#: lib/phoenix_kit_web/components/media_browser.ex:3964
-#: lib/phoenix_kit_web/components/media_browser.ex:6616
+#: lib/phoenix_kit_web/components/media_browser.ex:3959
+#: lib/phoenix_kit_web/components/media_browser.ex:4033
+#: lib/phoenix_kit_web/components/media_browser.ex:6685
 #, elixir-autogen, elixir-format
 msgid "Cannot move file outside the allowed scope"
 msgstr "无法移动允许范围之外的文件"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4342
+#: lib/phoenix_kit_web/components/media_browser.ex:4411
 #, elixir-autogen, elixir-format
 msgid "Cannot rename folder outside the allowed scope"
 msgstr "无法重命名允许范围之外的文件夹"
@@ -6305,7 +6305,7 @@ msgstr "拖动以调整宽度，双击恢复默认"
 msgid "Color"
 msgstr "颜色"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:136
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:137
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:167
 #, elixir-autogen, elixir-format
 msgid "Configure Storage Buckets"
@@ -6327,7 +6327,7 @@ msgstr "日期"
 msgid "Delete permanently"
 msgstr "永久删除"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:571
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:572
 #, elixir-autogen, elixir-format
 msgid "Deleted files will appear here"
 msgstr "已删除的文件将显示在此处"
@@ -6345,7 +6345,7 @@ msgstr "已删除的文件将显示在此处"
 msgid "Download"
 msgstr "下载"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:593
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:594
 #, elixir-autogen, elixir-format
 msgid "Drop files here or click \"Add Media\" to upload"
 msgstr "将文件拖放到此处，或点击“添加媒体”进行上传"
@@ -6355,45 +6355,45 @@ msgstr "将文件拖放到此处，或点击“添加媒体”进行上传"
 msgid "Empty Trash"
 msgstr "清空回收站"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4622
+#: lib/phoenix_kit_web/components/media_browser.ex:4691
 #, elixir-autogen, elixir-format
 msgid "Failed to change color"
 msgstr "更改颜色失败"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3731
+#: lib/phoenix_kit_web/components/media_browser.ex:3800
 #, elixir-autogen, elixir-format
 msgid "Failed to create folder"
 msgstr "创建文件夹失败"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3893
-#: lib/phoenix_kit_web/components/media_browser.ex:6618
-#: lib/phoenix_kit_web/components/media_browser.ex:7177
+#: lib/phoenix_kit_web/components/media_browser.ex:3962
+#: lib/phoenix_kit_web/components/media_browser.ex:6687
+#: lib/phoenix_kit_web/components/media_browser.ex:7246
 #: lib/phoenix_kit_web/components/media_gallery.ex:657
 #, elixir-autogen, elixir-format
 msgid "Failed to move file"
 msgstr "移动文件失败"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4345
+#: lib/phoenix_kit_web/components/media_browser.ex:4414
 #, elixir-autogen, elixir-format
 msgid "Failed to rename folder"
 msgstr "重命名文件夹失败"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3841
-#: lib/phoenix_kit_web/components/media_browser.ex:3886
+#: lib/phoenix_kit_web/components/media_browser.ex:3910
+#: lib/phoenix_kit_web/components/media_browser.ex:3955
 #, elixir-autogen, elixir-format
 msgid "File moved"
 msgstr "文件已移动"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2431
+#: lib/phoenix_kit_web/components/media_browser.ex:2450
 #, elixir-autogen, elixir-format
 msgid "Folder not accessible — showing root"
 msgstr "无法访问该文件夹——显示根目录"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3816
-#: lib/phoenix_kit_web/components/media_browser.ex:3917
-#: lib/phoenix_kit_web/components/media_browser.ex:3994
-#: lib/phoenix_kit_web/components/media_browser.ex:6617
-#: lib/phoenix_kit_web/components/media_browser.ex:8683
+#: lib/phoenix_kit_web/components/media_browser.ex:3885
+#: lib/phoenix_kit_web/components/media_browser.ex:3986
+#: lib/phoenix_kit_web/components/media_browser.ex:4063
+#: lib/phoenix_kit_web/components/media_browser.ex:6686
+#: lib/phoenix_kit_web/components/media_browser.ex:8755
 #, elixir-autogen, elixir-format
 msgid "Folder not found"
 msgstr "未找到文件夹"
@@ -6449,7 +6449,7 @@ msgid_plural "Move %{count} files to trash?"
 msgstr[0] "将 %{count} 个文件移到回收站？"
 
 #: lib/phoenix_kit_web/components/folder_explorer.ex:343
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:906
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:907
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:1033
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:57
 #, elixir-autogen, elixir-format
@@ -6482,18 +6482,18 @@ msgstr "下一页"
 msgid "Next (→)"
 msgstr "下一页（→）"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:130
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:131
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:158
 #, elixir-autogen, elixir-format
 msgid "No Storage Buckets Configured"
 msgstr "未配置存储桶"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:600
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:601
 #, elixir-autogen, elixir-format
 msgid "No files found."
 msgstr "未找到文件。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:607
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:608
 #, elixir-autogen, elixir-format
 msgid "No media uploaded yet. Upload your first file above!"
 msgstr "尚未上传任何媒体。请在上方上传您的第一个文件！"
@@ -6582,12 +6582,12 @@ msgstr "显示图片 %{number}"
 msgid "Size:"
 msgstr "大小："
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:92
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:93
 #, elixir-autogen, elixir-format
 msgid "The configured scope folder no longer exists. The media browser is disabled until the scope is reconfigured."
 msgstr "配置的范围文件夹已不存在。在重新配置范围之前，媒体浏览器已被停用。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:591
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:592
 #, elixir-autogen, elixir-format
 msgid "This folder is empty."
 msgstr "此文件夹为空。"
@@ -6600,7 +6600,7 @@ msgstr "此文件夹为空。"
 msgid "Trash"
 msgstr "回收站"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:569
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:570
 #, elixir-autogen, elixir-format
 msgid "Trash is empty."
 msgstr "回收站为空。"
@@ -6614,22 +6614,22 @@ msgstr "回收站为空。"
 msgid "Type:"
 msgstr "类型："
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:103
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:104
 #, elixir-autogen, elixir-format
 msgid "Upload Media"
 msgstr "上传媒体"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:115
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:116
 #, elixir-autogen, elixir-format
 msgid "Upload Media Files"
 msgstr "上传媒体文件"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8185
+#: lib/phoenix_kit_web/components/media_browser.ex:8257
 #, elixir-autogen, elixir-format
 msgid "Upload processed"
 msgstr "上传已处理"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8236
+#: lib/phoenix_kit_web/components/media_browser.ex:8308
 #, elixir-autogen, elixir-format
 msgid "Upload successful! %{count} new file processed"
 msgid_plural "Upload successful! %{count} new files processed"
@@ -6645,8 +6645,8 @@ msgstr "上传时间："
 msgid "Your browser does not support the video tag."
 msgstr "您的浏览器不支持 video 标签。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8205
-#: lib/phoenix_kit_web/components/media_browser.ex:8229
+#: lib/phoenix_kit_web/components/media_browser.ex:8277
+#: lib/phoenix_kit_web/components/media_browser.ex:8301
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:325
 #, elixir-autogen, elixir-format
 msgid "%{count} failed"
@@ -6667,13 +6667,13 @@ msgid "%{count} file"
 msgid_plural "%{count} files"
 msgstr[0] "%{count} 个文件"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8204
+#: lib/phoenix_kit_web/components/media_browser.ex:8276
 #, elixir-autogen, elixir-format
 msgid "%{count} file uploaded"
 msgid_plural "%{count} files uploaded"
 msgstr[0] "已上传 %{count} 个文件"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8247
+#: lib/phoenix_kit_web/components/media_browser.ex:8319
 #, elixir-autogen, elixir-format
 msgid "%{count} file was already uploaded"
 msgid_plural "%{count} files were already uploaded"
@@ -6687,7 +6687,7 @@ msgid "%{count} folder"
 msgid_plural "%{count} folders"
 msgstr[0] "%{count} 个文件夹"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8244
+#: lib/phoenix_kit_web/components/media_browser.ex:8316
 #, elixir-autogen, elixir-format
 msgid "%{count} new file added"
 msgid_plural "%{count} new files added"
@@ -6699,12 +6699,12 @@ msgstr[0] "已添加 %{count} 个新文件"
 msgid "FILE"
 msgstr "文件"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8208
+#: lib/phoenix_kit_web/components/media_browser.ex:8280
 #, elixir-autogen, elixir-format
 msgid "Partially successful: %{uploaded}, %{failed}."
 msgstr "部分成功：%{uploaded}，%{failed}。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8254
+#: lib/phoenix_kit_web/components/media_browser.ex:8326
 #, elixir-autogen, elixir-format
 msgid "Upload successful! %{added}. %{duplicates}."
 msgstr "上传成功！%{added}。%{duplicates}。"
@@ -6933,7 +6933,7 @@ msgstr "回复"
 msgid "Are you sure you want to delete this comment?"
 msgstr "您确定要删除这条评论吗？"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5640
+#: lib/phoenix_kit_web/components/media_browser.ex:5709
 #, elixir-autogen, elixir-format
 msgid "%{count} item restored"
 msgid_plural "%{count} items restored"
@@ -6959,24 +6959,24 @@ msgstr "附件已停用"
 msgid "Auth failed"
 msgstr "认证失败"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8764
+#: lib/phoenix_kit_web/components/media_browser.ex:8836
 #, elixir-autogen, elixir-format
 msgid "Cannot create folders in the all-files view"
 msgstr "无法在“所有文件”视图中创建文件夹"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8761
+#: lib/phoenix_kit_web/components/media_browser.ex:8833
 #, elixir-autogen, elixir-format
 msgid "Cannot create folders in trash"
 msgstr "无法在回收站中创建文件夹"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3934
+#: lib/phoenix_kit_web/components/media_browser.ex:4003
 #, elixir-autogen, elixir-format
 msgid "Cannot move a folder into its own descendant"
 msgstr "无法将文件夹移动到其自身的子级中"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3930
-#: lib/phoenix_kit_web/components/media_browser.ex:3998
-#: lib/phoenix_kit_web/components/media_browser.ex:4011
+#: lib/phoenix_kit_web/components/media_browser.ex:3999
+#: lib/phoenix_kit_web/components/media_browser.ex:4067
+#: lib/phoenix_kit_web/components/media_browser.ex:4080
 #, elixir-autogen, elixir-format
 msgid "Cannot move folder outside the allowed scope"
 msgstr "无法移动允许范围之外的文件夹"
@@ -7005,12 +7005,12 @@ msgstr "正在删除…"
 msgid "Disconnecting…"
 msgstr "正在断开连接…"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3937
+#: lib/phoenix_kit_web/components/media_browser.ex:4006
 #, elixir-autogen, elixir-format
 msgid "Failed to move folder"
 msgstr "移动文件夹失败"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4014
+#: lib/phoenix_kit_web/components/media_browser.ex:4083
 #, elixir-autogen, elixir-format
 msgid "Failed to move folder to trash"
 msgstr "将文件夹移到回收站失败"
@@ -7020,26 +7020,26 @@ msgstr "将文件夹移到回收站失败"
 msgid "File / Image"
 msgstr "文件 / 图片"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7175
+#: lib/phoenix_kit_web/components/media_browser.ex:7244
 #, elixir-autogen, elixir-format
 msgid "File moved to trash"
 msgstr "文件已移到回收站"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7176
+#: lib/phoenix_kit_web/components/media_browser.ex:7245
 #, elixir-autogen, elixir-format
 msgid "File removed from this folder"
 msgstr "文件已从此文件夹中移除"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3960
-#: lib/phoenix_kit_web/components/media_browser.ex:8684
+#: lib/phoenix_kit_web/components/media_browser.ex:4029
+#: lib/phoenix_kit_web/components/media_browser.ex:8756
 #: lib/phoenix_kit_web/components/media_viewer.html.heex:47
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:682
 #, elixir-autogen, elixir-format
 msgid "File not found"
 msgstr "未找到文件"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7152
-#: lib/phoenix_kit_web/components/media_browser.ex:7154
+#: lib/phoenix_kit_web/components/media_browser.ex:7221
+#: lib/phoenix_kit_web/components/media_browser.ex:7223
 #, elixir-autogen, elixir-format
 msgid "File permanently deleted"
 msgstr "文件已永久删除"
@@ -7060,23 +7060,23 @@ msgstr "不允许的文件类型"
 msgid "Folder"
 msgstr "文件夹"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3724
+#: lib/phoenix_kit_web/components/media_browser.ex:3793
 #, elixir-autogen, elixir-format
 msgid "Folder \"%{name}\" created"
 msgstr "已创建文件夹“%{name}”"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3924
+#: lib/phoenix_kit_web/components/media_browser.ex:3993
 #, elixir-autogen, elixir-format
 msgid "Folder moved"
 msgstr "文件夹已移动"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3775
-#: lib/phoenix_kit_web/components/media_browser.ex:4005
+#: lib/phoenix_kit_web/components/media_browser.ex:3844
+#: lib/phoenix_kit_web/components/media_browser.ex:4074
 #, elixir-autogen, elixir-format
 msgid "Folder moved to trash"
 msgstr "文件夹已移到回收站"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3774
+#: lib/phoenix_kit_web/components/media_browser.ex:3843
 #, elixir-autogen, elixir-format
 msgid "Folder permanently deleted"
 msgstr "文件夹已永久删除"
@@ -7086,7 +7086,7 @@ msgstr "文件夹已永久删除"
 msgid "Giphy search failed"
 msgstr "Giphy 搜索失败"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:803
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:804
 #, elixir-autogen, elixir-format
 msgid "Move %{count} item to folder"
 msgid_plural "Move %{count} items to folder"
@@ -7101,34 +7101,34 @@ msgstr[0] "将 %{count} 项移动到文件夹"
 msgid "Duplicate"
 msgstr "创建链接"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:797
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:798
 #, elixir-autogen, elixir-format
 msgid "Duplicate %{count} file to folder"
 msgid_plural "Duplicate %{count} files to folder"
 msgstr[0] "在文件夹中创建 %{count} 个文件的链接"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:812
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:813
 #, elixir-autogen, elixir-format
 msgid "Nothing is copied: the folder gets a link to the same file. Deleting from that folder removes only the link."
 msgstr "不会复制任何内容：文件夹中会添加指向同一文件的链接。从该文件夹删除只会移除链接。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7370
+#: lib/phoenix_kit_web/components/media_browser.ex:7439
 #, elixir-autogen, elixir-format
 msgid "%{count} file duplicated as a link"
 msgid_plural "%{count} files duplicated as links"
 msgstr[0] "已将 %{count} 个文件以链接形式添加到文件夹"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7375
+#: lib/phoenix_kit_web/components/media_browser.ex:7444
 #, elixir-autogen, elixir-format
 msgid "already in that folder: %{count}"
 msgstr "已在该文件夹中：%{count}"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7376
+#: lib/phoenix_kit_web/components/media_browser.ex:7445
 #, elixir-autogen, elixir-format
 msgid "not duplicated: %{count}"
 msgstr "未添加：%{count}"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7381
+#: lib/phoenix_kit_web/components/media_browser.ex:7450
 #, elixir-autogen, elixir-format
 msgid "Nothing was duplicated"
 msgstr "未创建任何链接"
@@ -7216,7 +7216,7 @@ msgstr "写下关于此标注的备注…"
 msgid "e.g. Main, Personal, My Company Drive"
 msgstr "例如：主账户、个人、我的公司云端硬盘"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8772
+#: lib/phoenix_kit_web/components/media_browser.ex:8844
 #, elixir-autogen, elixir-format
 msgid "untitled"
 msgstr "无标题"
@@ -8691,19 +8691,19 @@ msgstr "或拖放文件"
 msgid "Manage available languages for your application"
 msgstr "管理应用程序的可用语言"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1837
+#: lib/phoenix_kit_web/components/media_browser.ex:1856
 #: lib/phoenix_kit_web/live/components/media_selector_modal.ex:513
 #, elixir-autogen, elixir-format
 msgid "Only image files can be added here."
 msgstr "此处只能添加图片文件。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1838
+#: lib/phoenix_kit_web/components/media_browser.ex:1857
 #: lib/phoenix_kit_web/live/components/media_selector_modal.ex:514
 #, elixir-autogen, elixir-format
 msgid "Only video files can be added here."
 msgstr "此处只能添加视频文件。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1840
+#: lib/phoenix_kit_web/components/media_browser.ex:1859
 #: lib/phoenix_kit_web/live/components/media_selector_modal.ex:516
 #, elixir-autogen, elixir-format
 msgid "Only the allowed file types can be added here."
@@ -8784,8 +8784,8 @@ msgstr "将 Etcher 标注形状（矩形、标记笔画等）烘焙到文件的�
 msgid "Browse files no longer attached to any record (orphaned media) so you can review or delete them."
 msgstr "浏览不再附属于任何记录的文件（孤立媒体），以便您查看或删除。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4430
-#: lib/phoenix_kit_web/components/media_browser.ex:7516
+#: lib/phoenix_kit_web/components/media_browser.ex:4499
+#: lib/phoenix_kit_web/components/media_browser.ex:7585
 #, elixir-autogen, elixir-format
 msgid "Cannot edit a folder outside the allowed scope"
 msgstr "无法编辑允许范围之外的文件夹"
@@ -8832,7 +8832,7 @@ msgstr "创建 ElevenLabs 账户"
 msgid "Create an OpenAI account"
 msgstr "创建 OpenAI 账户"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:942
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:943
 #, elixir-autogen, elixir-format
 msgid "Create folder"
 msgstr "创建文件夹"
@@ -8905,23 +8905,23 @@ msgstr "其他全部"
 msgid "Exit selection"
 msgstr "退出选择"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4434
+#: lib/phoenix_kit_web/components/media_browser.ex:4503
 #, elixir-autogen, elixir-format
 msgid "Failed to save folder description"
 msgstr "保存文件夹描述失败"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7519
+#: lib/phoenix_kit_web/components/media_browser.ex:7588
 #, elixir-autogen, elixir-format
 msgid "Failed to save folder header"
 msgstr "保存文件夹页眉失败"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2077
-#: lib/phoenix_kit_web/components/media_browser.ex:2108
+#: lib/phoenix_kit_web/components/media_browser.ex:2096
+#: lib/phoenix_kit_web/components/media_browser.ex:2127
 #, elixir-autogen, elixir-format
 msgid "Failed to set the image"
 msgstr "设置图片失败"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2145
+#: lib/phoenix_kit_web/components/media_browser.ex:2164
 #, elixir-autogen, elixir-format
 msgid "Failed to update the header"
 msgstr "更新页眉失败"
@@ -8936,7 +8936,7 @@ msgstr "查找孤立文件"
 msgid "Folder name"
 msgstr "文件夹名称"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4589
+#: lib/phoenix_kit_web/components/media_browser.ex:4658
 #, elixir-autogen, elixir-format
 msgid "Folder name can't be blank"
 msgstr "文件夹名称不能为空"
@@ -9060,7 +9060,7 @@ msgstr "名称 A–Z"
 msgid "Name Z–A"
 msgstr "名称 Z–A"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:909
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:910
 #, elixir-autogen, elixir-format
 msgid "Name your folder, or leave it blank to use the default."
 msgstr "为文件夹命名，或留空以使用默认名称。"
@@ -10168,7 +10168,7 @@ msgstr "已退出该会话。"
 msgid "That session is no longer active."
 msgstr "该会话已不再活跃。"
 
-#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:281
+#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:295
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1851
 #, elixir-autogen, elixir-format
 msgid "This device"
@@ -10277,12 +10277,12 @@ msgstr "已选择 %{count} / %{max}"
 msgid "Maximum %{count} files"
 msgstr "最多 %{count} 个文件"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:581
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:582
 #, elixir-autogen, elixir-format
 msgid "No files match your search."
 msgstr "没有符合搜索条件的文件。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:584
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:585
 #, elixir-autogen, elixir-format
 msgid "Try a different term or clear the search"
 msgstr "请尝试其他关键词或清除搜索"
@@ -10566,7 +10566,7 @@ msgstr "无法连接 Telegram"
 msgid "Could not reach the SMTP server"
 msgstr "无法连接 SMTP 服务器"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5363
+#: lib/phoenix_kit_web/components/media_browser.ex:5432
 #, elixir-autogen, elixir-format
 msgid "Could not rotate the image."
 msgstr "无法旋转图片。"
@@ -10686,7 +10686,7 @@ msgstr "已停用的配置绝不会用于发送，即使它是默认配置。"
 #: lib/phoenix_kit_web/components/core/library_load_notice.ex:86
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:289
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:290
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:348
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:349
 #: lib/phoenix_kit_web/live/notifications/inbox.ex:411
 #, elixir-autogen, elixir-format
 msgid "Dismiss"
@@ -11311,7 +11311,7 @@ msgstr "这已经是您的账户。"
 msgid "The CA certificate is not a valid PEM bundle (expected a -----BEGIN CERTIFICATE----- block)"
 msgstr "该 CA 证书不是有效的 PEM 证书包（应包含 -----BEGIN CERTIFICATE----- 块）"
 
-#: lib/phoenix_kit/integrations/probe.ex:150
+#: lib/phoenix_kit/integrations/probe.ex:156
 #, elixir-autogen, elixir-format
 msgid "The service did not respond in time"
 msgstr "服务未及时响应"
@@ -11491,7 +11491,7 @@ msgstr "音频文件"
 msgid "Click on an audio file to select it"
 msgstr "点击音频文件即可选择"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1839
+#: lib/phoenix_kit_web/components/media_browser.ex:1858
 #: lib/phoenix_kit_web/live/components/media_selector_modal.ex:515
 #, elixir-autogen, elixir-format
 msgid "Only audio files can be added here."
@@ -12172,7 +12172,7 @@ msgid "No videos yet"
 msgstr "还没有视频"
 
 #: lib/phoenix_kit_web/components/core/file_upload.ex:115
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:366
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:367
 #, elixir-autogen, elixir-format
 msgid "Processing on server…"
 msgstr "正在服务器上处理…"
@@ -12194,7 +12194,7 @@ msgstr "选择头像"
 msgid "Select Background Image"
 msgstr "选择背景图片"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1182
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1183
 #, elixir-autogen, elixir-format
 msgid "Select Cover Image"
 msgstr "选择封面图片"
@@ -12204,7 +12204,7 @@ msgstr "选择封面图片"
 msgid "Select Images"
 msgstr "选择图片"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1181
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1182
 #: lib/phoenix_kit_web/live/settings.html.heex:826
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:1105
 #, elixir-autogen, elixir-format
@@ -13032,27 +13032,27 @@ msgstr "由 secret_key_base 派生"
 msgid "unrecognised key state"
 msgstr "无法识别的密钥状态"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:504
+#: lib/phoenix_kit/notifications/digest_worker.ex:507
 #, elixir-autogen, elixir-format
 msgid "You have %{count} new %{label} %{period}."
 msgstr "%{period}您有 %{count} 条新的%{label}。"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:515
+#: lib/phoenix_kit/notifications/digest_worker.ex:518
 #, elixir-autogen, elixir-format
 msgid "in the last 12 hours"
 msgstr "过去 12 小时内"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:518
+#: lib/phoenix_kit/notifications/digest_worker.ex:521
 #, elixir-autogen, elixir-format
 msgid "in the last day"
 msgstr "过去一天内"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:512
+#: lib/phoenix_kit/notifications/digest_worker.ex:515
 #, elixir-autogen, elixir-format
 msgid "in the last hour"
 msgstr "过去一小时内"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:521
+#: lib/phoenix_kit/notifications/digest_worker.ex:524
 #, elixir-autogen, elixir-format
 msgid "in the last week"
 msgstr "过去一周内"
@@ -15692,7 +15692,7 @@ msgstr "库已重命名为“%{name}”"
 msgid "Only an empty library can be deleted."
 msgstr "只能删除空库。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8136
+#: lib/phoenix_kit_web/components/media_browser.ex:8208
 #, elixir-autogen, elixir-format
 msgid "%{count} file is already in another library, so it was not added here."
 msgid_plural "%{count} files are already in another library, so they were not added here."
@@ -15860,7 +15860,7 @@ msgstr "安全"
 msgid "Shared with me"
 msgstr "与我共享"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8687
+#: lib/phoenix_kit_web/components/media_browser.ex:8759
 #, elixir-autogen, elixir-format
 msgid "That is not in this library"
 msgstr "该内容不在此库中"
@@ -15961,7 +15961,7 @@ msgstr "您无权将此库移至回收站"
 msgid "Other users' libraries"
 msgstr "其他用户的库"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5727
+#: lib/phoenix_kit_web/components/media_browser.ex:5796
 #, elixir-autogen, elixir-format
 msgid "%{count} orphaned file will be moved to the trash"
 msgid_plural "%{count} orphaned files will be moved to the trash"
@@ -16005,7 +16005,7 @@ msgstr "库“%{name}”已恢复"
 msgid "The library could not be restored"
 msgstr "无法恢复该库"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3503
+#: lib/phoenix_kit_web/components/media_browser.ex:3572
 #, elixir-autogen, elixir-format
 msgid "You can only change files you uploaded"
 msgstr "您只能更改自己上传的文件"
@@ -16236,23 +16236,23 @@ msgstr "正在等待"
 msgid "standard"
 msgstr "标准"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5573
-#: lib/phoenix_kit_web/components/media_browser.ex:5576
+#: lib/phoenix_kit_web/components/media_browser.ex:5642
+#: lib/phoenix_kit_web/components/media_browser.ex:5645
 #, elixir-autogen, elixir-format
 msgid "Failed to restore file"
 msgstr "恢复文件失败"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5596
+#: lib/phoenix_kit_web/components/media_browser.ex:5665
 #, elixir-autogen, elixir-format
 msgid "Failed to restore folder"
 msgstr "恢复文件夹失败"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5567
+#: lib/phoenix_kit_web/components/media_browser.ex:5636
 #, elixir-autogen, elixir-format
 msgid "File restored"
 msgstr "文件已恢复"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5592
+#: lib/phoenix_kit_web/components/media_browser.ex:5661
 #, elixir-autogen, elixir-format
 msgid "Folder restored"
 msgstr "文件夹已恢复"
@@ -16376,8 +16376,8 @@ msgstr[0] "已将默认配置降低到 %{count} 个副本"
 msgid "continued"
 msgstr "已继续"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5423
-#: lib/phoenix_kit_web/components/media_browser.ex:7173
+#: lib/phoenix_kit_web/components/media_browser.ex:5492
+#: lib/phoenix_kit_web/components/media_browser.ex:7242
 #, elixir-autogen, elixir-format
 msgid "Failed to remove file"
 msgstr "移除文件失败"
@@ -16657,7 +16657,7 @@ msgstr "我的"
 msgid "Site"
 msgstr "站点"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3466
+#: lib/phoenix_kit_web/components/media_browser.ex:3535
 #, elixir-autogen, elixir-format
 msgid "That is not yours"
 msgstr "这不属于您"
@@ -17574,7 +17574,7 @@ msgstr "救回次数"
 #: lib/modules/storage/web/library_sync.ex:71
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:383
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:384
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:338
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:339
 #: lib/phoenix_kit_web/live/components/library_activity.ex:290
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:147
 #, elixir-autogen, elixir-format
@@ -17588,7 +17588,7 @@ msgstr "已继续"
 
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:410
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:411
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:338
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:339
 #: lib/phoenix_kit_web/live/components/library_activity.ex:292
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:157
 #, elixir-autogen, elixir-format
@@ -18353,7 +18353,7 @@ msgstr ""
 "如果您没有预期收到此邀请，可以放心忽略此电子邮件。\n"
 
 #: lib/phoenix_kit/email/core_templates.ex:240
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:347
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:397
 #, elixir-autogen, elixir-format
 msgid "Notification"
 msgstr "通知"
@@ -19224,100 +19224,100 @@ msgstr "读取 HEIC 照片（iPhone 和许多 Android 手机）以生成其派�
 msgid "iPhones and many Android phones save photos as HEIC. ImageMagick reads them through libheif and an HEVC decoder, and some builds of it have neither."
 msgstr "iPhone 和许多 Android 手机以 HEIC 格式保存照片。ImageMagick 通过 libheif 和 HEVC 解码器读取它们，而它的某些构建版本两者都没有。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:287
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:288
 #, elixir-autogen, elixir-format
 msgid "%{count} file did not upload"
 msgid_plural "%{count} files did not upload"
 msgstr[0] "%{count} 个文件上传失败"
 
 #: lib/phoenix_kit_web/components/core/form_draft.ex:117
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:348
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:349
 #, elixir-autogen, elixir-format
 msgid "Discard"
 msgstr "放弃"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:346
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:347
 #, elixir-autogen, elixir-format
 msgid "Discard %{name}"
 msgstr "放弃 %{name}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:311
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:312
 #, elixir-autogen, elixir-format
 msgid "Discard all"
 msgstr "全部放弃"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:307
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:308
 #, elixir-autogen, elixir-format
 msgid "Discard every file in this list? They will not be uploaded."
 msgstr "放弃此列表中的所有文件？它们将不会被上传。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2869
+#: lib/phoenix_kit_web/components/media_browser.ex:2920
 #, elixir-autogen, elixir-format
 msgid "Larger than the %{mb} MB upload limit."
 msgstr "超过 %{mb} MB 的上传限制。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7967
+#: lib/phoenix_kit_web/components/media_browser.ex:8036
 #, elixir-autogen, elixir-format
 msgid "No storage is set up to receive files."
 msgstr "尚未设置用于接收文件的存储。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:300
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:301
 #, elixir-autogen, elixir-format
 msgid "Retry all"
 msgstr "全部重试"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1391
+#: lib/phoenix_kit_web/components/media_browser.ex:1410
 #, elixir-autogen, elixir-format
 msgid "Saving was interrupted before it finished — the page was closed or refreshed."
 msgstr "保存在完成前被中断——页面已被关闭或刷新。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1394
-#: lib/phoenix_kit_web/components/media_browser.ex:7979
+#: lib/phoenix_kit_web/components/media_browser.ex:1413
+#: lib/phoenix_kit_web/components/media_browser.ex:8051
 #, elixir-autogen, elixir-format
 msgid "The server could not save it."
 msgstr "服务器无法保存。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7973
+#: lib/phoenix_kit_web/components/media_browser.ex:8042
 #, elixir-autogen, elixir-format
 msgid "The server ran into an error while saving it."
 msgstr "服务器在保存时遇到错误。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2883
+#: lib/phoenix_kit_web/components/media_browser.ex:2934
 #, elixir-autogen, elixir-format
 msgid "The upload could not start."
 msgstr "上传无法开始。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1572
+#: lib/phoenix_kit_web/components/media_browser.ex:1591
 #, elixir-autogen, elixir-format
 msgid "The upload was cut short — the page was closed or refreshed."
 msgstr "上传被中断——页面已被关闭或刷新。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1583
+#: lib/phoenix_kit_web/components/media_browser.ex:1602
 #, elixir-autogen, elixir-format
 msgid "The upload was cut short, and the file was too large to keep a copy of. Add it again."
 msgstr "上传被中断，且文件太大，无法保留副本。请重新添加。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1577
+#: lib/phoenix_kit_web/components/media_browser.ex:1596
 #, elixir-autogen, elixir-format
 msgid "The upload was cut short, and the browser no longer has a copy of the file. Add it again."
 msgstr "上传被中断，且浏览器已没有该文件的副本。请重新添加。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7976
+#: lib/phoenix_kit_web/components/media_browser.ex:8045
 #, elixir-autogen, elixir-format
 msgid "The uploaded file went missing on the server before it could be saved."
 msgstr "上传的文件在保存前于服务器上丢失。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2874
+#: lib/phoenix_kit_web/components/media_browser.ex:2925
 #, elixir-autogen, elixir-format
 msgid "This type of file is not accepted here."
 msgstr "此处不接受这种类型的文件。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2877
+#: lib/phoenix_kit_web/components/media_browser.ex:2928
 #, elixir-autogen, elixir-format
 msgid "Up to %{count} files upload at once, so this one was not sent. Add it again."
 msgstr "一次最多上传 %{count} 个文件，因此这个文件未被发送。请重新添加。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1294
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1295
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:189
 #, elixir-autogen, elixir-format
 msgid "Loading full quality…"
@@ -20650,10 +20650,10 @@ msgstr "AI 助手和其他程序无需密钥即可使用网站提供的内容。
 msgid "Some of the chosen scopes are not available to that owner."
 msgstr "所选范围中有些对该所有者不可用。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3412
-#: lib/phoenix_kit_web/components/media_browser.ex:3431
-#: lib/phoenix_kit_web/components/media_browser.ex:5025
-#: lib/phoenix_kit_web/components/media_browser.ex:5166
+#: lib/phoenix_kit_web/components/media_browser.ex:3481
+#: lib/phoenix_kit_web/components/media_browser.ex:3500
+#: lib/phoenix_kit_web/components/media_browser.ex:5094
+#: lib/phoenix_kit_web/components/media_browser.ex:5235
 #: lib/phoenix_kit_web/live/approvals.ex:122
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:170
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:148
@@ -22137,7 +22137,7 @@ msgstr "返回我的账户"
 msgid "My account"
 msgstr "我的账户"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:165
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:180
 #: lib/phoenix_kit_web/users/session.ex:215
 #, elixir-autogen, elixir-format
 msgid "You are now acting as %{organization}."
@@ -22652,12 +22652,12 @@ msgstr "所有者未激活"
 msgid "The expiry date can be %{date} at the latest."
 msgstr "到期日期最晚为 %{date}。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:752
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:753
 #, elixir-autogen, elixir-format
 msgid "Wait for the uploads to finish"
 msgstr "请等待上传完成"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3239
+#: lib/phoenix_kit_web/components/media_browser.ex:3308
 #, elixir-autogen, elixir-format
 msgid "No open media browser could receive this upload."
 msgstr "没有已打开的媒体浏览器可以接收此上传。"
@@ -22674,18 +22674,18 @@ msgstr[0] "最多 %{count} 个文件"
 msgid "Deselect"
 msgstr "取消选择"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6772
+#: lib/phoenix_kit_web/components/media_browser.ex:6841
 #, elixir-autogen, elixir-format
 msgid "There is nothing left to remove."
 msgstr "没有可移除的内容。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6855
+#: lib/phoenix_kit_web/components/media_browser.ex:6924
 #: lib/phoenix_kit_web/components/media_gallery.ex:606
 #, elixir-autogen, elixir-format
 msgid "The files changed. Check the list and confirm again."
 msgstr "文件已更改。请检查列表并再次确认。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6908
+#: lib/phoenix_kit_web/components/media_browser.ex:6977
 #, elixir-autogen, elixir-format
 msgid "%{deleted} deleted, %{kept} kept: in use"
 msgstr "已删除 %{deleted} 个，保留 %{kept} 个：正在使用中"
@@ -22756,46 +22756,46 @@ msgid "Delete %{count} file for good?"
 msgid_plural "Delete %{count} files for good?"
 msgstr[0] "永久删除 %{count} 个文件？"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8535
+#: lib/phoenix_kit_web/components/media_browser.ex:8607
 #, elixir-autogen, elixir-format
 msgid "%{count} item permanently deleted"
 msgid_plural "%{count} items permanently deleted"
 msgstr[0] "已永久删除 %{count} 项"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8538
+#: lib/phoenix_kit_web/components/media_browser.ex:8610
 #, elixir-autogen, elixir-format
 msgid "%{count} item moved to trash"
 msgid_plural "%{count} items moved to trash"
 msgstr[0] "已将 %{count} 项移至回收站"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8497
+#: lib/phoenix_kit_web/components/media_browser.ex:8569
 #, elixir-autogen, elixir-format
 msgid "%{count} item is in use by something else and was kept."
 msgid_plural "%{count} items are in use by something else and were kept."
 msgstr[0] "有 %{count} 项正被其他内容使用，已保留。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8505
+#: lib/phoenix_kit_web/components/media_browser.ex:8577
 #, elixir-autogen, elixir-format
 msgid "%{count} item could not be removed."
 msgid_plural "%{count} items could not be removed."
 msgstr[0] "有 %{count} 项无法移除。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7169
+#: lib/phoenix_kit_web/components/media_browser.ex:7238
 #, elixir-autogen, elixir-format
 msgid "This file is in use by something else (a comment, for instance), so it can't be deleted."
 msgstr "此文件正被其他内容（例如评论）使用，因此无法删除。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3798
+#: lib/phoenix_kit_web/components/media_browser.ex:3867
 #, elixir-autogen, elixir-format
 msgid "Some files in this folder are in use by something else, so they and their folders were kept."
 msgstr "此文件夹中的部分文件正被其他内容使用，因此它们及其文件夹已保留。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3810
+#: lib/phoenix_kit_web/components/media_browser.ex:3879
 #, elixir-autogen, elixir-format
 msgid "Could not delete the folder. Nothing was removed."
 msgstr "无法删除该文件夹。未移除任何内容。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3811
+#: lib/phoenix_kit_web/components/media_browser.ex:3880
 #, elixir-autogen, elixir-format
 msgid "Could not move the folder to the trash. Nothing was moved."
 msgstr "无法将该文件夹移至回收站。未移动任何内容。"
@@ -23086,7 +23086,7 @@ msgstr "已完成，但有发现"
 msgid "Confirm the access or address change before saving."
 msgstr "保存前请确认访问权限或地址的更改。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:512
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:518
 #, elixir-autogen, elixir-format
 msgid "Connect Telegram"
 msgstr "连接 Telegram"
@@ -23278,12 +23278,12 @@ msgstr "跟踪验证、复制和存储更新。打开某个操作可查看其保
 msgid "General and access settings are managed by the owner or a site administrator."
 msgstr "常规设置和访问设置由所有者或站点管理员管理。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:488
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:494
 #, elixir-autogen, elixir-format
 msgid "Get a new link"
 msgstr "获取新链接"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:501
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:507
 #, elixir-autogen, elixir-format
 msgid "Connect your Telegram chat to this account: open a link and press Start. It gets the notifications you pick, and the site's bot may let it read your data as you."
 msgstr "将您的 Telegram 聊天连接到此账户：打开链接并点击“开始”。它会收到您选择的通知，站点的机器人也可能允许其以您的身份读取您的数据。"
@@ -23293,8 +23293,8 @@ msgstr "将您的 Telegram 聊天连接到此账户：打开链接并点击“�
 msgid "I understand and confirm the access or address change for this library and its existing files."
 msgstr "我了解并确认对此库及其现有文件的访问权限或地址更改。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:457
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:479
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:463
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:485
 #, elixir-autogen, elixir-format
 msgid "I've sent it"
 msgstr "我已发送"
@@ -23524,12 +23524,12 @@ msgstr "只有您和您添加的成员。"
 msgid "Only you, invited members and site administrators can browse. Previously downloaded or cached copies cannot be recalled. Storage links already issued may remain valid until they expire."
 msgstr "只有您、受邀成员和站点管理员可以浏览。之前下载或缓存的副本无法收回。已发出的存储链接在过期前可能仍然有效。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:448
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:454
 #, elixir-autogen, elixir-format
 msgid "Open Telegram"
 msgstr "打开 Telegram"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:442
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:448
 #, elixir-autogen, elixir-format
 msgid "Open the link in Telegram and press Start. This page connects by itself within a few seconds."
 msgstr "在 Telegram 中打开链接并点击“开始”。本页会在几秒钟内自动连接。"
@@ -23971,7 +23971,7 @@ msgstr "该库已被暂停"
 msgid "The link expired before Start was pressed. Get a new one."
 msgstr "链接在点击“开始”之前已过期。请获取新的链接。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:461
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:467
 #, elixir-autogen, elixir-format
 msgid "The link works once and expires in %{minutes} minutes."
 msgstr "该链接只能使用一次，并将在 %{minutes} 分钟后过期。"
@@ -24017,7 +24017,7 @@ msgstr "此机器人设置了 webhook，因此 Telegram 不会将其消息交给
 msgid "This connection is used by storage. Create another integration to change its destination."
 msgstr "存储正在使用此连接。请创建另一个集成以更改其目标。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8541
+#: lib/phoenix_kit_web/components/media_browser.ex:8613
 #, elixir-autogen, elixir-format
 msgid "This folder belongs to a module and can't be deleted here."
 msgstr "此文件夹属于某个模块，无法在此处删除。"
@@ -24063,7 +24063,7 @@ msgid "Tick **Deliver user notifications through this bot** below. Each user the
 msgstr "请勾选下方的 **通过此机器人发送用户通知**。之后每位用户只需在 **个人资料 → 通知** 下轻点一下即可关联自己的聊天，无需复制令牌"
 
 #: lib/phoenix_kit_web/components/folder_explorer.ex:394
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:418
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:419
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:437
 #, elixir-autogen, elixir-format
 msgid "Top level"
@@ -24161,7 +24161,7 @@ msgstr "可见性"
 msgid "Waiting for background work"
 msgstr "等待后台任务"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:467
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:473
 #, elixir-autogen, elixir-format
 msgid "Waiting for you to press Start in Telegram. If you already did, press the button; otherwise get a new link."
 msgstr "正在等待您在 Telegram 中点击“开始”。如果您已经点过，请点击该按钮；否则请获取新的链接。"
@@ -24227,7 +24227,7 @@ msgstr "您已达到可拥有的库数量上限（%{limit}）。"
 msgid "You may not change this library's storage"
 msgstr "您无权更改此库的存储"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3397
+#: lib/phoenix_kit_web/components/media_browser.ex:3466
 #: lib/phoenix_kit_web/live/users/libraries.ex:178
 #, elixir-autogen, elixir-format
 msgid "You no longer have access to that library"
@@ -24329,13 +24329,13 @@ msgstr "将文件分块发送，由服务器保存。暂停的上传会从中断
 msgid "Unfinished uploads"
 msgstr "未完成的上传"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3835
-#: lib/phoenix_kit_web/components/media_browser.ex:6666
+#: lib/phoenix_kit_web/components/media_browser.ex:3904
+#: lib/phoenix_kit_web/components/media_browser.ex:6735
 #, elixir-autogen, elixir-format
 msgid "Nothing to move"
 msgstr "没有可移动的内容"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6657
+#: lib/phoenix_kit_web/components/media_browser.ex:6726
 #, elixir-autogen, elixir-format
 msgid "%{moved} of %{total} items moved"
 msgstr "已移动 %{moved} / %{total} 项"
@@ -24370,7 +24370,7 @@ msgstr "如果这是您自己的账户，请从账户切换器中移除后重新
 msgid "Telegram can't be connected on this page."
 msgstr "无法在此页面连接 Telegram。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:493
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:499
 #, elixir-autogen, elixir-format
 msgid "Your Telegram was disconnected because the account was secured (a password change or signing out sessions). Connect it again to receive notifications there."
 msgstr "由于账户已加强安全保护（更改密码或退出会话），您的 Telegram 已断开。请重新连接以在那里接收通知。"
@@ -24434,13 +24434,13 @@ msgstr "无法发送录音。请重试。"
 msgid "The recording is too long."
 msgstr "录音时间过长。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8144
+#: lib/phoenix_kit_web/components/media_browser.ex:8216
 #, elixir-autogen, elixir-format
 msgid "%{count} file was not stored: there is no storage left for this library."
 msgid_plural "%{count} files were not stored: there is no storage left for this library."
 msgstr[0] "有 %{count} 个文件未能存储：此库已没有可用的存储空间。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7970
+#: lib/phoenix_kit_web/components/media_browser.ex:8039
 #, elixir-autogen, elixir-format
 msgid "There is no storage left for this library."
 msgstr "此库已没有可用的存储空间。"
@@ -25941,12 +25941,12 @@ msgstr "为该用户设置新密码（需要管理员权限）"
 msgid "Setting updated"
 msgstr "设置已更新"
 
-#: lib/phoenix_kit_web/live/settings.ex:275
+#: lib/phoenix_kit_web/live/settings.ex:283
 #, elixir-autogen, elixir-format
 msgid "Settings reset to defaults successfully"
 msgstr "设置已成功重置为默认值"
 
-#: lib/phoenix_kit_web/live/settings.ex:376
+#: lib/phoenix_kit_web/live/settings.ex:384
 #: lib/phoenix_kit_web/live/settings/cleanup.ex:70
 #, elixir-autogen, elixir-format
 msgid "Settings updated successfully"
@@ -27189,22 +27189,22 @@ msgstr "有人提到了你。"
 msgid "When someone mentions you with @"
 msgstr "有人用 @ 提到你时"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1235
+#: lib/phoenix_kit_web/components/media_browser.ex:1254
 #, elixir-autogen, elixir-format
 msgid "This file is already stored as another kind of file, so it cannot be picked here."
 msgstr "此文件已作为另一种类型的文件保存，因此无法在此处选择。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1243
+#: lib/phoenix_kit_web/components/media_browser.ex:1262
 #, elixir-autogen, elixir-format
 msgid "This file is already stored, but it cannot be picked here."
 msgstr "此文件已保存，但无法在此处选择。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1240
+#: lib/phoenix_kit_web/components/media_browser.ex:1259
 #, elixir-autogen, elixir-format
 msgid "This file is not a kind of file this picker takes."
 msgstr "此文件不是该选择器接受的文件类型。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:1246
+#: lib/phoenix_kit_web/components/media_browser.ex:1265
 #, elixir-autogen, elixir-format
 msgid "The file was saved, but it cannot be picked here."
 msgstr "文件已保存，但无法在此处选择。"
@@ -29131,7 +29131,7 @@ msgid "%{count} notification pending — latest: %{line}"
 msgid_plural "%{count} notifications pending — latest: %{line}"
 msgstr[0] "%{count} 条待处理通知，最新：%{line}"
 
-#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:279
+#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:293
 #, elixir-autogen, elixir-format
 msgid "A browser"
 msgstr "一个浏览器"
@@ -29156,7 +29156,7 @@ msgstr "浏览器推送通知"
 msgid "Choose “Add to Home Screen”, then “Add”."
 msgstr "选择“添加到主屏幕”，然后点“添加”。"
 
-#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:276
+#: lib/phoenix_kit_web/live/components/push_notifications_card.ex:290
 #, elixir-autogen, elixir-format
 msgid "Devices"
 msgstr "设备"
@@ -29171,8 +29171,8 @@ msgstr "在此 iPhone 上接收通知"
 msgid "Group notifications that arrive within"
 msgstr "将在"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:376
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:388
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:426
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:438
 #, elixir-autogen, elixir-format
 msgid "Home"
 msgstr "首页"
@@ -29182,12 +29182,12 @@ msgstr "首页"
 msgid "How to"
 msgstr "操作方法"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:367
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:417
 #, elixir-autogen, elixir-format
 msgid "It is for %{target}."
 msgstr "它是发给 %{target} 的。"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:382
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:432
 #, elixir-autogen, elixir-format
 msgid "It may be for another account, or it is too old. Sign in with the account it is for to see it."
 msgstr "它可能是发给另一个账户的，或已过期。请使用对应账户登录后查看。"
@@ -29270,12 +29270,12 @@ msgid "Show what happened on a locked screen (otherwise only “New notification
 msgstr "在锁屏上显示发生了什么（否则只显示“新通知”或“3 条待处理通知”）"
 
 #: lib/phoenix_kit_web/components/core/modal.ex:280
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:402
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:452
 #, elixir-autogen, elixir-format
 msgid "Stay"
 msgstr "留在此处"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:401
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:451
 #, elixir-autogen, elixir-format
 msgid "Switch and open"
 msgstr "切换并打开"
@@ -29300,13 +29300,13 @@ msgstr "此浏览器无法显示网站通知。"
 msgid "This browser's notification service isn't supported."
 msgstr "不支持此浏览器的通知服务。"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:373
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:380
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:423
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:430
 #, elixir-autogen, elixir-format
 msgid "This notification can't be opened here"
 msgstr "无法在此打开此通知"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:365
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:415
 #, elixir-autogen, elixir-format
 msgid "This notification is for another account"
 msgstr "此通知属于另一个账户"
@@ -29316,8 +29316,8 @@ msgstr "此通知属于另一个账户"
 msgid "Turn on in this browser"
 msgstr "在此浏览器中开启"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:356
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:368
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:406
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:418
 #, elixir-autogen, elixir-format
 msgid "You're using %{current}."
 msgstr "你正在使用 %{current}。"
@@ -29709,7 +29709,7 @@ msgstr "不保存并关闭"
 msgid "The data entered in this window will be lost."
 msgstr "在此窗口中输入的数据将会丢失。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:732
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:733
 #, elixir-autogen, elixir-format
 msgid "Per page"
 msgstr "每页"
@@ -29721,13 +29721,13 @@ msgstr "每页"
 msgid "Show all folders (%{count})"
 msgstr "显示全部文件夹（%{count}）"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6081
+#: lib/phoenix_kit_web/components/media_browser.ex:6150
 #, elixir-autogen, elixir-format
 msgid "file"
 msgid_plural "files"
 msgstr[0] "文件"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6079
+#: lib/phoenix_kit_web/components/media_browser.ex:6148
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:119
 #, elixir-autogen, elixir-format
 msgctxt "of a total"
@@ -29735,7 +29735,7 @@ msgid "file"
 msgid_plural "files"
 msgstr[0] "文件"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:830
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:831
 #, elixir-autogen, elixir-format
 msgid "No folders yet"
 msgstr "还没有文件夹"
@@ -30998,99 +30998,99 @@ msgstr "此设备上的更改可能尚未发送。退出登录会删除它们。
 msgid "Log out and delete"
 msgstr "退出登录并删除"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:979
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:980
 #, elixir-autogen, elixir-format
 msgid "Offline"
 msgstr "离线"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:981
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:982
 #, elixir-autogen, elixir-format
 msgid "Downloading “%{name}” for offline use: %{done} of %{total}"
 msgstr "正在下载“%{name}”以供离线使用：%{done} / %{total}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:987
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:988
 #, elixir-autogen, elixir-format
 msgid "“%{name}” is available offline on this device."
 msgstr "“%{name}”已可在此设备上离线使用。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:989
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:990
 #, elixir-autogen, elixir-format
 msgid "“%{name}” is not ready offline yet: %{count} files could not be downloaded. Try again to finish."
 msgstr "“%{name}”尚不能离线使用：有 %{count} 个文件未能下载。请重试以完成。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:996
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:997
 #, elixir-autogen, elixir-format
 msgid "“%{name}” is not ready offline yet. Try again to finish."
 msgstr "“%{name}”尚不能离线使用。请重试以完成。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1000
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1001
 #, elixir-autogen, elixir-format
 msgid "“%{name}” has too many pages to keep offline: %{count}; the limit is %{max}."
 msgstr "“%{name}”的页数过多，无法离线保存：%{count}；上限为 %{max}。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1008
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1009
 #, elixir-autogen, elixir-format
 msgid "“%{name}” is not ready offline: this site’s scripts come from another address that does not let them be checked (CORS headers). Ask the site’s administrator."
 msgstr "“%{name}”尚不能离线使用：本站的脚本来自另一个地址，该地址不允许对其进行检查（CORS 标头）。请联系网站管理员。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1014
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1015
 #, elixir-autogen, elixir-format
 msgid "Not enough space on this device: it needs %{need}, and %{free} is free."
 msgstr "此设备空间不足：需要 %{need}，可用 %{free}。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1020
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1021
 #: lib/phoenix_kit_web/components/media_browser/helpers.ex:1122
 #, elixir-autogen, elixir-format
 msgid "Too many photos to keep offline: %{count}; the limit is %{max}."
 msgstr "照片太多，无法离线保存：%{count}；上限为 %{max}。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1026
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1027
 #: lib/phoenix_kit_web/components/media_browser/helpers.ex:1131
 #, elixir-autogen, elixir-format
 msgid "Too large to keep offline: %{size}; the limit is %{max}."
 msgstr "太大，无法离线保存：%{size}；上限为 %{max}。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1031
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1032
 #, elixir-autogen, elixir-format
 msgid "The download could not start. Check the connection and try again."
 msgstr "无法开始下载。请检查网络连接后重试。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1032
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1033
 #, elixir-autogen, elixir-format
 msgid "This browser cannot keep files offline."
 msgstr "此浏览器无法离线保存文件。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1033
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1034
 #, elixir-autogen, elixir-format
 msgid "Stop"
 msgstr "停止"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1034
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1035
 #, elixir-autogen, elixir-format
 msgid "“%{name}” was removed from this device."
 msgstr "已从此设备移除“%{name}”。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1053
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1054
 #, elixir-autogen, elixir-format
 msgid "On this device since %{when}. Downloading again updates it."
 msgstr "自 %{when} 起保存在此设备上。再次下载即可更新。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1064
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1065
 #, elixir-autogen, elixir-format
 msgid "Make available offline"
 msgstr "设为离线可用"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1067
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1068
 #, elixir-autogen, elixir-format
 msgid "Downloads the photos of “%{name}” and their drawings to this device, to open them with no connection."
 msgstr "将“%{name}”中的照片及其标注下载到此设备，以便在无网络时打开。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1083
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1084
 #, elixir-autogen, elixir-format
 msgid "Only this folder"
 msgstr "仅此文件夹"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1136
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1137
 #, elixir-autogen, elixir-format
 msgid "Remove from this device"
 msgstr "从此设备移除"
@@ -31100,7 +31100,7 @@ msgstr "从此设备移除"
 msgid "No photos"
 msgstr "没有照片"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3617
+#: lib/phoenix_kit_web/components/media_browser.ex:3686
 #, elixir-autogen, elixir-format
 msgid "This folder cannot be made available offline."
 msgstr "无法将此文件夹设为离线可用。"
@@ -31135,7 +31135,7 @@ msgstr "离线文件夹最大大小（MB）"
 msgid "What one offline folder may download to a device, at most (1 to %{max} MB). The device also checks its own free space first."
 msgstr "一个离线文件夹最多可下载到设备的大小（1 到 %{max} MB）。设备也会先检查自身的可用空间。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1095
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1096
 #, elixir-autogen, elixir-format
 msgid "With its %{count} subfolder"
 msgid_plural "With its %{count} subfolders"
@@ -31147,48 +31147,48 @@ msgid "%{count} photo, %{size}"
 msgid_plural "%{count} photos, %{size}"
 msgstr[0] "%{count} 张照片，%{size}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1042
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1043
 #, elixir-autogen, elixir-format
 msgid "No connection. Changes are kept on this device."
 msgstr "无网络连接。更改保存在此设备上。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1043
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1044
 #, elixir-autogen, elixir-format
 msgid "Changes not sent yet: %{count}"
 msgstr "尚未发送的更改：%{count}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1048
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1049
 #, elixir-autogen, elixir-format
 msgid "The changes made offline were sent."
 msgstr "离线时所做的更改已发送。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1049
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1050
 #, elixir-autogen, elixir-format
 msgid "Some changes could not be sent yet. They stay on this device."
 msgstr "部分更改暂时无法发送，它们仍保留在此设备上。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1036
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1037
 #, elixir-autogen, elixir-format
 msgid "Preparing “%{name}” for offline use: %{done} of %{total}"
 msgstr "正在准备“%{name}”以供离线使用：%{done} / %{total}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1046
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1047
 #, elixir-autogen, elixir-format
 msgid "Back online. Sending the changes made offline: %{count}"
 msgstr "已恢复连接。正在发送离线时所做的更改：%{count}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1050
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1051
 #, elixir-autogen, elixir-format
 msgid "This needs a connection."
 msgstr "此操作需要网络连接。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1051
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1052
 #, elixir-autogen, elixir-format
 msgid "This picture was not downloaded for offline use."
 msgstr "此图片未下载以供离线使用。"
 
 #: lib/phoenix_kit_web/components/account_menu.ex:87
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1157
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1158
 #, elixir-autogen, elixir-format
 msgid "Go offline"
 msgstr "离线使用"
@@ -31205,7 +31205,7 @@ msgstr "此页面暂不可用"
 msgid "Keep this page for use with no connection"
 msgstr "保留此页面以便无网络时使用"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1044
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1045
 #, elixir-autogen, elixir-format
 msgid "%{count} to send"
 msgstr "待发送：%{count}"
@@ -31215,7 +31215,7 @@ msgstr "待发送：%{count}"
 msgid "Ready offline. Downloaded %{when}."
 msgstr "可离线使用。下载于 %{when}。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:998
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:999
 #, elixir-autogen, elixir-format
 msgid "The page has changed. Reload it and try the download again."
 msgstr "页面已更改。请刷新页面后重新尝试下载。"
@@ -31380,7 +31380,7 @@ msgstr "以其他用户身份登录时无法批准登录。"
 msgid "An admin edited a note on your account."
 msgstr "管理员编辑了您账户上的备注。"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7162
+#: lib/phoenix_kit_web/components/media_browser.ex:7231
 #, elixir-autogen, elixir-format
 msgid "Deleted; the copy on %{buckets} will be removed when the bucket answers."
 msgstr "已删除；%{buckets} 上的副本将在该存储桶响应后移除。"
@@ -31408,7 +31408,7 @@ msgstr "其他人已更改此用户。未做任何更改。"
 msgid "Tax rate must be a number from 0 to 100, with at most two decimal places"
 msgstr "税率必须是 0 到 100 之间的数字，最多两位小数"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8530
+#: lib/phoenix_kit_web/components/media_browser.ex:8602
 #, elixir-autogen, elixir-format
 msgid "The copies on %{buckets} will be removed when the bucket answers."
 msgstr "%{buckets} 上的副本将在该存储桶响应后移除。"
@@ -31739,22 +31739,22 @@ msgstr "此通知会发送自己的电子邮件。此处的文字仅用于其汇
 msgid "Emails about a new sign-in or a change to your passkeys are sent even with Email off here."
 msgstr "即使此处关闭了电子邮件，关于新登录或通行密钥更改的邮件仍会发送。"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:357
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:407
 #, elixir-autogen, elixir-format
 msgid "Opening it switches you to %{organization} on this site, in your other tabs too, until you switch back."
 msgstr "打开后，你在本网站上（包括其他标签页）将切换到 %{organization}，直到你切换回来。"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:354
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:404
 #, elixir-autogen, elixir-format
 msgid "This is for your work at %{organization}"
 msgstr "这与你在 %{organization} 的工作有关"
 
-#: lib/phoenix_kit_web/components/core/stat_card.ex:321
+#: lib/phoenix_kit_web/components/core/stat_card.ex:326
 #, elixir-autogen, elixir-format
 msgid "More information"
 msgstr "更多信息"
 
-#: lib/phoenix_kit_web/components/core/stat_card.ex:354
+#: lib/phoenix_kit_web/components/core/stat_card.ex:356
 #, elixir-autogen, elixir-format
 msgid "%{delta} pp"
 msgstr "%{delta} 个百分点"
@@ -31989,3 +31989,8 @@ msgstr "上午"
 msgctxt "time of day"
 msgid "PM"
 msgstr "下午"
+
+#: lib/phoenix_kit_web/components/media_browser.ex:8048
+#, elixir-autogen, elixir-format
+msgid "The upload did not reach the server in full."
+msgstr "上传未完整到达服务器。"

@@ -141,7 +141,7 @@ defmodule PhoenixKit.Notifications.Channels.Email do
 
       {:template, name, %{} = variables, opts} when is_binary(name) ->
         if Keyword.keyword?(opts),
-          do: {:template, name, variables, opts},
+          do: {:template, name, stringify_keys(variables), opts},
           else: own_failed(mod, fun, "unexpected answer")
 
       _other ->
@@ -159,7 +159,7 @@ defmodule PhoenixKit.Notifications.Channels.Email do
   end
 
   defp send_own(user, address, envelope, name, variables, opts) do
-    variables = Map.merge(reason_variables(envelope), stringify_keys(variables))
+    variables = Map.merge(reason_variables(envelope), variables)
 
     opts =
       [locale: locale(user, envelope), user_uuid: user.uuid, category: "notifications"]

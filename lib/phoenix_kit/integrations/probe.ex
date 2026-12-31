@@ -45,6 +45,7 @@ defmodule PhoenixKit.Integrations.Probe do
   require Logger
 
   alias PhoenixKit.Mailer
+  alias PhoenixKit.Utils.Stacktrace
 
   @typedoc """
   What a check has to say beyond pass or fail, split by how long it stays true.
@@ -114,11 +115,16 @@ defmodule PhoenixKit.Integrations.Probe do
             try do
               Gettext.put_locale(PhoenixKitWeb.Gettext, locale)
               send(parent, {ref, check.()})
-            catch
+            rescue
               # An uncaught error is reported by the VM itself, with the arguments
-              # of the failed call: here, the credentials. As an exit it reaches
-              # only the monitor below, which redacts it.
-              :error, reason -> exit({reason, __STACKTRACE__})
+              # of the failed call: here, the credentials. Normalising to an
+              # exception struct and stripping stacktrace arguments keeps raw
+              # values (unmatched terms, positional tokens, bot URLs) out of logs.
+              error ->
+                exit({error, Enum.map(__STACKTRACE__, &Stacktrace.without_arguments/1)})
+            catch
+              :throw, _value ->
+                exit({:throw, Enum.map(__STACKTRACE__, &Stacktrace.without_arguments/1)})
             after
               # Runs on success and on any exception or exit, so our own failure
               # never reaches the caller through the link. Only an untrappable

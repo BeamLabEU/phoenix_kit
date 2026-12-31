@@ -58,18 +58,21 @@ defmodule PhoenixKitWeb.Components.Core.TimeDisplay do
     doc: "The language the live text is written in; default the current Gettext locale"
 
   def time_ago(assigns) do
-    if assigns.live and is_nil(assigns.id) do
+    if assigns.live and assigns.id in [nil, ""] do
       raise ArgumentError,
             "<.time_ago live> needs an id: a LiveView hook cannot mount without one"
     end
 
+    locale =
+      case assigns.locale do
+        value when is_binary(value) and value != "" -> value
+        _ -> Gettext.get_locale(PhoenixKitWeb.Gettext)
+      end
+
     assigns =
       assigns
       |> assign(:iso_datetime, format_iso8601(assigns.datetime))
-      |> assign(
-        :hook_locale,
-        assigns.live && hook_locale(assigns.locale || Gettext.get_locale(PhoenixKitWeb.Gettext))
-      )
+      |> assign(:hook_locale, assigns.live && hook_locale(locale))
 
     ~H"""
     <%= if @iso_datetime do %>

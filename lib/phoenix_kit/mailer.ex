@@ -244,14 +244,27 @@ defmodule PhoenixKit.Mailer do
     # an `{:error, _}`, named by the exception's module only.
     error ->
       Logger.error(
-        "[PhoenixKit.Mailer] #{inspect(template_name)} mail not sent: #{inspect(error.__struct__)}"
+        "[PhoenixKit.Mailer] #{inspect(template_name)} mail not sent: " <>
+          "#{inspect(error.__struct__)}#{Stacktrace.format(__STACKTRACE__)}"
       )
 
       {:error, {:render_failed, error.__struct__}}
   catch
     :exit, _reason ->
-      Logger.error("[PhoenixKit.Mailer] #{inspect(template_name)} mail not sent: exit")
+      Logger.error(
+        "[PhoenixKit.Mailer] #{inspect(template_name)} mail not sent: exit" <>
+          Stacktrace.format(__STACKTRACE__)
+      )
+
       {:error, {:render_failed, :exit}}
+
+    :throw, _value ->
+      Logger.error(
+        "[PhoenixKit.Mailer] #{inspect(template_name)} mail not sent: throw" <>
+          Stacktrace.format(__STACKTRACE__)
+      )
+
+      {:error, {:render_failed, :throw}}
   end
 
   defp maybe_reply_to(email, nil), do: email
@@ -1125,13 +1138,28 @@ defmodule PhoenixKit.Mailer do
     # be the difference. Only the exception's module is kept: the message can
     # carry the rendered body, single-use link included.
     error ->
-      Logger.error("[PhoenixKit.Mailer] magic link mail not sent: #{inspect(error.__struct__)}")
+      Logger.error(
+        "[PhoenixKit.Mailer] magic link mail not sent: " <>
+          "#{inspect(error.__struct__)}#{Stacktrace.format(__STACKTRACE__)}"
+      )
 
       {:error, {:render_failed, error.__struct__}}
   catch
     :exit, _reason ->
-      Logger.error("[PhoenixKit.Mailer] magic link mail not sent: exit")
+      Logger.error(
+        "[PhoenixKit.Mailer] magic link mail not sent: exit" <>
+          Stacktrace.format(__STACKTRACE__)
+      )
+
       {:error, {:render_failed, :exit}}
+
+    :throw, _value ->
+      Logger.error(
+        "[PhoenixKit.Mailer] magic link mail not sent: throw" <>
+          Stacktrace.format(__STACKTRACE__)
+      )
+
+      {:error, {:render_failed, :throw}}
   end
 
   # Detect current email provider from configuration

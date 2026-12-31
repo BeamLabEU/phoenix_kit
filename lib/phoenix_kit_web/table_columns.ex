@@ -146,10 +146,12 @@ defmodule PhoenixKitWeb.TableColumns do
   @doc "`filters` with `id` turned on or off — when `id` is a filterable column."
   @spec toggle_filter([String.t()], term(), spec()) :: [String.t()]
   def toggle_filter(filters, id, spec) do
+    valid = filterable(filters, spec)
+
     cond do
-      id not in filterable_ids(spec) -> filters
-      id in filters -> List.delete(filters, id)
-      true -> filters ++ [id]
+      id not in filterable_ids(spec) -> valid
+      id in valid -> List.delete(valid, id)
+      true -> valid ++ [id]
     end
   end
 

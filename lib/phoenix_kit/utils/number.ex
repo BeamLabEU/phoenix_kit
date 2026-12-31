@@ -107,15 +107,22 @@ defmodule PhoenixKit.Utils.Number do
   """
   @spec separators(String.t() | :current | nil) :: {String.t(), String.t()}
   def separators(nil), do: {",", "."}
+  def separators(""), do: separators(nil)
   def separators(:current), do: separators(Gettext.get_locale(PhoenixKitWeb.Gettext))
 
   def separators(locale) when is_binary(locale) do
-    language = locale |> String.split(["-", "_"]) |> hd() |> String.downcase()
+    trimmed = String.trim(locale)
 
-    cond do
-      language in @point_languages -> {",", "."}
-      language in @dot_group_languages -> {".", ","}
-      true -> {@nbsp, ","}
+    if trimmed == "" do
+      separators(nil)
+    else
+      language = trimmed |> String.split(["-", "_"]) |> hd() |> String.downcase()
+
+      cond do
+        language in @point_languages -> {",", "."}
+        language in @dot_group_languages -> {".", ","}
+        true -> {@nbsp, ","}
+      end
     end
   end
 
@@ -126,7 +133,7 @@ defmodule PhoenixKit.Utils.Number do
   defp number_parts(number, decimals) when is_integer(number) and is_integer(decimals),
     do: number_parts(Decimal.new(number), decimals)
 
-  defp number_parts(number, nil) when is_integer(number) do
+  defp number_parts(number, _decimals) when is_integer(number) do
     {if(number < 0, do: "-", else: ""), Integer.to_string(abs(number)), ""}
   end
 

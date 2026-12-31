@@ -108,11 +108,25 @@ defmodule PhoenixKitWeb.Components.Core.NumberFormatter do
 
   defp format_localized(number, _format, _decimals, _locale), do: to_string(number)
 
-  # As the unlocalized path: a float is rounded to `decimals` first.
+  # As the unlocalized path: a float or Decimal is rounded to `decimals` first.
   defp short_input(number, decimals) when is_float(number) and is_integer(decimals),
     do: trunc(Float.round(number, decimals))
 
   defp short_input(number, _decimals) when is_float(number), do: trunc(number)
+
+  defp short_input(%Decimal{} = number, decimals) do
+    if Decimal.nan?(number) or Decimal.inf?(number) do
+      number
+    else
+      rounded =
+        if is_integer(decimals) and decimals >= 0,
+          do: Decimal.round(number, decimals),
+          else: number
+
+      rounded |> Decimal.round(0, :down) |> Decimal.to_integer()
+    end
+  end
+
   defp short_input(number, _decimals), do: number
 
   # A float with an explicit precision: round, then group the whole part and

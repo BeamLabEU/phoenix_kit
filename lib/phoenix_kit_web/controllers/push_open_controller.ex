@@ -41,6 +41,7 @@ defmodule PhoenixKitWeb.PushOpenController do
   alias PhoenixKit.Notifications.OpenLink
   alias PhoenixKit.Notifications.Push
   alias PhoenixKit.Notifications.Render
+  alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Utils.RecipientLocale
@@ -111,12 +112,20 @@ defmodule PhoenixKitWeb.PushOpenController do
 
   defp show_company(conn, id) do
     case decide(conn, id) do
-      {:open, link} ->
-        redirect(conn, to: link)
+      {:open, notification, user} ->
+        redirect(conn, to: link(notification, user))
 
-      {:enter, company, _link} ->
+      {:enter, company, _notification} ->
         render_page(conn, :company, %{
           organization: company.name,
+          current: account_label(conn.assigns.phoenix_kit_current_user),
+          action: OpenLink.open_path(id),
+          csrf_token: CSRFProtection.get_csrf_token()
+        })
+
+      {:leave, person_user, _notification} ->
+        render_page(conn, :switch, %{
+          target: account_label(person_user),
           current: account_label(conn.assigns.phoenix_kit_current_user),
           action: OpenLink.open_path(id),
           csrf_token: CSRFProtection.get_csrf_token()
@@ -136,11 +145,14 @@ defmodule PhoenixKitWeb.PushOpenController do
   defp switch_company(conn, id) do
     case decide(conn, id) do
       # Already acting for it (a second click, a switch in another tab).
-      {:open, link} ->
-        redirect(conn, to: link)
+      {:open, notification, user} ->
+        redirect(conn, to: link(notification, user))
 
-      {:enter, company, link} ->
-        enter(conn, company, link)
+      {:enter, company, notification} ->
+        enter(conn, company, notification)
+
+      {:leave, _person_user, notification} ->
+        leave(conn, notification)
 
       {:account, entry} ->
         case MultiSession.switch_to(conn, entry.ref) do
@@ -156,18 +168,33 @@ defmodule PhoenixKitWeb.PushOpenController do
     end
   end
 
-  defp enter(conn, company, link) do
+  defp enter(conn, company, notification) do
+    current = conn.assigns[:phoenix_kit_current_user]
+
     case MultiSession.act_as_organization(conn, company.uuid) do
       {:ok, conn, user} ->
-        conn
-        |> put_flash(
-          :info,
-          gettext("You are now acting as %{organization}.", organization: User.display_name(user))
-        )
-        |> redirect(to: link)
+        in_user_locale(current, fn ->
+          conn
+          |> put_flash(
+            :info,
+            gettext("You are now acting as %{organization}.",
+              organization: User.display_name(user)
+            )
+          )
+          |> redirect(to: link(notification, current || user))
+        end)
 
       {:error, reason} ->
-        render_page(conn, :refused, %{reason: Session.enter_refusal(reason)})
+        in_user_locale(current, fn ->
+          render_page(conn, :refused, %{reason: Session.enter_refusal(reason)})
+        end)
+    end
+  end
+
+  defp leave(conn, notification) do
+    case MultiSession.leave_organization(conn) do
+      {:ok, conn, user} -> redirect(conn, to: link(notification, user))
+      _ -> generic(conn)
     end
   end
 
@@ -184,23 +211,52 @@ defmodule PhoenixKitWeb.PushOpenController do
   defp decide(conn, current, notification) do
     person = person_uuid(conn)
     organization = OpenLink.organization_uuid(notification, person)
-    company = organization && OpenLink.company_for(notification, person)
-    link = link(notification, current)
-    own? = notification.recipient_uuid in [person, current.uuid]
 
     cond do
-      organization == current.uuid -> {:open, link}
-      company -> {:enter, company, link}
+      organization == current.uuid ->
+        {:open, notification, current}
+
+      company = organization && OpenLink.company_for_uuid(organization, person) ->
+        {:enter, company, notification}
+
       # One that names a company they no longer work for does not open.
-      own? and is_nil(organization) -> {:open, link}
-      entry = switchable(conn, &reader?(notification, &1)) -> {:account, entry}
-      true -> :generic
+      is_nil(organization) ->
+        decide_personal(conn, current, person, notification)
+
+      entry = switchable(conn, &reader?(notification, &1)) ->
+        {:account, entry}
+
+      true ->
+        :generic
+    end
+  end
+
+  defp decide_personal(conn, current, person, notification) do
+    cond do
+      notification.recipient_uuid == current.uuid ->
+        {:open, notification, current}
+
+      # A personal or staff notification opened while acting for a company:
+      # switch back to the person rather than opening it under the company.
+      person != current.uuid and notification.recipient_uuid == person ->
+        case Auth.get_user(person) do
+          %User{} = user -> {:leave, user, notification}
+          _ -> :generic
+        end
+
+      entry = switchable(conn, &reader?(notification, &1)) ->
+        {:account, entry}
+
+      true ->
+        :generic
     end
   end
 
   defp reader?(notification, user_uuid) do
-    notification.recipient_uuid == user_uuid or
-      OpenLink.company_for(notification, user_uuid) != nil
+    case OpenLink.organization_uuid(notification, user_uuid) do
+      nil -> notification.recipient_uuid == user_uuid
+      org_uuid -> OpenLink.company_for_uuid(org_uuid, user_uuid) != nil
+    end
   end
 
   defp link(notification, user) do
@@ -321,20 +377,27 @@ defmodule PhoenixKitWeb.PushOpenController do
   end
 
   defp render_page(conn, page, assigns) do
-    assigns =
-      assigns
-      |> Map.put_new(:home, Routes.path("/"))
-      |> Map.merge(%{page: page, style: @style})
+    in_user_locale(conn.assigns[:phoenix_kit_current_user], fn ->
+      assigns =
+        assigns
+        |> Map.put_new(:home, Routes.path("/"))
+        |> Map.merge(%{page: page, style: @style})
 
-    # The page's CSP nonce is read from this connection, whatever the order of the host's plugs.
-    conn = PhoenixKitWeb.CSP.put_nonces(conn)
+      # The page's CSP nonce is read from this connection, whatever the order of the host's plugs.
+      conn = PhoenixKitWeb.CSP.put_nonces(conn)
 
-    conn
-    |> put_resp_header("cache-control", "no-store")
-    |> put_resp_header("x-robots-tag", "noindex, nofollow")
-    |> put_resp_header("referrer-policy", "no-referrer")
-    |> html(Safe.to_iodata(page(assigns)))
+      conn
+      |> put_resp_header("cache-control", "no-store")
+      |> put_resp_header("x-robots-tag", "noindex, nofollow")
+      |> put_resp_header("referrer-policy", "no-referrer")
+      |> html(Safe.to_iodata(page(assigns)))
+    end)
   end
+
+  defp in_user_locale(%User{} = user, fun),
+    do: RecipientLocale.in_locale(RecipientLocale.for_rendering(user), fun)
+
+  defp in_user_locale(_user, fun), do: fun.()
 
   defp page(assigns) do
     ~H"""

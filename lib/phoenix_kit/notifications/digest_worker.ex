@@ -280,10 +280,14 @@ defmodule PhoenixKit.Notifications.DigestWorker do
 
   # Types routed to this channel on exactly this cadence. A type that is on by
   # its own default has no entry in `types`, only the cadence chosen for it.
+  # Absent or JSON `null` (`nil`) maps are treated as empty; any other non-map
+  # corrupt value raises `Protocol.UndefinedError`, caught and logged by the
+  # sweep per channel without leaking the value.
   defp cadenced_types(channel_key, config, cadence) do
     ["types", "cadences"]
     |> Enum.flat_map(fn field ->
-      config |> Map.get(field, %{}) |> Enum.map(fn {type_key, _value} -> type_key end)
+      (Map.get(config, field) || %{})
+      |> Enum.map(fn {type_key, _value} -> type_key end)
     end)
     |> Enum.uniq()
     |> Enum.filter(fn type_key ->
@@ -295,8 +299,7 @@ defmodule PhoenixKit.Notifications.DigestWorker do
   # In-app types on this cadence — routing is checked against the user's in-app
   # prefs (not a `types` map, which the inapp config doesn't carry).
   defp inapp_cadenced_types(user, config, cadence) do
-    config
-    |> Map.get("cadences", %{})
+    (Map.get(config, "cadences") || %{})
     |> Enum.filter(fn {type_key, c} ->
       c == cadence and Prefs.user_wants_type?(user, type_key)
     end)

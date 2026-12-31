@@ -2992,8 +2992,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       for (var j = 0; j < 3; j++) {
         var tok = tokens[j];
         if (isYearPart(order, j)) vals.push(yearFromToken(tok, ty));
-        else if (j === namePos && !/^\d/.test(tok)) vals.push(monthFromName(tok, months));
         else if (/^\d{1,2}$/.test(tok)) vals.push(parseInt(tok, 10));
+        else if (j === namePos) vals.push(monthFromName(tok, months));
         else return { error: "format" };
       }
       var b = assembleDate(order, vals);
@@ -5779,15 +5779,26 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
 
     updated() {
       const newTimestamp = this.el.getAttribute("data-datetime");
-      if (newTimestamp && newTimestamp !== this.timestamp) {
+      if (!newTimestamp) {
+        this.clearTimer();
+        this.timestamp = null;
+        this.parsedTime = null;
+        return;
+      }
+      if (newTimestamp !== this.timestamp) {
         const parsed = new Date(newTimestamp);
-        if (isNaN(parsed.getTime())) return;
+        if (isNaN(parsed.getTime())) {
+          this.clearTimer();
+          this.timestamp = null;
+          this.parsedTime = null;
+          return;
+        }
 
         this.timestamp = newTimestamp;
         this.parsedTime = parsed.getTime();
         this.update();
         this.scheduleUpdate();
-      } else if (newTimestamp && this.el.getAttribute("data-locale")) {
+      } else if (this.el.getAttribute("data-locale")) {
         this.update();
       }
     },

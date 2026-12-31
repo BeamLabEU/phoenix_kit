@@ -68,7 +68,9 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
    15. **Orphaned Connections** — Idle-in-transaction or stuck connections
    16. **Oban Configuration** — Queues and plugins that consume pool connections
    17. **Oban Cron Queues** — Does every crontab worker have its queue configured?
-   18. **Oban Schema** — Is Oban's schema (the version on `oban_jobs`) the one the
+   18. **Oban Pruner** — Does `Oban.Plugins.Pruner` keep finished jobs for at
+       least 24 hours so digest delivery dedup does not resend?
+   19. **Oban Schema** — Is Oban's schema (the version on `oban_jobs`) the one the
        installed Oban library expects? Checked at PhoenixKit's prefix and at the
        Oban config's prefix (on the repo that config names) when that differs. Behind is a warning — unique inserts on
        Oban's default states fail until `mix phoenix_kit.update` steps it up; newer than the
@@ -2002,16 +2004,25 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   # runs again, so finished jobs have to stay for a day.
   @doc false
   def check_pruner_max_age(config) when is_list(config) do
-    max_age = config |> pruner_entries() |> Enum.find_value(&pruner_max_age/1)
-
-    if is_integer(max_age) and max_age < 86_400 do
-      {:warn,
-       "Oban.Plugins.Pruner deletes finished jobs after #{max_age} s: a notification " <>
-         "digest sweep that runs again can send the same digest twice. Set max_age to a " <>
-         "day or more (mix phoenix_kit.update writes 30 days only to a Pruner with no " <>
-         "options)."}
+    if Keyword.get(config, :testing) in [:inline, :manual] do
+      {:pass, "Oban in testing mode (pruner disabled)"}
     else
-      {:pass, "Finished jobs are kept for a day or more"}
+      max_age =
+        config
+        |> pruner_entries()
+        |> Enum.map(&pruner_max_age/1)
+        |> Enum.filter(&is_integer/1)
+        |> Enum.min(fn -> nil end)
+
+      if is_integer(max_age) and max_age < 86_400 do
+        {:warn,
+         "Oban.Plugins.Pruner deletes finished jobs after #{max_age} s: a notification " <>
+           "digest sweep that runs again can send the same digest twice. Set max_age to a " <>
+           "day or more (mix phoenix_kit.update writes 30 days only to a Pruner with no " <>
+           "options)."}
+      else
+        {:pass, "Finished jobs are kept for a day or more"}
+      end
     end
   end
 

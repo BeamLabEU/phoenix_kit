@@ -367,8 +367,9 @@ defmodule PhoenixKitWeb.Components.MediaBrowserUploadResumeTest do
       {:noreply, page} = MediaBrowser.parent_progress(:media_files, entry, page)
 
       assert Phoenix.Flash.get(page.assigns.flash, :error) ==
-               "half.png: The server could not save it."
+               "half.png: The upload did not reach the server in full."
 
+      assert_received {MediaBrowser, :refused_upload, {:media_files, ^entry, :incomplete_upload}}
       assert pushed(page) == []
       assert File.read!(path) == "012"
     end

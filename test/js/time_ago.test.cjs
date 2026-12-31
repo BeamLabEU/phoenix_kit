@@ -132,3 +132,18 @@ test("updated(): a patch that put the server's text back is rewritten", () => {
   assert.equal(el.textContent, text);
   hook.destroyed();
 });
+
+test("updated(): clearing or invalidating data-datetime stops the running timer", () => {
+  const { env, el, hook } = setup((now) => ({ "data-datetime": iso(now - 2 * MIN) }));
+  hook.mounted();
+  assert.equal(el.textContent, "2m ago");
+
+  el.attrs["data-datetime"] = "";
+  el.textContent = "—";
+  hook.updated();
+  env.advance(60 * 1000);
+  env.runTimers();
+  assert.equal(el.textContent, "—");
+
+  hook.destroyed();
+});

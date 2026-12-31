@@ -152,7 +152,8 @@ defmodule PhoenixKit.Utils.Multilang do
   @spec language_entry(map() | nil, String.t() | nil, keyword()) :: map() | nil
   def language_entry(entries, lang, opts \\ [])
 
-  def language_entry(entries, lang, opts) when is_map(entries) and is_binary(lang) do
+  def language_entry(entries, lang, opts)
+      when is_map(entries) and is_binary(lang) and lang != "" do
     with :error <- fetch_lang_map(entries, lang),
          base = DialectMapper.extract_base(lang),
          :error <- fetch_lang_map(entries, base),

@@ -259,7 +259,7 @@ defmodule PhoenixKit.Mentions do
 
       []
   catch
-    :exit, _ -> []
+    _kind, _reason -> []
   end
 
   # Exact title, then prefix, then the rest — alphabetical inside each tier
@@ -347,7 +347,7 @@ defmodule PhoenixKit.Mentions do
       Logger.warning("[Mentions] visibility check for #{type} failed: #{Exception.message(e)}")
       []
   catch
-    :exit, _ -> []
+    _kind, _reason -> []
   end
 
   @doc """
@@ -831,6 +831,10 @@ defmodule PhoenixKit.Mentions do
     e ->
       Logger.warning("[Mentions] notify failed: #{Exception.message(e)}")
       :ok
+  catch
+    kind, _reason ->
+      Logger.warning("[Mentions] notify failed: #{kind}")
+      :ok
   end
 
   # The source's mentions stamped by `forget_source/2` (the record was
@@ -988,6 +992,8 @@ defmodule PhoenixKit.Mentions do
     end
   rescue
     _ -> :no
+  catch
+    _kind, _reason -> :no
   end
 
   # Only a path on this site: the link is followed by the person mentioned,

@@ -242,11 +242,22 @@ defmodule Mix.Tasks.PhoenixKit.DoctorTest do
       assert {:warn, _} = pruner(Oban.Plugins.Pruner)
     end
 
-    test "passes a day or more, and a host that prunes nothing" do
+    test "passes a day or more, testing mode, and a host that prunes nothing" do
       assert {:pass, _} = pruner({Oban.Plugins.Pruner, max_age: 86_400})
       assert {:pass, _} = DoctorTask.check_pruner_max_age(plugins: [])
       assert {:pass, _} = DoctorTask.check_pruner_max_age(plugins: false)
+      assert {:pass, _} = DoctorTask.check_pruner_max_age(testing: :manual, pruner: [max_age: 60])
       assert {:pass, _} = DoctorTask.check_pruner_max_age(nil)
+    end
+
+    test "warns on the shortest max_age when more than one pruner entry is configured" do
+      config = [
+        plugins: [{Oban.Plugins.Pruner, max_age: 2_592_000}],
+        pruner: [max_age: 60]
+      ]
+
+      assert {:warn, message} = DoctorTask.check_pruner_max_age(config)
+      assert message =~ "60 s"
     end
   end
 

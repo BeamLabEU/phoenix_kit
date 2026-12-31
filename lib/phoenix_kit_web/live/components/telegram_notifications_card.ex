@@ -417,12 +417,18 @@ defmodule PhoenixKitWeb.Live.Components.TelegramNotificationsCard do
                 {gettext("Nothing is sent to Telegram for a type you leave unchecked.")}
               </p>
               <%= for type <- @notification_types do %>
-                <.checkbox
-                  name={"telegram_types[#{type.key}]"}
-                  checked={type_on?(@config, type)}
-                  label={Types.translate(type, :label)}
-                  class="checkbox-sm"
-                />
+                <%= if type.sub_types == [] or type.actions != [] do %>
+                  <.checkbox
+                    name={"telegram_types[#{type.key}]"}
+                    checked={type_on?(@config, type)}
+                    label={Types.translate(type, :label)}
+                    class="checkbox-sm"
+                  />
+                <% else %>
+                  <p class="text-sm font-medium text-base-content/80 pt-1">
+                    {Types.translate(type, :label)}
+                  </p>
+                <% end %>
                 <div :if={type.sub_types != []} class="ml-8 space-y-1">
                   <.checkbox
                     :for={sub <- type.sub_types}

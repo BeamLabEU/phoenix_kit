@@ -278,6 +278,33 @@ defmodule PhoenixKitWeb.CompanyNotificationLinkTest do
       assert redirected_to(switched) == open(n)
       assert acting_as(switched) == s.anna.uuid
     end
+
+    test "a personal notification clicked while acting for a company asks to switch back", s do
+      {:ok, acting, _} = MultiSession.act_as_organization(s.conn, s.oak.uuid)
+      personal = notification(s.anna, nil)
+
+      page = acting |> get(open(personal)) |> html_response(200)
+      assert page =~ "This notification is for another account"
+      assert page =~ "Anna Kask"
+      assert page =~ "Oak &lt;Works&gt;"
+      refute page =~ @record
+
+      switched = post(acting, open(personal))
+      assert redirected_to(switched) == @record
+      assert acting_as(switched) == s.anna.uuid
+    end
+
+    test "a multi-session account removed from the company is not offered a switch", s do
+      Settings.update_setting("multi_session_enabled", "true")
+      other = F.person()
+      {:ok, conn} = MultiSession.add_authenticated_user(s.conn, other)
+      n = notification(s.anna, s.oak)
+      Repo.delete!(s.link)
+
+      page = conn |> get(open(n)) |> html_response(200)
+      assert page =~ "can&#39;t be opened here"
+      refute page =~ "Anna Kask"
+    end
   end
 
   describe "where the link is shown" do

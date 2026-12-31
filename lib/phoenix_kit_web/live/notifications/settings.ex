@@ -521,7 +521,7 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
                       id={row_id(sub.key)}
                       class="flex flex-wrap md:flex-nowrap items-start gap-3 pl-6 md:pl-8 pr-4 py-3 scroll-mt-32 target:bg-primary/10"
                     >
-                      <.line_text item={sub} sub />
+                      <.line_text item={sub} email?={email_shown?(@active_channels)} sub />
                       <div class="hidden md:block w-14"></div>
                       <.switches>
                         <.switch_cell

@@ -16,7 +16,6 @@ defmodule PhoenixKit.Integration.GeneralReview.WebTest do
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Utils.Routes
-  alias PhoenixKitWeb.Live.Settings.Organization
 
   defp admin_conn do
     {admin, _token} = create_admin_user()

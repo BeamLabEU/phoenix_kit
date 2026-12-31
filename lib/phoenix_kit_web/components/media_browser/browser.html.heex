@@ -45,6 +45,7 @@
     :if={not @readonly and @has_buckets and assigns[:parent_uploads]}
     id={dom_id(assigns, "upload-manager")}
     upload={@parent_uploads[@upload_name]}
+    refused={@refused_uploads}
     max_concurrent={@max_concurrent_uploads}
     remember={false}
     dropzone={false}

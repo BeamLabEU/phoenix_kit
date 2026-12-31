@@ -246,8 +246,14 @@ defmodule PhoenixKit.Migrations.ModuleChain do
   def prefix!(prefix) when is_binary(prefix), do: validated(prefix)
   # The last `:prefix` wins, as `Enum.into(opts, %{})` (the coordinators' own
   # `with_defaults/2`) resolves a duplicate.
-  def prefix!(opts) when is_list(opts),
-    do: prefix!(opts |> Keyword.get_values(:prefix) |> List.last())
+  def prefix!(opts) when is_list(opts) do
+    if Keyword.keyword?(opts) do
+      prefix!(opts |> Keyword.get_values(:prefix) |> List.last())
+    else
+      raise ArgumentError,
+            "invalid PhoenixKit schema prefix: expected a string, opts or nil, got #{inspect(opts)}"
+    end
+  end
 
   def prefix!(%{} = opts), do: prefix!(Map.get(opts, :prefix))
 
@@ -265,25 +271,26 @@ defmodule PhoenixKit.Migrations.ModuleChain do
   The match is by name, on that table, in that schema: a constraint of the same
   name in another schema does not count.
   """
-  @spec guarded_constraint(String.t() | nil, String.t(), String.t(), String.t()) :: String.t()
+  @spec guarded_constraint(prefix_source(), String.t(), String.t(), String.t()) :: String.t()
   def guarded_constraint(prefix, table, constraint_name, add_sql) when is_binary(add_sql) do
     prefix = prefix!(prefix)
     table = identifier!(table, "table name")
     constraint_name = identifier!(constraint_name, "constraint name")
+    statement = add_sql |> String.trim() |> String.trim_trailing(";")
 
     """
     DO $pk_guard$
     BEGIN
       IF NOT EXISTS (
         SELECT 1
-        FROM pg_constraint c
-        JOIN pg_class t ON t.oid = c.conrelid
-        JOIN pg_namespace n ON n.oid = t.relnamespace
+        FROM pg_catalog.pg_constraint c
+        JOIN pg_catalog.pg_class t ON t.oid = c.conrelid
+        JOIN pg_catalog.pg_namespace n ON n.oid = t.relnamespace
         WHERE c.conname = '#{constraint_name}'
           AND t.relname = '#{table}'
           AND n.nspname = '#{prefix}'
       ) THEN
-        #{add_sql};
+        #{statement};
       END IF;
     END
     $pk_guard$
@@ -366,7 +373,10 @@ defmodule PhoenixKit.Migrations.ModuleChain do
     end
   end
 
-  defp get_opt(opts, key, default) when is_list(opts), do: Keyword.get(opts, key, default)
+  defp get_opt(opts, key, default) when is_list(opts) do
+    if Keyword.keyword?(opts), do: Keyword.get(opts, key, default), else: default
+  end
+
   defp get_opt(%{} = opts, key, default), do: Map.get(opts, key, default)
   defp get_opt(_opts, _key, default), do: default
 end

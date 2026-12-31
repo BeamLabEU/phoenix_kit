@@ -928,3 +928,40 @@ for (const [stop, again] of [
     assert.strictEqual(b.ref, "r1");
   });
 }
+
+test("a failed row marks its ref stale so immediate retry does not re-match the old failure", () => {
+  const q = new UploadQueue({ cap: 2, limit: 2 });
+  const [a] = q.add(files(1));
+  q.next(0);
+  const failedRow = { ref: "r1", key: a.key, size: a.size, progress: 0, done: false, error: "not_saved" };
+  assert.deepStrictEqual(q.observe([failedRow], 100), ["r1"]);
+  assert.strictEqual(a.state, "failed");
+  assert.strictEqual(q.stale.r1, true);
+
+  q.retry(a.id);
+  q.next(200);
+  // Old failed row still present in the DOM on the next tick: must NOT fail the retry.
+  assert.deepStrictEqual(q.observe([failedRow], 250), []);
+  assert.strictEqual(a.state, "uploading");
+  assert.strictEqual(a.ref, null);
+});
+
+test("release() only cancels as many soft-skipped entries as needed to free slots", () => {
+  const q = new UploadQueue({ cap: 3, limit: 3, resumable: true });
+  const [a, b, c, d] = q.add(files(4));
+  q.tune.target = 3;
+  q.next(0);
+  q.observe([
+    { ref: "r1", key: a.key, size: a.size, progress: 20, done: false, error: "" },
+    { ref: "r2", key: b.key, size: b.size, progress: 20, done: false, error: "" },
+    { ref: "r3", key: c.key, size: c.size, progress: 20, done: false, error: "" }
+  ], 100);
+  q.skip(a.id);
+  q.skip(b.id);
+  q.skip(c.id);
+  // Only 1 file (d) is waiting, so only 1 skipped entry should be released.
+  assert.deepStrictEqual(q.release(), ["r1"]);
+  assert.strictEqual(a.soft, false);
+  assert.strictEqual(b.soft, true);
+  assert.strictEqual(c.soft, true);
+});

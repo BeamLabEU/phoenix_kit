@@ -39,9 +39,10 @@ defmodule PhoenixKit.Utils.MultilangLanguageEntryTest do
     assert Multilang.language_entry(data, "en") == nil
   end
 
-  test "nil and non-string input give nil" do
+  test "nil, empty string, and non-string input give nil" do
     assert Multilang.language_entry(nil, "en") == nil
     assert Multilang.language_entry(%{"en" => @en}, nil) == nil
+    assert Multilang.language_entry(%{"en" => @en}, "") == nil
   end
 
   test "get_language_data/2 with no language code reads \"en\", as before" do

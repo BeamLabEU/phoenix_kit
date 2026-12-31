@@ -1,4 +1,7 @@
-## Unreleased
+## 3.15.0 - 2026-12-31
+
+No new core database migration (latest stays V243). Reload the kit's vendored JavaScript
+(`phoenix_kit.js`, `phoenix_kit_admin.js`, `phoenix_kit_upload_manager.js`) with this update.
 
 ### Added
 
@@ -28,21 +31,75 @@
   `data-mention-target={@myself}` and the component replies with `PhoenixKit.Mentions.Live.answer/2`,
   which can offer only some people (`only: [user_uuid]`), the people of one conversation whatever
   their roles (`people: [user_uuid]`), and only people (`kinds: [:user]`). The
-  comments module uses it for threads that limit who can be mentioned. Reload the site's
-  `phoenix_kit.js` with this update.
+  comments module uses it for threads that limit who can be mentioned.
 - **A notification about work for a company opens as that company.** Someone who acts for an
   organization gets notifications on their own account, but the record opens only while they act
   for it. Such a notification now leads to a page that says so, with "Switch and open"; whoever
-  already acts for the organization goes straight to the record, and someone signed out signs in
-  first. It covers the bell, the inbox, email, Telegram, SMS and push. The site says which
-  organization a notification is for, with `notification_organization/2` on the record's handler
-  or `"notification_organization_uuid"` in the metadata (`PhoenixKit.Notifications.OpenLink`).
+  already acts for the organization goes straight to the record, someone acting for an
+  organization who clicks a personal notification is asked to switch back first, and someone
+  signed out signs in first. It covers the bell, the inbox, email, Telegram, SMS and push. The
+  site says which organization a notification is for, with `notification_organization/2` on the
+  record's handler or `"notification_organization_uuid"` in the metadata
+  (`PhoenixKit.Notifications.OpenLink`).
   Guide: [Your App as a Module](guides/your-app-as-a-module.md), "Notifications for a company".
 - Settings → Notification messages says when a notification sends an email of its own, so that
   editing the wording there changes only its summaries and the standard email it may fall back to.
 - `ChannelConfig.type_enabled?/3` says whether a type is on for a channel, defaults included.
   **A module with a notification channel of its own** that checks this again before it sends
   should call it instead of `type_enabled?/2`, which knows only the stored choice.
+- **Localized dates, numbers and live relative times:**
+  - `PhoenixKit.Utils.Date` translates month names (including the in-date genitive form),
+    weekday names, AM/PM (`%p`) and `strftime/3` formats, and adds `Utils.Date.for_viewer/3`
+    (viewer timezone, site date/time formats, and locale).
+  - `PhoenixKit.Utils.Number` adds locale-aware number formatting and `separators/1`;
+    `<.formatted_number>` accepts `locale:` (including `Decimal` values in `:short` mode).
+  - `PhoenixKit.Utils.Multilang.language_entry/3` is public.
+  - `<.time_ago live>` and the `TimeAgo` hook format live relative times in the page's locale.
+- **Shared migration-chain plumbing for external modules** (`PhoenixKit.Migrations.ModuleChain`):
+  prefix-validated version markers, `guarded_constraint/4`, and runtime version reading that
+  raises `ModuleChain.UnreadableError` instead of falling back to `0`. The module manifest
+  generator now delegates `materialize/2` to `ExpectedSchema.Object`.
+- **Core UI component improvements:**
+  - `<.bar_chart>` gains an instant hover/focus readout (`hover={:overlay}`), `x_labels` /
+    `y_axis` with rounded scales, and keyboard Tab stops (`focusable`).
+  - `PhoenixKitWeb.SortParams` provides the server-side companion to `sort_header_cell`.
+  - `<.draggable_list>` and `SortableGrid` add form mode (`input_name`), keyboard moves
+    (Arrow keys, Home, End), a touch-hold delay, inline drag handles, string sort fields,
+    `scope` / `group`, and an `:empty` slot.
+  - `TableColumns` and `<.column_settings>` add per-column filter toggles.
+  - `<.load_more>` adds cursor paging and a has-more mode; `<.stat_card>` adds a `plain`
+    variant, a signed `delta` (integers, floats and `Decimal`), and an `:info` tip;
+    `<.search_toolbar>` adds a clear button; `<.nav_tabs>` adds sizes; `<.status_badge>` adds an
+    optional icon; `<.translatable_field>` and `<.decimal_input>` add `wrap_label`.
+- **Account-gate helper** (`PhoenixKitWeb.Users.Auth.account_gate_path/1` and
+  `account_gate_ok?/1`) returns the page that unblocks an unconfirmed or gated account (and
+  refuses deactivated accounts consistently).
+- **OAuth connection details on the API actor**: `PhoenixKit.API.Actor` now exposes the OAuth
+  connection (`oauth_grant_uuid`) and application (`oauth_client_uuid`) when authenticating via
+  an OAuth token.
+- **Content-Security-Policy test helper** (`PhoenixKit.Test.CSP` — `assert_nonced/1,2`,
+  `directives/1`, `nonce/2`, `inline_tags/1`) checks both Plug responses and LiveView HTML
+  against a policy; [Content Security Policy](guides/content-security-policy.md) adds the
+  profile picture hosts used by OAuth sign-in providers (including Facebook).
+- **Oban pruner and schema checks:**
+  - `mix phoenix_kit.doctor` adds an **Oban Pruner** check warning when finished jobs are pruned
+    in under 24 hours (which can cause duplicate notification digests).
+  - `mix phoenix_kit.update` generates an Oban schema step-up migration even when the dev
+    database is already up to date if no project migration steps older databases there, and
+    `ObanSchema.warn_if_behind/1` logs at `:error` and reports `:unversioned` schemas.
+
+### Changed
+
+- **Minimum `leaf` dependency raised to `>= 0.18.3 and < 1.0.0`** (0.18.3 fixes document
+  replacement on `content` updates and adds `document_key` and suggestion avatar improvements).
+- **Security lock update:** `mint` updated to `1.12.2` for a security advisory, along with
+  routine lock updates (`mdex` `0.16.1`, `mdex_native` `0.5.1`, `hackney` `4.15.1`, `tailwind`
+  `0.5.3`).
+- **Each notification digest now delivers in its own Oban job** (`DigestDeliveryWorker`) instead
+  of sending inline during the sweep, preventing lost or duplicate digests and isolating one
+  unreadable user setting from halting the rest of the sweep.
+- **Every unique Oban worker explicitly sets `states:` without `:suspended`** so unique inserts
+  succeed on hosts still running Oban schema `< v14`.
 
 ### Fixed
 
@@ -56,9 +113,53 @@
   off; My Settings says so. Wording edited for Security by email in Settings → Notification
   messages no longer reaches these events.
 - **A new sign-in or a passkey change did not reach Telegram, push or another channel** when the
-  person had Security off in the inbox.
+  person had Security off in the inbox, and rendered in the wrong locale or without its reason
+  line when the inbox was on.
 - **A type that has actions of its own beside its sub-types had no channel switch on My
-  Settings**, so it could not be sent by email from there. It has one now, and a cadence.
+  Settings**, so it could not be sent by email from there. It has one now, and a cadence. Push
+  and Telegram cards no longer show interactive checkboxes for non-routable heading types.
+- **Mail, connection-check and redaction hardening:**
+  - Delivery errors and connection-check crashes (including positional arguments, `MatchError`
+    tuples, and thrown values in `Integrations.Probe`) redact credentials, tokens and URLs before
+    logging; test-send failures surface readable messages (`SendErrorMessage`).
+  - Failed mail adapter sends log a redacted stacktrace without leaking the message body;
+    `:mimemail` debug logging of subjects and addresses is suppressed at boot unless configured.
+- **Storage, media browser and upload manager:**
+  - Storage admin screens show readable error text instead of raw terms; non-numeric upload sizes
+    no longer crash, and a zero upload size no longer rejects every API upload.
+  - Re-uploading or restoring a file no longer deletes file records when storage fails to write
+    bytes, closes the restore lock gap, and cleans up first-upload edits properly.
+  - Unreachable or silent storage buckets are no longer treated as lost objects; lost image
+    variants with database rows and missing objects are requeued without piling up jobs while
+    storage is unreachable or when no buckets are enabled.
+  - Annotated thumbnails no longer retain stale images after shape or image edits.
+  - Media picker and upload panel fixes: video/audio filter crashes, failed saves no longer shown
+    as uploaded (including `:incomplete_upload` in `MediaBrowser`), resumable upload cancel/delete
+    races, re-entry duplicate sends/counts, `max_entries` drop/skip stalls, stale ref tracking on
+    failed rows, and per-row error messages.
+- **Mentions and resource visibility:**
+  - Mention notifications are no longer sent to users who cannot open the record, evaluating all
+    of a user's roles rather than only the default one.
+  - Public user library files are now visible to their owner and members in `Annotations` mention
+    visibility without requiring the admin `media` permission; `Integrations.ResourceLinks`
+    ignores non-UUID inputs and checks `:system` ownership in one query without decrypting secrets.
+- **Auth, rate limiting, activity and settings:**
+  - `Activity.log` no longer closes the database connection after a failed or rolled-back
+    transaction.
+  - Saving Settings → Authorization no longer disables magic-link registration.
+  - Referral code checks from unknown IP addresses no longer share one single-IP bucket; a
+    dedicated site-wide limit (`referral_validation_global_limit` /
+    `referral_validation_global_window_ms`) protects against abuse without blocking visitors.
+  - LiveView reconnect form recovery no longer overwrites immediate-save settings or resends
+    read-only sitemap selects; Organization settings no longer overwrites billing tax rate with a
+    stale value; General settings reset preserves `notification_default_link` and refreshes the
+    timezone select options.
+  - Cookie consent banner honors "Hide for authenticated users" on core pages.
+  - `<.date_input>` works on translated pages using `"Month Day, Year"` format (including
+    digit-prefixed month names such as Japanese `"1月"` and Korean `"1월"`).
+  - `SortableGrid` handles nested sortable lists without leaking child IDs into `ordered_ids` and
+    avoids duplicate `input` events when two form-mode lists share one `<form>`; `TimeAgo` clears
+    its timer when `data-datetime` is cleared or invalidated.
 
 ## 3.14.1 - 2026-12-27
 

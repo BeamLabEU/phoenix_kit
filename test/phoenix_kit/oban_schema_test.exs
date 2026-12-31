@@ -239,6 +239,19 @@ defmodule PhoenixKit.ObanSchemaTest do
                  "1"
                )
     end
+
+    test "stepped_to/3 treats prefix: nil as public", %{tmp_dir: dir} do
+      path = Path.join(dir, "20261231000001_oban.exs")
+
+      File.write!(path, """
+      defmodule MyApp.Repo.Migrations.ObanV14 do
+        use Ecto.Migration
+        def up, do: Oban.Migration.up(version: 14, prefix: nil)
+      end
+      """)
+
+      assert ObanSchema.stepped_to(dir, "public", false) == {14, path}
+    end
   end
 
   describe "generatable_prefix?/1" do

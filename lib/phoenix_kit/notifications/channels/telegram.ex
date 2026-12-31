@@ -197,13 +197,13 @@ defmodule PhoenixKit.Notifications.Channels.Telegram do
         {:error, {:dropped, :partial}}
 
       true ->
-        # Every send failed permanently (bot blocked/kicked everywhere, bad
-        # token, …). We still report :ok so one dead subscriber can't disable a
-        # working broadcast — but a wholly-failed send must not look like a
-        # success in the logs, or a mis-set token is invisible forever.
+        # Every failure was permanent (bot blocked/kicked, bad token, …). We
+        # still report :ok so one dead subscriber can't disable a working
+        # broadcast — but permanent failures must not look like a full success
+        # in the logs, or a mis-set token is invisible forever.
         Logger.warning(
-          "[Notifications.Telegram] broadcast to #{length(targets)} chat(s) failed permanently: " <>
-            inspect(missed)
+          "[Notifications.Telegram] #{length(missed)} of #{length(targets)} chat(s) " <>
+            "failed permanently: " <> inspect(missed)
         )
 
         :ok

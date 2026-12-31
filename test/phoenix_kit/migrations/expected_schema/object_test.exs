@@ -273,6 +273,12 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.ObjectTest do
       refute Object.valid?(Map.put(@multi_revision, :extra, "nope"))
     end
 
+    test "accepts optional atom :owner and rejects non-atom :owner" do
+      assert Object.valid?(Map.put(@multi_revision, :owner, :core))
+      assert Object.valid?(Map.put(@multi_revision, :owner, :phoenix_kit_billing))
+      refute Object.valid?(Map.put(@multi_revision, :owner, "core"))
+    end
+
     test "rejects an unknown class (no :oban, no :comment)" do
       refute Object.valid?(%{@multi_revision | class: :oban})
       refute Object.valid?(%{@multi_revision | class: :comment})

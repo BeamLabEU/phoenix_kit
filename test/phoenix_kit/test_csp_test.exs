@@ -250,4 +250,31 @@ defmodule PhoenixKit.TestCSPTest do
       CSP.assert_nonced(html, page(nil, ""))
     end
   end
+
+  test "self-closing SVG style, short HTML5 comments, attributes, and RCDATA are handled accurately" do
+    # Self-closing <style/> in SVG must not swallow a following <script>.
+    assert CSP.inline_tags("<svg><style/></svg><script>alert(1)</script>") == [
+             "<style/>",
+             "<script>"
+           ]
+
+    assert_raise RuntimeError, ~r/<script>/, fn ->
+      CSP.assert_nonced(
+        "<svg><style/></svg><script>alert(1)</script>",
+        page("style-src 'unsafe-inline'; script-src 'nonce-abc'", "")
+      )
+    end
+
+    # HTML5 short comments `<!-->` and `<!--->` end immediately.
+    assert CSP.inline_tags("<!--><script>1</script>-->") == ["<script>"]
+    assert CSP.inline_tags("---><!---><script>1</script>-->") == ["<script>"]
+
+    # `<!--` inside a quoted attribute is not an HTML comment.
+    assert CSP.inline_tags(~s(<input value="<!--"><script>1</script><!-- -->)) == ["<script>"]
+
+    # `<script>` / `<style>` inside quoted attributes or RCDATA are text, not live tags.
+    assert CSP.inline_tags(~s(<div data-x="<script>1</script>"></div>)) == []
+    assert CSP.inline_tags("<textarea><script>1</script></textarea>") == []
+    assert CSP.inline_tags("<title><style>p{}</style></title>") == []
+  end
 end

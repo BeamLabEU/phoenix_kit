@@ -838,7 +838,7 @@ defmodule PhoenixKit.Utils.Date do
     format =
       if Keyword.get(opts, :seconds, false), do: with_seconds(format), else: format
 
-    format_time(local, format)
+    strftime(local, convert_php_to_strftime(format, :time))
   end
 
   defp with_seconds("h:i A"), do: "h:i:s A"

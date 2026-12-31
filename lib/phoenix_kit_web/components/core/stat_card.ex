@@ -279,7 +279,12 @@ defmodule PhoenixKitWeb.Components.Core.StatCard do
   # takes the card's own content colour (a green on a green card would
   # vanish) and only an arrow says which way it went.
   defp stat_delta(assigns) do
-    assigns = assign(assigns, :tone, delta_tone(assigns.delta, assigns.good))
+    delta = normalize_delta(assigns.delta)
+
+    assigns =
+      assigns
+      |> assign(:delta, delta)
+      |> assign(:tone, delta_tone(delta, assigns.good))
 
     ~H"""
     <span
@@ -322,10 +327,7 @@ defmodule PhoenixKitWeb.Components.Core.StatCard do
       >
         <.icon name="hero-information-circle" class="w-4 h-4" />
       </button>
-      <span
-        tabindex="0"
-        class="dropdown-content block z-20 w-64 rounded-box bg-base-100 text-base-content shadow-lg border border-base-300 p-3 text-sm font-normal normal-case tracking-normal"
-      >
+      <span class="dropdown-content block z-20 w-64 rounded-box bg-base-100 text-base-content shadow-lg border border-base-300 p-3 text-sm font-normal normal-case tracking-normal">
         {render_slot(@info)}
       </span>
     </span>
@@ -365,6 +367,14 @@ defmodule PhoenixKitWeb.Components.Core.StatCard do
       do: rounded |> trunc() |> Integer.to_string(),
       else: :erlang.float_to_binary(rounded, decimals: 1)
   end
+
+  defp normalize_delta(n) when is_number(n), do: n
+
+  defp normalize_delta(%Decimal{} = d) do
+    if Decimal.nan?(d) or Decimal.inf?(d), do: nil, else: Decimal.to_float(d)
+  end
+
+  defp normalize_delta(_other), do: nil
 
   defp delta_tone(delta, _good) when not is_number(delta), do: :flat
   # Below what one decimal shows, it reads "0%": no colour either.

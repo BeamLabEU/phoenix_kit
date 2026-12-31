@@ -207,8 +207,8 @@ metadata: %{"number" => order.number, "notification_organization_uuid" => order.
 ```
 
 When it differs per person, or the notification is not yours (a mention in a comment
-thread), answer it on the handler of the record's `resource_type`, the module in
-`:comment_resource_handlers`. Its answer replaces the metadata:
+thread), answer it on the handler of the record's `resource_type`, registered through
+`resource_links/0` or `:comment_resource_handlers`. Its answer replaces the metadata:
 
 ```elixir
 # The company this person acts for to open the order, or nil when they open it

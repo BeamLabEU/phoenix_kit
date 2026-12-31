@@ -260,14 +260,28 @@ defmodule PhoenixKitWeb.Live.Components.PushNotificationsCard do
           phx-target={@myself}
           class="space-y-2"
         >
-          <div :for={type <- @notification_types}>
-            <.checkbox
-              :for={item <- [type | type.sub_types]}
-              name={"types[#{item.key}]"}
-              checked={ChannelConfig.type_enabled?(@config, item, "push")}
-              label={Types.translate(item, :label)}
-              class="checkbox-sm"
-            />
+          <div :for={type <- @notification_types} class="space-y-1">
+            <%= if type.sub_types == [] or type.actions != [] do %>
+              <.checkbox
+                name={"types[#{type.key}]"}
+                checked={ChannelConfig.type_enabled?(@config, type, "push")}
+                label={Types.translate(type, :label)}
+                class="checkbox-sm"
+              />
+            <% else %>
+              <p class="text-sm font-medium text-base-content/80 pt-1">
+                {Types.translate(type, :label)}
+              </p>
+            <% end %>
+            <div :if={type.sub_types != []} class="ml-6 space-y-1">
+              <.checkbox
+                :for={sub <- type.sub_types}
+                name={"types[#{sub.key}]"}
+                checked={ChannelConfig.type_enabled?(@config, sub, "push")}
+                label={Types.translate(sub, :label)}
+                class="checkbox-sm"
+              />
+            </div>
           </div>
           <button type="submit" class="btn btn-primary btn-sm">{gettext("Save")}</button>
         </form>

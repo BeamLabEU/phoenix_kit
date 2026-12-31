@@ -691,6 +691,23 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     {:ok, socket |> assign(:inbox_poll_scheduled, false) |> refresh_inbox_problems()}
   end
 
+  def update(%{refused_upload: {entry, reason}}, socket) do
+    refused =
+      UploadManager.list_refused(
+        socket.assigns[:refused_uploads] || [],
+        entry,
+        "not_saved",
+        describe_upload_failure(reason)
+      )
+
+    {:ok, assign(socket, :refused_uploads, refused)}
+  end
+
+  def update(%{clear_refused_upload: ref}, socket) do
+    refused = Enum.reject(socket.assigns[:refused_uploads] || [], &(&1.ref == ref))
+    {:ok, assign(socket, :refused_uploads, refused)}
+  end
+
   def update(assigns, socket) do
     shown_library = socket.assigns[:library_uuid]
     shown_per_page = socket.assigns[:per_page]
@@ -698,6 +715,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     socket =
       socket
       |> assign(assigns)
+      |> assign_new(:refused_uploads, fn -> [] end)
+      |> maybe_forget_retried_refused()
       |> assign_new(:scope_folder_id, fn -> nil end)
       # The storage library shown (`Storage.Libraries`). nil lists every
       # library that is not private.
@@ -2781,9 +2800,41 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
       |> assign(:max_concurrent_uploads, Storage.max_concurrent_uploads())
       # The uploads live on this socket, so this is where the upload
       # manager's cancel button has to be answered (`allow_upload/3` attaches).
+      # Attach our clear-refused hook first (`:cont`) so cancelling a refused
+      # entry clears it in every registered MediaBrowser before UploadManager
+      # halts the event.
+      |> attach_refused_cancel_forwarding()
       |> UploadManager.allow_upload(:media_files, upload_opts)
       |> UploadManager.allow_upload(@picker_upload, upload_opts)
       |> attach_file_event_forwarding()
+    end
+  end
+
+  defp attach_refused_cancel_forwarding(socket) do
+    attach_hook(socket, :phoenix_kit_mb_refused_cancel, :handle_event, fn
+      "pk_upload_cancel", %{"ref" => ref}, socket when is_binary(ref) ->
+        {:cont, forward_to_browsers(socket, clear_refused_upload: ref)}
+
+      _event, _params, socket ->
+        {:cont, socket}
+    end)
+  end
+
+  defp maybe_forget_retried_refused(%{assigns: %{refused_uploads: []}} = socket), do: socket
+
+  defp maybe_forget_retried_refused(socket) do
+    name = socket.assigns[:upload_name] || :media_files
+
+    case socket.assigns[:parent_uploads] do
+      %{^name => %{entries: entries}} when is_list(entries) ->
+        assign(
+          socket,
+          :refused_uploads,
+          UploadManager.forget_retried(socket.assigns.refused_uploads, entries)
+        )
+
+      _ ->
+        socket
     end
   end
 
@@ -2988,6 +3039,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     if ResumableUpload.taken_by_another_entry?(socket, entry) do
       ack_received(socket, [entry], upload_name)
     else
+      send(self(), {__MODULE__, :refused_upload, {upload_name, entry, :incomplete_upload}})
+
       Phoenix.LiveView.put_flash(
         socket,
         :error,
@@ -3154,6 +3207,22 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   def handle_parent_info({__MODULE__, _id, {:flash, kind, message}}, socket)
       when kind in [:info, :error, :warning] and is_binary(message) do
     {:noreply, Phoenix.LiveView.put_flash(socket, kind, message)}
+  end
+
+  def handle_parent_info({__MODULE__, :refused_upload, {upload_name, entry, reason}}, socket) do
+    browsers = socket.assigns[:media_browser_ids] || MapSet.new()
+    pickers = socket.assigns[:media_picker_ids] || MapSet.new()
+
+    component_ids =
+      if upload_name == @picker_upload,
+        do: browsers |> MapSet.intersection(pickers) |> MapSet.to_list(),
+        else: browsers |> MapSet.difference(pickers) |> MapSet.to_list()
+
+    Enum.each(component_ids, fn id ->
+      send_update(__MODULE__, id: id, refused_upload: {entry, reason})
+    end)
+
+    {:noreply, socket}
   end
 
   def handle_parent_info({__MODULE__, :process_pending_upload, {path, entry}}, socket) do
@@ -7974,6 +8043,9 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
 
   def describe_upload_failure(:file_missing),
     do: gettext("The uploaded file went missing on the server before it could be saved.")
+
+  def describe_upload_failure(:incomplete_upload),
+    do: gettext("The upload did not reach the server in full.")
 
   def describe_upload_failure(_reason),
     do: gettext("The server could not save it.")

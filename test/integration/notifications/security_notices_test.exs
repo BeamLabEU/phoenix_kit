@@ -162,6 +162,7 @@ defmodule PhoenixKit.Integration.Notifications.SecurityNoticesTest do
         assert envelope.text =~ "New sign-in to your account from Firefox, Linux"
         assert envelope.url =~ "/profile/settings/sessions"
         assert envelope.type_key == "security"
+        assert is_binary(envelope.reason) and envelope.reason != ""
       end
     end
 

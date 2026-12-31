@@ -275,8 +275,19 @@ defmodule PhoenixKitWeb.Components.Core.ChartBarOptionsTest do
       html = render(~H|<.bar_chart id="t" data={[1.0e-9]} y_axis height={100} />|)
       assert html =~ ~s(top: 4.0%)
 
+      tiny = render(~H|<.bar_chart id="t" data={[1.0e-11]} y_axis height={100} />|)
+      assert tiny =~ ~s(top: 4.0%)
+
       html = render(~H|<.bar_chart id="t" data={[1.0]} y_axis y_ticks={1_000_000} />|)
       assert length(Regex.scan(~r/border-dashed/, html)) <= 20
+    end
+
+    test "focusable with native hover keeps SVG titles reachable for mouse hover" do
+      assigns = %{data: days()}
+      html = render(~H|<.bar_chart id="t" data={@data} focusable />|)
+      assert html =~ "pointer-events-none"
+      assert html =~ "group-focus-visible/bar:block"
+      refute html =~ "group-hover/bar:block"
     end
 
     test "labels stay under their bars on a long series" do

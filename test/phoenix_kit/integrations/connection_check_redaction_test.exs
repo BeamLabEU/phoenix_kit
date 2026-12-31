@@ -60,4 +60,35 @@ defmodule PhoenixKit.Integrations.ConnectionCheckRedactionTest do
     assert log =~ "Telegram connection check failed"
     refute log =~ @secret
   end
+
+  test "a crash with positional secrets, MatchError, or throw never leaks the secret" do
+    bot_url = "https://api.telegram.org/bot12345:#{@secret}/getMe"
+
+    positional_log =
+      capture_log(fn ->
+        assert {:error, _} = Probe.run(fn -> String.to_integer(bot_url) end)
+      end)
+
+    assert positional_log =~ "Connection check crashed"
+    refute positional_log =~ @secret
+
+    match_log =
+      capture_log(fn ->
+        assert {:error, _} =
+                 Probe.run(fn ->
+                   {:ok, _} = Process.get(:pk_redaction_probe_absent, {:error, @secret})
+                 end)
+      end)
+
+    assert match_log =~ "Connection check crashed"
+    refute match_log =~ @secret
+
+    throw_log =
+      capture_log(fn ->
+        assert {:error, _} = Probe.run(fn -> throw(@secret) end)
+      end)
+
+    assert throw_log =~ "Connection check crashed"
+    refute throw_log =~ @secret
+  end
 end

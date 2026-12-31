@@ -101,9 +101,9 @@ defmodule PhoenixKit.Annotations do
   mention check (`PhoenixKit.Mentions`) asks before it tells someone they
   were mentioned in a discussion on a file, and before it quotes it.
 
-  The media pages' own rule: a file in a private library needs
-  `Libraries.can?(scope, file, :read)`; any other needs the `media` key, and
-  without `media.view_all` only the person's own uploads
+  The media pages' own rule: a file in a user or hidden/private library needs
+  `Libraries.can?(scope, file, :read)`; any other (site library) needs the
+  `media` key, and without `media.view_all` only the person's own uploads
   (`Storage.viewer_can_see_file?/2`). System-managed files are never shown.
   """
   @spec visible_resource_uuids([uuid()], keyword()) :: [uuid()]
@@ -111,17 +111,26 @@ defmodule PhoenixKit.Annotations do
     ids = Enum.filter(file_uuids, &(is_binary(&1) and match?({:ok, _}, Ecto.UUID.cast(&1))))
 
     with [_ | _] <- ids, {:ok, scope} <- Mentions.viewer_scope(opts) do
-      from(f in StorageFile, where: f.uuid in ^ids and f.system_managed == false)
-      |> RepoHelper.all()
-      |> Enum.filter(&file_visible?(scope, &1))
+      files =
+        from(f in StorageFile, where: f.uuid in ^ids and f.system_managed == false)
+        |> RepoHelper.all()
+
+      non_site =
+        files
+        |> Enum.map(& &1.library_uuid)
+        |> Libraries.user_or_hidden_among()
+        |> MapSet.new()
+
+      files
+      |> Enum.filter(&file_visible?(scope, &1, non_site))
       |> Enum.map(&to_string(&1.uuid))
     else
       _ -> []
     end
   end
 
-  defp file_visible?(scope, file) do
-    if Libraries.private_file?(file) do
+  defp file_visible?(scope, file, non_site) do
+    if MapSet.member?(non_site, to_string(file.library_uuid)) do
       Libraries.can?(scope, file, :read)
     else
       restricted =

@@ -127,7 +127,12 @@ defmodule PhoenixKit.Mentions.Live do
     # own typeahead.
     found =
       if kind in kinds,
-        do: Mentions.search(kind, query, [context: context(params["context"])] ++ opts),
+        do:
+          Mentions.search(
+            kind,
+            query,
+            Keyword.put_new(opts, :context, context(params["context"]))
+          ),
         else: []
 
     results =

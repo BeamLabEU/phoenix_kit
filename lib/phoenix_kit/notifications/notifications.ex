@@ -320,7 +320,11 @@ defmodule PhoenixKit.Notifications do
     end
   rescue
     e ->
-      Logger.warning("Notifications.create failed: #{inspect(e)}")
+      Logger.warning("Notifications.create failed: #{inspect(e.__struct__)}")
+      {:ok, :skipped}
+  catch
+    :exit, _reason ->
+      Logger.warning("Notifications.create failed: exit")
       {:ok, :skipped}
   end
 
@@ -609,21 +613,24 @@ defmodule PhoenixKit.Notifications do
   # (`create/1`'s `wants_standalone?` gate has already passed here):
   # app-authored one-offs are not independently routable.
   defp do_create_standalone(attrs) do
+    entry = if match?(%Entry{}, attrs[:activity]), do: attrs[:activity]
+    type_key = standalone_type_key(attrs)
+
     metadata =
       (attrs[:metadata] || %{})
       |> put_meta("notification_text", attrs[:text])
       |> put_meta("notification_icon", attrs[:icon])
       |> put_meta("notification_link", attrs[:link])
+      |> put_meta_new("type", type_key)
 
     recipient = attrs[:recipient_uuid]
     user = recipient && Auth.get_user(recipient)
     targets = standalone_targets(user, attrs)
-    type_key = standalone_type_key(attrs)
 
     changeset =
       Notification.changeset(%Notification{}, %{
         recipient_uuid: recipient,
-        activity_uuid: nil,
+        activity_uuid: entry && entry.uuid,
         metadata: metadata
       })
 
@@ -632,12 +639,16 @@ defmodule PhoenixKit.Notifications do
     # enqueue delivery best-effort afterwards (referencing the now-known uuid).
     case repo().insert(changeset) do
       {:ok, notification} ->
-        # No activity for a standalone row — pin it nil so Render takes the
-        # metadata path (a freshly-inserted struct otherwise carries a
-        # NotLoaded association, which Render's activity clause would choke on).
-        notification = %{notification | activity: nil}
+        # Pin `activity` to `entry` (when brought) or `nil` (so Render takes
+        # the metadata path instead of choking on a NotLoaded association).
+        notification = %{notification | activity: entry}
         Events.broadcast(notification.recipient_uuid, {:notification_created, notification})
-        source = %{"notification_uuid" => notification.uuid}
+
+        source =
+          if entry,
+            do: %{"activity_uuid" => entry.uuid},
+            else: %{"notification_uuid" => notification.uuid}
+
         enqueue_standalone_delivery(targets, source, recipient, type_key)
         {:ok, notification}
 
@@ -687,13 +698,21 @@ defmodule PhoenixKit.Notifications do
     :ok
   rescue
     e ->
-      Logger.warning("Notifications standalone delivery enqueue failed: #{inspect(e)}")
+      Logger.warning("Notifications standalone delivery enqueue failed: #{inspect(e.__struct__)}")
+      :ok
+  catch
+    :exit, _reason ->
+      Logger.warning("Notifications standalone delivery enqueue failed: exit")
       :ok
   end
 
   defp put_meta(meta, _key, nil), do: meta
   defp put_meta(meta, _key, ""), do: meta
   defp put_meta(meta, key, val), do: Map.put(meta, key, val)
+
+  defp put_meta_new(meta, _key, nil), do: meta
+  defp put_meta_new(meta, _key, ""), do: meta
+  defp put_meta_new(meta, key, val), do: Map.put_new(meta, key, val)
 
   # Caller metadata arrives with whatever keys the caller typed —
   # `%{notification_text: ...}` and `%{"notification_text" => ...}` are the

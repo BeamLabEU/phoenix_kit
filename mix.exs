@@ -1,7 +1,7 @@
 defmodule PhoenixKit.MixProject do
   use Mix.Project
 
-  @version "3.14.1"
+  @version "3.15.0"
   @description "A foundation for building Elixir Phoenix apps — SaaS, social networks, ERP systems, marketplaces, and more"
   @source_url "https://github.com/BeamLabEU/phoenix_kit"
 
@@ -683,20 +683,29 @@ defmodule PhoenixKit.MixProject do
     PhoenixKitWeb.Components.Dashboard.
   )
 
+  # Public modules inside an otherwise-hidden namespace.
+  @documented_exceptions ~w(
+    PhoenixKit.Migrations.ModuleChain
+    PhoenixKit.Migrations.ModuleChain.UnreadableError
+  )
+
   # ExDoc `:filter_modules` callback. Also hides Ecto schemas and Oban/queue
   # workers: both are reached through their context module, never called.
   defp doc_module?(module, _metadata) do
     name = inspect(module)
 
-    not (Enum.any?(@undocumented_prefixes, &String.starts_with?(name, &1)) or
-           String.ends_with?(name, "Worker") or
-           (module != PhoenixKit.Users.Auth.User and function_exported?(module, :__schema__, 1)))
+    name in @documented_exceptions or
+      not (Enum.any?(@undocumented_prefixes, &String.starts_with?(name, &1)) or
+             String.ends_with?(name, "Worker") or
+             (module != PhoenixKit.Users.Auth.User and function_exported?(module, :__schema__, 1)))
   end
 
   # Silences "reference to a filtered module" for backticked mentions of the
   # namespaces above: they stay plain code spans instead of dead links.
   defp skip_autolink?(reference) do
-    Enum.any?(@undocumented_prefixes, &String.starts_with?(reference, &1))
+    not Enum.any?(@documented_exceptions, fn mod ->
+      reference == mod or String.starts_with?(reference, mod <> ".")
+    end) and Enum.any?(@undocumented_prefixes, &String.starts_with?(reference, &1))
   end
 
   # Development aliases

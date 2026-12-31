@@ -55,9 +55,12 @@ defmodule PhoenixKit.Test.CSP do
   # threshold stays well under the boundary because it moves with the engine's build.
   @max_bytes 2_000_000
 
-  # A comment, or an inline element with its text: the text is consumed, so a tag spelled inside
-  # a script is not taken for one.
-  @element ~r{<!--.*?-->|<(script|style)(?=[\s/>])((?:"[^"]*"|'[^']*'|[^'">])*)>.*?(?:</\1\s*>|\z)}is
+  # A comment (including HTML5 short forms `<!-->` / `<!--->`), an RCDATA
+  # element (`<textarea>` / `<title>`, whose body is text, not tags), an inline
+  # `<script>` or `<style>` element (self-closing `/>` or with its body), or
+  # any other opening tag (so `<!--` or `<script>` inside a quoted attribute is
+  # consumed and cannot mislead the scan).
+  @element ~r{<!--(?:>|->|.*?(?:-->|\z))|<(textarea|title)(?=[\s/>])(?:"[^"]*"|'[^']*'|[^'">])*(?:/\s*>|>.*?(?:</\1\s*>|\z))|<(script|style)(?=[\s/>])((?:"[^"]*"|'[^']*'|[^'">])*?)(?:(/\s*>)|>.*?(?:</\2\s*>|\z))|<[a-z](?:"[^"]*"|'[^']*'|[^'">])*>}is
   @attribute ~r{([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?}
 
   @type policy :: Plug.Conn.t() | String.t()
@@ -208,11 +211,18 @@ defmodule PhoenixKit.Test.CSP do
               "(assert_nonced/2 takes any HTML string) or in a browser"
     end
 
-    for [_element, name, attributes] <- Regex.scan(@element, html),
+    for [_element, "", name, attributes | tail] <- Regex.scan(@element, html),
+        name != "",
         kind = kind(name),
         attributes_map = attributes(attributes),
         inline?(kind, attributes_map) do
-      {kind, "<#{name}#{attributes}>", attributes_map["nonce"]}
+      close =
+        case tail do
+          [self_close] when is_binary(self_close) and self_close != "" -> self_close
+          _ -> ">"
+        end
+
+      {kind, "<#{name}#{attributes}#{close}", attributes_map["nonce"]}
     end
   end
 

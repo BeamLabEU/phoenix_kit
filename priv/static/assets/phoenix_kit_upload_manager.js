@@ -206,12 +206,19 @@
   // file keeps its place. Returns the refs of the entries to cancel.
   UploadQueue.prototype.release = function() {
     var refs = [];
-    if (this.paused || this.offline || !this.count("queued")) return refs;
+    var waiting = this.count("queued");
+    if (this.paused || this.offline || !waiting) return refs;
     var sending = this.count("uploading");
+    var want = Math.min(waiting, this.tune.target - sending);
     // No transfer is free for the waiting file anyway.
-    if (this.tune.target <= sending) return refs;
+    if (want <= 0) return refs;
+    // Paused and untaken entries never yield, so if they fill the limit alone
+    // releasing skipped ones cannot open a slot.
+    var floor = sending + this.kept("paused") + this.untaken;
+    if (floor >= this.limit) return refs;
+    var needed = Math.min(want, this.limit - floor);
     for (var i = 0; i < this.items.length; i++) {
-      if (sending + this.kept() + this.lingering < this.limit) break;
+      if (this.limit - (sending + this.kept() + this.untaken) >= needed) break;
       var it = this.items[i];
       if (it.state !== "skipped" || !it.soft) continue;
       var ref = this._stop(it, "skipped");
@@ -347,6 +354,7 @@
           item.state = "failed";
           item.error = row.error;
           item.errorText = row.errorText || null;
+          this.stale[row.ref] = true;
           cancel.push(row.ref);
         } else if (row.done || (reentered && !this.offline)) {
           // The new entry is cancelled below, with the other ghosts.
@@ -976,7 +984,10 @@
     this.waiters = [];
     jobs[entry.ref] = this;
     asked[entry.ref] = true;
-    if (waitingPaused[entry.ref]) this.pause();
+    if (waitingPaused[entry.ref]) {
+      delete waitingPaused[entry.ref];
+      this.pause();
+    }
   }
 
   // One request. Resolves {status, offset}; rejects {aborted} / {network}.
@@ -1195,9 +1206,10 @@
   var chunked = {
     pause: function(ref) { if (jobs[ref]) jobs[ref].pause(); else waitingPaused[ref] = true; },
     resume: function(ref) { delete waitingPaused[ref]; if (jobs[ref]) jobs[ref].resume(); },
-    discard: function(ref) { if (jobs[ref]) jobs[ref].discard(); },
+    discard: function(ref) { delete waitingPaused[ref]; if (jobs[ref]) jobs[ref].discard(); },
     // Let go of the transfer but leave the partial file on the server.
-    stop: function(ref) { if (jobs[ref]) jobs[ref].stop(); },
+    stop: function(ref) { delete waitingPaused[ref]; if (jobs[ref]) jobs[ref].stop(); },
+    forget: function(ref) { delete waitingPaused[ref]; delete asked[ref]; },
     asked: function(ref) { return asked[ref] === true; },
     mute: function(ref) { if (jobs[ref]) jobs[ref].muted = true; },
     info: function(ref) {
@@ -1306,6 +1318,10 @@
     destroyed: function() {
       clearInterval(this.timer);
       if (this.observer) this.observer.disconnect();
+      if (this.queue) {
+        this.queue.items.forEach(function(it) { if (it.ref) chunked.forget(it.ref); });
+        Object.keys(this.queue.stale || {}).forEach(function(ref) { chunked.forget(ref); });
+      }
       this.scope.removeEventListener("input", this.onPick, true);
       this.scope.removeEventListener("change", this.onPick, true);
       this.scope.removeEventListener("drop", this.onDrop);

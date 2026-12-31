@@ -137,8 +137,8 @@ defmodule PhoenixKit.Notifications.DeliveryWorker do
         # Discard — a permanent failure must not consume retries.
         :ok
 
-      {:unexpected, other} ->
-        Logger.warning("[DeliveryWorker] unexpected deliver/2 result: #{inspect(other)}")
+      {:unexpected, _other} ->
+        Logger.warning("[DeliveryWorker] #{channel_key} delivery returned an unexpected result")
     end
   end
 
@@ -189,6 +189,7 @@ defmodule PhoenixKit.Notifications.DeliveryWorker do
         {:ok,
          %Notification{
            activity: entry,
+           activity_uuid: entry.uuid,
            recipient_uuid: recipient,
            metadata: entry.metadata || %{}
          }}

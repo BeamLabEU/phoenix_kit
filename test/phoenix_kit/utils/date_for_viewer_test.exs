@@ -64,6 +64,10 @@ defmodule PhoenixKit.Utils.DateForViewerTest do
 
     put("time_format", "h:i A")
     assert UtilsDate.for_viewer(@late, nil, as: :time, seconds: true) == "10:30:15 PM"
+
+    Gettext.with_locale(PhoenixKitWeb.Gettext, "zh", fn ->
+      assert UtilsDate.for_viewer(@late, nil, as: :time) == "10:30 下午"
+    end)
   end
 
   test ":short is the time today and the date otherwise" do
