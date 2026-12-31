@@ -62,7 +62,9 @@ and the value the user sees would disagree with what `phx-trigger-action` POSTs.
 > ⚠️ In the settings UI, do **not** mark a `<.checkbox>` `disabled` to express
 > "this doesn't apply right now". The component pairs the box with an
 > **un-disabled** hidden `value="false"` input, so a disabled box still submits
-> `false` and silently rewrites the stored setting on save.
+> `false` and silently rewrites the stored setting on save. A box that has to be
+> locked is `disabled` with the stored value as its `unchecked_value` (example in
+> `Core.Checkbox`).
 
 ### How long a session lives
 
