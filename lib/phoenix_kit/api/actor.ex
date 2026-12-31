@@ -28,6 +28,11 @@ defmodule PhoenixKit.API.Actor do
       call of such an actor with `approval_pending`. Set where an actor is built from a token or
       a key row that has a grant (`PhoenixKit.API.OAuth.Tokens.verify/2`,
       `PhoenixKit.API.Confirm.live_actor/1`); `false` for every other actor.
+    * `oauth_grant_uuid`, `oauth_client_uuid` - the OAuth connection the call came through
+      (`PhoenixKit.API.OAuth.Grant`) and its application (`PhoenixKit.API.OAuth.Client`), for a
+      tool that logs or tells apart the applications that call it. Set where `awaiting_approval`
+      is; `nil` for every other actor. The client is also `nil` when the grant of the key cannot
+      be found.
     * `client_token_hash` - the hash of the client token an anonymous public caller sent in the
       field its tool declares (`PhoenixKit.API.Tool`'s `:client_token`); `nil` when the tool
       declares none or the caller sent none. The raw token is never kept.
@@ -54,6 +59,8 @@ defmodule PhoenixKit.API.Actor do
             personal: false,
             requires_approval: false,
             awaiting_approval: false,
+            oauth_grant_uuid: nil,
+            oauth_client_uuid: nil,
             client_token_hash: nil,
             rate_limit_per_minute: nil,
             ip: nil
@@ -69,6 +76,8 @@ defmodule PhoenixKit.API.Actor do
           personal: boolean(),
           requires_approval: boolean(),
           awaiting_approval: boolean(),
+          oauth_grant_uuid: String.t() | nil,
+          oauth_client_uuid: String.t() | nil,
           client_token_hash: String.t() | nil,
           rate_limit_per_minute: pos_integer() | nil,
           ip: String.t() | nil

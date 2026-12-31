@@ -14,6 +14,8 @@ defmodule PhoenixKit.API.ActorTest do
     assert actor.awaiting_approval == false
     assert actor.key_uuid == nil
     assert actor.user_uuid == nil
+    assert actor.oauth_grant_uuid == nil
+    assert actor.oauth_client_uuid == nil
     assert actor.client_token_hash == nil
     assert actor.ip == nil
   end
@@ -31,6 +33,8 @@ defmodule PhoenixKit.API.ActorTest do
                :personal,
                :requires_approval,
                :awaiting_approval,
+               :oauth_grant_uuid,
+               :oauth_client_uuid,
                :client_token_hash,
                :rate_limit_per_minute,
                :ip
