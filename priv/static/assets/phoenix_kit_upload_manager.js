@@ -394,6 +394,24 @@
       }
     }
 
+    // A page can learn that a file was not saved one message after its entry
+    // has gone, and a file whose entry has gone reads as uploaded. The refused
+    // row that follows says otherwise. Only such a row has no uuid: an entry
+    // under a finished file's ref is a ghost, and goes below. The row is
+    // cancelled there too.
+    for (i = 0; i < rows.length; i++) {
+      var late = rows[i];
+      if (!late.error || late.uuid) continue;
+      for (var k = 0; k < this.items.length; k++) {
+        var over = this.items[k];
+        if (over.state !== "done" || over.ref !== late.ref) continue;
+        over.state = "failed";
+        over.error = late.error;
+        over.errorText = late.errorText || null;
+        over.bytes = 0;
+      }
+    }
+
     // An entry that belongs to a file this queue is finished with, or stopped,
     // should not be on the server. LiveView can put one back after the fact:
     // the browser's form-change message listing the file was built before the

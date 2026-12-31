@@ -125,6 +125,9 @@ defmodule PhoenixKit.Integrations.Probe do
             catch
               :throw, _value ->
                 exit({:throw, Enum.map(__STACKTRACE__, &Stacktrace.without_arguments/1)})
+
+              :exit, reason ->
+                exit(exit_shape(reason))
             after
               # Runs on success and on any exception or exit, so our own failure
               # never reaches the caller through the link. Only an untrappable
@@ -156,6 +159,24 @@ defmodule PhoenixKit.Integrations.Probe do
         {:error, gettext("The service did not respond in time")}
     end
   end
+
+  # What an exit may leave in the log: what happened and in which call, never the
+  # arguments. A pool that does not answer exits with the whole call, and the
+  # request with its credentials is one of them.
+  defp exit_shape(reason) when is_atom(reason), do: reason
+
+  defp exit_shape({reason, {module, function, arguments}})
+       when is_atom(module) and is_atom(function) and is_list(arguments),
+       do: {exit_shape(reason), {module, function, length(arguments)}}
+
+  defp exit_shape({error, stack}) when is_exception(error) and is_list(stack),
+    do: {error, Enum.map(stack, &Stacktrace.without_arguments/1)}
+
+  defp exit_shape(reason)
+       when is_tuple(reason) and tuple_size(reason) > 0 and is_atom(elem(reason, 0)),
+       do: {elem(reason, 0), :details_not_logged}
+
+  defp exit_shape(_reason), do: :details_not_logged
 
   # A result that lands in the instant the deadline fires must not be left behind
   # in the caller's mailbox: the caller is a LiveView, and it would log the stray

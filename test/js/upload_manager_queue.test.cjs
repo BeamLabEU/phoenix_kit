@@ -965,3 +965,38 @@ test("release() only cancels as many soft-skipped entries as needed to free slot
   assert.strictEqual(b.soft, true);
   assert.strictEqual(c.soft, true);
 });
+
+// The media browser hears of a partial upload from its page, one message after
+// the entry has gone.
+test("a refused row that arrives after the entry has gone turns the file from uploaded to failed", () => {
+  const q = new UploadQueue({ cap: 2, limit: 5, resumable: true });
+  const [a, b] = q.add(files(2));
+  q.tune.target = 2;
+  q.next(0);
+  const row = (ref, it) => ({ ref, uuid: "u-" + ref, key: it.key, size: it.size, progress: 60, done: false, error: "" });
+  q.observe([row("r1", a), row("r2", b)], 100);
+  q.observe([row("r2", b)], 110);
+  assert.strictEqual(a.state, "done");
+
+  const refused = { ref: "r1", uuid: "", key: a.key, size: a.size, progress: 0, done: false, error: "not_saved", errorText: "Not received in full" };
+  assert.deepStrictEqual(q.observe([row("r2", b), refused], 115), ["r1"]);
+  assert.strictEqual(a.state, "failed");
+  assert.strictEqual(a.errorText, "Not received in full");
+  assert.strictEqual(b.state, "uploading");
+
+  // The row goes once cancelled; the failure stays, and can be tried again.
+  q.observe([row("r2", b)], 400);
+  assert.strictEqual(a.state, "failed");
+  q.retry(a.id);
+  assert.strictEqual(a.state, "queued");
+});
+
+test("an entry LiveView puts back under a finished file's ref does not undo the finish", () => {
+  const q = new UploadQueue({ cap: 1, limit: 5 });
+  const [a] = q.add(files(1));
+  q.next(0);
+  q.observe([{ ref: "r1", uuid: "u1", key: a.key, size: a.size, progress: 60, done: false, error: "" }], 100);
+  q.observe([], 110);
+  q.observe([{ ref: "r1", uuid: "u2", key: a.key, size: a.size, progress: 0, done: false, error: "not_accepted" }], 200);
+  assert.strictEqual(a.state, "done");
+});

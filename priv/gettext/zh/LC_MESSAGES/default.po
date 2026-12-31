@@ -2080,7 +2080,7 @@ msgstr "设置"
 msgid "Shared across modules"
 msgstr "跨模块共享"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:450
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:459
 #: lib/phoenix_kit_web/users/registration.html.heex:256
 #, elixir-autogen, elixir-format
 msgid "Sign in"
@@ -4110,7 +4110,7 @@ msgid "Copy the key and paste it into the form above"
 msgstr "复制密钥并粘贴到上方表单中"
 
 #: lib/phoenix_kit/integrations/integrations.ex:1574
-#: lib/phoenix_kit/integrations/probe.ex:147
+#: lib/phoenix_kit/integrations/probe.ex:150
 #, elixir-autogen, elixir-format
 msgid "Could not reach the service"
 msgstr "无法连接到该服务"
@@ -11311,7 +11311,7 @@ msgstr "这已经是您的账户。"
 msgid "The CA certificate is not a valid PEM bundle (expected a -----BEGIN CERTIFICATE----- block)"
 msgstr "该 CA 证书不是有效的 PEM 证书包（应包含 -----BEGIN CERTIFICATE----- 块）"
 
-#: lib/phoenix_kit/integrations/probe.ex:156
+#: lib/phoenix_kit/integrations/probe.ex:159
 #, elixir-autogen, elixir-format
 msgid "The service did not respond in time"
 msgstr "服务未及时响应"
@@ -18353,7 +18353,7 @@ msgstr ""
 "如果您没有预期收到此邀请，可以放心忽略此电子邮件。\n"
 
 #: lib/phoenix_kit/email/core_templates.ex:240
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:410
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:419
 #, elixir-autogen, elixir-format
 msgid "Notification"
 msgstr "通知"
@@ -22137,7 +22137,7 @@ msgstr "返回我的账户"
 msgid "My account"
 msgstr "我的账户"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:180
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:179
 #: lib/phoenix_kit_web/users/session.ex:215
 #, elixir-autogen, elixir-format
 msgid "You are now acting as %{organization}."
@@ -29171,8 +29171,8 @@ msgstr "在此 iPhone 上接收通知"
 msgid "Group notifications that arrive within"
 msgstr "将在"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:439
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:451
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:448
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:460
 #, elixir-autogen, elixir-format
 msgid "Home"
 msgstr "首页"
@@ -29182,12 +29182,12 @@ msgstr "首页"
 msgid "How to"
 msgstr "操作方法"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:430
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:439
 #, elixir-autogen, elixir-format
 msgid "It is for %{target}."
 msgstr "它是发给 %{target} 的。"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:445
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:454
 #, elixir-autogen, elixir-format
 msgid "It may be for another account, or it is too old. Sign in with the account it is for to see it."
 msgstr "它可能是发给另一个账户的，或已过期。请使用对应账户登录后查看。"
@@ -29270,12 +29270,12 @@ msgid "Show what happened on a locked screen (otherwise only “New notification
 msgstr "在锁屏上显示发生了什么（否则只显示“新通知”或“3 条待处理通知”）"
 
 #: lib/phoenix_kit_web/components/core/modal.ex:280
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:465
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:474
 #, elixir-autogen, elixir-format
 msgid "Stay"
 msgstr "留在此处"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:464
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:473
 #, elixir-autogen, elixir-format
 msgid "Switch and open"
 msgstr "切换并打开"
@@ -29300,13 +29300,13 @@ msgstr "此浏览器无法显示网站通知。"
 msgid "This browser's notification service isn't supported."
 msgstr "不支持此浏览器的通知服务。"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:436
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:443
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:445
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:452
 #, elixir-autogen, elixir-format
 msgid "This notification can't be opened here"
 msgstr "无法在此打开此通知"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:428
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:437
 #, elixir-autogen, elixir-format
 msgid "This notification is for another account"
 msgstr "此通知属于另一个账户"
@@ -29316,8 +29316,8 @@ msgstr "此通知属于另一个账户"
 msgid "Turn on in this browser"
 msgstr "在此浏览器中开启"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:419
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:431
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:428
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:440
 #, elixir-autogen, elixir-format
 msgid "You're using %{current}."
 msgstr "你正在使用 %{current}。"
@@ -31739,12 +31739,12 @@ msgstr "此通知会发送自己的电子邮件。此处的文字仅用于其汇
 msgid "Emails about a new sign-in or a change to your passkeys are sent even with Email off here."
 msgstr "即使此处关闭了电子邮件，关于新登录或通行密钥更改的邮件仍会发送。"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:420
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:429
 #, elixir-autogen, elixir-format
 msgid "Opening it switches you to %{organization} on this site, in your other tabs too, until you switch back."
 msgstr "打开后，你在本网站上（包括其他标签页）将切换到 %{organization}，直到你切换回来。"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:417
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:426
 #, elixir-autogen, elixir-format
 msgid "This is for your work at %{organization}"
 msgstr "这与你在 %{organization} 的工作有关"

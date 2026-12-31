@@ -2090,7 +2090,7 @@ msgid "Shared across modules"
 msgstr "Jagatud moodulite vahel"
 
 ## Login page translations
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:450
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:459
 #: lib/phoenix_kit_web/users/registration.html.heex:256
 #, elixir-autogen, elixir-format
 msgid "Sign in"
@@ -4121,7 +4121,7 @@ msgid "Copy the key and paste it into the form above"
 msgstr "Kopeeri võti ja kleebi see ülalolevasse vormi"
 
 #: lib/phoenix_kit/integrations/integrations.ex:1574
-#: lib/phoenix_kit/integrations/probe.ex:147
+#: lib/phoenix_kit/integrations/probe.ex:150
 #, elixir-autogen, elixir-format
 msgid "Could not reach the service"
 msgstr "Teenusele ei saanud juurde pääseda"
@@ -11352,7 +11352,7 @@ msgstr "See on juba teie konto."
 msgid "The CA certificate is not a valid PEM bundle (expected a -----BEGIN CERTIFICATE----- block)"
 msgstr "CA sertifikaat pole kehtiv PEM-komplekt (oodati plokki -----BEGIN CERTIFICATE-----)"
 
-#: lib/phoenix_kit/integrations/probe.ex:156
+#: lib/phoenix_kit/integrations/probe.ex:159
 #, elixir-autogen, elixir-format
 msgid "The service did not respond in time"
 msgstr "Teenus ei vastanud õigeaegselt"
@@ -18356,7 +18356,7 @@ msgid "Hi {{user_email}},\n\n{{organization_name}} has invited you to join their
 msgstr "Tere, {{user_email}},\n\n{{organization_name}} kutsus teid oma organisatsiooniga liituma.\n\nKutse vastuvõtmiseks registreerige alloleva nupuga konto.\n\n[Võta kutse vastu]({{registration_url}})\n\nKui nupp ei tööta, avage see link: [{{registration_url}}]({{registration_url}})\n\nSee kutselink aegub 7 päeva pärast.\n\nKui te seda kutset ei oodanud, võite selle e-kirja julgelt tähelepanuta jätta.\n"
 
 #: lib/phoenix_kit/email/core_templates.ex:240
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:410
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:419
 #, elixir-autogen, elixir-format
 msgid "Notification"
 msgstr "Teavitus"
@@ -22155,7 +22155,7 @@ msgstr "Tagasi minu kontole"
 msgid "My account"
 msgstr "Minu konto"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:180
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:179
 #: lib/phoenix_kit_web/users/session.ex:215
 #, elixir-autogen, elixir-format
 msgid "You are now acting as %{organization}."
@@ -29183,8 +29183,8 @@ msgstr "Saa teavitusi sellesse iPhone'i"
 msgid "Group notifications that arrive within"
 msgstr "Ühenda üheks teavitused, mis saabuvad"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:439
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:451
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:448
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:460
 #, elixir-autogen, elixir-format
 msgid "Home"
 msgstr "Avaleht"
@@ -29194,12 +29194,12 @@ msgstr "Avaleht"
 msgid "How to"
 msgstr "Kuidas"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:430
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:439
 #, elixir-autogen, elixir-format
 msgid "It is for %{target}."
 msgstr "See on kasutajale %{target}."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:445
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:454
 #, elixir-autogen, elixir-format
 msgid "It may be for another account, or it is too old. Sign in with the account it is for to see it."
 msgstr "See võib olla teisele kontole või liiga vana. Selle nägemiseks logi sisse kontoga, kellele see on."
@@ -29282,12 +29282,12 @@ msgid "Show what happened on a locked screen (otherwise only “New notification
 msgstr "Näita lukustatud ekraanil, mis juhtus (muidu ainult „Uus teavitus“ või „3 ootel teavitust“)"
 
 #: lib/phoenix_kit_web/components/core/modal.ex:280
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:465
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:474
 #, elixir-autogen, elixir-format
 msgid "Stay"
 msgstr "Jää"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:464
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:473
 #, elixir-autogen, elixir-format
 msgid "Switch and open"
 msgstr "Vaheta ja ava"
@@ -29312,13 +29312,13 @@ msgstr "See brauser ei saa veebisaitide teavitusi näidata."
 msgid "This browser's notification service isn't supported."
 msgstr "Selle brauseri teavitusteenust ei toetata."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:436
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:443
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:445
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:452
 #, elixir-autogen, elixir-format
 msgid "This notification can't be opened here"
 msgstr "Seda teavitust ei saa siin avada"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:428
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:437
 #, elixir-autogen, elixir-format
 msgid "This notification is for another account"
 msgstr "See teavitus on teisele kontole"
@@ -29328,8 +29328,8 @@ msgstr "See teavitus on teisele kontole"
 msgid "Turn on in this browser"
 msgstr "Lülita selles brauseris sisse"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:419
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:431
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:428
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:440
 #, elixir-autogen, elixir-format
 msgid "You're using %{current}."
 msgstr "Kasutad praegu kontot %{current}."
@@ -31747,12 +31747,12 @@ msgstr "See teavitus saadab oma e-kirja. Siinset sõnastust kasutatakse ainult s
 msgid "Emails about a new sign-in or a change to your passkeys are sent even with Email off here."
 msgstr "E-kirjad uue sisselogimise või pääsuvõtmete muutmise kohta saadetakse ka siis, kui e-post on siin välja lülitatud."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:420
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:429
 #, elixir-autogen, elixir-format
 msgid "Opening it switches you to %{organization} on this site, in your other tabs too, until you switch back."
 msgstr "Avamisel lülitud sellel saidil ümber organisatsioonile %{organization}, ka teistel vahekaartidel, kuni tagasi vahetad."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:417
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:426
 #, elixir-autogen, elixir-format
 msgid "This is for your work at %{organization}"
 msgstr "See puudutab sinu tööd organisatsioonis %{organization}"

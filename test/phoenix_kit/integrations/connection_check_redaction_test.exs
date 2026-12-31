@@ -38,6 +38,22 @@ defmodule PhoenixKit.Integrations.ConnectionCheckRedactionTest do
     refute log =~ @secret
   end
 
+  test "an exit says what happened and where, never an argument, named or not" do
+    for {reason, shown} <- [
+          {{:timeout, {GenServer, :call, [:pool, {:get, "/bot#{@secret}/getMe"}, 5000]}},
+           "{:timeout, {GenServer, :call, 3}}"},
+          {{{:badmatch, @secret}, [{Pool, :go, [@secret], []}]}, "details_not_logged"},
+          {{:bad, @secret}, "{:bad, :details_not_logged}"},
+          {@secret, "details_not_logged"},
+          {:normal, ":normal"}
+        ] do
+      log = capture_log(fn -> assert {:error, _} = Probe.run(fn -> exit(reason) end) end)
+
+      assert log =~ shown
+      refute log =~ @secret
+    end
+  end
+
   test "a bot token the HTTP client refuses to send is not logged" do
     {:ok, listener} = :gen_tcp.listen(0, [:binary, active: false, ip: {127, 0, 0, 1}])
     {:ok, port} = :inet.port(listener)

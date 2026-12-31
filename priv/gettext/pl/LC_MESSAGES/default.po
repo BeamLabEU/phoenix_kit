@@ -2086,7 +2086,7 @@ msgstr "Ustawienia"
 msgid "Shared across modules"
 msgstr "Wspólne dla modułów"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:450
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:459
 #: lib/phoenix_kit_web/users/registration.html.heex:256
 #, elixir-autogen, elixir-format
 msgid "Sign in"
@@ -4116,7 +4116,7 @@ msgid "Copy the key and paste it into the form above"
 msgstr "Skopiuj klucz i wklej go do formularza powyżej"
 
 #: lib/phoenix_kit/integrations/integrations.ex:1574
-#: lib/phoenix_kit/integrations/probe.ex:147
+#: lib/phoenix_kit/integrations/probe.ex:150
 #, elixir-autogen, elixir-format
 msgid "Could not reach the service"
 msgstr "Nie udało się połączyć z usługą"
@@ -11371,7 +11371,7 @@ msgstr "To już jest Twoje konto."
 msgid "The CA certificate is not a valid PEM bundle (expected a -----BEGIN CERTIFICATE----- block)"
 msgstr "Certyfikat CA nie jest prawidłowym pakietem PEM (oczekiwano bloku -----BEGIN CERTIFICATE-----)"
 
-#: lib/phoenix_kit/integrations/probe.ex:156
+#: lib/phoenix_kit/integrations/probe.ex:159
 #, elixir-autogen, elixir-format
 msgid "The service did not respond in time"
 msgstr "Usługa nie odpowiedziała na czas"
@@ -18398,7 +18398,7 @@ msgid "Hi {{user_email}},\n\n{{organization_name}} has invited you to join their
 msgstr "Cześć {{user_email}},\n\n{{organization_name}} zaprasza Cię do swojej organizacji.\n\nAby przyjąć zaproszenie, załóż konto, klikając przycisk poniżej.\n\n[Przyjmij zaproszenie]({{registration_url}})\n\nJeśli przycisk nie działa, otwórz ten link: [{{registration_url}}]({{registration_url}})\n\nLink z zaproszeniem wygaśnie za 7 dni.\n\nJeśli nie spodziewasz się tego zaproszenia, możesz spokojnie zignorować tę wiadomość.\n"
 
 #: lib/phoenix_kit/email/core_templates.ex:240
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:410
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:419
 #, elixir-autogen, elixir-format
 msgid "Notification"
 msgstr "Powiadomienie"
@@ -22212,7 +22212,7 @@ msgstr "Powrót do mojego konta"
 msgid "My account"
 msgstr "Moje konto"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:180
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:179
 #: lib/phoenix_kit_web/users/session.ex:215
 #, elixir-autogen, elixir-format
 msgid "You are now acting as %{organization}."
@@ -29259,8 +29259,8 @@ msgstr "Otrzymuj powiadomienia na tym iPhonie"
 msgid "Group notifications that arrive within"
 msgstr "Grupuj powiadomienia, które przyjdą w ciągu"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:439
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:451
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:448
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:460
 #, elixir-autogen, elixir-format
 msgid "Home"
 msgstr "Strona główna"
@@ -29270,12 +29270,12 @@ msgstr "Strona główna"
 msgid "How to"
 msgstr "Jak to zrobić"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:430
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:439
 #, elixir-autogen, elixir-format
 msgid "It is for %{target}."
 msgstr "Jest dla %{target}."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:445
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:454
 #, elixir-autogen, elixir-format
 msgid "It may be for another account, or it is too old. Sign in with the account it is for to see it."
 msgstr "Może być dla innego konta albo jest zbyt stare. Zaloguj się na konto, dla którego jest, aby je zobaczyć."
@@ -29358,12 +29358,12 @@ msgid "Show what happened on a locked screen (otherwise only “New notification
 msgstr "Pokazuj na zablokowanym ekranie, co się stało (inaczej tylko „Nowe powiadomienie” lub „3 oczekujące powiadomienia”)"
 
 #: lib/phoenix_kit_web/components/core/modal.ex:280
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:465
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:474
 #, elixir-autogen, elixir-format
 msgid "Stay"
 msgstr "Zostań"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:464
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:473
 #, elixir-autogen, elixir-format
 msgid "Switch and open"
 msgstr "Przełącz i otwórz"
@@ -29388,13 +29388,13 @@ msgstr "Ta przeglądarka nie może wyświetlać powiadomień z witryn."
 msgid "This browser's notification service isn't supported."
 msgstr "Usługa powiadomień tej przeglądarki nie jest obsługiwana."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:436
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:443
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:445
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:452
 #, elixir-autogen, elixir-format
 msgid "This notification can't be opened here"
 msgstr "Tego powiadomienia nie można tu otworzyć"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:428
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:437
 #, elixir-autogen, elixir-format
 msgid "This notification is for another account"
 msgstr "To powiadomienie jest dla innego konta"
@@ -29404,8 +29404,8 @@ msgstr "To powiadomienie jest dla innego konta"
 msgid "Turn on in this browser"
 msgstr "Włącz w tej przeglądarce"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:419
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:431
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:428
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:440
 #, elixir-autogen, elixir-format
 msgid "You're using %{current}."
 msgstr "Używasz konta %{current}."
@@ -31830,12 +31830,12 @@ msgstr "To powiadomienie wysyła własny e-mail. Tutejsza treść jest używana 
 msgid "Emails about a new sign-in or a change to your passkeys are sent even with Email off here."
 msgstr "E-maile o nowym logowaniu lub zmianie kluczy dostępu są wysyłane nawet wtedy, gdy e-mail jest tutaj wyłączony."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:420
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:429
 #, elixir-autogen, elixir-format
 msgid "Opening it switches you to %{organization} on this site, in your other tabs too, until you switch back."
 msgstr "Otwarcie przełączy Cię na %{organization} w tej witrynie, także w innych kartach, dopóki nie przełączysz się z powrotem."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:417
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:426
 #, elixir-autogen, elixir-format
 msgid "This is for your work at %{organization}"
 msgstr "To dotyczy Twojej pracy w %{organization}"

@@ -2086,7 +2086,7 @@ msgstr ""
 msgid "Shared across modules"
 msgstr ""
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:450
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:459
 #: lib/phoenix_kit_web/users/registration.html.heex:256
 #, elixir-autogen, elixir-format
 msgid "Sign in"
@@ -4116,7 +4116,7 @@ msgid "Copy the key and paste it into the form above"
 msgstr ""
 
 #: lib/phoenix_kit/integrations/integrations.ex:1574
-#: lib/phoenix_kit/integrations/probe.ex:147
+#: lib/phoenix_kit/integrations/probe.ex:150
 #, elixir-autogen, elixir-format
 msgid "Could not reach the service"
 msgstr ""
@@ -11343,7 +11343,7 @@ msgstr ""
 msgid "The CA certificate is not a valid PEM bundle (expected a -----BEGIN CERTIFICATE----- block)"
 msgstr ""
 
-#: lib/phoenix_kit/integrations/probe.ex:156
+#: lib/phoenix_kit/integrations/probe.ex:159
 #, elixir-autogen, elixir-format
 msgid "The service did not respond in time"
 msgstr ""
@@ -18347,7 +18347,7 @@ msgid "Hi {{user_email}},\n\n{{organization_name}} has invited you to join their
 msgstr ""
 
 #: lib/phoenix_kit/email/core_templates.ex:240
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:410
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:419
 #, elixir-autogen, elixir-format
 msgid "Notification"
 msgstr ""
@@ -22146,7 +22146,7 @@ msgstr "Back to my account"
 msgid "My account"
 msgstr "My account"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:180
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:179
 #: lib/phoenix_kit_web/users/session.ex:215
 #, elixir-autogen, elixir-format
 msgid "You are now acting as %{organization}."
@@ -29164,8 +29164,8 @@ msgstr ""
 msgid "Group notifications that arrive within"
 msgstr ""
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:439
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:451
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:448
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:460
 #, elixir-autogen, elixir-format
 msgid "Home"
 msgstr ""
@@ -29175,12 +29175,12 @@ msgstr ""
 msgid "How to"
 msgstr ""
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:430
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:439
 #, elixir-autogen, elixir-format
 msgid "It is for %{target}."
 msgstr ""
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:445
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:454
 #, elixir-autogen, elixir-format
 msgid "It may be for another account, or it is too old. Sign in with the account it is for to see it."
 msgstr ""
@@ -29263,12 +29263,12 @@ msgid "Show what happened on a locked screen (otherwise only “New notification
 msgstr ""
 
 #: lib/phoenix_kit_web/components/core/modal.ex:280
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:465
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:474
 #, elixir-autogen, elixir-format
 msgid "Stay"
 msgstr ""
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:464
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:473
 #, elixir-autogen, elixir-format
 msgid "Switch and open"
 msgstr ""
@@ -29293,13 +29293,13 @@ msgstr ""
 msgid "This browser's notification service isn't supported."
 msgstr ""
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:436
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:443
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:445
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:452
 #, elixir-autogen, elixir-format
 msgid "This notification can't be opened here"
 msgstr ""
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:428
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:437
 #, elixir-autogen, elixir-format
 msgid "This notification is for another account"
 msgstr ""
@@ -29309,8 +29309,8 @@ msgstr ""
 msgid "Turn on in this browser"
 msgstr ""
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:419
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:431
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:428
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:440
 #, elixir-autogen, elixir-format
 msgid "You're using %{current}."
 msgstr ""
@@ -31728,12 +31728,12 @@ msgstr ""
 msgid "Emails about a new sign-in or a change to your passkeys are sent even with Email off here."
 msgstr ""
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:420
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:429
 #, elixir-autogen, elixir-format
 msgid "Opening it switches you to %{organization} on this site, in your other tabs too, until you switch back."
 msgstr ""
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:417
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:426
 #, elixir-autogen, elixir-format
 msgid "This is for your work at %{organization}"
 msgstr ""

@@ -36,7 +36,8 @@ No new core database migration (latest stays V243). Reload the kit's vendored Ja
   organization gets notifications on their own account, but the record opens only while they act
   for it. Such a notification now leads to a page that says so, with "Switch and open"; whoever
   already acts for the organization goes straight to the record, someone acting for an
-  organization who clicks a personal notification is asked to switch back first, and someone
+  organization who clicks a personal notification (a push too, whether or not account switching
+  is on) is asked to switch back first, and someone
   signed out signs in first. It covers the bell, the inbox, email, Telegram, SMS and push. The
   site says which organization a notification is for, with `notification_organization/2` on the
   record's handler or `"notification_organization_uuid"` in the metadata
@@ -122,7 +123,7 @@ No new core database migration (latest stays V243). Reload the kit's vendored Ja
   and Telegram cards no longer show interactive checkboxes for non-routable heading types.
 - **Mail, connection-check and redaction hardening:**
   - Delivery errors and connection-check crashes (including positional arguments, `MatchError`
-    tuples, and thrown values in `Integrations.Probe`) redact credentials, tokens and URLs before
+    tuples, thrown values and the arguments of a call that exits in `Integrations.Probe`) redact credentials, tokens and URLs before
     logging; test-send failures surface readable messages (`SendErrorMessage`).
   - Failed mail adapter sends log a redacted stacktrace without leaking the message body;
     `:mimemail` debug logging of subjects and addresses is suppressed at boot unless configured.

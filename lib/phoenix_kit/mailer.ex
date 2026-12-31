@@ -245,14 +245,14 @@ defmodule PhoenixKit.Mailer do
     error ->
       Logger.error(
         "[PhoenixKit.Mailer] #{inspect(template_name)} mail not sent: " <>
-          "#{inspect(error.__struct__)}#{Stacktrace.format(__STACKTRACE__)}"
+          "#{inspect(error.__struct__)}\n#{Stacktrace.format(__STACKTRACE__)}"
       )
 
       {:error, {:render_failed, error.__struct__}}
   catch
     :exit, _reason ->
       Logger.error(
-        "[PhoenixKit.Mailer] #{inspect(template_name)} mail not sent: exit" <>
+        "[PhoenixKit.Mailer] #{inspect(template_name)} mail not sent: exit\n" <>
           Stacktrace.format(__STACKTRACE__)
       )
 
@@ -260,7 +260,7 @@ defmodule PhoenixKit.Mailer do
 
     :throw, _value ->
       Logger.error(
-        "[PhoenixKit.Mailer] #{inspect(template_name)} mail not sent: throw" <>
+        "[PhoenixKit.Mailer] #{inspect(template_name)} mail not sent: throw\n" <>
           Stacktrace.format(__STACKTRACE__)
       )
 
@@ -1140,14 +1140,14 @@ defmodule PhoenixKit.Mailer do
     error ->
       Logger.error(
         "[PhoenixKit.Mailer] magic link mail not sent: " <>
-          "#{inspect(error.__struct__)}#{Stacktrace.format(__STACKTRACE__)}"
+          "#{inspect(error.__struct__)}\n#{Stacktrace.format(__STACKTRACE__)}"
       )
 
       {:error, {:render_failed, error.__struct__}}
   catch
     :exit, _reason ->
       Logger.error(
-        "[PhoenixKit.Mailer] magic link mail not sent: exit" <>
+        "[PhoenixKit.Mailer] magic link mail not sent: exit\n" <>
           Stacktrace.format(__STACKTRACE__)
       )
 
@@ -1155,7 +1155,7 @@ defmodule PhoenixKit.Mailer do
 
     :throw, _value ->
       Logger.error(
-        "[PhoenixKit.Mailer] magic link mail not sent: throw" <>
+        "[PhoenixKit.Mailer] magic link mail not sent: throw\n" <>
           Stacktrace.format(__STACKTRACE__)
       )
 

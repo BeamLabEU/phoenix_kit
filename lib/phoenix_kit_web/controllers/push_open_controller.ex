@@ -10,7 +10,8 @@ defmodule PhoenixKitWeb.PushOpenController do
        inbox for a summary, when the account may open the inbox);
     2. **it is for another account signed in to this browser, and this
        browser may switch to it** (`MultiSession.gate_allowed?/1`, the account
-       in `list_accounts/1`, not a borrowed one) → "This notification is for
+       in `list_accounts/1`, not a borrowed one), or for the person acting for
+       the company in use (always: it is their own) → "This notification is for
        Owner. You're using Anna." with **Switch and open** — a POST with a
        CSRF token, which checks everything again — and **Stay**;
     3. **anything else** (a handle that is forged, altered or expired, or an
@@ -81,6 +82,9 @@ defmodule PhoenixKitWeb.PushOpenController do
           person_uuid(conn) == target and OpenLink.open_path?(opened.link) ->
             redirect(conn, to: opened.link)
 
+          person = person_behind(conn, target) ->
+            ask_account(conn, handle, %{user: person})
+
           entry = switchable(conn, &(&1 == target)) ->
             ask_account(conn, handle, entry)
 
@@ -124,12 +128,7 @@ defmodule PhoenixKitWeb.PushOpenController do
         })
 
       {:leave, person_user, _notification} ->
-        render_page(conn, :switch, %{
-          target: account_label(person_user),
-          current: account_label(conn.assigns.phoenix_kit_current_user),
-          action: OpenLink.open_path(id),
-          csrf_token: CSRFProtection.get_csrf_token()
-        })
+        ask_account(conn, id, %{user: person_user})
 
       {:account, entry} ->
         ask_account(conn, id, entry)
@@ -152,7 +151,7 @@ defmodule PhoenixKitWeb.PushOpenController do
         enter(conn, company, notification)
 
       {:leave, _person_user, notification} ->
-        leave(conn, notification)
+        leave(conn, &link(notification, &1))
 
       {:account, entry} ->
         case MultiSession.switch_to(conn, entry.ref) do
@@ -191,11 +190,21 @@ defmodule PhoenixKitWeb.PushOpenController do
     end
   end
 
-  defp leave(conn, notification) do
+  # Back to the person, then to what `path` answers for them.
+  defp leave(conn, path) do
     case MultiSession.leave_organization(conn) do
-      {:ok, conn, user} -> redirect(conn, to: link(notification, user))
+      {:ok, conn, user} -> redirect(conn, to: path.(user))
       _ -> generic(conn)
     end
+  end
+
+  # The person `target` when they are the one acting for the company in use:
+  # their own notification, whether or not this site switches between accounts.
+  defp person_behind(conn, target) do
+    current = conn.assigns[:phoenix_kit_current_user]
+
+    if current && current.uuid != target && person_uuid(conn) == target,
+      do: Auth.get_user(target)
   end
 
   # Signed out is answered before the id is looked at, so it tells nothing
@@ -221,7 +230,7 @@ defmodule PhoenixKitWeb.PushOpenController do
 
       # One that names a company they no longer work for does not open.
       is_nil(organization) ->
-        decide_personal(conn, current, person, notification)
+        decide_personal(conn, current, notification)
 
       entry = switchable(conn, &reader?(notification, &1)) ->
         {:account, entry}
@@ -231,18 +240,15 @@ defmodule PhoenixKitWeb.PushOpenController do
     end
   end
 
-  defp decide_personal(conn, current, person, notification) do
+  defp decide_personal(conn, current, notification) do
     cond do
       notification.recipient_uuid == current.uuid ->
         {:open, notification, current}
 
       # A personal or staff notification opened while acting for a company:
       # switch back to the person rather than opening it under the company.
-      person != current.uuid and notification.recipient_uuid == person ->
-        case Auth.get_user(person) do
-          %User{} = user -> {:leave, user, notification}
-          _ -> :generic
-        end
+      user = person_behind(conn, notification.recipient_uuid) ->
+        {:leave, user, notification}
 
       entry = switchable(conn, &reader?(notification, &1)) ->
         {:account, entry}
@@ -288,6 +294,9 @@ defmodule PhoenixKitWeb.PushOpenController do
       # Already that account (a second click, a switch in another tab).
       match?(%User{uuid: ^target}, conn.assigns[:phoenix_kit_current_user]) ->
         redirect(conn, to: destination(conn.assigns[:phoenix_kit_current_scope], opened))
+
+      person_behind(conn, target) ->
+        leave(conn, &destination(Scope.for_user(&1), opened))
 
       entry = switchable(conn, &(&1 == target)) ->
         case MultiSession.switch_to(conn, entry.ref) do
