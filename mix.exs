@@ -208,13 +208,15 @@ defmodule PhoenixKit.MixProject do
       # `PhoenixKit.Install.ViewerLibraries`), and core's markup passes the
       # documented attributes.
       #
-      # `~> 0.17` is `>= 0.17.0 and < 1.0.0` (two segments lock only the
-      # major). The FLOOR moves by hand, when a fix must reach every host: a
+      # Any 0.x from the floor up (Leaf keeps 0.x additive; 1.0.0 is the next
+      # break). The FLOOR moves by hand, when a fix must reach every host: a
       # host with an older Leaf locked keeps it through
-      # `mix deps.update phoenix_kit` otherwise. Never write it with three
-      # segments (`~> 0.17.1` would stop at 0.18.0); for a patch floor use
-      # `">= 0.17.N and < 1.0.0"`.
-      {:leaf, "~> 0.17"},
+      # `mix deps.update phoenix_kit` otherwise. Written as a range, never
+      # with `~>` and three segments (`~> 0.18.3` would stop at 0.19.0).
+      #
+      # 0.18.3: 0.18.1 and 0.18.2 replaced the document whenever `content`
+      # changed, which broke publishing's restored text and comments' typing.
+      {:leaf, ">= 0.18.3 and < 1.0.0"},
 
       # Markdown → HTML (comrak). Declared here in core so every module shares
       # one resolved version instead of each pulling its own and risking
