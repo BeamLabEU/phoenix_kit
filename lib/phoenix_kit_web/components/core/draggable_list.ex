@@ -98,6 +98,43 @@ defmodule PhoenixKitWeb.Components.Core.DraggableList do
         <:empty>{gettext("No values yet.")}</:empty>
       </.draggable_list>
 
+  ## In a form, by keyboard, on a touch screen
+
+  `input_name` puts the order into the surrounding form: each item carries a
+  hidden input of that name holding its id, the inputs move with their items,
+  and the form posts them in the order shown. A move also fires an `input`
+  event, so the form's `phx-change` sees the new order. Without `on_reorder`
+  nothing else is sent; with it, both happen.
+
+      <.form for={@form} id="stack-form" phx-change="validate" phx-submit="save">
+        <.draggable_list
+          id="stack-order"
+          items={@photos}
+          input_name="order[]"
+          keyboard
+          touch_delay={250}
+          cols={5}
+        >
+          <:item :let={photo}><img src={photo.thumb} alt="" draggable="false" /></:item>
+        </.draggable_list>
+      </.form>
+
+  Save receives `%{"order" => [id1, id2, …]}`. A `phx-change` handler that
+  re-renders the list must render it in the posted order (or the patch puts
+  the items back); one that does not care can pass `phx-update="ignore"`,
+  which keeps whatever the person arranged until the next mount. An item
+  dragged into another form-mode list of the same `group` takes that list's
+  `input_name`.
+
+  `keyboard` makes every item a Tab stop that moves with the arrow keys (up
+  or left earlier, down or right later, one place at a time, a grid
+  included) and Home / End. A key pressed inside the item's own inputs or
+  buttons is theirs. In event mode each move sends `on_reorder` like a drop.
+
+  `touch_delay` is how long a finger must rest on an item before it lifts:
+  a swipe across the list then scrolls the page instead of dragging. A mouse
+  still drags at once.
+
   `:empty` renders when `items` is empty, inside the container as a
   `.sortable-ignore` block, so the hook never counts it as an item and a
   grouped list that is empty still takes a drop. Without it an
@@ -115,7 +152,25 @@ defmodule PhoenixKitWeb.Components.Core.DraggableList do
     default: nil,
     doc: "Function to extract ID from item, defaults to &(&1.id)"
 
-  attr :on_reorder, :string, required: true, doc: "Event name to send on reorder"
+  attr :on_reorder, :string,
+    default: nil,
+    doc: "Event name to send on reorder. Required unless `input_name` is set."
+
+  attr :input_name, :string,
+    default: nil,
+    doc:
+      "Form mode: each item carries a hidden input of this name (e.g. `\"order[]\"`) holding its id, so the form posts the order. Without `on_reorder` no event is sent."
+
+  attr :keyboard, :boolean,
+    default: false,
+    doc:
+      "Items take the focus and move with the arrow keys (earlier / later) and Home / End (to either end)."
+
+  attr :touch_delay, :integer,
+    default: nil,
+    doc:
+      "Milliseconds a finger holds an item before it lifts (a mouse drags at once), so a swipe over the list still scrolls. About 250 suits most lists."
+
   attr :layout, :atom, default: :grid, values: [:grid, :list], doc: "Layout mode"
 
   attr :cols, :any,
@@ -162,6 +217,11 @@ defmodule PhoenixKitWeb.Components.Core.DraggableList do
       "Rendered when `items` is empty, inside the container but ignored by the drag hook. Without it an empty list renders the empty container."
 
   def draggable_list(assigns) do
+    if assigns[:draggable] != false and is_nil(assigns[:on_reorder]) and
+         is_nil(assigns[:input_name]) do
+      raise ArgumentError, "<.draggable_list> needs on_reorder or input_name"
+    end
+
     item_id_fn = assigns[:item_id] || fn item -> item.id end
     layout = assigns[:layout] || :grid
     cols_class = if layout == :grid, do: cols_to_class(assigns[:cols] || 4), else: nil
@@ -193,6 +253,9 @@ defmodule PhoenixKitWeb.Components.Core.DraggableList do
       data-sortable-hide-source={if @draggable, do: to_string(@hide_source)}
       data-sortable-handle={if @draggable, do: @sortable_handle}
       data-sortable-group={if @draggable, do: @group}
+      data-sortable-input={if @draggable, do: @input_name}
+      data-sortable-keyboard={if @draggable && @keyboard, do: "true"}
+      data-sortable-touch-delay={if @draggable, do: @touch_delay}
       phx-hook={if @draggable, do: "SortableGrid"}
       class={@container_class}
       {@scope_attrs}
@@ -206,7 +269,15 @@ defmodule PhoenixKitWeb.Components.Core.DraggableList do
             @item_class
           ]}
           data-id={@item_id_fn.(item)}
+          tabindex={@draggable && @keyboard && "0"}
         >
+          <input
+            :if={@input_name}
+            type="hidden"
+            name={@input_name}
+            value={@item_id_fn.(item)}
+            data-sortable-order
+          />
           {render_slot(@item, item)}
         </div>
       <% end %>

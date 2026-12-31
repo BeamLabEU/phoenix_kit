@@ -119,19 +119,41 @@ defmodule PhoenixKit.Utils.Date do
 
   `month` is `1..12`, or anything with a `:month` field (`Date`, `DateTime`,
   `NaiveDateTime`). The full name is the one a calendar heading uses
-  (nominative), so it reads right on its own; a language that declines the
-  month inside a date writes it differently there.
+  (nominative), so it reads right on its own.
+
+  `style: :in_date` is the form the month takes after a day, inside a date:
+  the genitive where the language declines it (ru "15 января", uk "15 січня",
+  pl "15 stycznia"), lower case where only the heading is capitalised
+  (et "15. jaanuar"), and the full name everywhere else. `strftime/3` uses it
+  for a `%B` that follows the day.
 
       iex> PhoenixKit.Utils.Date.month_name(1)
       "January"
 
       iex> PhoenixKit.Utils.Date.month_name(~D[2026-05-03], :short)
       "May"
+
+      iex> Gettext.with_locale(PhoenixKitWeb.Gettext, "ru", fn ->
+      ...>   {PhoenixKit.Utils.Date.month_name(1), PhoenixKit.Utils.Date.month_name(1, :in_date)}
+      ...> end)
+      {"Январь", "января"}
   """
-  @spec month_name(1..12 | map(), :full | :short) :: String.t()
+  @spec month_name(1..12 | map(), :full | :short | :in_date) :: String.t()
   def month_name(month, style \\ :full)
   def month_name(%{month: month}, style), do: month_name(month, style)
   def month_name(month, :short), do: short_month(month)
+  def month_name(1, :in_date), do: pgettext("month in a date", "January")
+  def month_name(2, :in_date), do: pgettext("month in a date", "February")
+  def month_name(3, :in_date), do: pgettext("month in a date", "March")
+  def month_name(4, :in_date), do: pgettext("month in a date", "April")
+  def month_name(5, :in_date), do: pgettext("month in a date", "May")
+  def month_name(6, :in_date), do: pgettext("month in a date", "June")
+  def month_name(7, :in_date), do: pgettext("month in a date", "July")
+  def month_name(8, :in_date), do: pgettext("month in a date", "August")
+  def month_name(9, :in_date), do: pgettext("month in a date", "September")
+  def month_name(10, :in_date), do: pgettext("month in a date", "October")
+  def month_name(11, :in_date), do: pgettext("month in a date", "November")
+  def month_name(12, :in_date), do: pgettext("month in a date", "December")
   # A context of its own: the full "May" is a different word from the short
   # one in several languages (es "mayo"/"may", it "maggio"/"mag").
   def month_name(1, :full), do: pgettext("month", "January")
@@ -186,8 +208,16 @@ defmodule PhoenixKit.Utils.Date do
   `Calendar.strftime/3` with the month and weekday names in the current
   Gettext locale: `%B`, `%b`, `%A` and `%a` come from `month_name/2` and
   `weekday_name/2` instead of the English ones `Calendar.strftime/2` always
-  writes. Everything else is `Calendar.strftime/3` as is, and `opts` go
-  through to it (an explicit `:month_names` and the like win).
+  writes, and `%p` / `%P` from `am_pm/1`. Everything else is
+  `Calendar.strftime/3` as is, and `opts` go through to it (an explicit
+  `:month_names` and the like win).
+
+  A `%B` that follows the day of the month (`%d`, `%-d`, `%_d`; no other
+  `%B` between them) is written in the `:in_date` form, so a declining
+  language reads as a date: ru `"%-d %B %Y"` gives "15 января 2024", where a
+  heading's `"%B %Y"` gives "Январь 2024". `in_date: false` keeps the
+  standalone name for every `%B`; `in_date: true` uses the date form for
+  every one. English is the same either way.
 
   The value is formatted as given; to show a moment in someone's time zone,
   see `for_viewer/3`.
@@ -199,18 +229,98 @@ defmodule PhoenixKit.Utils.Date do
       ...>   PhoenixKit.Utils.Date.strftime(~D[2026-03-02], "%a %-d. %b")
       ...> end)
       "E 2. Märts"
+
+      iex> Gettext.with_locale(PhoenixKitWeb.Gettext, "ru", fn ->
+      ...>   PhoenixKit.Utils.Date.strftime(~D[2024-01-15], "%-d %B %Y")
+      ...> end)
+      "15 января 2024"
   """
   @spec strftime(map(), String.t(), keyword()) :: String.t()
   def strftime(value, format, opts \\ []) do
+    {in_date, opts} = Keyword.pop(opts, :in_date, :auto)
+
     names = [
-      month_names: &month_name(&1, :full),
       abbreviated_month_names: &short_month/1,
       day_of_week_names: &weekday_name(&1, :full),
-      abbreviated_day_of_week_names: &weekday_name(&1, :short)
+      abbreviated_day_of_week_names: &weekday_name(&1, :short),
+      am_pm_names: &am_pm/1
     ]
 
-    Calendar.strftime(value, format, Keyword.merge(names, opts))
+    format
+    |> month_runs(in_date, opts)
+    |> Enum.map_join(fn {run, style} ->
+      run_names = [{:month_names, &month_name(&1, style)} | names]
+      Calendar.strftime(value, run, Keyword.merge(run_names, opts))
+    end)
   end
+
+  # A directive: `%`, one padding flag, a width and one conversion (`%%`
+  # and `%1%` included), as `Calendar.strftime/3` reads it.
+  @directive ~r/%[-_0]?\d*[a-zA-Z%]/
+
+  # The preferred formats `%c`, `%x` and `%X` stand for, when given.
+  @preferred %{"%c" => :preferred_datetime, "%x" => :preferred_date, "%X" => :preferred_time}
+
+  # The format cut into runs that each hold at most one `%B`, with the month
+  # style that run's `%B` takes: `:in_date` when a day directive comes before
+  # it in the run (the run starts after the previous `%B`). Each run is a
+  # whole format of its own, so a directive is never cut in half.
+  defp month_runs(format, in_date, opts) when is_binary(format) do
+    {runs, run, day?} =
+      format
+      |> tokens(opts, 2)
+      |> Enum.reduce({[], "", false}, fn token, {runs, run, day?} ->
+        cond do
+          month_directive?(token) ->
+            {[{run <> token, month_style(in_date, day?)} | runs], "", false}
+
+          day_directive?(token) ->
+            {runs, run <> token, true}
+
+          true ->
+            {runs, run <> token, day?}
+        end
+      end)
+
+    runs = if run == "" and runs != [], do: runs, else: [{run, month_style(in_date, day?)} | runs]
+    Enum.reverse(runs)
+  end
+
+  defp month_runs(format, in_date, _opts), do: [{format, month_style(in_date, false)}]
+
+  # The format's tokens, a given `%c` / `%x` / `%X` spelled out (Calendar
+  # would format it with one run's month names, wherever its `%B` sits).
+  defp tokens(format, opts, depth) do
+    @directive
+    |> Regex.split(format, include_captures: true, trim: true)
+    |> Enum.flat_map(fn token ->
+      with true <- depth > 0,
+           {:ok, key} <- Map.fetch(@preferred, token),
+           preferred when is_binary(preferred) <- Keyword.get(opts, key) do
+        tokens(preferred, opts, depth - 1)
+      else
+        _ -> [token]
+      end
+    end)
+  end
+
+  defp month_directive?(token), do: Regex.match?(~r/^%[-_0]?\d*B$/, token)
+  defp day_directive?(token), do: Regex.match?(~r/^%[-_0]?\d*d$/, token)
+
+  defp month_style(:auto, day?), do: if(day?, do: :in_date, else: :full)
+  defp month_style(true, _day?), do: :in_date
+  defp month_style(_flag, _day?), do: :full
+
+  @doc """
+  The translated "AM" or "PM" for `:am` / `:pm`: what `strftime/3` writes
+  for `%p` (upper-cased, as `Calendar.strftime/3` does) and `%P` (lower-cased).
+
+      iex> PhoenixKit.Utils.Date.am_pm(:pm)
+      "PM"
+  """
+  @spec am_pm(:am | :pm) :: String.t()
+  def am_pm(:am), do: pgettext("time of day", "AM")
+  def am_pm(:pm), do: pgettext("time of day", "PM")
 
   @doc """
   A short, localized day and month — "3 Oct" in English, "3. okt" in
@@ -336,7 +446,10 @@ defmodule PhoenixKit.Utils.Date do
   @doc """
   Formats a time according to the specified format string.
 
-  Uses Calendar.strftime for robust time formatting with extensive format support.
+  The AM/PM of `h:i A` stays English: the date-time field writes and reads
+  this text back (`DateTimeInput` and its hook), and only English AM/PM are
+  read. A page that shows a time without reading it back can use
+  `strftime/3`, whose `%p` is translated.
 
   ## Examples
 

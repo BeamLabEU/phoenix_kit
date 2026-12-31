@@ -30,6 +30,12 @@ defmodule PhoenixKit.Utils.DateNamesTest do
       for name <- @months,
           do: assert({"month", name} in translated, "#{locale}: month #{name}")
 
+      for name <- @months,
+          do: assert({"month in a date", name} in translated, "#{locale}: in-date #{name}")
+
+      for name <- ~w(AM PM),
+          do: assert({"time of day", name} in translated, "#{locale}: #{name}")
+
       for name <- @weekdays,
           do: assert({nil, name} in translated, "#{locale}: #{name}")
     end
@@ -61,6 +67,23 @@ defmodule PhoenixKit.Utils.DateNamesTest do
         assert UtilsDate.month_name(5) == "mayo"
         assert UtilsDate.month_name(5, :short) == "may"
       end)
+    end
+
+    test ":in_date is the standalone name in English and declines where the language does" do
+      assert Enum.map(1..12, &UtilsDate.month_name(&1, :in_date)) ==
+               Enum.map(1..12, &UtilsDate.month_name/1)
+
+      in_locale("ru", fn ->
+        assert UtilsDate.month_name(~D[2026-09-01], :in_date) == "сентября"
+      end)
+
+      for locale <- Gettext.known_locales(@backend), locale != "en" do
+        in_locale(locale, fn ->
+          names = Enum.map(1..12, &UtilsDate.month_name(&1, :in_date))
+          assert Enum.uniq(names) == names, "#{locale}: #{inspect(names)}"
+          refute "January" in names, "#{locale}: #{inspect(names)}"
+        end)
+      end
     end
 
     test "every locale core ships has all twelve" do
