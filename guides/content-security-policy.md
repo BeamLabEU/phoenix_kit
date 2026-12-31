@@ -245,7 +245,29 @@ A policy that starts from `default-src 'self'` also has to allow what these feat
 | PDFs in the media viewer and the preview card (an `<object>`, so iPhone and iPad show every page) | `object-src 'self'`, which `default-src 'self'` covers; a policy with `object-src 'none'` leaves only the "Open" link |
 | Files served straight from a bucket or CDN | that origin in `img-src` / `media-src` (and `object-src` for PDFs) |
 | Gravatar avatars | `img-src https://www.gravatar.com` |
+| Profile pictures of people who signed in with a provider (OAuth) | the provider's picture host in `img-src`: Google `https://*.googleusercontent.com`, GitHub `https://avatars.githubusercontent.com`, Facebook `https://platform-lookaside.fbsbx.com https://graph.facebook.com https://*.fbcdn.net` |
 | The OAuth consent form, which answers with a redirect to the client | the clients' redirect origins in `form-action`, or no `form-action` |
+
+A provider's picture is not copied: its address is kept as the provider gave it, in
+`custom_fields["oauth_avatar_url"]` of the user, and the browser loads it from there wherever
+an avatar is shown. A provider can move its pictures to another host, so when one is missing,
+look at that value. A person who uploads a picture of their own is shown that one instead.
+
+## Checking your own pages in a test
+
+A forgotten nonce shows only in a browser: the page renders, and a test that reads its text
+passes. `PhoenixKit.Test.CSP` fails the test instead, with the list of the inline tags the
+policy of the response would refuse:
+
+```elixir
+test "every inline tag of the page is allowed by the policy", %{conn: conn} do
+  conn |> get(~p"/") |> PhoenixKit.Test.CSP.assert_nonced()
+end
+```
+
+For the connected render of a LiveView, `assert_nonced(html, conn)` checks its HTML against the
+policy of the first response; `directives/1` gives the policy as a map, to assert on the rest of it. Inline event handlers,
+`style="…"` attributes and what a script inserts later still need a browser.
 
 ## What was checked in a browser
 
