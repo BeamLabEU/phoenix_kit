@@ -147,7 +147,7 @@ defmodule PhoenixKit.MixProject do
       {:phoenix_live_reload, "~> 1.7", only: :dev},
 
       # Authentication
-      {:bcrypt_elixir, "~> 3.0"},
+      {:bcrypt_elixir, "~> 3.0 or ~> 4.0"},
       {:swoosh, "~> 1.20"},
       {:gen_smtp, "~> 1.2"},
 
