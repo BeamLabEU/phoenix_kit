@@ -114,7 +114,7 @@ defmodule PhoenixKit.Utils.CountryData do
     case get_country(country_code) do
       %{vat_rates: %{standard: rate}} when is_number(rate) ->
         rate
-        |> Decimal.new()
+        |> rate_to_decimal()
         |> Decimal.div(100)
 
       _ ->
@@ -123,6 +123,11 @@ defmodule PhoenixKit.Utils.CountryData do
   end
 
   def get_standard_vat_rate(_), do: Decimal.new("0")
+
+  # The countries data keeps some rates as floats (CH 7.7, FI 25.5), and
+  # `Decimal.new/1` takes integers and strings only.
+  defp rate_to_decimal(rate) when is_float(rate), do: Decimal.from_float(rate)
+  defp rate_to_decimal(rate), do: Decimal.new(rate)
 
   @doc """
   Get standard VAT rate as percentage (integer).

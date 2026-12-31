@@ -234,6 +234,36 @@ defmodule PhoenixKit.Notifications.TypeOptionsTest do
     end
   end
 
+  describe "a malformed type declaration" do
+    test "actions that are not a list are dropped with a warning; the registry still builds" do
+      TypedModule.put([
+        %{key: "bad", label: "Bad", actions: "order.confirmed"},
+        %{
+          key: "bad_sub",
+          label: "Bad sub",
+          sub_types: [%{key: "x", label: "X", actions: 42}]
+        }
+      ])
+
+      log =
+        capture_log(fn ->
+          types = Types.list()
+          send(self(), {:types, types, Types.key_for_action("user.password_changed")})
+        end)
+
+      assert log =~ "is not a list of strings"
+      assert_received {:types, types, key}
+
+      # One module's typo costs its own actions, not the whole registry.
+      assert Enum.find(types, &(&1.key == "bad")).actions == []
+
+      assert [%{key: "bad_sub.x", actions: []}] =
+               Enum.find(types, &(&1.key == "bad_sub")).sub_types
+
+      assert key == "account"
+    end
+  end
+
   describe "the host's order (`:notification_type_order`)" do
     setup do
       on_exit(fn -> Application.delete_env(:phoenix_kit, :notification_type_order) end)
@@ -257,6 +287,13 @@ defmodule PhoenixKit.Notifications.TypeOptionsTest do
       assert names(Types.shown()) ==
                ["orders"] ++
                  (before -- ["orders", "account", "security"]) ++ ["account", "security"]
+    end
+
+    test "an atom entry is read as its string key, not silently ignored" do
+      before = names(Types.shown())
+      order([:orders, "account"])
+
+      assert names(Types.shown()) == ["orders", "account"] ++ (before -- ["orders", "account"])
     end
 
     test "sub-types keep the order they are declared in" do

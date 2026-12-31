@@ -116,7 +116,9 @@ defmodule PhoenixKitWeb.Live.Users.MediaFiltersTest do
 
     send(view.pid, {@browser, "media-browser", {:navigate, %{folder: nil, q: "x", page: 1}}})
 
-    assert_patch(view, @media_path <> "?q=x&shape=wide")
+    # A bare send is processed whenever the view's mailbox is read: not the
+    # default 100 ms on a busy machine.
+    assert_patch(view, @media_path <> "?q=x&shape=wide", 5_000)
   end
 
   test "stack counts and expanded files follow type, shape and sort, including after a filter change",

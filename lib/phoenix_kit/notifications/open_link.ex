@@ -24,6 +24,10 @@ defmodule PhoenixKit.Notifications.OpenLink do
     2. otherwise `"notification_organization_uuid"` in the metadata of the activity,
        or of a standalone notification.
 
+  A handler that raises, exits or throws is logged and treated as no handler:
+  the metadata of point 2 decides, and the plain link when it names none. A
+  handler that answers `nil` means personal, and the metadata is not asked.
+
   Either answer counts only while that person may act for that organization
   (`company_for/2`); without it the notification keeps its plain link. It is asked
   when the notification is sent or clicked, and again when the link is opened.
@@ -186,8 +190,15 @@ defmodule PhoenixKit.Notifications.OpenLink do
   def organization_uuid(%Notification{} = notification, user_uuid) do
     named =
       case handler(notification) do
-        {mod, type, uuid} -> ask(mod, type, uuid, user_uuid)
-        nil -> stored(notification)
+        {mod, type, uuid} ->
+          case ask(mod, type, uuid, user_uuid) do
+            {:ok, value} -> value
+            # A handler that fails is asked as no handler: the metadata.
+            :failed -> stored(notification)
+          end
+
+        nil ->
+          stored(notification)
       end
 
     case Ecto.UUID.cast(named) do
@@ -207,10 +218,11 @@ defmodule PhoenixKit.Notifications.OpenLink do
 
   defp handler(_notification), do: nil
 
-  # A handler that fails leaves the plain link. Logged by the failure's class
-  # only: the message can quote what was read.
+  # A handler that fails leaves the metadata of the activity (or the plain link
+  # when it names none), not a "personal" answer its author never gave. Logged
+  # by the failure's class only: the message can quote what was read.
   defp ask(mod, type, uuid, user_uuid) do
-    mod.notification_organization(uuid, user_uuid: user_uuid, resource_type: type)
+    {:ok, mod.notification_organization(uuid, user_uuid: user_uuid, resource_type: type)}
   rescue
     e -> ask_failed(mod, inspect(e.__struct__))
   catch
@@ -220,10 +232,10 @@ defmodule PhoenixKit.Notifications.OpenLink do
   defp ask_failed(mod, what) do
     Logger.warning(
       "[Notifications.OpenLink] #{inspect(mod)}.notification_organization/2 failed, " <>
-        "the plain link is used: #{what}"
+        "the stored metadata or the plain link is used: #{what}"
     )
 
-    nil
+    :failed
   end
 
   defp stored(%Notification{activity: %Entry{metadata: %{} = meta}}), do: meta[@organization_key]

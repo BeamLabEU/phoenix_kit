@@ -231,4 +231,37 @@ defmodule PhoenixKit.Integration.Notifications.SecurityNoticesTest do
       assert_received {:paged, %{text: "An administrator removed a passkey" <> _}}
     end
   end
+
+  describe "a host's standalone notice by :type" do
+    test "bringing a core-emailed activity never doubles the email, and the other channels still go" do
+      user = user!() |> switches!(false, true) |> pager!()
+
+      {:ok, entry} =
+        PhoenixKit.Activity.log(%{
+          action: "user.new_login_detected",
+          module: "accounts",
+          actor_uuid: user.uuid,
+          target_uuid: user.uuid,
+          metadata: %{"notification_text" => "New sign-in"}
+        })
+
+      # The inbox is muted, so this dispatches without a row — the path a
+      # host takes when it names the type and brings the activity. The event
+      # core emails itself must still never go to the email channel.
+      assert {:ok, :dispatched} =
+               PhoenixKit.Notifications.create(%{
+                 recipient_uuid: user.uuid,
+                 type: "security",
+                 activity: entry,
+                 text: "New sign-in to your account",
+                 link: "/profile/settings/sessions"
+               })
+
+      Oban.drain_queue(queue: :notifications)
+
+      assert emails() == []
+      assert_received {:paged, %{type_key: "security"}}
+      refute_received {:paged, _}
+    end
+  end
 end

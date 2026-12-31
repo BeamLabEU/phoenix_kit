@@ -30,13 +30,18 @@ defmodule PhoenixKit.Mentions do
   |---|---|
   | Resolves, viewer may see it | live title, real deep-link |
   | Gone, or its module uninstalled | the author's stored label, plain text |
-  | Exists, viewer may NOT see it | a redacted chip — never the title |
+  | Exists, viewer may NOT see it | the live title and a lock, no link — the stored label instead when titles are redacted |
 
   The middle row is why the label lives in the text. The bottom row is the
-  rule that matters: a mention must never show a viewer a title they are not
-  allowed to know, and it must never *refresh* one. What it does show is
-  that something is there — the Discord model — with a way to ask for
-  access, because "you can't see this" is only useful with a next step.
+  rule that matters: a viewer who may not open a record gets no way in — no
+  link, and a lock saying so, with a way to ask for access, because "you
+  can't see this" is only useful with a next step. The title itself is live
+  by default, on the view that a record's name is rarely the secret — the
+  access is. Where the name IS sensitive, `redact_titles?/0` (the
+  `mentions_redact_titles` setting) makes a forbidden mention fall back to
+  the label the author stored — never a title *refreshed* after the fact —
+  and a page anyone can read passes `withhold_titles: true` to
+  `<.mention_text>` and shows neither title nor label.
 
   ## Making a module's records mentionable
 

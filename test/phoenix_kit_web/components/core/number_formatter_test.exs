@@ -95,6 +95,21 @@ defmodule PhoenixKitWeb.Components.Core.NumberFormatterTest do
       assert render_number(%{number: 999.99, format: :short, decimals: 0, locale: "en"}) =~ "1.0K"
     end
 
+    test ":short below the first abbreviation keeps the fraction" do
+      # Without a locale the path writes the number as it is; truncating the
+      # localized one rendered 4.7 as "4" and 999.95 as "999".
+      assert render_number(%{number: 4.7, format: :short}) =~ "4.7"
+      assert render_number(%{number: 4.7, format: :short, locale: "en"}) =~ "4.7"
+      assert render_number(%{number: 4.7, format: :short, locale: "de"}) =~ "4,7"
+      assert render_number(%{number: -4.7, format: :short, locale: "de"}) =~ "-4,7"
+
+      assert render_number(%{number: Decimal.new("999.95"), format: :short, locale: "de"}) =~
+               "999,95"
+
+      # 1000 and over still abbreviates, as it did.
+      assert render_number(%{number: 1234.5, format: :short, locale: "de"}) =~ "1,2K"
+    end
+
     test ":current reads the page's language" do
       Gettext.with_locale(PhoenixKitWeb.Gettext, "fr", fn ->
         assert render_number(%{number: 2_500, locale: :current}) =~ "2#{@nbsp}500"

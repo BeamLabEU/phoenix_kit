@@ -130,4 +130,21 @@ defmodule PhoenixKit.Notifications.RoutingTest do
                Notifications.fan_out_from_activity(entry, [recipient.uuid])
     end)
   end
+
+  test "a raise inside the target check answers no targets, logged by class only" do
+    # A map without custom_fields makes ChannelConfig.all_for/1 raise
+    # (KeyError). Fail-closed means no targets for the ask — not a crashed
+    # creation that costs the recipient's in-app row.
+    user = %{uuid: "00000000-0000-7000-8000-000000000003"}
+
+    log =
+      capture_log(fn ->
+        assert Routing.targets_for_type(user, "comments") == []
+        assert Routing.targets_for_action(user, "comment.replied") == []
+      end)
+
+    assert log =~ "target check failed: KeyError"
+    # The class only: the exception's message names the missing key.
+    refute log =~ "custom_fields"
+  end
 end

@@ -167,7 +167,7 @@ defmodule PhoenixKit.Notifications.Prefs do
     do_user_wants?(user_uuid, action)
   rescue
     e ->
-      Logger.warning("Notifications.Prefs.user_wants? crashed: #{inspect(e)}")
+      Logger.warning("Notifications.Prefs.user_wants? crashed: #{inspect(e.__struct__)}")
       true
   end
 
@@ -178,7 +178,7 @@ defmodule PhoenixKit.Notifications.Prefs do
     do_user_wants?(user, action)
   rescue
     e ->
-      Logger.warning("Notifications.Prefs.user_wants? crashed: #{inspect(e)}")
+      Logger.warning("Notifications.Prefs.user_wants? crashed: #{inspect(e.__struct__)}")
       true
   end
 
@@ -210,7 +210,7 @@ defmodule PhoenixKit.Notifications.Prefs do
     wants_key?(get(user_uuid), type_key)
   rescue
     e ->
-      Logger.warning("Notifications.Prefs.user_wants_type? crashed: #{inspect(e)}")
+      Logger.warning("Notifications.Prefs.user_wants_type? crashed: #{inspect(e.__struct__)}")
       true
   end
 
@@ -220,7 +220,7 @@ defmodule PhoenixKit.Notifications.Prefs do
     wants_key?(get(user), type_key)
   rescue
     e ->
-      Logger.warning("Notifications.Prefs.user_wants_type? crashed: #{inspect(e)}")
+      Logger.warning("Notifications.Prefs.user_wants_type? crashed: #{inspect(e.__struct__)}")
       true
   end
 end

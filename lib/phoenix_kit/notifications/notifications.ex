@@ -58,11 +58,12 @@ defmodule PhoenixKit.Notifications do
     end
   rescue
     e ->
-      Logger.warning("Notifications.maybe_create_from_activity failed: #{inspect(e)}")
+      Logger.warning("Notifications.maybe_create_from_activity failed: #{inspect(e.__struct__)}")
+
       {:ok, :skipped}
   catch
-    :exit, reason ->
-      Logger.warning("Notifications.maybe_create_from_activity failed: #{inspect(reason)}")
+    :exit, _reason ->
+      Logger.warning("Notifications.maybe_create_from_activity failed: exit")
       {:ok, :skipped}
   end
 
@@ -251,11 +252,11 @@ defmodule PhoenixKit.Notifications do
     :ok
   rescue
     e ->
-      Logger.warning("Notifications delivery enqueue failed: #{inspect(e)}")
+      Logger.warning("Notifications delivery enqueue failed: #{inspect(e.__struct__)}")
       :ok
   catch
-    :exit, reason ->
-      Logger.warning("Notifications delivery enqueue failed: #{inspect(reason)}")
+    :exit, _reason ->
+      Logger.warning("Notifications delivery enqueue failed: exit")
       :ok
   end
 
@@ -518,13 +519,13 @@ defmodule PhoenixKit.Notifications do
     # schema bug turning every call into nil) is diagnosable instead of
     # silently degrading upsert into insert-always.
     error ->
-      Logger.warning("Notifications.find_collapsible failed: #{Exception.message(error)}")
+      Logger.warning("Notifications.find_collapsible failed: #{inspect(error.__struct__)}")
       nil
   catch
     # An unreachable DB raises on an unowned checkout but EXITS on a dead
     # pool — the soft-failure rule needs both.
-    :exit, reason ->
-      Logger.warning("Notifications.find_collapsible exited: #{inspect(reason)}")
+    :exit, _reason ->
+      Logger.warning("Notifications.find_collapsible exited")
       nil
   end
 
@@ -662,8 +663,21 @@ defmodule PhoenixKit.Notifications do
   # an explicit `:type` or `:action`, nothing routes externally.
   defp standalone_targets(nil, _attrs), do: []
 
-  defp standalone_targets(user, %{type: type}) when is_binary(type),
-    do: Routing.targets_for_type(user, type)
+  defp standalone_targets(user, %{type: type} = attrs) when is_binary(type) do
+    targets = Routing.targets_for_type(user, type)
+
+    # The :action path filters the events core emails itself out of the email
+    # channel inside Routing; the :type path names no action, so the brought
+    # activity's own action decides here — such an event never goes out on
+    # email twice.
+    case attrs[:activity] do
+      %Entry{action: action} when is_binary(action) ->
+        Enum.filter(targets, fn {channel, _config} -> Types.routed?(action, channel.key()) end)
+
+      _ ->
+        targets
+    end
+  end
 
   defp standalone_targets(user, %{action: action}) when is_binary(action),
     do: Routing.targets_for_action(user, action)

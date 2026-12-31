@@ -91,17 +91,33 @@ defmodule PhoenixKit.Notifications.DigestDeliveryWorker do
 
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"expires_at" => expires_at} = args}) do
-    {:ok, expires_at, _offset} = DateTime.from_iso8601(expires_at)
+    case parse_expires_at(expires_at) do
+      {:ok, expires_at} ->
+        if DateTime.compare(DateTime.utc_now(), expires_at) == :gt do
+          Logger.warning("[DigestDeliveryWorker] #{about(args)} given up: the summary is stale")
+          {:cancel, :expired}
+        else
+          deliver(args)
+        end
 
-    if DateTime.compare(DateTime.utc_now(), expires_at) == :gt do
-      Logger.warning("[DigestDeliveryWorker] #{about(args)} given up: the summary is stale")
-      {:cancel, :expired}
-    else
-      deliver(args)
+      :error ->
+        # Only a hand-inserted job reaches this — DigestWorker always writes
+        # ISO 8601 — and retrying a malformed value would burn every attempt.
+        Logger.warning("[DigestDeliveryWorker] #{about(args)} given up: unreadable expiry")
+        {:cancel, :expired}
     end
   end
 
   def perform(_job), do: :ok
+
+  defp parse_expires_at(value) when is_binary(value) do
+    case DateTime.from_iso8601(value) do
+      {:ok, datetime, _offset} -> {:ok, datetime}
+      {:error, _reason} -> :error
+    end
+  end
+
+  defp parse_expires_at(_value), do: :error
 
   defp about(args), do: "#{args["channel"]} digest to #{args["recipient_uuid"]}"
 

@@ -70,7 +70,8 @@ defmodule PhoenixKit.Notifications.Channels.Telegram do
     targets(user_uuid, config) != []
   rescue
     # Cannot tell. "Yes" keeps the delivery, which reads again and is retried
-    # if the database still cannot be read; routing has no guard of its own.
+    # if the database still cannot be read. Any other raise propagates to the
+    # routing edge, which answers no targets for the ask, logged.
     _ in [DBConnection.ConnectionError, Postgrex.Error] -> true
   end
 

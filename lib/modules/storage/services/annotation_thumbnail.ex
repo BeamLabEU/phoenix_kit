@@ -40,6 +40,7 @@ defmodule PhoenixKit.Modules.Storage.AnnotationThumbnail do
   alias PhoenixKit.Annotations
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.Libraries
+  alias PhoenixKit.Modules.Storage.TempFiles
   alias PhoenixKit.Modules.Storage.VariantGenerator
   alias PhoenixKit.Settings
 
@@ -480,8 +481,11 @@ defmodule PhoenixKit.Modules.Storage.AnnotationThumbnail do
     end
   end
 
+  # Under the temp root (`TempFiles.path/2`), not directly in the system temp
+  # dir: the `after` in `generate/2` does not run when the process is killed,
+  # and only files under the root are swept — a loose `phoenix_kit_annotated_*`
+  # in the temp dir matched no sweeper and leaked on every hard kill.
   defp temp_png do
-    name = :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
-    Path.join(System.tmp_dir!(), "phoenix_kit_annotated_#{name}.png")
+    TempFiles.path("phoenix_kit_annotated", ".png")
   end
 end

@@ -54,6 +54,9 @@ defmodule PhoenixKit.Modules.Storage.AnnotationThumbnailJob do
     :ok
   rescue
     _ -> :ok
+  catch
+    # A dead pool exits rather than raises (the soft-failure rule needs both).
+    :exit, _ -> :ok
   end
 
   @impl Oban.Worker

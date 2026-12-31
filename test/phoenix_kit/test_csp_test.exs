@@ -283,4 +283,36 @@ defmodule PhoenixKit.TestCSPTest do
     assert tags == ["<script>"]
     assert elapsed_us < 1_000_000
   end
+
+  test "an end tag with attributes or a slash closes its element, as a browser honors it" do
+    # `</script x>` and `</style/>` are parse errors a browser still honors. A
+    # stricter close pattern runs the body scan past them and hides every tag
+    # after — a silent green.
+    assert CSP.inline_tags("<script nonce=\"abc\">var a=1;</script x><script>evil()</script>") ==
+             [
+               "<script nonce=\"abc\">",
+               "<script>"
+             ]
+
+    assert CSP.inline_tags("<style>p{}</style/><script>evil()</script>") == [
+             "<style>",
+             "<script>"
+           ]
+
+    assert_raise RuntimeError, ~r/<script>/, fn ->
+      CSP.assert_nonced(
+        "<style>p{}</style/><script>evil()</script>",
+        page("style-src 'unsafe-inline'; script-src 'nonce-abc'", "")
+      )
+    end
+
+    # RCDATA ends the same way.
+    assert CSP.inline_tags("<textarea>text</textarea x><script>evil()</script>") == ["<script>"]
+
+    # `</scriptx>` is text, not an end tag: the body scan continues past it.
+    assert CSP.inline_tags("<script>var s = \"</scriptx>\";</script><style>p{}</style>") == [
+             "<script>",
+             "<style>"
+           ]
+  end
 end

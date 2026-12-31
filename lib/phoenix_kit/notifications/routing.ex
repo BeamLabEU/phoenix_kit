@@ -13,6 +13,8 @@ defmodule PhoenixKit.Notifications.Routing do
   asked stays a target, and the delivery job asks it again).
   """
 
+  require Logger
+
   alias PhoenixKit.Notifications.ChannelConfig
   alias PhoenixKit.Notifications.Channels
   alias PhoenixKit.Notifications.Types
@@ -28,10 +30,12 @@ defmodule PhoenixKit.Notifications.Routing do
   """
   @spec targets_for_action(map(), String.t() | nil) :: [target()]
   def targets_for_action(user, action) when is_binary(action) do
-    case Types.key_for_action(action) do
-      nil -> []
-      type_key -> user |> targets_for_type(type_key) |> Enum.filter(&routed?(&1, action))
-    end
+    fail_closed(fn ->
+      case Types.key_for_action(action) do
+        nil -> []
+        type_key -> user |> targets_for_type(type_key) |> Enum.filter(&routed?(&1, action))
+      end
+    end)
   end
 
   def targets_for_action(_user, _action), do: []
@@ -43,21 +47,40 @@ defmodule PhoenixKit.Notifications.Routing do
   """
   @spec targets_for_type(map(), String.t() | nil) :: [target()]
   def targets_for_type(user, type_key) when is_binary(type_key) do
-    configs = ChannelConfig.all_for(user)
+    fail_closed(fn ->
+      configs = ChannelConfig.all_for(user)
 
-    # `shown/0`, not `list/0`. A disabled module can win a key in `list/0`,
-    # and `target?/3` then drops that module. The enabled module that owns
-    # the same key among the channels a person can switch would never be asked.
-    for channel <- Channels.shown(),
-        config = Map.get(configs, channel.key(), %{}),
-        ChannelConfig.enabled?(config),
-        ChannelConfig.type_enabled?(config, type_key, channel.key()),
-        Channels.target?(channel, user_uuid(user), config) do
-      {channel, config}
-    end
+      # `shown/0`, not `list/0`. A disabled module can win a key in `list/0`,
+      # and `target?/3` then drops that module. The enabled module that owns
+      # the same key among the channels a person can switch would never be asked.
+      for channel <- Channels.shown(),
+          config = Map.get(configs, channel.key(), %{}),
+          ChannelConfig.enabled?(config),
+          ChannelConfig.type_enabled?(config, type_key, channel.key()),
+          Channels.target?(channel, user_uuid(user), config) do
+        {channel, config}
+      end
+    end)
   end
 
   def targets_for_type(_user, _type_key), do: []
+
+  # Fail-closed means NO TARGETS, not no notification: a channel that raises
+  # when asked costs its own delivery and never the recipient's in-app row —
+  # the inbox is the fail-open half and is created independently of routing
+  # (`Notifications.do_create/3` inserts it first, on its own). Logged by
+  # class only: the message can carry data, and the log is read by admins.
+  defp fail_closed(fun) do
+    fun.()
+  rescue
+    e ->
+      Logger.warning("[Notifications.Routing] target check failed: #{inspect(e.__struct__)}")
+      []
+  catch
+    :exit, _reason ->
+      Logger.warning("[Notifications.Routing] target check failed: exit")
+      []
+  end
 
   @doc """
   Whether ANY external channel wants this action — the cheap check the creation

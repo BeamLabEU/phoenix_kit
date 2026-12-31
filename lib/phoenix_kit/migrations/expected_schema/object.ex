@@ -551,14 +551,21 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.Object do
   end
 
   defp valid_revisions?([{first_version, _} | _] = revisions, since) do
-    versions = Enum.map(revisions, &elem(&1, 0))
-
-    first_version == since and
-      Enum.all?(revisions, fn {v, shape} -> is_integer(v) and v > 0 and is_map(shape) end) and
+    # Every element is validated before any `elem/2`: a non-tuple entry must
+    # answer false, not raise — `valid?/1` never raises.
+    with true <- first_version == since,
+         true <- Enum.all?(revisions, &valid_revision?/1) do
+      versions = Enum.map(revisions, &elem(&1, 0))
       versions == Enum.uniq(versions) and versions == Enum.sort(versions)
+    else
+      _ -> false
+    end
   end
 
   defp valid_revisions?(_revisions, _since), do: false
+
+  defp valid_revision?({v, shape}), do: is_integer(v) and v > 0 and is_map(shape)
+  defp valid_revision?(_other), do: false
 
   defp valid_check?({:catalog, spec}), do: is_map(spec) and Map.has_key?(spec, :kind)
   defp valid_check?(sql) when is_binary(sql), do: true

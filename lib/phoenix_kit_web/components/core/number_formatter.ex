@@ -92,10 +92,17 @@ defmodule PhoenixKitWeb.Components.Core.NumberFormatter do
   defp format_localized(number, :short, decimals, locale) do
     {_group, mark} = Number.separators(locale)
 
-    number
-    |> short_input(decimals)
-    |> format_number_value(:short)
-    |> String.replace(".", mark)
+    if keep_fraction?(number, decimals) do
+      # Below the first abbreviation the unlocalized path writes the number as
+      # it is — fraction included. Truncating here (short_input/2) rendered
+      # 4.7 as "4" and 999.95 as "999".
+      Number.format(number, locale: locale)
+    else
+      number
+      |> short_input(decimals)
+      |> format_number_value(:short)
+      |> String.replace(".", mark)
+    end
   end
 
   defp format_localized(number, _format, decimals, locale) when is_number(number) do
@@ -107,6 +114,21 @@ defmodule PhoenixKitWeb.Components.Core.NumberFormatter do
   end
 
   defp format_localized(number, _format, _decimals, _locale), do: to_string(number)
+
+  # `keep_fraction?/2` says when the truncating path below must not happen:
+  # without `decimals:` and below the first abbreviation, the unlocalized path
+  # writes the number as it is. Everything else truncates first, as it does
+  # today — an explicit `decimals:` rounds then truncates (the unlocalized
+  # path does too), a value of 1000 or more abbreviates, and a NaN or infinite
+  # Decimal is written as before rather than through Number.format/2.
+  defp keep_fraction?(number, nil) when is_float(number), do: number < 1_000
+
+  defp keep_fraction?(%Decimal{} = number, nil) do
+    not (Decimal.nan?(number) or Decimal.inf?(number)) and
+      Decimal.compare(number, Decimal.new(1000)) == :lt
+  end
+
+  defp keep_fraction?(_number, _decimals), do: false
 
   # As the unlocalized path: a float or Decimal is rounded to `decimals` first.
   defp short_input(number, decimals) when is_float(number) and is_integer(decimals),

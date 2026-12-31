@@ -75,33 +75,33 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
        Oban config's prefix (on the repo that config names) when that differs. Behind is a warning — unique inserts on
        Oban's default states fail until `mix phoenix_kit.update` steps it up; newer than the
        library is reported, not warned.
-   19. **PhoenixKit Supervisor** — What's running (update_mode vs full)?
-   20. **Child Start Order** — Does the Repo start before PhoenixKit/Oban in application.ex?
-   21. **Update Mode** — Is update_mode active?
-   22. **daisyUI Version** — Is the host's vendored daisyUI recent enough?
-   23. **User Dashboard (deprecated)** — Is the host still on the retired dashboard?
-   24. **Sitemap Discoverability** — Is the sitemap actually reachable?
-   25. **Crawler Visibility** — noindex on a production-looking host, or a
+   20. **PhoenixKit Supervisor** — What's running (update_mode vs full)?
+   21. **Child Start Order** — Does the Repo start before PhoenixKit/Oban in application.ex?
+   22. **Update Mode** — Is update_mode active?
+   23. **daisyUI Version** — Is the host's vendored daisyUI recent enough?
+   24. **User Dashboard (deprecated)** — Is the host still on the retired dashboard?
+   25. **Sitemap Discoverability** — Is the sitemap actually reachable?
+   26. **Crawler Visibility** — noindex on a production-looking host, or a
        staging-looking host left indexable
-   26. **Demo Auth Pages** — Are the demo auth routes still exposed?
-   27. **Manifest Repair (dry-run)** — `PhoenixKit.Migrations.Repair.verify/1`
+   27. **Demo Auth Pages** — Are the demo auth routes still exposed?
+   28. **Manifest Repair (dry-run)** — `PhoenixKit.Migrations.Repair.verify/1`
        runs read-only against the generated
        `PhoenixKit.Migrations.ExpectedSchema` manifest as an additional,
        non-fatal check (never `:fail`). Passes and says so if the manifest
        has been removed or overridden away in this checkout.
-   28. **Git Hooks** — does `core.hooksPath` point at a directory that has an
+   29. **Git Hooks** — does `core.hooksPath` point at a directory that has an
        executable `pre-commit` in it? Any directory qualifies — `.githooks`
        is only the convention this checkout happens to track. Only runs
        inside a checkout of phoenix_kit itself (that convention is a
        phoenix_kit-repo thing, not something installed into a consuming host
        app) — silently skipped otherwise.
-   29. **Viewer Libraries** — is the `:phoenix_kit_js_sources` compiler in the
+   30. **Viewer Libraries** — is the `:phoenix_kit_js_sources` compiler in the
        host's `compilers`, and is the vendored `phoenix_kit.js` on disk? It
        is what loads (and reports failures of) the viewer and editor
        libraries; a host without it gets no hooks and no notice at all.
        Proves the file exists, not that Plug.Static, a proxy or an asset
        host serves it — only a browser can prove that.
-   30. **Automatic Deletion** — which automatic clean-ups are switched off
+   31. **Automatic Deletion** — which automatic clean-ups are switched off
        (`PhoenixKit.Settings.AutomaticDeletions`). Every one is off by
        default, so this is information, never a warning: a site upgraded from
        a release that deleted on its own learns that it no longer does.
@@ -2021,7 +2021,13 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
            "day or more (mix phoenix_kit.update writes 30 days only to a Pruner with no " <>
            "options)."}
       else
-        {:pass, "Finished jobs are kept for a day or more"}
+        if is_integer(max_age) do
+          {:pass, "Finished jobs are kept for a day or more"}
+        else
+          # No pruner was found to verify — not the same as one verified:
+          # nothing deletes finished jobs, so oban_jobs grows until one is added.
+          {:pass, "No Oban.Plugins.Pruner configured: finished jobs are kept indefinitely"}
+        end
       end
     end
   end

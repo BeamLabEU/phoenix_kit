@@ -228,6 +228,15 @@ defmodule PhoenixKit.Notifications.Types do
   def in_order(types) do
     case Application.get_env(:phoenix_kit, :notification_type_order, []) do
       [_ | _] = order ->
+        # Entries are keys, which are strings: stringify them as
+        # `hidden_keys/0` does, so an atom entry is not silently ignored.
+        # `:rest` is the marker, not a key.
+        order =
+          Enum.map(order, fn
+            :rest -> :rest
+            entry -> to_string(entry)
+          end)
+
         {first, last} = Enum.split_while(order, &(&1 != :rest))
         named = Map.new(types, &{&1.key, &1})
         last = take_named(last, Map.drop(named, first))
@@ -261,12 +270,16 @@ defmodule PhoenixKit.Notifications.Types do
 
   # The types and sub-types `keep?` accepts. A type left with no sub-type and
   # with no action of its own would be a switch for nothing, so it goes too.
+  # `keep?` is asked once per type: for `shown/1` it is the host's `shown_to`
+  # callback, and asking it twice both doubles its cost and lets a
+  # non-deterministic answer keep a type whose sub-types were all dropped.
   defp filter_lines(types, keep?) do
     Enum.flat_map(types, fn type ->
-      subs = if keep?.(type), do: Enum.filter(type.sub_types, keep?), else: []
+      kept? = keep?.(type)
+      subs = if kept?, do: Enum.filter(type.sub_types, keep?), else: []
 
       cond do
-        not keep?.(type) -> []
+        not kept? -> []
         subs == [] and type.sub_types != [] and type.actions == [] -> []
         true -> [%{type | sub_types: subs}]
       end
@@ -703,7 +716,7 @@ defmodule PhoenixKit.Notifications.Types do
       type = check_callbacks(type)
       {default, host_defaults} = host_defaults(k)
       defaults = type |> channel_defaults() |> Map.merge(host_defaults)
-      actions = type |> Map.get(:actions, []) |> Enum.filter(&is_binary/1)
+      actions = actions(type)
       sub_types = type |> Map.get(:sub_types, []) |> inherit(type) |> normalize_subs(k, defaults)
 
       Map.merge(type, %{
@@ -766,6 +779,24 @@ defmodule PhoenixKit.Notifications.Types do
 
   @doc false
   def shown_to_nobody(_scope, _key), do: false
+
+  # Actions that are not a list are dropped with a warning, as every other
+  # malformed field is: one module's typo must not take the whole registry
+  # (and with it every notification page and delivery) down.
+  defp actions(line) do
+    case Map.get(line, :actions, []) do
+      list when is_list(list) ->
+        Enum.filter(list, &is_binary/1)
+
+      other ->
+        Logger.warning(
+          "[Notifications.Types] actions of #{inspect(Map.get(line, :key))} is not " <>
+            "a list of strings: #{inspect(other)}"
+        )
+
+        []
+    end
+  end
 
   defp channel_defaults(line) do
     case Map.get(line, :channel_defaults) do
@@ -846,7 +877,7 @@ defmodule PhoenixKit.Notifications.Types do
         key: key,
         label: l,
         description: Map.get(sub, :description, ""),
-        actions: sub |> Map.get(:actions, []) |> Enum.filter(&is_binary/1),
+        actions: actions(sub),
         default: default_or(default, sub),
         channel_defaults:
           base_defaults |> Map.merge(channel_defaults(sub)) |> Map.merge(host_defaults)

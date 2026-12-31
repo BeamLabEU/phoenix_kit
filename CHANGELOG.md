@@ -163,6 +163,27 @@ No new core database migration (latest stays V243). Reload the kit's vendored Ja
   - `SortableGrid` handles nested sortable lists without leaking child IDs into `ordered_ids` and
     avoids duplicate `input` events when two form-mode lists share one `<form>`; `TimeAgo` clears
     its timer when `data-datetime` is cleared or invalidated.
+- **Further release-review fixes:**
+  - A notification type whose `actions` is not a list no longer crashes the whole type
+    registry — and with it every notification page and delivery; the field is dropped with a
+    warning, as every other malformed field is.
+  - A channel that raises when asked costs only its own delivery: routing answers no targets
+    (logged by class), and the recipient's in-app row is still created.
+  - A standalone notice that names its `:type` and brings a core-emailed activity (a new
+    sign-in, a passkey change) no longer sends a second email beside core's own.
+  - Notification failure logs name the exception's class only, never its message or an exit
+    reason, which can carry data.
+  - A `notification_organization/2` handler that raises is asked as no handler: the activity's
+    metadata decides, so someone already acting for the company still opens the record instead
+    of being asked to switch back.
+  - `<.formatted_number format={:short} locale={…}>` keeps the fraction below the first
+    abbreviation (4.7 rendered as "4", 999.95 as "999").
+  - `PhoenixKit.Test.CSP` honors the end tags a browser honors (`</script x>`, `</style/>`),
+    which previously ran the body scan past them and hid every tag after from the check.
+  - The annotated-thumbnail temp file lives under the swept temp root instead of leaking in
+    the system temp dir on a hard kill, and its job's enqueue survives a dead pool.
+  - `CountryData.get_standard_vat_rate/1` accepts the float rates the countries data ships
+    (CH 7.7, FI 25.5) instead of raising.
 
 ## 3.14.1 - 2026-12-27
 

@@ -146,11 +146,20 @@ defmodule PhoenixKitWeb.CompanyNotificationLinkTest do
 
       Application.put_env(:phoenix_kit, :test_order_buyers, :raise)
 
+      # A handler that fails is asked as no handler: the metadata decides, so
+      # the company link survives a broken handler.
       log =
-        capture_log(fn -> assert OpenLink.path(n, @record, s.anna.uuid) == @record end)
+        capture_log(fn -> assert OpenLink.path(n, @record, s.anna.uuid) == open(n) end)
 
       assert log =~ "notification_organization/2 failed"
       refute log =~ "a secret order"
+
+      # Metadata that names no company still leaves the plain link.
+      bare = notification(s.anna, nil, %{resource_type: "order_t", resource_uuid: order})
+
+      capture_log(fn ->
+        assert OpenLink.path(bare, @record, s.anna.uuid) == @record
+      end)
     end
   end
 
@@ -176,6 +185,35 @@ defmodule PhoenixKitWeb.CompanyNotificationLinkTest do
       # Acting for it already: no page, on either request.
       assert switched |> recycle() |> get(open(n)) |> redirected_to() == @record
       assert switched |> recycle() |> post(open(n)) |> redirected_to() == @record
+    end
+
+    test "a handler that fails still opens the record for someone acting for the company", s do
+      handlers = Application.get_env(:phoenix_kit, :comment_resource_handlers)
+      Application.put_env(:phoenix_kit, :comment_resource_handlers, %{"order_t" => OrderHandler})
+      Application.put_env(:phoenix_kit, :test_order_buyers, :raise)
+
+      on_exit(fn ->
+        Application.delete_env(:phoenix_kit, :test_order_buyers)
+
+        if handlers,
+          do: Application.put_env(:phoenix_kit, :comment_resource_handlers, handlers),
+          else: Application.delete_env(:phoenix_kit, :comment_resource_handlers)
+      end)
+
+      {:ok, acting, _} = MultiSession.act_as_organization(s.conn, s.oak.uuid)
+
+      n =
+        notification(s.anna, s.oak, %{
+          resource_type: "order_t",
+          resource_uuid: UUIDv7.generate()
+        })
+
+      # The metadata names the company: a broken handler is not read as
+      # "personal", which would ask this person to switch back.
+      capture_log(fn ->
+        assert acting |> get(open(n)) |> redirected_to() == @record
+        assert acting |> post(open(n)) |> redirected_to() == @record
+      end)
     end
 
     test "from another company", s do

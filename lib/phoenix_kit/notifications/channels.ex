@@ -177,7 +177,9 @@ defmodule PhoenixKit.Notifications.Channels do
   @doc """
   Whether the channel is a delivery target for the user: what routing asks.
 
-  A core channel is asked as it always was — a failure propagates. A module's
+  A core channel is asked as it always was — a failure propagates as far as
+  the routing edge (`Routing`), which answers no targets for that ask, logged:
+  it costs that delivery, never the recipient's in-app row. A module's
   channel that fails is **kept** as a target (with a warning) when its module
   is enabled (the channel is in `shown/0`): the delivery job asks again and
   Oban retries it, so a failure of the moment loses nothing, while the

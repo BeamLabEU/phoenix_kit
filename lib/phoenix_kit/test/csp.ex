@@ -59,8 +59,12 @@ defmodule PhoenixKit.Test.CSP do
   # element (`<textarea>` / `<title>`, whose body is text, not tags), an inline
   # `<script>` or `<style>` element (self-closing `/>` or with its body), or
   # any other opening tag (so `<!--` or `<script>` inside a quoted attribute is
-  # consumed and cannot mislead the scan).
-  @element ~r{<!--(?:>|->|.*?(?:-->|\z))|<(textarea|title)(?=[\s/>])(?:"[^"]*"|'[^']*'|[^'"<>])*(?:/\s*>|>.*?(?:</\1\s*>|\z))|<(script|style)(?=[\s/>])((?:"[^"]*"|'[^']*'|[^'"<>])*?)(?:(/\s*>)|>.*?(?:</\2\s*>|\z))|<[a-z](?:"[^"]*"|'[^']*'|[^'"<>])*>}is
+  # consumed and cannot mislead the scan). An end tag closes its element as a
+  # browser honors it: `</name` followed by whitespace, `/` or `>` —
+  # `</script x>` and `</style/>` are parse errors a browser still honors, and
+  # a stricter pattern here would run the body scan past them and hide every
+  # tag after (a silent green). `</scriptx>` closes nothing.
+  @element ~r{<!--(?:>|->|.*?(?:-->|\z))|<(textarea|title)(?=[\s/>])(?:"[^"]*"|'[^']*'|[^'"<>])*(?:/\s*>|>.*?(?:</\1(?=[\s/>])[^>]*>|\z))|<(script|style)(?=[\s/>])((?:"[^"]*"|'[^']*'|[^'"<>])*?)(?:(/\s*>)|>.*?(?:</\2(?=[\s/>])[^>]*>|\z))|<[a-z](?:"[^"]*"|'[^']*'|[^'"<>])*>}is
   @attribute ~r{([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?}
 
   @type policy :: Plug.Conn.t() | String.t()

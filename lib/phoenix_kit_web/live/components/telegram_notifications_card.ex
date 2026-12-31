@@ -100,7 +100,9 @@ defmodule PhoenixKitWeb.Live.Components.TelegramNotificationsCard do
   # whether a link they minted is still waiting for Start.
   defp refresh(socket) do
     was_waiting? = socket.assigns.waiting or socket.assigns.link != nil
-    user = Auth.get_user!(socket.assigns.user.uuid)
+    # Not get_user!/1: an account deleted while its page is open must not
+    # crash the component on the next refresh (the push card falls back too).
+    user = Auth.get_user(socket.assigns.user.uuid) || socket.assigns.user
     connection = SiteBot.connection_uuid()
     linked = Linking.linked(user)
     config = ChannelConfig.for_channel(user, @channel)

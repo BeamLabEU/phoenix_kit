@@ -105,9 +105,12 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorage do
 
   # The page is gated by a permission, which must not open a user library
   # (the same read check as the file info API), nor a site library's file a
-  # restricted viewer did not upload.
+  # restricted viewer did not upload. The LIBRARY decides which rule applies,
+  # not `private_file?/1`: a public user library is not private, but it is
+  # still its owner's, not the site's — the same fix as
+  # `Annotations.visible_resource_uuids/2`.
   defp visible?(scope, file) do
-    if Libraries.private_file?(file),
+    if to_string(file.library_uuid) in Libraries.user_or_hidden_among([file.library_uuid]),
       do: Libraries.can?(scope, file, :read),
       else: Storage.viewer_can_see_file?(Media.restricted_viewer(scope), file)
   end

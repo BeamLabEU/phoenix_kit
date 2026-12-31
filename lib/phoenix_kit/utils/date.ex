@@ -842,6 +842,7 @@ defmodule PhoenixKit.Utils.Date do
   end
 
   defp with_seconds("h:i A"), do: "h:i:s A"
+  defp with_seconds("h:i:s A"), do: "h:i:s A"
   defp with_seconds(_format), do: "H:i:s"
 
   @doc """
