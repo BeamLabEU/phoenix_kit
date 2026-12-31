@@ -159,7 +159,7 @@ defmodule PhoenixKitWeb.Components.Core.DraggableList do
   attr :input_name, :string,
     default: nil,
     doc:
-      "Form mode: each item carries a hidden input of this name (e.g. `\"order[]\"`) holding its id, so the form posts the order. Without `on_reorder` no event is sent."
+      "Form mode: each item carries a hidden input of this name (e.g. `\"order[]\"`) holding its id, so the form posts the order. Without `on_reorder` no event is sent. The inputs render whenever this is set, with or without `draggable`: a list reordered by other means (buttons, a server render) still posts the order it shows, but only a draggable list moves them itself."
 
   attr :keyboard, :boolean,
     default: false,

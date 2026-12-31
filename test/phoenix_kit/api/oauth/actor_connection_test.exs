@@ -29,6 +29,16 @@ defmodule PhoenixKit.API.OAuth.ActorConnectionTest do
     assert actor.oauth_client_uuid == seed.client.uuid
   end
 
+  test "a grant still waiting for approval names its connection too", %{scope: scope} do
+    seed = seed_grant!(scope, approved?: false)
+
+    assert {:ok, %Actor{} = actor} = Tokens.verify(seed.access, nil)
+
+    assert actor.awaiting_approval
+    assert actor.oauth_grant_uuid == seed.grant.uuid
+    assert actor.oauth_client_uuid == seed.client.uuid
+  end
+
   test "two connections of one person are told apart", %{scope: scope, seed: seed} do
     other = seed_grant!(scope)
 

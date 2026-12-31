@@ -9,14 +9,29 @@ defmodule PhoenixKitWeb.SortParams do
 
       @sort_fields ~w(name inserted_at status)a
 
-      def handle_params(params, _uri, socket) do
+      def handle_params(params, uri, socket) do
         sort = SortParams.parse(params, @sort_fields, default: {:inserted_at, :desc})
-        {:noreply, socket |> assign(:sort, sort) |> load_rows()}
+
+        {:noreply,
+         socket
+         |> assign(:sort, sort)
+         |> assign(:uri, uri)
+         |> load_rows()}
       end
 
       def handle_event("toggle_sort", %{"by" => by}, socket) do
         sort = SortParams.toggle(socket.assigns.sort, by, @sort_fields)
-        {:noreply, push_patch(socket, to: Routes.path("/admin/things?" <> URI.encode_query(SortParams.to_params(sort))))}
+
+        # Merge into the current query, so a search or a page in the URL
+        # survives the click.
+        query = (URI.parse(socket.assigns.uri).query || "") |> URI.decode_query()
+
+        to =
+          Routes.path(
+            "/admin/things?" <> URI.encode_query(Map.merge(query, SortParams.to_params(sort)))
+          )
+
+        {:noreply, push_patch(socket, to: to)}
       end
 
   and in the template `<.sort_header_cell field={:name} sort={@sort}>`.
@@ -193,11 +208,19 @@ defmodule PhoenixKitWeb.SortParams do
   defp lookup(nil, _fields), do: :error
 
   defp lookup(value, fields) when is_list(fields) do
-    key = key(value)
+    case key(value) do
+      nil ->
+        # Not a name: the field itself, compared as the term it is (a tuple
+        # field held in assigns). Comparing keys here would match nil == nil
+        # against the first nameless field whatever the value was — a crafted
+        # list or map param included.
+        if value in fields, do: {:ok, value}, else: :error
 
-    case Enum.find(fields, &(key(&1) == key)) do
-      nil -> :error
-      field -> {:ok, field}
+      key ->
+        case Enum.find(fields, &(key(&1) == key)) do
+          nil -> :error
+          field -> {:ok, field}
+        end
     end
   end
 

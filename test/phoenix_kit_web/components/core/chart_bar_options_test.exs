@@ -46,6 +46,16 @@ defmodule PhoenixKitWeb.Components.Core.ChartBarOptionsTest do
       assert svg(html) =~ "<rect"
     end
 
+    test "any hover but :overlay keeps the native titles" do
+      # line_chart's idiom is hover={true}; passed through an assign it reaches
+      # the template without the attr's values check, and must not cost the
+      # tooltips an enhanced option would otherwise drop.
+      assigns = %{data: days(), hover: true}
+      html = render(~H|<.bar_chart id="t" data={@data} hover={@hover} y_axis />|)
+
+      assert svg(html) =~ "<title>"
+    end
+
     test "the readout sits on the bar's top edge" do
       assigns = %{data: [%{label: "a", value: 10}, %{label: "b", value: 5}]}
       html = render(~H|<.bar_chart id="t" data={@data} hover={:overlay} height={100} />|)
@@ -81,6 +91,8 @@ defmodule PhoenixKitWeb.Components.Core.ChartBarOptionsTest do
 
       assert length(Regex.scan(~r/tabindex="0"/, html)) == 3
       assert html =~ "group-focus-visible/bar:block"
+      # The columns come along and the native titles stay: hover is :native.
+      assert svg(html) =~ "<title>"
     end
 
     test "overlay columns without focusable take no Tab stops" do
@@ -117,6 +129,28 @@ defmodule PhoenixKitWeb.Components.Core.ChartBarOptionsTest do
 
       assert length(Regex.scan(~r/justify-center whitespace-nowrap/, html)) == 4
       assert html =~ ~r/>\s*Jan\s*</
+    end
+
+    test "a list longer than the bars is cut to them" do
+      assigns = %{data: days()}
+
+      html =
+        render(
+          ~H|<.bar_chart id="t" data={@data} x_labels={["la", "lb", "lc", "ld", "le", "lf"]} />|
+        )
+
+      assert length(Regex.scan(~r/justify-center whitespace-nowrap/, html)) == 4
+      refute html =~ ~r/>\s*le\s*</
+      refute html =~ ~r/>\s*lf\s*</
+    end
+
+    test "an x_format that raises falls back to the label itself" do
+      assigns = %{data: [%{label: "raw", value: 1}], fmt: fn _ -> raise "bad format" end}
+
+      html =
+        render(~H|<.bar_chart id="t" data={@data} x_labels={["raw"]} x_format={@fmt} />|)
+
+      assert html =~ ~r/>\s*raw\s*</
     end
 
     test "labels are HTML under the bars, never SVG text" do
@@ -175,6 +209,13 @@ defmodule PhoenixKitWeb.Components.Core.ChartBarOptionsTest do
     test "y_format formats the figures" do
       assigns = %{data: days(), fmt: &"#{&1}k"}
       assert render(~H|<.bar_chart id="t" data={@data} y_axis y_format={@fmt} />|) =~ "15k"
+    end
+
+    test "a y_format that raises falls back to the plain figure" do
+      assigns = %{data: days(), fmt: fn _ -> raise "bad format" end}
+      html = render(~H|<.bar_chart id="t" data={@data} y_axis y_format={@fmt} />|)
+
+      assert html =~ ~r/>\s*15\s*<\/span>/
     end
 
     test "the bars are drawn on the same scale as the figures" do

@@ -320,7 +320,9 @@ Reference: the lanes demos in `phoenix_kit_parent`'s core components showcase.
 
 ## Sorting a list by its headers
 
-`PhoenixKitWeb.SortParams` is the server side of `<.sort_header_cell>`: `parse/3` reads `%{by:, dir:}` from the URL against the columns that sort (atoms are matched by name, never made from a param), `toggle/4` answers the header's `toggle_sort` click (flip the active column, start another in its `initial_dir`), and `to_params/2` writes the sort back for a `push_patch`.
+`PhoenixKitWeb.SortParams` is the server side of `<.sort_header_cell>`: `parse/3` reads `%{by:, dir:}` from the URL against the columns that sort (atoms are matched by name, never made from a param), `toggle/4` answers the header's `toggle_sort` click (flip the active column, start another in its `initial_dir`), and `to_params/2` writes the sort back for a `push_patch`. Merge `to_params/2` into the current query rather than replacing it, so a search or a page in the URL survives the click (the moduledoc example shows how).
+
+One list sorts differently on purpose: `Live.Users.LiveSessions` keeps its sort in `PhoenixKitWeb.Live.UrlState` (URL keys `sort` / `dir`, an unknown column resetting to the default), because UrlState owns that page's whole query string — search, filter, page and sort together. SortParams is for a list that sorts only; migrating live_sessions onto it would change its published URL shape and click behavior, so the two coexist until a deliberate migration.
 
 ## Date navigation
 

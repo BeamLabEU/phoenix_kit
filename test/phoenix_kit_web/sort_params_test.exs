@@ -78,6 +78,20 @@ defmodule PhoenixKitWeb.SortParamsTest do
 
       assert_raise ArgumentError, ~r/needs a :default/, fn -> SortParams.parse(%{}, fields) end
     end
+
+    test "a crafted list or map param names no field, tuple fields included" do
+      opts = [default: {:inserted_at, :desc}]
+
+      # A nameless field never matches a nameless param through nil == nil.
+      assert SortParams.parse(%{"sort_by" => ["name"]}, [{:ext, "7"}, :name], opts) ==
+               %{by: :inserted_at, dir: :desc}
+
+      assert SortParams.parse(%{"sort_by" => %{"x" => 1}}, [{:ext, "7"}, :name], opts) ==
+               %{by: :inserted_at, dir: :desc}
+
+      assert SortParams.parse(%{"sort_by" => %{"x" => 1}}, %{"added" => :inserted_at}, opts) ==
+               %{by: :inserted_at, dir: :desc}
+    end
   end
 
   describe "dir/2" do
@@ -123,6 +137,15 @@ defmodule PhoenixKitWeb.SortParamsTest do
       assert SortParams.toggle(sort, "password", @fields) == sort
       assert SortParams.toggle(sort, nil, @fields) == sort
       assert SortParams.toggle(sort, %{"evil" => 1}, @fields) == sort
+    end
+
+    test "a tuple field matches its own tuple, not the first nameless field" do
+      fields = [{:ext, "7"}, {:ext, "8"}, :name]
+      sort = %{by: {:ext, "8"}, dir: :asc}
+
+      assert SortParams.toggle(sort, {:ext, "8"}, fields) == %{by: {:ext, "8"}, dir: :desc}
+      assert SortParams.toggle(sort, {:ext, "7"}, fields) == %{by: {:ext, "7"}, dir: :asc}
+      assert SortParams.toggle(sort, ["ext"], fields) == sort
     end
   end
 

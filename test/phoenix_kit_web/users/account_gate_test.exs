@@ -82,7 +82,10 @@ defmodule PhoenixKitWeb.Users.AccountGateTest do
     end
   end
 
-  test "a deactivated user is not signed in, as for the plugs" do
+  # `gate/1` builds the scope by hand here. The plugs drop a deactivated user
+  # earlier, when they fetch the scope, so this asserts the path functions'
+  # own answer — not plug parity for a hand-built scope (see the review doc).
+  test "a deactivated user is not signed in" do
     user = %{confirmed_user_fixture() | is_active: false}
 
     assert gate(user) == Routes.path("/users/log-in")

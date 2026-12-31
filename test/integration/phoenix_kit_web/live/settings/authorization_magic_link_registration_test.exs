@@ -24,6 +24,19 @@ defmodule PhoenixKitWeb.Live.Settings.AuthorizationMagicLinkRegistrationTest do
   defp settings_form(view, params),
     do: form(view, "#authorization_settings_form", %{"settings" => params})
 
+  # The page's settings are global: put back what each test moved, so another
+  # module reading them cannot flake by run order.
+  setup do
+    keys = ["allow_registration", @key, "qr_login_enabled"]
+    previous = Map.new(keys, &{&1, Settings.get_setting(&1)})
+
+    on_exit(fn ->
+      Enum.each(previous, fn {key, value} -> Settings.update_setting(key, value) end)
+    end)
+
+    :ok
+  end
+
   describe "with registration closed" do
     setup do
       {:ok, _} = Settings.update_setting("allow_registration", "false")

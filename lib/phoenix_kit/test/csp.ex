@@ -24,14 +24,36 @@ defmodule PhoenixKit.Test.CSP do
 
   Only opening tags are read. Inline event handlers and `style="…"` attributes, which no nonce
   covers, scripts loaded with `src` and tags a script adds later are not checked.
+
+  Two limits of the reading, both loud rather than silent:
+
+  - The header is split on `,` and `;` as written, so a `report-uri` URL containing a comma
+    reads as several policies and raises — a false alarm, not a missed check.
+  - A page over 2 MB raises instead of being scanned: past that size one element's body can
+    exceed the regex engine's match limit, which fails as an empty scan and would pass
+    everything unread. Check a large page in pieces — `assert_nonced/2` takes any HTML
+    string — or in a browser.
   """
 
   @header "content-security-policy"
 
-  # `<script type="…">` a browser runs; any other type is a data block, which no policy refuses.
+  # `<script type="…">` a browser runs; any other type is a data block, which no policy
+  # refuses. A browser matches the MIME essence — the part before any `;` parameter —
+  # against the HTML standard's JavaScript MIME list, so the comparison is on the essence.
   @script_types ["", "module", "importmap", "speculationrules"] ++
-                  ~w(text/javascript application/javascript text/ecmascript
-                     application/ecmascript application/x-javascript text/jscript)
+                  ~w(application/ecmascript application/javascript application/x-ecmascript
+                     application/x-javascript text/ecmascript text/javascript text/javascript1.0
+                     text/javascript1.1 text/javascript1.2 text/javascript1.3 text/javascript1.4
+                     text/javascript1.5 text/jscript text/livescript text/x-ecmascript
+                     text/x-javascript)
+
+  # Above this many bytes a page is refused rather than scanned: one element's lazy body
+  # scan can then pass the regex engine's match limit, which fails as an EMPTY scan
+  # (Regex.scan answers [] instead of raising), so everything would pass unread — a big
+  # data block hides the real scripts after it. Measured on this regex: 4.5 MB still
+  # scans, 5 MB does not; the limit is per match, so many medium elements are fine. The
+  # threshold stays well under the boundary because it moves with the engine's build.
+  @max_bytes 2_000_000
 
   # A comment, or an inline element with its text: the text is consumed, so a tag spelled inside
   # a script is not taken for one.
@@ -179,6 +201,13 @@ defmodule PhoenixKit.Test.CSP do
   defp refusal(_other, _expected), do: "its nonce is not the one of the policy"
 
   defp inline_elements(html) do
+    if byte_size(html) > @max_bytes do
+      raise "the page is too large to check reliably (#{byte_size(html)} bytes, over #{@max_bytes}): " <>
+              "one element's body can then exceed the regex engine's match limit, which fails " <>
+              "as an empty scan and passes everything unread — check this page in pieces " <>
+              "(assert_nonced/2 takes any HTML string) or in a browser"
+    end
+
     for [_element, name, attributes] <- Regex.scan(@element, html),
         kind = kind(name),
         attributes_map = attributes(attributes),
@@ -192,26 +221,41 @@ defmodule PhoenixKit.Test.CSP do
   defp inline?(:style, _attributes), do: true
 
   defp inline?(:script, attributes) do
-    type = attributes |> Map.get("type", "") |> String.trim() |> String.downcase()
+    type =
+      attributes
+      |> Map.get("type", "")
+      |> String.split(";", parts: 2)
+      |> hd()
+      |> String.trim()
+      |> String.downcase()
+
     not is_map_key(attributes, "src") and type in @script_types
   end
 
   # The first of two attributes with one name is the one a browser reads.
+  # `List.last(values)`: the three value alternatives of @attribute are mutually
+  # exclusive, and PCRE omits trailing groups that did not participate, so the
+  # one that matched is always the last capture returned.
   defp attributes(text) do
     for [_match, name | values] <- Regex.scan(@attribute, text), reduce: %{} do
       acc -> Map.put_new(acc, String.downcase(name), List.last(values) || "")
     end
   end
 
-  # With a nonce or a hash in the directive a browser ignores `'unsafe-inline'`.
+  # With a nonce or a hash in the directive a browser ignores `'unsafe-inline'`; for
+  # scripts it also ignores it beside `'strict-dynamic'`, which trusts only nonced
+  # scripts and what they load (style-src takes no 'strict-dynamic').
   defp all_inline_allowed?(policy, kind) do
     case sources(policy, kind) do
       nil ->
         true
 
       sources ->
-        "'unsafe-inline'" in Enum.map(sources, &String.downcase/1) and
-          not Enum.any?(sources, &(&1 =~ ~r/\A'(?:nonce|sha256|sha384|sha512)-/i))
+        downcased = Enum.map(sources, &String.downcase/1)
+
+        "'unsafe-inline'" in downcased and
+          not Enum.any?(sources, &(&1 =~ ~r/\A'(?:nonce|sha256|sha384|sha512)-/i)) and
+          not (kind == :script and "'strict-dynamic'" in downcased)
     end
   end
 

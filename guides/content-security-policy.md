@@ -245,7 +245,7 @@ A policy that starts from `default-src 'self'` also has to allow what these feat
 | PDFs in the media viewer and the preview card (an `<object>`, so iPhone and iPad show every page) | `object-src 'self'`, which `default-src 'self'` covers; a policy with `object-src 'none'` leaves only the "Open" link |
 | Files served straight from a bucket or CDN | that origin in `img-src` / `media-src` (and `object-src` for PDFs) |
 | Gravatar avatars | `img-src https://www.gravatar.com` |
-| Profile pictures of people who signed in with a provider (OAuth) | the provider's picture host in `img-src`: Google `https://*.googleusercontent.com`, GitHub `https://avatars.githubusercontent.com`, Facebook `https://platform-lookaside.fbsbx.com https://graph.facebook.com https://*.fbcdn.net` |
+| Profile pictures of people who signed in with a provider (OAuth) | the provider's picture host in `img-src`: Google `https://*.googleusercontent.com`, GitHub `https://avatars.githubusercontent.com`, Facebook `https://platform-lookaside.fbsbx.com https://graph.facebook.com https://*.fbcdn.net`, Twitter `https://pbs.twimg.com`, Microsoft `https://graph.microsoft.com` (Apple hands over no picture) |
 | The OAuth consent form, which answers with a redirect to the client | the clients' redirect origins in `form-action`, or no `form-action` |
 
 A provider's picture is not copied: its address is kept as the provider gave it, in

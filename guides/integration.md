@@ -342,9 +342,10 @@ config :phoenix_kit, PhoenixKit.Users.RateLimiter,
 
 Every limit is counted in memory, per server. Settings → Authorization →
 Abuse protection shows the limits in force and what each whole-site counter
-holds right now, except the one of referral code checks: reaching that one is
-only logged, as an error. A whole-site cap refuses everyone once it is reached,
-so raise it before a launch or a forced password reset sends a crowd to one form.
+holds right now, except the one of referral code checks, which the page does
+not list; reaching that one surfaces only in the error log. A whole-site cap
+refuses everyone once it is reached, so raise it before a launch or a forced
+password reset sends a crowd to one form.
 
 ### Client IP behind a reverse proxy
 

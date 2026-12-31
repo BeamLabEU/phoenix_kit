@@ -265,6 +265,9 @@
         var to = this.keyTarget(event.key, from, last);
         if (to === undefined || from < 0) return;
         event.preventDefault();
+        // A held key autorepeats, and each repeat would move the item again
+        // and send another event. One press, one place.
+        if (event.repeat) return;
         if (to < 0 || to > last || to === from) return;
 
         if (to > from) items[to].after(item);
@@ -337,6 +340,7 @@
         if (inputName) {
           // The item posts with the list it is in now; one that came from a
           // list without form mode gets its input here.
+          var broughtInput = !!input;
           if (!input) {
             input = document.createElement("input");
             input.type = "hidden";
@@ -346,6 +350,16 @@
           }
           input.name = inputName;
           input.dispatchEvent(new Event("input", { bubbles: true }));
+          // An item that brought its input came from a form-mode list, whose
+          // form has heard only the destination so far: it learns of the loss
+          // through an input that stayed behind, as in the branch below,
+          // or its next render puts the item back beside the destination's
+          // copy. (A list emptied this way has no input left to tell it.)
+          if (broughtInput && crossContainer) {
+            var restFrom = this.items(fromContainer);
+            var leftFrom = restFrom.length ? this.orderInput(restFrom[0]) : null;
+            if (leftFrom) leftFrom.dispatchEvent(new Event("input", { bubbles: true }));
+          }
         } else if (input && crossContainer) {
           // Into a list without form mode: it no longer posts with the old
           // form, which hears about it through an input that stayed behind.

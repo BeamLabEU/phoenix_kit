@@ -312,8 +312,10 @@ defmodule PhoenixKit.Utils.Date do
   defp month_style(_flag, _day?), do: :full
 
   @doc """
-  The translated "AM" or "PM" for `:am` / `:pm`: what `strftime/3` writes
-  for `%p` (upper-cased, as `Calendar.strftime/3` does) and `%P` (lower-cased).
+  The translated "AM" or "PM" for `:am` / `:pm`, as the catalog gives it
+  (Spanish `"p. m."`, say) — this function changes no case. `strftime/3`
+  hands it to `Calendar.strftime/3` as `am_pm_names`, which upper-cases it
+  for `%p` and lower-cases it for `%P`.
 
       iex> PhoenixKit.Utils.Date.am_pm(:pm)
       "PM"

@@ -209,9 +209,9 @@ defmodule PhoenixKit.MixProject do
       # documented attributes.
       #
       # Any 0.x from the floor up (Leaf keeps 0.x additive; 1.0.0 is the next
-      # break). The FLOOR moves by hand, when a fix must reach every host: a
-      # host with an older Leaf locked keeps it through
-      # `mix deps.update phoenix_kit` otherwise. Written as a range, never
+      # break). The FLOOR moves by hand, when a fix must reach every host:
+      # otherwise a host with an older Leaf locked keeps it even through
+      # `mix deps.update phoenix_kit`. Written as a range, never
       # with `~>` and three segments (`~> 0.18.3` would stop at 0.19.0).
       #
       # 0.18.3: 0.18.1 and 0.18.2 replaced the document whenever `content`

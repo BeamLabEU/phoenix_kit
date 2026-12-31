@@ -151,6 +151,19 @@ test("keys inside an item's own controls, with a modifier, or with keyboard off 
   assert.deepEqual(h.pushed, []);
 });
 
+test("a held key autorepeats nothing: one press, one place", () => {
+  const el = list(["a", "b", "c"], { sortableEvent: "reorder" });
+  const h = setup(el);
+  h.mounted();
+
+  const ev = key(el.children[0], "ArrowDown", { repeat: true });
+  el.listeners.keydown(ev);
+
+  assert.deepEqual(ids(el), ["a", "b", "c"]);
+  assert.ok(ev.defaultPrevented, "a repeat does not scroll the page either");
+  assert.deepEqual(h.pushed, []);
+});
+
 test("form mode: the moved item's input fires input and no event is pushed", () => {
   const el = list(["a", "b"], { sortableInput: "order[]" });
   const h = setup(el);
@@ -169,6 +182,8 @@ test("a drop into another form-mode list renames its input and keeps both scopes
   const h = setup(from);
   const item = from.children[0];
   to.append(item);
+  // The drop moved the node: it is in the destination's children only.
+  from.children.splice(0, 1);
 
   h.reordered(from, to, item);
 
@@ -177,6 +192,26 @@ test("a drop into another form-mode list renames its input and keeps both scopes
   assert.deepEqual(plain(h.pushed), [
     ["moved", { ordered_ids: ["b", "a"], moved_id: "a", groupUuid: "g2", fromGroupUuid: "g1" }],
   ]);
+});
+
+test("a drop into another form-mode list also tells the form it came from", () => {
+  // The source list keeps an item, so its form can hear of the loss through
+  // the input that stayed behind. Without that event the source's LiveView
+  // still holds the item and its next render puts it back beside the
+  // destination's copy, posting under both input names.
+  const from = list(["a", "c"], { sortableInput: "left[]" });
+  const to = list(["b"], { sortableInput: "right[]" });
+  const h = setup(from);
+  const item = from.children[0];
+  const stayed = from.children[1];
+  to.append(item);
+  from.children.splice(0, 1);
+
+  h.reordered(from, to, item);
+
+  assert.equal(item.input.name, "right[]");
+  assert.deepEqual(item.events, ["input:input"]);
+  assert.deepEqual(stayed.events, ["input:input"]);
 });
 
 test("an item from an event list dropped into a form list gets an input", () => {

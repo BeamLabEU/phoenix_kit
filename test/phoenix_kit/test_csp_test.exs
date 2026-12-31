@@ -63,6 +63,7 @@ defmodule PhoenixKit.TestCSPTest do
     assert CSP.nonce("default-src 'nonce-d'") == "d"
     assert CSP.nonce("default-src 'nonce-d'; style-src 'nonce-s'", :style) == "s"
     assert CSP.nonce("script-src 'nonce-a'; script-src-elem 'nonce-e'") == "e"
+    assert CSP.nonce("style-src 'nonce-a'; style-src-elem 'nonce-e'", :style) == "e"
     # The kind has a directive of its own, so `default-src` is not asked.
     assert CSP.nonce("default-src 'nonce-d'; script-src 'self'") == nil
     assert CSP.nonce("img-src 'self'") == nil
@@ -103,6 +104,19 @@ defmodule PhoenixKit.TestCSPTest do
       assert CSP.inline_tags(~s(<script data-src="/a.js">1</script>)) ==
                [~s(<script data-src="/a.js">)]
     end
+
+    test "matches a script type by its MIME essence, as a browser does" do
+      # Parameters do not make a script a data block, and the legacy names are
+      # JavaScript too: a browser runs all of these and applies script-src.
+      for type <- ["text/javascript; charset=utf-8", "text/x-javascript", "text/livescript"] do
+        assert CSP.inline_tags(~s(<script type="#{type}">1</script>)) ==
+                 [~s(<script type="#{type}">)]
+      end
+
+      # A data block with parameters is still a data block.
+      assert CSP.inline_tags(~s(<script type="application/ld+json; charset=utf-8">{}</script>)) ==
+               []
+    end
   end
 
   describe "assert_nonced/1" do
@@ -135,6 +149,11 @@ defmodule PhoenixKit.TestCSPTest do
       assert_raise RuntimeError, ~r/it has no nonce/, fn -> CSP.assert_nonced(conn) end
     end
 
+    test "the first of two attributes with one name is the one read" do
+      conn = page(@policy, ~s(<script nonce="abc" nonce="other">1</script>))
+      assert CSP.assert_nonced(conn) == conn
+    end
+
     test "refuses an inline tag under a policy that names no nonce" do
       conn = page("default-src 'self'", "<script>1</script>")
       assert_raise RuntimeError, ~r/names no nonce/, fn -> CSP.assert_nonced(conn) end
@@ -157,6 +176,53 @@ defmodule PhoenixKit.TestCSPTest do
         CSP.assert_nonced(page(nil, "<p>nothing inline</p>"))
       end
     end
+
+    test "a script type with parameters is checked like the script it is" do
+      conn = page(@policy, ~s(<script type="text/javascript; charset=utf-8">1</script>))
+      assert_raise RuntimeError, ~r/it has no nonce/, fn -> CSP.assert_nonced(conn) end
+    end
+
+    test "'strict-dynamic' ignores 'unsafe-inline' for scripts, as a browser does" do
+      html = "<script>1</script>"
+
+      # Beside 'strict-dynamic' a browser refuses an inline script with no nonce,
+      # even with 'unsafe-inline' present.
+      assert_raise RuntimeError, ~r/names no nonce/, fn ->
+        CSP.assert_nonced(page("script-src 'strict-dynamic' 'unsafe-inline' https:", html))
+      end
+
+      # 'unsafe-inline' alone still lets it through, as before.
+      assert CSP.assert_nonced(page("script-src 'unsafe-inline' https:", html))
+
+      # A nonce still works beside 'strict-dynamic'.
+      assert CSP.assert_nonced(
+               page(
+                 "script-src 'strict-dynamic' 'nonce-abc' 'unsafe-inline'",
+                 ~s(<script nonce="abc">1</script>)
+               )
+             )
+
+      # 'strict-dynamic' is a script directive: a style keeps its 'unsafe-inline'.
+      assert CSP.assert_nonced(
+               page("style-src 'strict-dynamic' 'unsafe-inline'", "<style>p {}</style>")
+             )
+    end
+  end
+
+  test "a page too large to scan reliably raises instead of passing unread" do
+    # Past the threshold one element's body can exceed the regex engine's match
+    # limit, which fails as an empty scan — everything would pass unchecked.
+    html = "<script>var a = \"" <> String.duplicate("x", 2_100_000) <> "\";</script>"
+
+    assert_raise RuntimeError, ~r/too large to check reliably/, fn ->
+      CSP.assert_nonced(html, %{script: "abc"})
+    end
+
+    assert_raise RuntimeError, ~r/too large/, fn -> CSP.inline_tags(html) end
+
+    # Under the threshold the same shape scans normally.
+    small = "<script>var a = \"" <> String.duplicate("x", 1_000) <> "\";</script>"
+    assert CSP.inline_tags(small) == ["<script>"]
   end
 
   test "assert_nonced/2 takes one nonce, or one per kind" do

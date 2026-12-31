@@ -518,7 +518,9 @@ defmodule PhoenixKitWeb.Components.Core.Chart do
     values: [:native, :overlay],
     doc:
       "`:native` (the bars' SVG `<title>`s) or `:overlay` (an instant HTML readout over " <>
-        "each bar's whole column, empty bars included)"
+        "each bar's whole column, empty bars included). Any other value keeps the native " <>
+        "titles, so a `hover` shared with `line_chart` (where `true` is the idiom) loses " <>
+        "nothing."
 
   attr :focusable, :boolean,
     default: false,
@@ -724,10 +726,10 @@ defmodule PhoenixKitWeb.Components.Core.Chart do
                 fill-opacity="0.75"
                 class={bar.class}
               >
-                <title :if={@hover == :native}>{bar.title}</title>
+                <title :if={@hover != :overlay}>{bar.title}</title>
               </rect>
               <g :if={bar.segments != []}>
-                <title :if={@hover == :native}>{bar.title}</title>
+                <title :if={@hover != :overlay}>{bar.title}</title>
                 <rect
                   :for={seg <- bar.segments}
                   x={bar.x}

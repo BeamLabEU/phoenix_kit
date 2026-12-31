@@ -4,6 +4,7 @@ defmodule PhoenixKit.Users.RateLimiterTest do
   alias PhoenixKit.Test.RateLimitIsolation
   alias PhoenixKit.Users.RateLimiter
   alias PhoenixKit.Users.RateLimiter.Backend
+  alias PhoenixKit.Users.Referrals
 
   # Start the Hammer ETS backend before all tests (may already be running from test_helper)
   setup_all do
@@ -717,6 +718,44 @@ defmodule PhoenixKit.Users.RateLimiterTest do
 
       with_global_limit(previous, key, nil)
       assert :ok = RateLimiter.check_referral_validation_rate_limit("unknown")
+    end
+
+    # The caller level: the signup forms pass "unknown" through
+    # `Referrals.validate_for_signup/2`, whose binary guard is the link that
+    # puts an unknown visitor into this bucket at all. A future edit mapping
+    # "unknown" to the no-limit clause would re-open unthrottled guessing
+    # without a single failure here.
+    test "the signup validator routes an unknown address into the shared bucket",
+         %{previous: previous} do
+      key = :referral_validation_global_limit
+      window = Keyword.fetch!(RateLimiter.get_config(), :referral_validation_global_window_ms)
+      used = Backend.get("auth:referral_validation:global", window)
+      with_global_limit(previous, key, used + 2)
+
+      opts = [enabled?: true, required?: true, context: :submit, ip_address: "unknown"]
+
+      # Under the cap a wrong code is refused as a wrong code…
+      assert {:error, message} = Referrals.validate_for_signup("NOPE1", opts)
+      refute message =~ ~r/too many/i
+      assert {:error, _} = Referrals.validate_for_signup("NOPE1", opts)
+
+      # …and over it as too many attempts, while a known address keeps its own
+      # bucket and its own answer.
+      assert {:error, message} = Referrals.validate_for_signup("NOPE1", opts)
+      assert message =~ ~r/too many/i
+
+      known =
+        [
+          enabled?: true,
+          required?: true,
+          context: :submit,
+          ip_address: RateLimitIsolation.unique_ip()
+        ]
+
+      assert {:error, message} = Referrals.validate_for_signup("NOPE1", known)
+      refute message =~ ~r/too many/i
+
+      with_global_limit(previous, key, nil)
     end
 
     test "overview/0 reports the limits and what the site-wide bucket holds",

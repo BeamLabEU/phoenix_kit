@@ -5534,7 +5534,7 @@ msgstr "**Toetatud kontotüübid** all valige sihtrühm: *Ainult isiklikud Micro
 msgid "You may need to verify your phone number before creating API keys"
 msgstr "Enne API võtmete loomist võib olla vaja telefoninumber kinnitada"
 
-#: lib/phoenix_kit/utils/date.ex:365
+#: lib/phoenix_kit/utils/date.ex:367
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:72
 #: lib/phoenix_kit_web/live/settings/integration_form.ex:1039
 #, elixir-autogen, elixir-format
@@ -6815,7 +6815,7 @@ msgstr "Dets"
 msgid "%{month} %{day}, %{year}"
 msgstr "%{day}. %{month} %{year}"
 
-#: lib/phoenix_kit/utils/date.ex:389
+#: lib/phoenix_kit/utils/date.ex:391
 #: lib/phoenix_kit_web/projects_gettext_manifest.ex:50
 #, elixir-autogen, elixir-format
 msgid "%{month} %{day}, %{year} at %{time}"
@@ -8363,11 +8363,11 @@ msgstr "Jälgi ja halda aktiivseid kasutajaseansse"
 #: lib/modules/sitemap/web/settings.ex:720
 #: lib/modules/storage/web/bucket_page.html.heex:379
 #: lib/phoenix_kit/integrations/providers.ex:1630
-#: lib/phoenix_kit/utils/date.ex:558
-#: lib/phoenix_kit/utils/date.ex:710
-#: lib/phoenix_kit/utils/date.ex:904
-#: lib/phoenix_kit/utils/date.ex:1049
-#: lib/phoenix_kit/utils/date.ex:1151
+#: lib/phoenix_kit/utils/date.ex:560
+#: lib/phoenix_kit/utils/date.ex:712
+#: lib/phoenix_kit/utils/date.ex:906
+#: lib/phoenix_kit/utils/date.ex:1051
+#: lib/phoenix_kit/utils/date.ex:1153
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:406
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:844
 #: lib/phoenix_kit_web/live/settings/api.html.heex:504
@@ -10379,17 +10379,17 @@ msgstr[1] "%{count} profiili"
 msgid "%{count}/hr"
 msgstr "%{count}/t"
 
-#: lib/phoenix_kit/utils/date.ex:368
+#: lib/phoenix_kit/utils/date.ex:370
 #, elixir-autogen, elixir-format
 msgid "%{n}d ago"
 msgstr "%{n} päeva tagasi"
 
-#: lib/phoenix_kit/utils/date.ex:367
+#: lib/phoenix_kit/utils/date.ex:369
 #, elixir-autogen, elixir-format
 msgid "%{n}h ago"
 msgstr "%{n} t tagasi"
 
-#: lib/phoenix_kit/utils/date.ex:366
+#: lib/phoenix_kit/utils/date.ex:368
 #, elixir-autogen, elixir-format
 msgid "%{n}m ago"
 msgstr "%{n} min tagasi"
@@ -16748,12 +16748,12 @@ msgstr "Isiklikud integratsioonid salvestatud"
 msgid "Users who hold the Integrations permission can connect these services with their own accounts, under My Integrations in their profile. Only services that support personal use are listed."
 msgstr "Kasutajad, kellel on õigus „Integratsioonid“, saavad need teenused oma kontodega ühendada oma profiilis jaotises „Minu integratsioonid“. Loetletud on ainult isiklikku kasutust toetavad teenused."
 
-#: lib/phoenix_kit/utils/date.ex:336
+#: lib/phoenix_kit/utils/date.ex:338
 #, elixir-autogen, elixir-format
 msgid "%{day} %{month}"
 msgstr "%{day}. %{month}"
 
-#: lib/phoenix_kit/utils/date.ex:347
+#: lib/phoenix_kit/utils/date.ex:349
 #, elixir-autogen, elixir-format
 msgid "%{day} %{month} %{year}"
 msgstr "%{day}. %{month} %{year}"
@@ -31986,13 +31986,13 @@ msgctxt "month in a date"
 msgid "December"
 msgstr "detsember"
 
-#: lib/phoenix_kit/utils/date.ex:322
+#: lib/phoenix_kit/utils/date.ex:324
 #, elixir-autogen, elixir-format
 msgctxt "time of day"
 msgid "AM"
 msgstr "AM"
 
-#: lib/phoenix_kit/utils/date.ex:323
+#: lib/phoenix_kit/utils/date.ex:325
 #, elixir-autogen, elixir-format
 msgctxt "time of day"
 msgid "PM"
