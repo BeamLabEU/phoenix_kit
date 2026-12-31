@@ -229,9 +229,12 @@ defmodule PhoenixKitWeb.Live.Components.TelegramNotificationsCard do
   end
 
   def handle_event("save_types", params, socket) do
-    submitted = params["telegram_types"] || %{}
-    keys = Types.pref_keys(socket.assigns.notification_types)
-    types = Map.new(keys, &{&1, submitted[&1] == "true"})
+    # Only what the form posted: a box posts its "false" too, and a type drawn as
+    # a heading has no box, so it must not be recorded as switched off.
+    types =
+      (params["telegram_types"] || %{})
+      |> Map.take(Types.pref_keys(socket.assigns.notification_types))
+      |> Map.new(fn {key, value} -> {key, value == "true"} end)
 
     # Disabled modules and permission changes can hide previously saved choices.
     case ChannelConfig.update(socket.assigns.user, @channel, fn config ->

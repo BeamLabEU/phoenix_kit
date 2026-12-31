@@ -93,8 +93,10 @@ No new core database migration (latest stays V243). Reload the kit's vendored Ja
 - **Minimum `leaf` dependency raised to `>= 0.18.3 and < 1.0.0`** (0.18.3 fixes document
   replacement on `content` updates and adds `document_key` and suggestion avatar improvements).
 - **Security lock update:** `mint` updated to `1.12.2` for a security advisory, along with
-  routine lock updates (`mdex` `0.16.1`, `mdex_native` `0.5.1`, `hackney` `4.15.1`, `tailwind`
-  `0.5.3`).
+  routine lock updates (`mdex` `0.16.1`, `mdex_native` `0.5.1`, `hackney` `4.15.2`, `swoosh`
+  `1.32.1`, `tailwind` `0.5.3`).
+- **`bcrypt_elixir` 4.x is accepted** (`~> 3.0 or ~> 4.0`), so a host may stay on 3.x or move to
+  4.0. The hash format is the same and existing passwords keep working (#1172).
 - **Each notification digest now delivers in its own Oban job** (`DigestDeliveryWorker`) instead
   of sending inline during the sweep, preventing lost or duplicate digests and isolating one
   unreadable user setting from halting the rest of the sweep.

@@ -686,7 +686,7 @@ msgstr "Punktloend"
 #: lib/modules/storage/web/library_page.html.heex:77
 #: lib/modules/storage/web/profiles_component.ex:559
 #: lib/modules/storage/web/renditions_component.ex:397
-#: lib/phoenix_kit/mentions/live.ex:280
+#: lib/phoenix_kit/mentions/live.ex:285
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:41
 #: lib/phoenix_kit_web/components/account_menu.ex:611
 #: lib/phoenix_kit_web/components/annotation_composer.ex:686
@@ -809,7 +809,7 @@ msgstr "Klõpsa mis tahes linnukese või risti ikoonil, et lülitada selle rolli
 
 #: lib/modules/sitemap/web/settings.html.heex:896
 #: lib/modules/storage/web/libraries_component.ex:327
-#: lib/phoenix_kit/mentions/live.ex:296
+#: lib/phoenix_kit/mentions/live.ex:301
 #: lib/phoenix_kit_web/components/account_menu.ex:633
 #: lib/phoenix_kit_web/components/core/column_settings.ex:227
 #: lib/phoenix_kit_web/components/core/photo_gallery.ex:293
@@ -1967,7 +1967,7 @@ msgstr "SWIFT/BIC"
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:768
 #: lib/phoenix_kit_web/live/components/passkeys.ex:295
 #: lib/phoenix_kit_web/live/components/push_notifications_card.ex:286
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:443
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:446
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1687
 #: lib/phoenix_kit_web/live/notifications/settings.ex:760
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1180
@@ -2090,7 +2090,7 @@ msgid "Shared across modules"
 msgstr "Jagatud moodulite vahel"
 
 ## Login page translations
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:437
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:450
 #: lib/phoenix_kit_web/users/registration.html.heex:256
 #, elixir-autogen, elixir-format
 msgid "Sign in"
@@ -4061,7 +4061,7 @@ msgstr "Ühenda välised teenused kasutamiseks kõigis moodulites"
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:400
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:329
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:347
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:382
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:385
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:571
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:79
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:133
@@ -4185,8 +4185,8 @@ msgstr "Vaikimisi maksumäär, mida rakendatakse Arvelduse ja Poe moodulites"
 
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:424
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:483
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:376
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:410
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:379
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:413
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1601
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:543
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:230
@@ -11305,7 +11305,7 @@ msgstr "Sildid"
 
 #: lib/phoenix_kit/integrations/providers.ex:1715
 #: lib/phoenix_kit/notifications/channels/telegram.ex:63
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:341
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:344
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:495
 #, elixir-autogen, elixir-format
 msgid "Telegram"
@@ -11988,7 +11988,7 @@ msgstr "Faili priv/static/robots.txt ei leitud. Ilma selleta eeldavad otsingurob
 msgid "Not shown on this page"
 msgstr "Sellel lehel ei kuvata"
 
-#: lib/phoenix_kit/mentions/live.ex:268
+#: lib/phoenix_kit/mentions/live.ex:273
 #, elixir-autogen, elixir-format
 msgid "Note (optional)"
 msgstr "Märkus (valikuline)"
@@ -12038,7 +12038,7 @@ msgstr "Serveeritava faili eelvaade:"
 msgid "Repository access: **Public repositories (read-only)** — no extra permissions needed for public-org statistics"
 msgstr "Repositooriumide ligipääs: **Public repositories (read-only)** — avaliku organisatsiooni statistika jaoks lisaõigusi ei ole vaja"
 
-#: lib/phoenix_kit/mentions/live.ex:258
+#: lib/phoenix_kit/mentions/live.ex:263
 #, elixir-autogen, elixir-format
 msgid "Request access"
 msgstr "Taotle ligipääsu"
@@ -12048,12 +12048,12 @@ msgstr "Taotle ligipääsu"
 msgid "Search engine verification"
 msgstr "Otsingumootori kinnitamine"
 
-#: lib/phoenix_kit/mentions/live.ex:287
+#: lib/phoenix_kit/mentions/live.ex:292
 #, elixir-autogen, elixir-format
 msgid "Send request"
 msgstr "Saada päring"
 
-#: lib/phoenix_kit/mentions/live.ex:285
+#: lib/phoenix_kit/mentions/live.ex:290
 #: lib/phoenix_kit_web/components/core/audio_recorder.ex:516
 #, elixir-autogen, elixir-format
 msgid "Sending…"
@@ -12089,7 +12089,7 @@ msgstr "Ülalolev noindex-lüliti ja robots.txt on eraldi mehhanismid: noindex o
 msgid "The other half of bot policy: a markdown summary telling AI assistants what this site is about, served at"
 msgstr "Botipoliitika teine pool: markdown-kokkuvõte, mis ütleb AI-assistentidele, millest see sait räägib; serveeritakse aadressil"
 
-#: lib/phoenix_kit/mentions/live.ex:237
+#: lib/phoenix_kit/mentions/live.ex:242
 #: lib/phoenix_kit_web/components/core/textarea.ex:94
 #: lib/phoenix_kit_web/components/multilang_form.ex:1096
 #, elixir-autogen, elixir-format
@@ -12124,7 +12124,7 @@ msgstr "Kinnitussildid salvestatud."
 msgid "Verify a sender in SES"
 msgstr "Kinnita saatja SES-is"
 
-#: lib/phoenix_kit/mentions/live.ex:274
+#: lib/phoenix_kit/mentions/live.ex:279
 #, elixir-autogen, elixir-format
 msgid "What do you need it for?"
 msgstr "Milleks sa seda vajad?"
@@ -12144,7 +12144,7 @@ msgstr "Kes tohib seda saiti roomata"
 msgid "You don't have access to this"
 msgstr "Sul puudub sellele ligipääs"
 
-#: lib/phoenix_kit/mentions/live.ex:260
+#: lib/phoenix_kit/mentions/live.ex:265
 #, elixir-autogen, elixir-format
 msgid "You don't have access to this %{kind}. Ask the people who own it, and say why if it helps."
 msgstr "Sul puudub ligipääs sellele objektile: %{kind}. Küsi neilt, kellele see kuulub, ja ütle miks, kui see aitab."
@@ -18356,7 +18356,7 @@ msgid "Hi {{user_email}},\n\n{{organization_name}} has invited you to join their
 msgstr "Tere, {{user_email}},\n\n{{organization_name}} kutsus teid oma organisatsiooniga liituma.\n\nKutse vastuvõtmiseks registreerige alloleva nupuga konto.\n\n[Võta kutse vastu]({{registration_url}})\n\nKui nupp ei tööta, avage see link: [{{registration_url}}]({{registration_url}})\n\nSee kutselink aegub 7 päeva pärast.\n\nKui te seda kutset ei oodanud, võite selle e-kirja julgelt tähelepanuta jätta.\n"
 
 #: lib/phoenix_kit/email/core_templates.ex:240
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:397
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:410
 #, elixir-autogen, elixir-format
 msgid "Notification"
 msgstr "Teavitus"
@@ -23108,7 +23108,7 @@ msgstr "Lõpetatud, leiti probleeme"
 msgid "Confirm the access or address change before saving."
 msgstr "Enne salvestamist kinnitage juurdepääsu või aadressi muudatus."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:518
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:521
 #, elixir-autogen, elixir-format
 msgid "Connect Telegram"
 msgstr "Ühenda Telegram"
@@ -23158,7 +23158,7 @@ msgstr "Variante ei õnnestunud muuta."
 msgid "Could not change this setting."
 msgstr "Seda seadet ei õnnestunud muuta."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:309
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:312
 #, elixir-autogen, elixir-format
 msgid "Could not reach Telegram just now — try again."
 msgstr "Telegramiga ei saanud praegu ühendust — proovige uuesti."
@@ -23178,7 +23178,7 @@ msgstr "Kogu seadeid ei õnnestunud salvestada."
 msgid "Could not save the membership change. Please try again."
 msgstr "Liikmesuse muudatust ei õnnestunud salvestada. Palun proovige uuesti."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:246
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:249
 #, elixir-autogen, elixir-format
 msgid "Could not save your Telegram preferences."
 msgstr "Teie Telegrami eelistusi ei õnnestunud salvestada."
@@ -23300,12 +23300,12 @@ msgstr "Jälgige kontrolle, kopeerimist ja salvestuse uuendusi. Avage toiming, e
 msgid "General and access settings are managed by the owner or a site administrator."
 msgstr "Üld- ja juurdepääsuseadeid haldab omanik või saidi administraator."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:494
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:497
 #, elixir-autogen, elixir-format
 msgid "Get a new link"
 msgstr "Hangi uus link"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:507
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:510
 #, elixir-autogen, elixir-format
 msgid "Connect your Telegram chat to this account: open a link and press Start. It gets the notifications you pick, and the site's bot may let it read your data as you."
 msgstr "Ühendage oma Telegrami vestlus selle kontoga: avate lingi ja vajutate „Start“. Vestlus saab teie valitud teavitused ning saidi bot võib lubada tal lugeda teie andmeid teie nimel."
@@ -23315,8 +23315,8 @@ msgstr "Ühendage oma Telegrami vestlus selle kontoga: avate lingi ja vajutate �
 msgid "I understand and confirm the access or address change for this library and its existing files."
 msgstr "Mõistan ja kinnitan selle kogu ja selle olemasolevate failide juurdepääsu või aadressi muudatuse."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:463
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:485
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:466
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:488
 #, elixir-autogen, elixir-format
 msgid "I've sent it"
 msgstr "Olen saatnud"
@@ -23495,12 +23495,12 @@ msgstr "Kogu serveerivas salvestuses pole valmis koopiat"
 msgid "No stored copy is recorded"
 msgstr "Salvestatud koopiat pole registreeritud"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:417
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:420
 #, elixir-autogen, elixir-format
 msgid "Nothing is sent to Telegram for a type you leave unchecked."
 msgstr "Märkimata jäetud tüübi kohta ei saadeta Telegrami midagi."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:383
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:386
 #, elixir-autogen, elixir-format
 msgid "Notifications you pick below arrive in your Telegram chat, and this chat may read your data through the site's bot."
 msgstr "Allpool valitud teavitused saabuvad teie Telegrami vestlusse ja see vestlus võib saidi boti kaudu lugeda teie andmeid."
@@ -23546,12 +23546,12 @@ msgstr "Ainult teie ja teie lisatud liikmed."
 msgid "Only you, invited members and site administrators can browse. Previously downloaded or cached copies cannot be recalled. Storage links already issued may remain valid until they expire."
 msgstr "Sirvida saavad ainult teie, kutsutud liikmed ja saidi administraatorid. Varem alla laaditud või vahemällu salvestatud koopiaid ei saa tagasi võtta. Juba väljastatud salvestuslingid võivad kehtida kuni aegumiseni."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:454
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:457
 #, elixir-autogen, elixir-format
 msgid "Open Telegram"
 msgstr "Ava Telegram"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:448
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:451
 #, elixir-autogen, elixir-format
 msgid "Open the link in Telegram and press Start. This page connects by itself within a few seconds."
 msgstr "Avage link Telegramis ja vajutage „Start“. See leht ühendub mõne sekundi jooksul ise."
@@ -23703,7 +23703,7 @@ msgstr "Kogude avaldamine pole teie kontole lubatud."
 msgid "Publishing libraries is not enabled for your account. You can still restrict access."
 msgstr "Kogude avaldamine pole teie kontole lubatud. Juurdepääsu saate siiski piirata."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:401
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:404
 #, elixir-autogen, elixir-format
 msgid "Reconnect"
 msgstr "Ühenda uuesti"
@@ -23806,7 +23806,7 @@ msgstr "Alusta kontrolli"
 msgid "Starting…"
 msgstr "Alustamine…"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:252
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:255
 #, elixir-autogen, elixir-format
 msgid "Disconnect this Telegram chat? Notifications stop, and it can no longer read your data."
 msgstr "Kas katkestada ühendus selle Telegrami vestlusega? Teavitused lõpevad ja vestlus ei saa enam teie andmeid lugeda."
@@ -23901,7 +23901,7 @@ msgstr "Peata"
 msgid "Suspended"
 msgstr "Peatatud"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:388
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:391
 #, elixir-autogen, elixir-format
 msgid "Switched off"
 msgstr "Välja lülitatud"
@@ -23911,7 +23911,7 @@ msgstr "Välja lülitatud"
 msgid "Take the public library “%{name}” offline? It answers as private until you bring it back; nothing is deleted."
 msgstr "Kas võtta avalik kogu „%{name}“ võrgust maha? Kuni te selle taastate, käitub see nagu privaatne kogu; midagi ei kustutata."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:303
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:306
 #, elixir-autogen, elixir-format
 msgid "Telegram connected."
 msgstr "Telegram ühendatud."
@@ -23927,12 +23927,12 @@ msgstr "Telegram lahti ühendatud."
 msgid "Telegram is not available right now. Please try again later."
 msgstr "Telegram pole praegu saadaval. Palun proovige hiljem uuesti."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:242
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:245
 #, elixir-autogen, elixir-format
 msgid "Telegram preferences saved."
 msgstr "Telegrami eelistused salvestatud."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:389
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:392
 #, elixir-autogen, elixir-format
 msgid "Telegram was switched off because delivery failed — for example, the bot was blocked."
 msgstr "Telegram lülitati välja, sest edastamine ebaõnnestus — näiteks oli bot blokeeritud."
@@ -23994,7 +23994,7 @@ msgstr "Kogu on peatatud"
 msgid "The link expired before Start was pressed. Get a new one."
 msgstr "Link aegus enne, kui vajutati „Start“. Hankige uus link."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:467
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:470
 #, elixir-autogen, elixir-format
 msgid "The link works once and expires in %{minutes} minutes."
 msgstr "Link töötab ühe korra ja aegub %{minutes} minuti pärast."
@@ -24184,7 +24184,7 @@ msgstr "Nähtavus"
 msgid "Waiting for background work"
 msgstr "Ootab taustatöid"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:473
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:476
 #, elixir-autogen, elixir-format
 msgid "Waiting for you to press Start in Telegram. If you already did, press the button; otherwise get a new link."
 msgstr "Ootame, et vajutaksite Telegramis „Start“. Kui juba vajutasite, vajutage nuppu; muul juhul hankige uus link."
@@ -24230,7 +24230,7 @@ msgstr "Märkimata jätmisel **ei kasutata seda ühendust kasutajate teavitustek
 msgid "Works: a file can be written, read and deleted."
 msgstr "Töötab: faili saab kirjutada, lugeda ja kustutada."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:356
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:359
 #, elixir-autogen, elixir-format
 msgid "You also have your own Telegram bot linked in your integrations — it is used first."
 msgstr "Teie integratsioonides on seotud ka teie enda Telegrami bot — seda kasutatakse esimesena."
@@ -24378,27 +24378,27 @@ msgstr "Näita ka allpool asuvate kaustade faile"
 msgid "The bot's messages are read by the site, so your chat can't be detected here — link your chat by its ID below instead."
 msgstr "Roboti sõnumeid loeb sait, mistõttu ei saa teie vestlust siin tuvastada – siduge oma vestlus hoopis allpool selle ID järgi."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:260
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:263
 #, elixir-autogen, elixir-format
 msgid "Telegram can't be connected from this session."
 msgstr "Telegrami ei saa sellest sessioonist ühendada."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:262
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:265
 #, elixir-autogen, elixir-format
 msgid "If this is your own account, remove it from the account switcher and add it again, or sign in to it on its own."
 msgstr "Kui see on sinu enda konto, eemalda see kontovahetajast ja lisa uuesti või logi sisse ainult sellele kontole."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:266
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:269
 #, elixir-autogen, elixir-format
 msgid "Telegram can't be connected on this page."
 msgstr "Telegrami ei saa sellel lehel ühendada."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:499
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:502
 #, elixir-autogen, elixir-format
 msgid "Your Telegram was disconnected because the account was secured (a password change or signing out sessions). Connect it again to receive notifications there."
 msgstr "Teie Telegrami ühendus katkestati, sest konto turvati (parooli muutmine või sessioonide lõpetamine). Ühendage see uuesti, et seal teavitusi saada."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:365
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:368
 #, elixir-autogen, elixir-format
 msgid "A Telegram chat connected to this account earlier is still linked. This account can no longer use Telegram."
 msgstr "Varem selle kontoga ühendatud Telegrami vestlus on endiselt seotud. See konto ei saa enam Telegrami kasutada."
@@ -29183,8 +29183,8 @@ msgstr "Saa teavitusi sellesse iPhone'i"
 msgid "Group notifications that arrive within"
 msgstr "Ühenda üheks teavitused, mis saabuvad"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:426
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:438
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:439
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:451
 #, elixir-autogen, elixir-format
 msgid "Home"
 msgstr "Avaleht"
@@ -29194,12 +29194,12 @@ msgstr "Avaleht"
 msgid "How to"
 msgstr "Kuidas"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:417
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:430
 #, elixir-autogen, elixir-format
 msgid "It is for %{target}."
 msgstr "See on kasutajale %{target}."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:432
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:445
 #, elixir-autogen, elixir-format
 msgid "It may be for another account, or it is too old. Sign in with the account it is for to see it."
 msgstr "See võib olla teisele kontole või liiga vana. Selle nägemiseks logi sisse kontoga, kellele see on."
@@ -29282,12 +29282,12 @@ msgid "Show what happened on a locked screen (otherwise only “New notification
 msgstr "Näita lukustatud ekraanil, mis juhtus (muidu ainult „Uus teavitus“ või „3 ootel teavitust“)"
 
 #: lib/phoenix_kit_web/components/core/modal.ex:280
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:452
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:465
 #, elixir-autogen, elixir-format
 msgid "Stay"
 msgstr "Jää"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:451
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:464
 #, elixir-autogen, elixir-format
 msgid "Switch and open"
 msgstr "Vaheta ja ava"
@@ -29312,13 +29312,13 @@ msgstr "See brauser ei saa veebisaitide teavitusi näidata."
 msgid "This browser's notification service isn't supported."
 msgstr "Selle brauseri teavitusteenust ei toetata."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:423
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:430
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:436
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:443
 #, elixir-autogen, elixir-format
 msgid "This notification can't be opened here"
 msgstr "Seda teavitust ei saa siin avada"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:415
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:428
 #, elixir-autogen, elixir-format
 msgid "This notification is for another account"
 msgstr "See teavitus on teisele kontole"
@@ -29328,8 +29328,8 @@ msgstr "See teavitus on teisele kontole"
 msgid "Turn on in this browser"
 msgstr "Lülita selles brauseris sisse"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:406
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:418
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:419
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:431
 #, elixir-autogen, elixir-format
 msgid "You're using %{current}."
 msgstr "Kasutad praegu kontot %{current}."
@@ -31747,12 +31747,12 @@ msgstr "See teavitus saadab oma e-kirja. Siinset sõnastust kasutatakse ainult s
 msgid "Emails about a new sign-in or a change to your passkeys are sent even with Email off here."
 msgstr "E-kirjad uue sisselogimise või pääsuvõtmete muutmise kohta saadetakse ka siis, kui e-post on siin välja lülitatud."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:407
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:420
 #, elixir-autogen, elixir-format
 msgid "Opening it switches you to %{organization} on this site, in your other tabs too, until you switch back."
 msgstr "Avamisel lülitud sellel saidil ümber organisatsioonile %{organization}, ka teistel vahekaartidel, kuni tagasi vahetad."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:404
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:417
 #, elixir-autogen, elixir-format
 msgid "This is for your work at %{organization}"
 msgstr "See puudutab sinu tööd organisatsioonis %{organization}"

@@ -677,7 +677,7 @@ msgstr "项目符号列表"
 #: lib/modules/storage/web/library_page.html.heex:77
 #: lib/modules/storage/web/profiles_component.ex:559
 #: lib/modules/storage/web/renditions_component.ex:397
-#: lib/phoenix_kit/mentions/live.ex:280
+#: lib/phoenix_kit/mentions/live.ex:285
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:41
 #: lib/phoenix_kit_web/components/account_menu.ex:611
 #: lib/phoenix_kit_web/components/annotation_composer.ex:686
@@ -800,7 +800,7 @@ msgstr "点击任意对勾或叉号图标即可切换该角色的权限。所有
 
 #: lib/modules/sitemap/web/settings.html.heex:896
 #: lib/modules/storage/web/libraries_component.ex:327
-#: lib/phoenix_kit/mentions/live.ex:296
+#: lib/phoenix_kit/mentions/live.ex:301
 #: lib/phoenix_kit_web/components/account_menu.ex:633
 #: lib/phoenix_kit_web/components/core/column_settings.ex:227
 #: lib/phoenix_kit_web/components/core/photo_gallery.ex:293
@@ -1958,7 +1958,7 @@ msgstr "SWIFT/BIC"
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:768
 #: lib/phoenix_kit_web/live/components/passkeys.ex:295
 #: lib/phoenix_kit_web/live/components/push_notifications_card.ex:286
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:443
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:446
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1687
 #: lib/phoenix_kit_web/live/notifications/settings.ex:760
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1180
@@ -2080,7 +2080,7 @@ msgstr "设置"
 msgid "Shared across modules"
 msgstr "跨模块共享"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:437
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:450
 #: lib/phoenix_kit_web/users/registration.html.heex:256
 #, elixir-autogen, elixir-format
 msgid "Sign in"
@@ -4050,7 +4050,7 @@ msgstr "连接外部服务以供各模块使用"
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:400
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:329
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:347
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:382
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:385
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:571
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:79
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:133
@@ -4174,8 +4174,8 @@ msgstr "计费和商店模块通用的默认税率"
 
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:424
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:483
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:376
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:410
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:379
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:413
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1601
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:543
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:230
@@ -11264,7 +11264,7 @@ msgstr "标签"
 
 #: lib/phoenix_kit/integrations/providers.ex:1715
 #: lib/phoenix_kit/notifications/channels/telegram.ex:63
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:341
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:344
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:495
 #, elixir-autogen, elixir-format
 msgid "Telegram"
@@ -11947,7 +11947,7 @@ msgstr "未找到 priv/static/robots.txt。没有它，爬虫会认为一切都�
 msgid "Not shown on this page"
 msgstr "未在此页面显示"
 
-#: lib/phoenix_kit/mentions/live.ex:268
+#: lib/phoenix_kit/mentions/live.ex:273
 #, elixir-autogen, elixir-format
 msgid "Note (optional)"
 msgstr "备注（可选）"
@@ -11997,7 +11997,7 @@ msgstr "所提供文件的预览："
 msgid "Repository access: **Public repositories (read-only)** — no extra permissions needed for public-org statistics"
 msgstr "仓库访问：**Public repositories (read-only)**，公开组织的统计无需额外权限"
 
-#: lib/phoenix_kit/mentions/live.ex:258
+#: lib/phoenix_kit/mentions/live.ex:263
 #, elixir-autogen, elixir-format
 msgid "Request access"
 msgstr "请求访问"
@@ -12007,12 +12007,12 @@ msgstr "请求访问"
 msgid "Search engine verification"
 msgstr "搜索引擎验证"
 
-#: lib/phoenix_kit/mentions/live.ex:287
+#: lib/phoenix_kit/mentions/live.ex:292
 #, elixir-autogen, elixir-format
 msgid "Send request"
 msgstr "发送请求"
 
-#: lib/phoenix_kit/mentions/live.ex:285
+#: lib/phoenix_kit/mentions/live.ex:290
 #: lib/phoenix_kit_web/components/core/audio_recorder.ex:516
 #, elixir-autogen, elixir-format
 msgid "Sending…"
@@ -12048,7 +12048,7 @@ msgstr "noindex 开关和 robots.txt 是两种独立的机制：noindex 是每�
 msgid "The other half of bot policy: a markdown summary telling AI assistants what this site is about, served at"
 msgstr "机器人策略的另一半：一份告诉 AI 助手本站内容的 Markdown 摘要，提供于"
 
-#: lib/phoenix_kit/mentions/live.ex:237
+#: lib/phoenix_kit/mentions/live.ex:242
 #: lib/phoenix_kit_web/components/core/textarea.ex:94
 #: lib/phoenix_kit_web/components/multilang_form.ex:1096
 #, elixir-autogen, elixir-format
@@ -12083,7 +12083,7 @@ msgstr "验证标签已保存。"
 msgid "Verify a sender in SES"
 msgstr "在 SES 中验证发件人"
 
-#: lib/phoenix_kit/mentions/live.ex:274
+#: lib/phoenix_kit/mentions/live.ex:279
 #, elixir-autogen, elixir-format
 msgid "What do you need it for?"
 msgstr "您需要用它做什么？"
@@ -12103,7 +12103,7 @@ msgstr "谁可以抓取本站"
 msgid "You don't have access to this"
 msgstr "您没有权限访问此内容"
 
-#: lib/phoenix_kit/mentions/live.ex:260
+#: lib/phoenix_kit/mentions/live.ex:265
 #, elixir-autogen, elixir-format
 msgid "You don't have access to this %{kind}. Ask the people who own it, and say why if it helps."
 msgstr "您没有权限访问此%{kind}。请联系其所有者，如有帮助可说明原因。"
@@ -18353,7 +18353,7 @@ msgstr ""
 "如果您没有预期收到此邀请，可以放心忽略此电子邮件。\n"
 
 #: lib/phoenix_kit/email/core_templates.ex:240
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:397
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:410
 #, elixir-autogen, elixir-format
 msgid "Notification"
 msgstr "通知"
@@ -23086,7 +23086,7 @@ msgstr "已完成，但有发现"
 msgid "Confirm the access or address change before saving."
 msgstr "保存前请确认访问权限或地址的更改。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:518
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:521
 #, elixir-autogen, elixir-format
 msgid "Connect Telegram"
 msgstr "连接 Telegram"
@@ -23136,7 +23136,7 @@ msgstr "无法更改渲染版本。"
 msgid "Could not change this setting."
 msgstr "无法更改此设置。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:309
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:312
 #, elixir-autogen, elixir-format
 msgid "Could not reach Telegram just now — try again."
 msgstr "暂时无法连接到 Telegram，请重试。"
@@ -23156,7 +23156,7 @@ msgstr "无法保存库设置。"
 msgid "Could not save the membership change. Please try again."
 msgstr "无法保存成员变更。请重试。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:246
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:249
 #, elixir-autogen, elixir-format
 msgid "Could not save your Telegram preferences."
 msgstr "无法保存您的 Telegram 偏好设置。"
@@ -23278,12 +23278,12 @@ msgstr "跟踪验证、复制和存储更新。打开某个操作可查看其保
 msgid "General and access settings are managed by the owner or a site administrator."
 msgstr "常规设置和访问设置由所有者或站点管理员管理。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:494
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:497
 #, elixir-autogen, elixir-format
 msgid "Get a new link"
 msgstr "获取新链接"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:507
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:510
 #, elixir-autogen, elixir-format
 msgid "Connect your Telegram chat to this account: open a link and press Start. It gets the notifications you pick, and the site's bot may let it read your data as you."
 msgstr "将您的 Telegram 聊天连接到此账户：打开链接并点击“开始”。它会收到您选择的通知，站点的机器人也可能允许其以您的身份读取您的数据。"
@@ -23293,8 +23293,8 @@ msgstr "将您的 Telegram 聊天连接到此账户：打开链接并点击“�
 msgid "I understand and confirm the access or address change for this library and its existing files."
 msgstr "我了解并确认对此库及其现有文件的访问权限或地址更改。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:463
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:485
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:466
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:488
 #, elixir-autogen, elixir-format
 msgid "I've sent it"
 msgstr "我已发送"
@@ -23473,12 +23473,12 @@ msgstr "库的服务存储中没有就绪的副本"
 msgid "No stored copy is recorded"
 msgstr "没有记录任何已存储的副本"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:417
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:420
 #, elixir-autogen, elixir-format
 msgid "Nothing is sent to Telegram for a type you leave unchecked."
 msgstr "对于您未勾选的类型，不会向 Telegram 发送任何内容。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:383
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:386
 #, elixir-autogen, elixir-format
 msgid "Notifications you pick below arrive in your Telegram chat, and this chat may read your data through the site's bot."
 msgstr "您在下方选择的通知会发送到您的 Telegram 聊天，并且此聊天可能通过站点的机器人读取您的数据。"
@@ -23524,12 +23524,12 @@ msgstr "只有您和您添加的成员。"
 msgid "Only you, invited members and site administrators can browse. Previously downloaded or cached copies cannot be recalled. Storage links already issued may remain valid until they expire."
 msgstr "只有您、受邀成员和站点管理员可以浏览。之前下载或缓存的副本无法收回。已发出的存储链接在过期前可能仍然有效。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:454
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:457
 #, elixir-autogen, elixir-format
 msgid "Open Telegram"
 msgstr "打开 Telegram"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:448
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:451
 #, elixir-autogen, elixir-format
 msgid "Open the link in Telegram and press Start. This page connects by itself within a few seconds."
 msgstr "在 Telegram 中打开链接并点击“开始”。本页会在几秒钟内自动连接。"
@@ -23681,7 +23681,7 @@ msgstr "您的账户未启用发布库的功能。"
 msgid "Publishing libraries is not enabled for your account. You can still restrict access."
 msgstr "您的账户未启用发布库的功能。您仍可以限制访问。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:401
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:404
 #, elixir-autogen, elixir-format
 msgid "Reconnect"
 msgstr "重新连接"
@@ -23783,7 +23783,7 @@ msgstr "开始验证"
 msgid "Starting…"
 msgstr "正在开始…"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:252
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:255
 #, elixir-autogen, elixir-format
 msgid "Disconnect this Telegram chat? Notifications stop, and it can no longer read your data."
 msgstr "断开此 Telegram 聊天？通知将停止，且它无法再读取您的数据。"
@@ -23878,7 +23878,7 @@ msgstr "暂停"
 msgid "Suspended"
 msgstr "已暂停"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:388
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:391
 #, elixir-autogen, elixir-format
 msgid "Switched off"
 msgstr "已关闭"
@@ -23888,7 +23888,7 @@ msgstr "已关闭"
 msgid "Take the public library “%{name}” offline? It answers as private until you bring it back; nothing is deleted."
 msgstr "让公开库“%{name}”下线？在您将其恢复上线之前，它将按私有库响应；不会删除任何内容。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:303
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:306
 #, elixir-autogen, elixir-format
 msgid "Telegram connected."
 msgstr "Telegram 已连接。"
@@ -23904,12 +23904,12 @@ msgstr "Telegram 已断开。"
 msgid "Telegram is not available right now. Please try again later."
 msgstr "Telegram 目前不可用。请稍后再试。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:242
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:245
 #, elixir-autogen, elixir-format
 msgid "Telegram preferences saved."
 msgstr "Telegram 偏好设置已保存。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:389
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:392
 #, elixir-autogen, elixir-format
 msgid "Telegram was switched off because delivery failed — for example, the bot was blocked."
 msgstr "Telegram 已因发送失败（例如机器人被屏蔽）而关闭。"
@@ -23971,7 +23971,7 @@ msgstr "该库已被暂停"
 msgid "The link expired before Start was pressed. Get a new one."
 msgstr "链接在点击“开始”之前已过期。请获取新的链接。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:467
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:470
 #, elixir-autogen, elixir-format
 msgid "The link works once and expires in %{minutes} minutes."
 msgstr "该链接只能使用一次，并将在 %{minutes} 分钟后过期。"
@@ -24161,7 +24161,7 @@ msgstr "可见性"
 msgid "Waiting for background work"
 msgstr "等待后台任务"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:473
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:476
 #, elixir-autogen, elixir-format
 msgid "Waiting for you to press Start in Telegram. If you already did, press the button; otherwise get a new link."
 msgstr "正在等待您在 Telegram 中点击“开始”。如果您已经点过，请点击该按钮；否则请获取新的链接。"
@@ -24207,7 +24207,7 @@ msgstr "不勾选时，此连接 **不用于用户通知**；通过它发送的�
 msgid "Works: a file can be written, read and deleted."
 msgstr "正常：可以写入、读取和删除文件。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:356
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:359
 #, elixir-autogen, elixir-format
 msgid "You also have your own Telegram bot linked in your integrations — it is used first."
 msgstr "您的集成中还关联了您自己的 Telegram 机器人，会优先使用它。"
@@ -24355,27 +24355,27 @@ msgstr "同时显示此文件夹下方各文件夹中的文件"
 msgid "The bot's messages are read by the site, so your chat can't be detected here — link your chat by its ID below instead."
 msgstr "机器人的消息由站点读取，因此无法在此检测到您的聊天：请改用下方的 ID 关联您的聊天。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:260
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:263
 #, elixir-autogen, elixir-format
 msgid "Telegram can't be connected from this session."
 msgstr "无法从此会话连接 Telegram。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:262
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:265
 #, elixir-autogen, elixir-format
 msgid "If this is your own account, remove it from the account switcher and add it again, or sign in to it on its own."
 msgstr "如果这是您自己的账户，请从账户切换器中移除后重新添加，或单独登录该账户。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:266
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:269
 #, elixir-autogen, elixir-format
 msgid "Telegram can't be connected on this page."
 msgstr "无法在此页面连接 Telegram。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:499
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:502
 #, elixir-autogen, elixir-format
 msgid "Your Telegram was disconnected because the account was secured (a password change or signing out sessions). Connect it again to receive notifications there."
 msgstr "由于账户已加强安全保护（更改密码或退出会话），您的 Telegram 已断开。请重新连接以在那里接收通知。"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:365
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:368
 #, elixir-autogen, elixir-format
 msgid "A Telegram chat connected to this account earlier is still linked. This account can no longer use Telegram."
 msgstr "之前连接到此账户的 Telegram 聊天仍处于关联状态。此账户已无法再使用 Telegram。"
@@ -29171,8 +29171,8 @@ msgstr "在此 iPhone 上接收通知"
 msgid "Group notifications that arrive within"
 msgstr "将在"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:426
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:438
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:439
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:451
 #, elixir-autogen, elixir-format
 msgid "Home"
 msgstr "首页"
@@ -29182,12 +29182,12 @@ msgstr "首页"
 msgid "How to"
 msgstr "操作方法"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:417
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:430
 #, elixir-autogen, elixir-format
 msgid "It is for %{target}."
 msgstr "它是发给 %{target} 的。"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:432
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:445
 #, elixir-autogen, elixir-format
 msgid "It may be for another account, or it is too old. Sign in with the account it is for to see it."
 msgstr "它可能是发给另一个账户的，或已过期。请使用对应账户登录后查看。"
@@ -29270,12 +29270,12 @@ msgid "Show what happened on a locked screen (otherwise only “New notification
 msgstr "在锁屏上显示发生了什么（否则只显示“新通知”或“3 条待处理通知”）"
 
 #: lib/phoenix_kit_web/components/core/modal.ex:280
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:452
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:465
 #, elixir-autogen, elixir-format
 msgid "Stay"
 msgstr "留在此处"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:451
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:464
 #, elixir-autogen, elixir-format
 msgid "Switch and open"
 msgstr "切换并打开"
@@ -29300,13 +29300,13 @@ msgstr "此浏览器无法显示网站通知。"
 msgid "This browser's notification service isn't supported."
 msgstr "不支持此浏览器的通知服务。"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:423
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:430
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:436
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:443
 #, elixir-autogen, elixir-format
 msgid "This notification can't be opened here"
 msgstr "无法在此打开此通知"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:415
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:428
 #, elixir-autogen, elixir-format
 msgid "This notification is for another account"
 msgstr "此通知属于另一个账户"
@@ -29316,8 +29316,8 @@ msgstr "此通知属于另一个账户"
 msgid "Turn on in this browser"
 msgstr "在此浏览器中开启"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:406
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:418
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:419
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:431
 #, elixir-autogen, elixir-format
 msgid "You're using %{current}."
 msgstr "你正在使用 %{current}。"
@@ -31739,12 +31739,12 @@ msgstr "此通知会发送自己的电子邮件。此处的文字仅用于其汇
 msgid "Emails about a new sign-in or a change to your passkeys are sent even with Email off here."
 msgstr "即使此处关闭了电子邮件，关于新登录或通行密钥更改的邮件仍会发送。"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:407
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:420
 #, elixir-autogen, elixir-format
 msgid "Opening it switches you to %{organization} on this site, in your other tabs too, until you switch back."
 msgstr "打开后，你在本网站上（包括其他标签页）将切换到 %{organization}，直到你切换回来。"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:404
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:417
 #, elixir-autogen, elixir-format
 msgid "This is for your work at %{organization}"
 msgstr "这与你在 %{organization} 的工作有关"

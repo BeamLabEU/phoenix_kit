@@ -221,15 +221,26 @@ defmodule PhoenixKitWeb.Live.Users.TelegramNotificationsCardTest do
 
     test "saving the types stores exactly what was ticked", %{conn: conn, user: user} do
       {:ok, view, _html} = live(conn, @path)
-      [first | _] = types_list = Types.shown_for_user(user)
+      types_list = Types.shown_for_user(user)
       refute has_element?(view, "input[name='telegram_types[integrations]']")
       previous = config(user)["types"]["integrations"]
+
+      # A type that only groups its sub-types sends nothing itself: a heading, no box.
+      {headings, boxes} = Enum.split_with(types_list, &(&1.sub_types != [] and &1.actions == []))
+      assert "comments" in Enum.map(headings, & &1.key)
+      headings_before = Map.take(config(user)["types"], Enum.map(headings, & &1.key))
+      assert headings_before["comments"] == true
+
+      for %{key: key} <- headings,
+          do: refute(has_element?(view, "input[name='telegram_types[#{key}]']"))
+
+      [first | _] = boxes
 
       # The form posts what it shows, so a type the first link switched on stays
       # on unless the test unticks it.
       ticked =
-        types_list
-        |> Enum.flat_map(fn type -> [type.key | Enum.map(type.sub_types, & &1.key)] end)
+        (boxes ++ Enum.flat_map(types_list, & &1.sub_types))
+        |> Enum.map(& &1.key)
         |> Map.new(&{&1, if(&1 == first.key, do: "true", else: "false")})
 
       view
@@ -240,6 +251,7 @@ defmodule PhoenixKitWeb.Live.Users.TelegramNotificationsCardTest do
       assert types[first.key] == true
 
       assert types["integrations"] == previous
+      assert Map.take(types, Map.keys(headings_before)) == headings_before
       for key <- Map.keys(ticked), key != first.key, do: assert(types[key] == false)
     end
 
