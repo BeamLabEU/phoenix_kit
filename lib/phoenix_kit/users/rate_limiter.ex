@@ -40,7 +40,11 @@ defmodule PhoenixKit.Users.RateLimiter do
         password_reset_ip_limit: 10,
         password_reset_ip_window_ms: 300_000,
         password_reset_global_limit: 100,      # nil switches the cap off
-        password_reset_global_window_ms: 3600_000
+        password_reset_global_window_ms: 3600_000,
+        # Referral code checks of visitors whose address is not known, all
+        # together (a known address has its own bucket); nil = off.
+        referral_validation_global_limit: 300,
+        referral_validation_global_window_ms: 3600_000
 
   ## Security Features
 
@@ -196,6 +200,13 @@ defmodule PhoenixKit.Users.RateLimiter do
     # correcting a typo never notices.
     referral_validation_limit: 20,
     referral_validation_window_ms: 60_000,
+    # The same check when the visitor's address is not known: one bucket for all
+    # such visitors, as many an hour as the public forms take sign-ups. It has to
+    # leave room for everyone (20 a minute did not) and still bound a search of
+    # the code space, which nothing else does: a wrong code is refused before the
+    # registration limits. `nil` switches it off.
+    referral_validation_global_limit: 300,
+    referral_validation_global_window_ms: 3_600_000,
     # Invite-only code redemption: 10 per 10 minutes per ACCOUNT. Tighter than
     # validation because this screen is post-login, so a fresh account is a
     # fresh IP-keyed bucket — the account limit is the one that actually bounds
@@ -704,12 +715,24 @@ defmodule PhoenixKit.Users.RateLimiter do
   limiter sits behind referral validation, so a wrong code short-circuits before
   reaching it — leaving code checking unthrottled unless it is limited here.
 
+  An unknown address (`nil`, `""`, `"unknown"`) is every such visitor at once, so it
+  spends from a site-wide bucket of its own size (`referral_validation_global_limit`)
+  and not from the one of a single address. The address is unknown when the
+  endpoint does not pass `:peer_data` to the LiveView socket, and behind a reverse
+  proxy when it does not pass `:x_headers` as well. With
+  `connect_info: [:peer_data, :x_headers, session: ...]`, and a proxy that
+  `:trusted_proxies` covers, each visitor is counted alone.
+
+  That is for `nil` given to this function. `Referrals.validate_for_signup/2` called
+  without an `:ip_address` does not ask it and applies no limit.
+
   ## Examples
 
       iex> PhoenixKit.Users.RateLimiter.check_referral_validation_rate_limit("192.168.1.1")
       :ok
   """
-  def check_referral_validation_rate_limit(ip_address) when is_binary(ip_address) do
+  def check_referral_validation_rate_limit(ip_address)
+      when is_binary(ip_address) and ip_address not in ["", "unknown"] do
     config = get_config()
 
     ip = IpAddress.network(ip_address)
@@ -727,11 +750,15 @@ defmodule PhoenixKit.Users.RateLimiter do
     end
   end
 
-  # No IP available (an embedded mount, or a socket without peer data). Allowing
-  # is deliberate: the alternative is locking out legitimate registrations on
-  # hosts that do not thread peer data through, and the submit path still runs
-  # `Auth.register_user/2`'s own limiter.
-  def check_referral_validation_rate_limit(_), do: :ok
+  def check_referral_validation_rate_limit(_unknown) do
+    config = get_config()
+
+    charge_global(
+      "referral_validation",
+      Keyword.get(config, :referral_validation_global_window_ms),
+      Keyword.get(config, :referral_validation_global_limit)
+    )
+  end
 
   @doc """
   Checks if a logged-in account's referral-code redemption attempts are within
