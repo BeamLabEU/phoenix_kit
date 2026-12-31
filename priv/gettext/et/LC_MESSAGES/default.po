@@ -166,7 +166,7 @@ msgstr "E-posti logid ja analüütika"
 #: lib/modules/storage/web/bucket_page.html.heex:221
 #: lib/modules/storage/web/health_component.ex:169
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:218
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:943
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:949
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:39
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:316
 #, elixir-autogen
@@ -577,7 +577,7 @@ msgstr "Tegevused"
 #: lib/phoenix_kit_web/live/components/organization_people.ex:318
 #: lib/phoenix_kit_web/live/components/person_organizations.ex:309
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:924
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:692
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:698
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:307
 #: lib/phoenix_kit_web/live/settings/users.html.heex:989
 #: lib/phoenix_kit_web/users/user_form.html.heex:765
@@ -2024,9 +2024,9 @@ msgstr "Salvestatud"
 #: lib/phoenix_kit_web/components/core/markdown_editor.ex:334
 #: lib/phoenix_kit_web/components/core/markdown_editor.ex:418
 #: lib/phoenix_kit_web/live/settings.html.heex:772
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:841
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:992
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1080
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:847
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:998
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1086
 #: lib/phoenix_kit_web/live/settings/users.html.heex:749
 #, elixir-autogen, elixir-format
 msgid "Saving..."
@@ -2062,8 +2062,8 @@ msgstr "Vali, millistele lõikudele ja moodulitele see roll pääseb juurde. Sa 
 #: lib/phoenix_kit_web/live/settings.ex:68
 #: lib/phoenix_kit_web/live/settings/api.ex:173
 #: lib/phoenix_kit_web/live/settings/authorization.ex:69
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:696
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:703
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:702
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:709
 #: lib/phoenix_kit_web/live/settings/crawlers.ex:47
 #: lib/phoenix_kit_web/live/settings/email_preview.ex:48
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:77
@@ -2656,27 +2656,27 @@ msgstr "%{language} (Tundmatu keel)"
 msgid "(empty)"
 msgstr "(tühi)"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:300
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:306
 #, elixir-autogen, elixir-format
 msgid "(registration disabled)"
 msgstr "(registreerimine keelatud)"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:730
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:736
 #, elixir-autogen, elixir-format
 msgid "1. Enable the provider above and save settings"
 msgstr "1. Luba ülalolev teenusepakkuja ja salvesta seaded"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:731
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:737
 #, elixir-autogen, elixir-format
 msgid "2. Enter your OAuth credentials in the form that appears"
 msgstr "2. Sisesta oma OAuth mandaadid ilmuvas vormis"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:732
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:738
 #, elixir-autogen, elixir-format
 msgid "3. Save settings again to store credentials"
 msgstr "3. Salvesta seaded uuesti mandaatide salvestamiseks"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:733
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:739
 #, elixir-autogen, elixir-format
 msgid "4. Click \"Test Credentials\" to verify configuration"
 msgstr "4. Klõpsake \"Test Credentials\", et kontrollida seadistust"
@@ -2717,9 +2717,9 @@ msgstr "Lisa kohandatud väli"
 msgid "Add First Field"
 msgstr "Lisa esimene väli"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:522
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:608
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:699
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:528
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:614
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:705
 #, elixir-autogen, elixir-format
 msgid "Add callback URL above to"
 msgstr "Lisa tagasihelistamise URL ülal"
@@ -2748,16 +2748,16 @@ msgstr "Kõik saavad registreeruda"
 
 #: lib/phoenix_kit/users/oauth_config.ex:301
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:164
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:642
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:707
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:648
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:713
 #, elixir-autogen, elixir-format
 msgid "App ID"
 msgstr "Rakenduse ID"
 
 #: lib/phoenix_kit/users/oauth_config.ex:302
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:172
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:652
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:708
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:658
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:714
 #, elixir-autogen, elixir-format
 msgid "App Secret"
 msgstr "Rakenduse saladus"
@@ -2838,10 +2838,10 @@ msgstr "Tagasihelistamise URL"
 msgid "Changes will be saved immediately"
 msgstr "Muudatused salvestatakse kohe"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:527
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:612
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:619
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:717
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:533
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:618
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:625
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:723
 #, elixir-autogen, elixir-format
 msgid "Click"
 msgstr "Klõpsa"
@@ -2852,9 +2852,9 @@ msgstr "Klõpsa"
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:114
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:139
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:888
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:465
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:553
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:615
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:471
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:559
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:621
 #, elixir-autogen, elixir-format
 msgid "Client ID"
 msgstr "Kliendi ID"
@@ -2865,9 +2865,9 @@ msgstr "Kliendi ID"
 #: lib/phoenix_kit/users/oauth_config.ex:289
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:122
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:147
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:475
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:563
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:616
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:481
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:569
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:622
 #, elixir-autogen, elixir-format
 msgid "Client Secret"
 msgstr "Kliendi saladus"
@@ -2893,30 +2893,30 @@ msgstr "Seadista süsteemi eelistused ja valikud"
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:1039
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1102
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1116
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:615
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:707
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:621
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:713
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:177
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:176
 #, elixir-autogen, elixir-format
 msgid "Copy"
 msgstr "Kopeeri"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:525
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:531
 #, elixir-autogen, elixir-format
 msgid "Copy Client ID and Secret to fields above"
 msgstr "Kopeeri Kliendi ID ja Saladus ülal olevatesse väljadesse"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:675
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:681
 #, elixir-autogen, elixir-format
 msgid "Copy this URL to Facebook App Settings"
 msgstr "Kopeeri see URL Facebook App Settings'isse"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:586
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:592
 #, elixir-autogen, elixir-format
 msgid "Copy this URL to GitHub OAuth Apps"
 msgstr "Kopeeri see URL GitHub OAuth Apps'i"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:498
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:504
 #, elixir-autogen, elixir-format
 msgid "Copy this URL to Google Cloud Console"
 msgstr "Kopeeri see URL Google Cloud Console'i"
@@ -2947,12 +2947,12 @@ msgstr "Loo salvestustee"
 msgid "Create Your First Bucket"
 msgstr "Loo oma esimene bucket"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:689
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:695
 #, elixir-autogen, elixir-format
 msgid "Create a new app or select existing one"
 msgstr "Loo uus rakendus või vali olemasolev"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:511
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:517
 #, elixir-autogen, elixir-format
 msgid "Create project or select existing one"
 msgstr "Loo projekt või vali olemasolev"
@@ -2983,12 +2983,12 @@ msgstr "Muuda kohandatud välja"
 msgid "Enable Magic Link for login"
 msgstr "Luba Magic Link sisselogimiseks"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:298
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:304
 #, elixir-autogen, elixir-format
 msgid "Enable Magic Link for registration"
 msgstr "Luba Magic Link registreerimiseks"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:398
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:404
 #, elixir-autogen, elixir-format
 msgid "Enable OAuth (Master Switch)"
 msgstr "Luba OAuth (peamine lüliti)"
@@ -3000,7 +3000,7 @@ msgstr "Luba OAuth (peamine lüliti)"
 msgid "Endpoint"
 msgstr "Lõpp-punkt"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:604
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:610
 #, elixir-autogen, elixir-format
 msgid "Enter"
 msgstr "Sisesta"
@@ -3021,12 +3021,12 @@ msgid "Error!"
 msgstr "Viga!"
 
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:160
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:633
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:639
 #, elixir-autogen, elixir-format
 msgid "Facebook OAuth Credentials"
 msgstr "Facebook OAuth mandaadid"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:424
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:430
 #, elixir-autogen, elixir-format
 msgid "Facebook Sign-In"
 msgstr "Facebook sisselogimine"
@@ -3060,31 +3060,31 @@ msgid "Format Override:"
 msgstr "Vormingu alistamine:"
 
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:135
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:544
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:550
 #, elixir-autogen, elixir-format
 msgid "GitHub OAuth Credentials"
 msgstr "GitHub OAuth mandaadid"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:418
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:424
 #, elixir-autogen, elixir-format
 msgid "GitHub Sign-In"
 msgstr "GitHub sisselogimine"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:513
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:600
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:695
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:703
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:519
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:606
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:701
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:709
 #, elixir-autogen, elixir-format
 msgid "Go to"
 msgstr "Mine"
 
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:110
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:456
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:462
 #, elixir-autogen, elixir-format
 msgid "Google OAuth Credentials"
 msgstr "Google OAuth mandaadid"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:412
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:418
 #, elixir-autogen, elixir-format
 msgid "Google Sign-In"
 msgstr "Google sisselogimine"
@@ -3263,17 +3263,17 @@ msgstr "Puudub"
 msgid "Note"
 msgstr "Märkus"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:735
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:741
 #, elixir-autogen, elixir-format
 msgid "Note: OAuth providers require ueberauth dependencies to be installed."
 msgstr "Märkus: OAuth teenusepakkujad vajavad ueberauth sõltuvuste paigaldamist."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:391
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:397
 #, elixir-autogen, elixir-format
 msgid "OAuth Providers"
 msgstr "OAuth teenusepakkujad"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:728
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:734
 #, elixir-autogen, elixir-format
 msgid "OAuth Setup Instructions"
 msgstr "OAuth seadistamisjuhised"
@@ -3331,7 +3331,7 @@ msgstr "Kvaliteedi seaded:"
 msgid "Random"
 msgstr "Juhuslik"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:750
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:756
 #, elixir-autogen, elixir-format
 msgid "Reload OAuth Configuration"
 msgstr "Laadi OAuth konfiguratsioon uuesti"
@@ -3387,7 +3387,7 @@ msgstr "Roll määratud uutele kasutajate registreerimistele"
 msgid "Save All Settings"
 msgstr "Salvesta kõik seaded"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:843
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:849
 #, elixir-autogen, elixir-format
 msgid "Save Authorization Settings"
 msgstr "Salvesta volitamise seaded"
@@ -3420,7 +3420,7 @@ msgstr "Turvahoiatus: vaikimisi mitteaktiivne"
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:1026
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:1028
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:619
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:518
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:524
 #, elixir-autogen, elixir-format
 msgid "Select"
 msgstr "Vali"
@@ -3470,7 +3470,7 @@ msgstr "Salvestustee"
 msgid "Success!"
 msgstr "Õnnestus!"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:712
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:718
 #, elixir-autogen, elixir-format
 msgid "Switch app from"
 msgstr "Vaheta rakendus"
@@ -3487,12 +3487,12 @@ msgstr "Sihilaius (px)"
 
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:70
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:100
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:493
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:528
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:581
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:620
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:670
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:718
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:499
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:534
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:587
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:626
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:676
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:724
 #, elixir-autogen, elixir-format
 msgid "Test Credentials"
 msgstr "Testi mandaate"
@@ -3585,9 +3585,9 @@ msgstr "Video seaded:"
 msgid "Videos use CRF 0-51 scale (lower = higher quality)"
 msgstr "Videod kasutavad CRF 0-51 skaalat (madalam = parem kvaliteet)"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:502
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:590
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:679
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:508
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:596
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:685
 #, elixir-autogen, elixir-format
 msgid "Visit"
 msgstr "Külasta"
@@ -3618,49 +3618,49 @@ msgid "Would you like to create it now?"
 msgstr "Kas soovid selle nüüd luua?"
 
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:168
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:643
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:649
 #, elixir-autogen, elixir-format
 msgid "Your Facebook App ID"
 msgstr "Teie Facebook rakenduse ID"
 
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:176
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:656
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:662
 #, elixir-autogen, elixir-format
 msgid "Your Facebook App Secret"
 msgstr "Teie Facebook rakenduse saladus"
 
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:143
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:554
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:560
 #, elixir-autogen, elixir-format
 msgid "Your GitHub OAuth Client ID"
 msgstr "Teie GitHub OAuth kliendi ID"
 
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:151
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:567
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:573
 #, elixir-autogen, elixir-format
 msgid "Your GitHub OAuth Client Secret"
 msgstr "Teie GitHub OAuth kliendi saladus"
 
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:118
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:466
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:472
 #, elixir-autogen, elixir-format
 msgid "Your Google OAuth Client ID"
 msgstr "Teie Google OAuth kliendi ID"
 
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:126
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:479
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:485
 #, elixir-autogen, elixir-format
 msgid "Your Google OAuth Client Secret"
 msgstr "Teie Google OAuth kliendi saladus"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:605
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:708
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:611
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:714
 #: lib/phoenix_kit_web/live/settings/integrations.ex:324
 #, elixir-autogen, elixir-format
 msgid "and"
 msgstr "ja"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:616
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:622
 #, elixir-autogen, elixir-format
 msgid "and generate/copy"
 msgstr "ja genereeri/kopeeri"
@@ -3680,7 +3680,7 @@ msgstr "nt pisipilt, keskmine, 720p"
 msgid "header is set to"
 msgstr "päis on seatud"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:714
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:720
 #, elixir-autogen, elixir-format
 msgid "mode"
 msgstr "režiim"
@@ -3690,12 +3690,12 @@ msgstr "režiim"
 msgid "option(s)"
 msgstr "valik(ud)"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:692
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:698
 #, elixir-autogen, elixir-format
 msgid "product"
 msgstr "toode"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:713
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:719
 #, elixir-autogen, elixir-format
 msgid "to"
 msgstr "aadressile"
@@ -3705,19 +3705,19 @@ msgstr "aadressile"
 msgid "to every PhoenixKit layout, blocking crawlers from indexing or following links."
 msgstr "igale PhoenixKiti paigutusele, blokeerides roomajad indekseerimisest ja linkide jälgimisest."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:709
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:715
 #, elixir-autogen, elixir-format
 msgid "to fields above"
 msgstr "ülal olevatesse väljadesse"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:528
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:620
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:718
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:534
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:626
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:724
 #, elixir-autogen, elixir-format
 msgid "to verify setup"
 msgstr "konfiguratsiooni kontrollimiseks"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:519
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:525
 #, elixir-autogen, elixir-format
 msgid "type"
 msgstr "tüüp"
@@ -5534,7 +5534,7 @@ msgstr "**Toetatud kontotüübid** all valige sihtrühm: *Ainult isiklikud Micro
 msgid "You may need to verify your phone number before creating API keys"
 msgstr "Enne API võtmete loomist võib olla vaja telefoninumber kinnitada"
 
-#: lib/phoenix_kit/utils/date.ex:255
+#: lib/phoenix_kit/utils/date.ex:365
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:72
 #: lib/phoenix_kit_web/live/settings/integration_form.ex:1039
 #, elixir-autogen, elixir-format
@@ -6815,7 +6815,7 @@ msgstr "Dets"
 msgid "%{month} %{day}, %{year}"
 msgstr "%{day}. %{month} %{year}"
 
-#: lib/phoenix_kit/utils/date.ex:279
+#: lib/phoenix_kit/utils/date.ex:389
 #: lib/phoenix_kit_web/projects_gettext_manifest.ex:50
 #, elixir-autogen, elixir-format
 msgid "%{month} %{day}, %{year} at %{time}"
@@ -7200,9 +7200,9 @@ msgid "Saving…"
 msgstr "Salvestamine…"
 
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:890
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:491
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:579
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:668
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:497
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:585
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:674
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:334
 #, elixir-autogen, elixir-format
 msgid "Testing…"
@@ -8363,11 +8363,11 @@ msgstr "Jälgi ja halda aktiivseid kasutajaseansse"
 #: lib/modules/sitemap/web/settings.ex:720
 #: lib/modules/storage/web/bucket_page.html.heex:379
 #: lib/phoenix_kit/integrations/providers.ex:1630
-#: lib/phoenix_kit/utils/date.ex:445
-#: lib/phoenix_kit/utils/date.ex:597
-#: lib/phoenix_kit/utils/date.ex:791
-#: lib/phoenix_kit/utils/date.ex:936
-#: lib/phoenix_kit/utils/date.ex:1038
+#: lib/phoenix_kit/utils/date.ex:558
+#: lib/phoenix_kit/utils/date.ex:710
+#: lib/phoenix_kit/utils/date.ex:904
+#: lib/phoenix_kit/utils/date.ex:1049
+#: lib/phoenix_kit/utils/date.ex:1151
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:406
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:844
 #: lib/phoenix_kit_web/live/settings/api.html.heex:504
@@ -8602,7 +8602,7 @@ msgstr[1] "Kas soovid kindlasti tühistada kõik %{count} kasutaja %{email} sess
 msgid "Last updated:"
 msgstr "Viimati uuendatud:"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:764
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:770
 #, elixir-autogen, elixir-format
 msgid "Account switcher for signing in to several accounts at once"
 msgstr "Kontovahetaja mitmesse kontosse korraga sisselogimiseks"
@@ -8630,7 +8630,7 @@ msgstr "Laadimine…"
 msgid "Logged out. Now signed in as %{email}."
 msgstr "Välja logitud. Nüüd sisse logitud kui %{email}."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:761
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:767
 #, elixir-autogen, elixir-format
 msgid "Multiple Sessions"
 msgstr "Mitu sessiooni"
@@ -8671,7 +8671,7 @@ msgstr "Kuvatud %{loaded} / %{total} %{noun}"
 msgid "Switched to %{email}."
 msgstr "Vahetatud kontole %{email}."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:773
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:779
 #, elixir-autogen, elixir-format
 msgid "When on, any signed-in user can add other accounts (with their password) and switch between them from the user menu."
 msgstr "Sisselülitatuna saab iga sisse logitud kasutaja lisada teisi kontosid (nende parooliga) ja nende vahel kasutajamenüüst vahetada."
@@ -9834,7 +9834,7 @@ msgstr "Ootab kinnitamist"
 msgid "Email Unconfirmed"
 msgstr "E-post kinnitamata"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:314
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:320
 #, elixir-autogen, elixir-format
 msgid "Enable QR code sign-in (scan from a signed-in phone)"
 msgstr "Luba QR-koodiga sisselogimine (skaneeri sisse logitud telefonist)"
@@ -9879,7 +9879,7 @@ msgstr "Suunake see ülaloleva koodi peale."
 msgid "Preparing your code…"
 msgstr "Valmistame teie koodi ette…"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:308
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:314
 #, elixir-autogen, elixir-format
 msgid "QR Code"
 msgstr "QR-kood"
@@ -10062,7 +10062,7 @@ msgstr "Brevo API"
 msgid "Create an xAI account"
 msgstr "Loo xAI konto"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:349
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:355
 #, elixir-autogen, elixir-format
 msgid "Email users when their account is signed in from a new device"
 msgstr "Saada kasutajale e-kiri, kui tema kontoga logitakse sisse uuest seadmest"
@@ -10102,7 +10102,7 @@ msgstr "Minge aadressile [accounts.x.ai](https://accounts.x.ai) ja registreeruge
 msgid "Go to [console.x.ai](https://console.x.ai) → Billing and add credits"
 msgstr "Minge aadressile [console.x.ai](https://console.x.ai) → Billing ja lisage krediiti"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:342
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:348
 #, elixir-autogen, elixir-format
 msgid "Login Notifications"
 msgstr "Sisselogimise teavitused"
@@ -10379,17 +10379,17 @@ msgstr[1] "%{count} profiili"
 msgid "%{count}/hr"
 msgstr "%{count}/t"
 
-#: lib/phoenix_kit/utils/date.ex:258
+#: lib/phoenix_kit/utils/date.ex:368
 #, elixir-autogen, elixir-format
 msgid "%{n}d ago"
 msgstr "%{n} päeva tagasi"
 
-#: lib/phoenix_kit/utils/date.ex:257
+#: lib/phoenix_kit/utils/date.ex:367
 #, elixir-autogen, elixir-format
 msgid "%{n}h ago"
 msgstr "%{n} t tagasi"
 
-#: lib/phoenix_kit/utils/date.ex:256
+#: lib/phoenix_kit/utils/date.ex:366
 #, elixir-autogen, elixir-format
 msgid "%{n}m ago"
 msgstr "%{n} min tagasi"
@@ -11680,7 +11680,7 @@ msgstr "Liiguta üles"
 msgid "Nothing chosen yet — country lists are plain alphabetical."
 msgstr "Midagi pole veel valitud — riikide loendid on tähestikulises järjekorras."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:437
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:443
 #, elixir-autogen, elixir-format
 msgid "Require the provider to confirm the email address"
 msgstr "Nõua, et teenusepakkuja kinnitaks e-posti aadressi"
@@ -11695,7 +11695,7 @@ msgstr "Otsi riike..."
 msgid "Shown at the top of every country list. Drag to reorder."
 msgstr "Kuvatakse iga riikide loendi alguses. Järjekorra muutmiseks lohista."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:441
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:447
 #, elixir-autogen, elixir-format
 msgid "When on, signing in with a provider can only join an existing account if the provider states it verified that address. Turning this off lets anyone who gets an address onto a provider account sign in as its owner — only do so for a provider that does not report verification."
 msgstr "Kui see on sisse lülitatud, saab teenusepakkujaga sisselogimine olemasoleva kontoga ühenduda ainult siis, kui teenusepakkuja kinnitab, et ta on selle aadressi kontrollinud. Väljalülitamisel saab igaüks, kes lisab aadressi oma teenusepakkuja kontole, sisse logida selle omanikuna — tehke seda ainult sellise teenusepakkuja puhul, kes kontrollimisest ei teata."
@@ -12230,7 +12230,7 @@ msgstr "Vali helifail"
 msgid "Select Avatar"
 msgstr "Vali avatar"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1098
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1104
 #, elixir-autogen, elixir-format
 msgid "Select Background Image"
 msgstr "Vali taustapilt"
@@ -12247,7 +12247,7 @@ msgstr "Vali pildid"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1181
 #: lib/phoenix_kit_web/live/settings.html.heex:826
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1099
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1105
 #, elixir-autogen, elixir-format
 msgid "Select Logo"
 msgstr "Vali logo"
@@ -12732,15 +12732,15 @@ msgstr "See konto ei ole aktiivne. Võtke ühendust administraatoriga."
 #: lib/phoenix_kit_web/live/settings/security_gate.ex:38
 #: lib/phoenix_kit_web/users/auth.ex:1274
 #: lib/phoenix_kit_web/users/auth.ex:2824
-#: lib/phoenix_kit_web/users/auth.ex:3706
+#: lib/phoenix_kit_web/users/auth.ex:3754
 #, elixir-autogen, elixir-format
 msgid "You do not have permission to access this section."
 msgstr "Teil ei ole õigust seda jaotist vaadata."
 
 #: lib/phoenix_kit_web/users/auth.ex:1249
 #: lib/phoenix_kit_web/users/auth.ex:1449
-#: lib/phoenix_kit_web/users/auth.ex:3655
-#: lib/phoenix_kit_web/users/auth.ex:3691
+#: lib/phoenix_kit_web/users/auth.ex:3703
+#: lib/phoenix_kit_web/users/auth.ex:3739
 #, elixir-autogen, elixir-format
 msgid "You do not have the required permission to access this page."
 msgstr "Teil ei ole selle lehe vaatamiseks vajalikku õigust."
@@ -12751,12 +12751,12 @@ msgid "You must be an admin to access this page."
 msgstr "Selle lehe vaatamiseks peate olema administraator."
 
 #: lib/phoenix_kit_web/users/auth.ex:1210
-#: lib/phoenix_kit_web/users/auth.ex:3618
+#: lib/phoenix_kit_web/users/auth.ex:3666
 #, elixir-autogen, elixir-format
 msgid "You must be an owner to access this page."
 msgstr "Selle lehe vaatamiseks peate olema omanik."
 
-#: lib/phoenix_kit_web/users/auth.ex:3734
+#: lib/phoenix_kit_web/users/auth.ex:3782
 #, elixir-autogen, elixir-format
 msgid "You must have the %{role_name} role to access this page."
 msgstr "Selle lehe vaatamiseks on vajalik %{role_name} roll."
@@ -12764,7 +12764,7 @@ msgstr "Selle lehe vaatamiseks on vajalik %{role_name} roll."
 #: lib/phoenix_kit_web/users/auth.ex:1474
 #: lib/phoenix_kit_web/users/auth.ex:3475
 #: lib/phoenix_kit_web/users/auth.ex:3512
-#: lib/phoenix_kit_web/users/auth.ex:3662
+#: lib/phoenix_kit_web/users/auth.ex:3710
 #: lib/phoenix_kit_web/users/session.ex:330
 #, elixir-autogen, elixir-format
 msgid "You must log in to access this page."
@@ -15378,7 +15378,7 @@ msgstr "Ebaõnnestunud sisselogimiskatsed"
 msgid "Failed sign-in attempts on your account"
 msgstr "Ebaõnnestunud sisselogimiskatsed teie kontol"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:783
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:789
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:71
 #, elixir-autogen, elixir-format
 msgid "Failed sign-ins"
@@ -15431,12 +15431,12 @@ msgstr "viimased %{hours} h"
 msgid "no such account"
 msgstr "sellist kontot pole"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:795
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:801
 #, elixir-autogen, elixir-format
 msgid "Aggregated by identifier, network, and hour. Shown on the account holder's settings page and on Active Sessions."
 msgstr "Koondatud identifikaatori, võrgu ja tunni järgi. Kuvatakse konto omaniku seadete lehel ja jaotises Aktiivsed sessioonid."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:370
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:376
 #, elixir-autogen, elixir-format
 msgid "At most one email per account per 24 hours, so an attack cannot flood their inbox."
 msgstr "Kõige rohkem üks e-kiri konto kohta 24 tunni jooksul, et rünnak ei saaks postkasti üle ujutada."
@@ -15451,17 +15451,17 @@ msgstr "Õige parool, konto oli deaktiveeritud."
 msgid "Correct password, deactivated"
 msgstr "Õige parool, deaktiveeritud"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:368
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:374
 #, elixir-autogen, elixir-format
 msgid "Email users when failed sign-ins on their account cross a threshold"
 msgstr "Saada kasutajatele e-kiri, kui nende konto ebaõnnestunud sisselogimised ületavad läve"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:383
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:389
 #, elixir-autogen, elixir-format
 msgid "Failures in one hour that trigger the email"
 msgstr "Ebaõnnestumised ühe tunni jooksul, mis käivitavad e-kirja"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:823
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:829
 #: lib/phoenix_kit_web/live/settings/cleanup.ex:219
 #, elixir-autogen, elixir-format
 msgid "Keep records for (days)"
@@ -15477,12 +15477,12 @@ msgstr "Tulemus"
 msgid "Rate limited"
 msgstr "Sageduspiirang"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:792
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:798
 #, elixir-autogen, elixir-format
 msgid "Record failed sign-ins"
 msgstr "Salvesta ebaõnnestunud sisselogimised"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:786
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:792
 #, elixir-autogen, elixir-format
 msgid "What is stored when a password sign-in does not succeed"
 msgstr "Mis salvestatakse, kui parooliga sisselogimine ei õnnestu"
@@ -16527,7 +16527,7 @@ msgstr "Objektisalvestuse ühendust pole veel olemas."
 
 #: lib/modules/storage/web/bucket_form.html.heex:424
 #: lib/modules/storage/web/libraries_component.ex:519
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:909
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:915
 #, elixir-autogen, elixir-format
 msgid "No limit"
 msgstr "Piirangut pole"
@@ -16717,7 +16717,7 @@ msgstr "Sait"
 msgid "That is not yours"
 msgstr "See pole teie oma"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:770
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:776
 #, elixir-autogen, elixir-format
 msgid "Enable multiple sessions"
 msgstr "Luba mitu sessiooni"
@@ -16748,12 +16748,12 @@ msgstr "Isiklikud integratsioonid salvestatud"
 msgid "Users who hold the Integrations permission can connect these services with their own accounts, under My Integrations in their profile. Only services that support personal use are listed."
 msgstr "Kasutajad, kellel on õigus „Integratsioonid“, saavad need teenused oma kontodega ühendada oma profiilis jaotises „Minu integratsioonid“. Loetletud on ainult isiklikku kasutust toetavad teenused."
 
-#: lib/phoenix_kit/utils/date.ex:226
+#: lib/phoenix_kit/utils/date.ex:336
 #, elixir-autogen, elixir-format
 msgid "%{day} %{month}"
 msgstr "%{day}. %{month}"
 
-#: lib/phoenix_kit/utils/date.ex:237
+#: lib/phoenix_kit/utils/date.ex:347
 #, elixir-autogen, elixir-format
 msgid "%{day} %{month} %{year}"
 msgstr "%{day}. %{month} %{year}"
@@ -22187,7 +22187,7 @@ msgstr "Enne teise kasutajana sisselogimist naase oma kontole."
 msgid "%{organization}, from this browser"
 msgstr "%{organization}, sellest brauserist"
 
-#: lib/phoenix_kit/activity/activity.ex:1143
+#: lib/phoenix_kit/activity/activity.ex:1184
 #: lib/phoenix_kit/users/auth/scope.ex:168
 #, elixir-autogen, elixir-format
 msgid "%{organization} · via %{person}"
@@ -25094,7 +25094,7 @@ msgstr "Kõik saidikaardid tühjendatud. Taasgenereerimine algas..."
 msgid "An administrator created your account."
 msgstr "Administraator lõi sinu konto."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:604
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:610
 #, elixir-autogen, elixir-format
 msgid "Application name"
 msgstr "Rakenduse nimi"
@@ -25119,7 +25119,7 @@ msgstr "Katse"
 msgid "Attempted:"
 msgstr "Proovitud:"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:609
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:615
 #, elixir-autogen, elixir-format
 msgid "Authorization callback URL"
 msgstr "Autoriseerimise tagasikutse URL"
@@ -25129,12 +25129,12 @@ msgstr "Autoriseerimise tagasikutse URL"
 msgid "Authorization settings updated successfully"
 msgstr "Autoriseerimise seaded uuendati edukalt"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:523
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:529
 #, elixir-autogen, elixir-format
 msgid "Authorized redirect URIs"
 msgstr "Lubatud suunamis-URI-d"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:704
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:710
 #, elixir-autogen, elixir-format
 msgid "Basic"
 msgstr "Põhiline"
@@ -25231,7 +25231,7 @@ msgstr "Kopeeri see URL teenuse %{provider} OAuth-i seadistusse"
 msgid "Copy this code to your frontend application and customize as needed."
 msgstr "Kopeeri see kood oma frontend-rakendusse ja kohanda vastavalt vajadusele."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:514
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:520
 #, elixir-autogen, elixir-format
 msgid "Create Credentials"
 msgstr "Loo mandaadid"
@@ -25247,7 +25247,7 @@ msgstr "Loodud:"
 msgid "Creating user..."
 msgstr "Kasutaja loomine..."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:513
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:519
 #, elixir-autogen, elixir-format
 msgid "Credentials"
 msgstr "Mandaadid"
@@ -25298,7 +25298,7 @@ msgstr "Viivitatud kuni:"
 msgid "Delivery Delayed"
 msgstr "Kohaletoimetamine viibib"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:712
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:718
 #, elixir-autogen, elixir-format
 msgid "Development"
 msgstr "Arendus"
@@ -25530,7 +25530,7 @@ msgstr "Peidetud workerid"
 msgid "Hide Password Field"
 msgstr "Peida parooliväli"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:605
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:611
 #, elixir-autogen, elixir-format
 msgid "Homepage URL"
 msgstr "Avalehe URL"
@@ -25606,7 +25606,7 @@ msgstr "Link klõpsatud"
 msgid "Link:"
 msgstr "Link:"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:713
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:719
 #, elixir-autogen, elixir-format
 msgid "Live"
 msgstr "Töökeskkond"
@@ -25664,7 +25664,7 @@ msgstr "Uus"
 msgid "New Email"
 msgstr "Uus e-post"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:601
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:607
 #, elixir-autogen, elixir-format
 msgid "New OAuth App"
 msgstr "Uus OAuth-i rakendus"
@@ -25721,12 +25721,12 @@ msgstr "Ajastatud ülesandeid ei leitud"
 msgid "Note:"
 msgstr "Märkus:"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:600
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:606
 #, elixir-autogen, elixir-format
 msgid "OAuth Apps"
 msgstr "OAuth-i rakendused"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:515
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:521
 #, elixir-autogen, elixir-format
 msgid "OAuth client ID"
 msgstr "OAuth-i kliendi ID"
@@ -25846,7 +25846,7 @@ msgstr "Põhjus:"
 msgid "Redirecting to %{provider}…"
 msgstr "Suunamine teenusesse %{provider}…"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:612
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:618
 #, elixir-autogen, elixir-format
 msgid "Register application"
 msgstr "Registreeri rakendus"
@@ -26293,7 +26293,7 @@ msgstr "Kasutaja rollid uuendati edukalt."
 msgid "User updated successfully."
 msgstr "Kasutaja uuendati edukalt."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:700
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:706
 #, elixir-autogen, elixir-format
 msgid "Valid OAuth Redirect URIs"
 msgstr "Kehtivad OAuth-i suunamis-URI-d"
@@ -26313,7 +26313,7 @@ msgstr "Vaata kõiki"
 msgid "Warning:"
 msgstr "Hoiatus:"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:519
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:525
 #, elixir-autogen, elixir-format
 msgid "Web application"
 msgstr "Veebirakendus"
@@ -26900,12 +26900,12 @@ msgstr "Oma salvestuse kasutamine"
 msgid "Your access to act for %{organization} was updated."
 msgstr "Teie ligipääsu organisatsiooni %{organization} nimel tegutsemiseks uuendati."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:358
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:364
 #, elixir-autogen, elixir-format
 msgid "Also for a browser they already use. The country comes from the IP address, so a VPN can set it off. An account's first sign-in after this is turned on only records its country."
 msgstr "Ka brauseri puhul, mida nad juba kasutavad. Riik tuleneb IP-aadressist, seega võib e-kirja käivitada ka VPN. Konto esimene sisselogimine pärast sisselülitamist ainult salvestab selle riigi."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:356
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:362
 #, elixir-autogen, elixir-format
 msgid "Email users when their account is signed in from a new country"
 msgstr "Saada kasutajale e-kiri, kui tema kontoga logitakse sisse uuest riigist"
@@ -26952,7 +26952,7 @@ msgstr "Teie kontolt eemaldati pääsuvõti"
 msgid "A passkey was removed from your account: %{name}."
 msgstr "Teie kontolt eemaldati pääsuvõti: %{name}."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:331
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:337
 #, elixir-autogen, elixir-format
 msgid "A passkey works only on the domain it was made for: %{domain}. Moving the site to another domain makes every passkey stop working, and people sign in with their password or a magic link instead."
 msgstr "Pääsuvõti töötab ainult domeenil, mille jaoks see loodi: %{domain}. Kui sait kolib teisele domeenile, lakkavad kõik pääsuvõtmed töötamast ja inimesed logivad sisse parooli või maagilise lingiga."
@@ -26982,7 +26982,7 @@ msgstr "Administraator eemaldas teie kontolt pääsuvõtme."
 msgid "An administrator removed a passkey from your account: %{name}."
 msgstr "Administraator eemaldas teie kontolt pääsuvõtme: %{name}."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:329
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:335
 #, elixir-autogen, elixir-format
 msgid "Enable sign-in with a passkey (Face ID, Touch ID, Windows Hello)"
 msgstr "Luba sisselogimine pääsuvõtmega (Face ID, Touch ID, Windows Hello)"
@@ -27050,7 +27050,7 @@ msgid "Passkey removed: %{name}."
 msgstr "Pääsuvõti eemaldatud: %{name}."
 
 #: lib/phoenix_kit_web/live/components/passkeys.ex:239
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:322
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:328
 #: lib/phoenix_kit_web/live/settings/users.ex:483
 #, elixir-autogen, elixir-format
 msgid "Passkeys"
@@ -27265,7 +27265,7 @@ msgstr "%{count} s"
 msgid "%{limit} per %{window}"
 msgstr "%{limit} / %{window}"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:895
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:901
 #, elixir-autogen, elixir-format
 msgid "%{used} of %{limit}"
 msgstr "%{used} / %{limit}"
@@ -27281,32 +27281,32 @@ msgstr "Kuritarvituste kaitse"
 msgid "Confirmation email resend"
 msgstr "Kinnituskirja uuesti saatmine"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:859
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:865
 #, elixir-autogen, elixir-format
 msgid "How many requests the public sign-in and sign-up pages accept. A request is refused as soon as one of its limits is reached."
 msgstr "Kui palju päringuid avalikud sisselogimis- ja registreerimislehed vastu võtavad. Päring lükatakse tagasi kohe, kui üks selle piirangutest on täis."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:893
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:899
 #, elixir-autogen, elixir-format
 msgid "Limit reached"
 msgstr "Piirang täis"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:869
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:875
 #, elixir-autogen, elixir-format
 msgid "Page"
 msgstr "Leht"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:870
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:876
 #, elixir-autogen, elixir-format
 msgid "Per email address"
 msgstr "E-posti aadressi kohta"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:871
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:877
 #, elixir-autogen, elixir-format
 msgid "Per network (IP)"
 msgstr "Võrgu (IP) kohta"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:856
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:862
 #, elixir-autogen, elixir-format
 msgid "Request limits"
 msgstr "Päringute piirangud"
@@ -27316,42 +27316,42 @@ msgstr "Päringute piirangud"
 msgid "Sign-in (failed attempts)"
 msgstr "Sisselogimine (ebaõnnestunud katsed)"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:929
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:935
 #, elixir-autogen, elixir-format
 msgid "The limits are set in the application's configuration and are counted separately on each server."
 msgstr "Piirangud määratakse rakenduse seadistuses ja neid loetakse igas serveris eraldi."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:924
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:930
 #, elixir-autogen, elixir-format
 msgid "The registration limit counts the public sign-up forms only. Sign-ups through a sign-in provider such as Google, and users an admin adds, are not counted."
 msgstr "Registreerimise piirang loeb ainult avalikke registreerimisvorme. Registreerimisi sisselogimisteenuse (näiteks Google) kaudu ja administraatori lisatud kasutajaid ei loeta."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:919
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:925
 #, elixir-autogen, elixir-format
 msgid "The whole-site limit is a circuit breaker. Once it is reached, that page refuses everyone until it resets, so raise it before a launch or anything else that sends many people to one of these pages at once."
 msgstr "Kogu saidi piirang on kaitselüliti. Kui see on täis, keeldub see leht kõigist kuni lähtestumiseni, seega tõstke seda enne avamist või muud sündmust, mis toob korraga palju inimesi ühele neist lehtedest."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:873
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:879
 #, elixir-autogen, elixir-format
 msgid "Used now"
 msgstr "Praegu kasutatud"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:872
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:878
 #, elixir-autogen, elixir-format
 msgid "Whole site"
 msgstr "Kogu sait"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:902
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:908
 #, elixir-autogen, elixir-format
 msgid "resets in %{time}"
 msgstr "lähtestub %{time} pärast"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1008
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1014
 #, elixir-autogen, elixir-format
 msgid "Cloudflare Turnstile"
 msgstr "Cloudflare Turnstile"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1070
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1076
 #, elixir-autogen, elixir-format
 msgid "If Cloudflare cannot be reached, the forms keep working on the request limits alone."
 msgstr "Kui Cloudflare'iga ei saa ühendust, töötavad vormid edasi ainult päringute piirangutega."
@@ -27412,32 +27412,32 @@ msgstr "Parooli lähtestamise päring"
 msgid "Magic link sign-in request"
 msgstr "Magic Linkiga sisselogimise päring"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1019
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1025
 #, elixir-autogen, elixir-format
 msgid "Enable Turnstile on auth forms"
 msgstr "Lülita Turnstile sisselogimisvormidel sisse"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1011
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1017
 #, elixir-autogen, elixir-format
 msgid "Verify visitors on the selected auth forms."
 msgstr "Kontrollib külastajaid valitud sisselogimisvormidel."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1033
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1039
 #, elixir-autogen, elixir-format
 msgid "Protected auth forms"
 msgstr "Kaitstud sisselogimisvormid"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1052
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1058
 #, elixir-autogen, elixir-format
 msgid "Turnstile connection"
 msgstr "Turnstile'i ühendus"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1067
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1073
 #, elixir-autogen, elixir-format
 msgid "Manage website integrations"
 msgstr "Halda veebilehe integratsioone"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1027
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1033
 #, elixir-autogen, elixir-format
 msgid "The selected connection cannot verify visitors, so these forms are not protected."
 msgstr "Valitud ühendus ei saa külastajaid kontrollida, seega need vormid ei ole kaitstud."
@@ -27447,7 +27447,7 @@ msgstr "Valitud ühendus ei saa külastajaid kontrollida, seega need vormid ei o
 msgid "Please wait for the verification to finish, then try again. If you do not see it, reload the page."
 msgstr "Palun oodake, kuni kontroll lõpeb, ja proovige siis uuesti. Kui te seda ei näe, laadige leht uuesti."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1082
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1088
 #, elixir-autogen, elixir-format
 msgid "Save Turnstile settings"
 msgstr "Salvesta Turnstile'i seaded"
@@ -27472,12 +27472,12 @@ msgstr "Kontroll ei õnnestunud. Palun proovige uuesti."
 msgid "Turnstile settings saved."
 msgstr "Turnstile'i seaded salvestatud."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:983
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:989
 #, elixir-autogen, elixir-format
 msgid "An account that has not confirmed its address gets only the mail its holder asks for (the confirmation, a password reset, a sign-in link): no notifications, digests or security alerts."
 msgstr "Konto, mis pole oma aadressi kinnitanud, saab ainult neid kirju, mida selle omanik ise küsib (kinnitus, parooli lähtestamine, sisselogimislink): ei teavitusi, kokkuvõtteid ega turvahoiatusi."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:966
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:972
 #, elixir-autogen, elixir-format
 msgid "Check the email address at sign-up"
 msgstr "Kontrolli e-posti aadressi registreerimisel"
@@ -27488,7 +27488,7 @@ msgstr "Kontrolli e-posti aadressi registreerimisel"
 msgid "Did you mean"
 msgstr "Kas mõtlesite"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:955
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:961
 #, elixir-autogen, elixir-format
 msgid "Email address check"
 msgstr "E-posti aadressi kontroll"
@@ -27503,22 +27503,22 @@ msgstr "E-posti aadressi kontroll salvestatud."
 msgid "Email domain cannot receive mail"
 msgstr "E-posti domeen ei saa kirju vastu võtta"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:969
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:975
 #, elixir-autogen, elixir-format
 msgid "On the sign-up and registration link forms: an address whose domain cannot receive mail is refused, and a likely typo (gmial.com) gets a \"Did you mean\" hint the person can accept or ignore. If the domain cannot be looked up in time, the address is accepted."
 msgstr "Registreerimise ja registreerimislingi vormidel: aadress, mille domeen ei saa kirju vastu võtta, lükatakse tagasi ning tõenäoline kirjaviga (gmial.com) saab vihje „Kas mõtlesite“, mille inimene võib vastu võtta või eirata. Kui domeeni ei õnnestu õigel ajal kontrollida, võetakse aadress vastu."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:994
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1000
 #, elixir-autogen, elixir-format
 msgid "Save email address check"
 msgstr "Salvesta e-posti aadressi kontroll"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:958
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:964
 #, elixir-autogen, elixir-format
 msgid "Stops sign-ups for addresses that can only bounce"
 msgstr "Peatab registreerimised aadressidega, kust kiri saab ainult tagasi põrgata"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:976
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:982
 #, elixir-autogen, elixir-format
 msgid "Switched off in the application's configuration; this setting has no effect."
 msgstr "Rakenduse seadistuses välja lülitatud; sellel seadel pole mõju."
@@ -31279,7 +31279,7 @@ msgstr "Kustutatakse"
 msgid "Delete old bucket log entries"
 msgstr "Kustuta vanad bucketi logi kirjed"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:806
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:812
 #, elixir-autogen, elixir-format
 msgid "Delete records older than the number of days below"
 msgstr "Kustuta kirjed, mis on vanemad kui allpool märgitud päevade arv"
@@ -31309,7 +31309,7 @@ msgstr "Kas viia „%{name}“ prügikasti? Selle liikmed kaotavad selle kohe. S
 msgid "Off by default: files, folders and libraries stay in the trash, and keep using storage, until someone deletes them for good (Empty Trash). Once on, a nightly run permanently deletes whatever has been in the trash longer than the days below, bytes included."
 msgstr "Vaikimisi väljas: failid, kaustad ja kogud jäävad prügikasti ning kasutavad edasi salvestusruumi, kuni keegi need lõplikult kustutab (Tühjenda prügikast). Kui see on sees, kustutab öine käivitus lõplikult kõik, mis on prügikastis olnud kauem kui allpool märgitud päevad, koos salvestatud andmetega."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:809
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:815
 #, elixir-autogen, elixir-format
 msgid "Off by default: records are kept until deleted. Once ticked, a daily run deletes the older ones for good."
 msgstr "Vaikimisi väljas: kirjeid hoitakse, kuni need kustutatakse. Kui see on märgitud, kustutab igapäevane käivitus vanemad lõplikult."
@@ -31772,143 +31772,143 @@ msgstr "%{delta} pp"
 msgid "Filter by this column"
 msgstr "Filtreeri selle veeru järgi"
 
-#: lib/phoenix_kit/utils/date.ex:181
+#: lib/phoenix_kit/utils/date.ex:203
 #, elixir-autogen, elixir-format
 msgid "Fri"
 msgstr "R"
 
-#: lib/phoenix_kit/utils/date.ex:174
+#: lib/phoenix_kit/utils/date.ex:196
 #, elixir-autogen, elixir-format
 msgid "Friday"
 msgstr "Reede"
 
-#: lib/phoenix_kit/utils/date.ex:177
+#: lib/phoenix_kit/utils/date.ex:199
 #, elixir-autogen, elixir-format
 msgid "Mon"
 msgstr "E"
 
-#: lib/phoenix_kit/utils/date.ex:170
+#: lib/phoenix_kit/utils/date.ex:192
 #, elixir-autogen, elixir-format
 msgid "Monday"
 msgstr "Esmaspäev"
 
-#: lib/phoenix_kit/utils/date.ex:182
+#: lib/phoenix_kit/utils/date.ex:204
 #, elixir-autogen, elixir-format
 msgid "Sat"
 msgstr "L"
 
-#: lib/phoenix_kit/utils/date.ex:175
+#: lib/phoenix_kit/utils/date.ex:197
 #, elixir-autogen, elixir-format
 msgid "Saturday"
 msgstr "Laupäev"
 
-#: lib/phoenix_kit/utils/date.ex:183
+#: lib/phoenix_kit/utils/date.ex:205
 #, elixir-autogen, elixir-format
 msgid "Sun"
 msgstr "P"
 
-#: lib/phoenix_kit/utils/date.ex:176
+#: lib/phoenix_kit/utils/date.ex:198
 #, elixir-autogen, elixir-format
 msgid "Sunday"
 msgstr "Pühapäev"
 
-#: lib/phoenix_kit/utils/date.ex:180
+#: lib/phoenix_kit/utils/date.ex:202
 #, elixir-autogen, elixir-format
 msgid "Thu"
 msgstr "N"
 
-#: lib/phoenix_kit/utils/date.ex:173
+#: lib/phoenix_kit/utils/date.ex:195
 #, elixir-autogen, elixir-format
 msgid "Thursday"
 msgstr "Neljapäev"
 
-#: lib/phoenix_kit/utils/date.ex:178
+#: lib/phoenix_kit/utils/date.ex:200
 #, elixir-autogen, elixir-format
 msgid "Tue"
 msgstr "T"
 
-#: lib/phoenix_kit/utils/date.ex:171
+#: lib/phoenix_kit/utils/date.ex:193
 #, elixir-autogen, elixir-format
 msgid "Tuesday"
 msgstr "Teisipäev"
 
-#: lib/phoenix_kit/utils/date.ex:179
+#: lib/phoenix_kit/utils/date.ex:201
 #, elixir-autogen, elixir-format
 msgid "Wed"
 msgstr "K"
 
-#: lib/phoenix_kit/utils/date.ex:172
+#: lib/phoenix_kit/utils/date.ex:194
 #, elixir-autogen, elixir-format
 msgid "Wednesday"
 msgstr "Kolmapäev"
 
-#: lib/phoenix_kit/utils/date.ex:140
+#: lib/phoenix_kit/utils/date.ex:162
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "April"
 msgstr "Aprill"
 
-#: lib/phoenix_kit/utils/date.ex:144
+#: lib/phoenix_kit/utils/date.ex:166
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "August"
 msgstr "August"
 
-#: lib/phoenix_kit/utils/date.ex:148
+#: lib/phoenix_kit/utils/date.ex:170
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "December"
 msgstr "Detsember"
 
-#: lib/phoenix_kit/utils/date.ex:138
+#: lib/phoenix_kit/utils/date.ex:160
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "February"
 msgstr "Veebruar"
 
-#: lib/phoenix_kit/utils/date.ex:137
+#: lib/phoenix_kit/utils/date.ex:159
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "January"
 msgstr "Jaanuar"
 
-#: lib/phoenix_kit/utils/date.ex:143
+#: lib/phoenix_kit/utils/date.ex:165
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "July"
 msgstr "Juuli"
 
-#: lib/phoenix_kit/utils/date.ex:142
+#: lib/phoenix_kit/utils/date.ex:164
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "June"
 msgstr "Juuni"
 
-#: lib/phoenix_kit/utils/date.ex:139
+#: lib/phoenix_kit/utils/date.ex:161
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "March"
 msgstr "Märts"
 
-#: lib/phoenix_kit/utils/date.ex:141
+#: lib/phoenix_kit/utils/date.ex:163
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "May"
 msgstr "Mai"
 
-#: lib/phoenix_kit/utils/date.ex:147
+#: lib/phoenix_kit/utils/date.ex:169
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "November"
 msgstr "November"
 
-#: lib/phoenix_kit/utils/date.ex:146
+#: lib/phoenix_kit/utils/date.ex:168
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "October"
 msgstr "Oktoober"
 
-#: lib/phoenix_kit/utils/date.ex:145
+#: lib/phoenix_kit/utils/date.ex:167
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "September"
@@ -31986,13 +31986,13 @@ msgctxt "month in a date"
 msgid "December"
 msgstr "detsember"
 
-#: lib/phoenix_kit/utils/date.ex:269
+#: lib/phoenix_kit/utils/date.ex:322
 #, elixir-autogen, elixir-format
 msgctxt "time of day"
 msgid "AM"
 msgstr "AM"
 
-#: lib/phoenix_kit/utils/date.ex:270
+#: lib/phoenix_kit/utils/date.ex:323
 #, elixir-autogen, elixir-format
 msgctxt "time of day"
 msgid "PM"

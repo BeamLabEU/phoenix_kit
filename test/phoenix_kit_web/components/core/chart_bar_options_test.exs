@@ -164,6 +164,14 @@ defmodule PhoenixKitWeb.Components.Core.ChartBarOptionsTest do
       assert html =~ ~r/>\s*10\s*<\/span>/
     end
 
+    test "a series with no positive value ends its scale at zero" do
+      assigns = %{}
+      html = render(~H|<.bar_chart id="t" data={[-10, -5]} y_axis height={100} />|)
+
+      figures = Regex.scan(~r/top: [\d.]+%">\s*(-?\d+)\s*<\/span>/, html, capture: :all_but_first)
+      assert List.flatten(figures) == ["-10", "-5", "0"]
+    end
+
     test "y_format formats the figures" do
       assigns = %{data: days(), fmt: &"#{&1}k"}
       assert render(~H|<.bar_chart id="t" data={@data} y_axis y_format={@fmt} />|) =~ "15k"

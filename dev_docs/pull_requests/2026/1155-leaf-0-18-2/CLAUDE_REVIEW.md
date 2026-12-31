@@ -38,3 +38,36 @@ Core's present `~> 0.17` already admits 0.18.2, so a host that runs `mix deps.up
 ## Verification
 
 By reading the source. Neither problem was reproduced in a browser here, and the PR's own test run was not repeated.
+
+## Second review, after the update to 0.18.3 (2026-12-31)
+
+- **Reviewed:** 2026-12-31, head `37746f18c`
+- **Verdict:** merged as is; the hold is lifted.
+
+### What it does
+
+Requires `leaf >= 0.18.3 and < 1.0.0`. 0.18.1 and 0.18.2 replaced the document
+whenever `content` changed, which undid restored text in publishing and rewrote
+comments under the caret (reported on this PR on 2026-12-30). In 0.18.3 `content`
+is the starting document again; only a changed `document_key` replaces it.
+
+### Checked
+
+- The range is right: `~> 0.17` would let a host keep a broken 0.18.1 or 0.18.2.
+  The modules that name Leaf ask for `~> 0.15`, which admits 0.18.3.
+- Publishing's editor and Leaf tests on 0.18.3, in a scratch copy: 35 tests, 0
+  failures, the one that failed on 0.18.2 (`editor_switch_content_test.exs`) included.
+- Not repeated here: the comments case, which Alex checked in a real browser.
+
+### Findings
+
+None.
+
+### Runs
+
+With the eight PRs of this batch (#1155, #1165 to #1171) merged together:
+
+- Full suite in five parts: 20,763 tests. Two sitemap tests failed because parts
+  running side by side write to one folder; their files pass on their own.
+- `mix precommit`: passed, 1789 JavaScript tests included.
+- Not checked: a real browser.

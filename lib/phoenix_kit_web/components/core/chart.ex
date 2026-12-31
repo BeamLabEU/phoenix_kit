@@ -1380,7 +1380,9 @@ defmodule PhoenixKitWeb.Components.Core.Chart do
          step = nice_step((v_max - v_min) / ticks, whole?),
          clean_step when clean_step > 0 <- clean(step, whole?) do
       lo = Float.floor(v_min / step) * step
-      hi = max(Float.ceil(v_max / step) * step, step)
+      hi = Float.ceil(v_max / step) * step
+      # All zeros still need a step to draw; an all-negative series ends at zero.
+      hi = if lo == hi, do: step, else: hi
       {clean(lo, whole?, step), clean(hi, whole?, step), clean_step}
     else
       _ -> {v_min, v_max, nil}
