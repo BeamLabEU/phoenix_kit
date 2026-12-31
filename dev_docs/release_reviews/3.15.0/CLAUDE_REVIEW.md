@@ -37,11 +37,17 @@ Good after the fixes below. Most of the change holds. One of its fixes did not w
 - **Security notices tied to their activity:** text, icon and link are the same for all three actions, now in the reader's language. The unique index cannot collide (the activity's own fan-out skips a self-action) and digests do not count them twice.
 - **Storage:** a row with no checksum now blocks a restore over its key, the safe side. `RemakeLostSizesJob` never answers `:gone` without asking a bucket.
 - **Integration ownership in `ResourceLinks`** matches `Integrations.owner_of/1`.
+- **The owner's own passkey removal**, now rendered from its activity, keeps its own text (`own_action/2`) and does not say an administrator did it.
+- **Cancelling a refused row:** the browser's clear hook runs before `UploadManager` halts the event, because `attach/1` always puts its hook last.
+- **`AnnotationThumbnail`:** the recheck after a publish reads the file again, so a deleted file or a switched-off setting ends the work.
+- **`SortableGrid`, charts, `TimeAgo`, date input:** read only, no problem found.
 
 ## Not fixed
 
 - **NITPICK:** a `notification_organization/2` that raises is read as "personal". Someone already acting for the right company is then asked to switch back, where the record opened before. It needs a failing host handler, and the failure is logged.
 - **NITPICK:** `PhoenixKit.Test.CSP` is fast on real pages (1.8 MB in 0.1 s) but quadratic on markup where no tag is ever closed (90 KB took 46 s). It is a test helper and rendered pages do not look like that.
+- **NITPICK:** the `stat_card` info popover lost its `tabindex`, so by reading the code a click on its text (to select it) should close it. Links inside still take focus. Not tried in a browser.
+- **Behaviour to know:** security notices now belong to their activity, so when a site turns activity pruning on they are deleted with it, as other notifications already are.
 - **NITPICK:** `MediaFiltersTest` "moving around keeps the filter" gives the page 100 ms after a bare `send`, and failed once on a busy machine. It passed 12 of 12 alone.
 
 ## Verification
