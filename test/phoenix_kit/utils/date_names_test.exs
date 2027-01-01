@@ -33,6 +33,9 @@ defmodule PhoenixKit.Utils.DateNamesTest do
       for name <- @months,
           do: assert({"month in a date", name} in translated, "#{locale}: in-date #{name}")
 
+      for name <- ~w(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec),
+          do: assert({"short month in a date", name} in translated, "#{locale}: short #{name}")
+
       for name <- ~w(AM PM),
           do: assert({"time of day", name} in translated, "#{locale}: #{name}")
 

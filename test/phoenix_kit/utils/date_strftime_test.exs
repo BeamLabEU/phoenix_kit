@@ -105,6 +105,63 @@ defmodule PhoenixKit.Utils.DateStrftimeTest do
     end
   end
 
+  describe "strftime/3: the short month inside a date" do
+    test "a %b after the day takes the short in-date form" do
+      in_locale("ru", fn ->
+        assert UtilsDate.strftime(~D[2026-05-03], "%d %b %Y") == "03 мая 2026"
+        assert UtilsDate.strftime(~D[2026-01-15], "%-d %b") == "15 янв."
+        assert UtilsDate.strftime(~D[2026-05-03], "%b %Y") == "Май 2026"
+      end)
+
+      in_locale("et", fn ->
+        assert UtilsDate.strftime(~D[2026-03-02], "%-d. %b") == "2. märts"
+        assert UtilsDate.strftime(~D[2026-03-02], "%b %Y") == "Märts 2026"
+      end)
+    end
+
+    test "a %B takes the day with it; a %b leaves it for a later %B, as before" do
+      in_locale("ru", fn ->
+        assert UtilsDate.strftime(~D[2026-05-03], "%b / %d %B") == "Май / 03 мая"
+        assert UtilsDate.strftime(~D[2026-05-03], "%d %B %b") == "03 мая Май"
+        assert UtilsDate.strftime(~D[2026-05-03], "%d %b – %B") == "03 мая – мая"
+      end)
+
+      # What %B wrote before %b had a date form is unchanged.
+      in_locale("pl", fn ->
+        assert UtilsDate.strftime(~D[2026-05-03], "%d %b – %B") == "03 maj – maja"
+      end)
+    end
+
+    test "in_date: forces it either way, and an explicit option wins" do
+      in_locale("ru", fn ->
+        assert UtilsDate.strftime(~D[2026-05-03], "%d %b", in_date: false) == "03 Май"
+        assert UtilsDate.strftime(~D[2026-05-03], "%b", in_date: true) == "мая"
+
+        assert UtilsDate.strftime(~D[2026-05-03], "%d %b",
+                 abbreviated_month_names: fn _ -> "M" end
+               ) ==
+                 "03 M"
+      end)
+    end
+
+    test "English is Calendar.strftime's either way" do
+      for format <- ["%d %b %Y", "%b %-d, %Y", "%-d %b %B"], in_date <- [:auto, true, false] do
+        assert UtilsDate.strftime(~D[2026-05-03], format, in_date: in_date) ==
+                 Calendar.strftime(~D[2026-05-03], format)
+      end
+    end
+
+    test "month_name/2 gives the short in-date form" do
+      assert UtilsDate.month_name(5, :short_in_date) == "May"
+      assert UtilsDate.month_name(~D[2026-09-01], :short_in_date) == "Sep"
+
+      in_locale("ru", fn ->
+        assert UtilsDate.month_name(5, :short_in_date) == "мая"
+        assert UtilsDate.month_name(5, :short) == "Май"
+      end)
+    end
+  end
+
   describe "AM / PM" do
     test "English is Calendar.strftime's, and format_time stays English everywhere" do
       for t <- [~T[03:30:00], ~T[15:30:00]], format <- ["%I:%M %p", "%I:%M %P"] do
