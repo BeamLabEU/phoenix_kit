@@ -21,11 +21,12 @@ defmodule PhoenixKit.Users.OAuthProvider do
 
     field :provider, :string
     field :provider_uid, :string
-    field :provider_email, :string
-    field :access_token, :string
-    field :refresh_token, :string
+    # Redacted: a refused write hands back its changeset, and callers log it.
+    field :provider_email, :string, redact: true
+    field :access_token, :string, redact: true
+    field :refresh_token, :string, redact: true
     field :token_expires_at, :utc_datetime
-    field :raw_data, :map, default: %{}
+    field :raw_data, :map, default: %{}, redact: true
 
     timestamps(type: :utc_datetime)
   end
