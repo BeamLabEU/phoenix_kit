@@ -62,10 +62,14 @@ defmodule PhoenixKit.Utils.NumberFormatLocaleTest do
       assert Number.format(1_234, locale: "it") == "1.234"
     end
 
-    test "Estonian, Russian, French: no-break space and comma" do
-      for locale <- ~w(et ru fr pl uk) do
+    test "Estonian, Russian, Polish: no-break space and comma" do
+      for locale <- ~w(et ru pl uk) do
         assert Number.format(1_234_567.5, locale: locale) == "1#{@nbsp}234#{@nbsp}567,5"
       end
+    end
+
+    test "French: a narrow no-break space" do
+      assert Number.format(1_234_567.5, locale: "fr") == "1\u202F234\u202F567,5"
     end
 
     test ":current reads the Gettext locale" do
@@ -80,11 +84,14 @@ defmodule PhoenixKit.Utils.NumberFormatLocaleTest do
   end
 
   describe "separators/1" do
-    test "base language decides, case and separator agnostic" do
+    test "a region can differ from its language; case and underscores do not matter" do
       assert Number.separators("EN_gb") == {",", "."}
-      assert Number.separators("de-AT") == {".", ","}
+      assert Number.separators("de") == {".", ","}
+      assert Number.separators("de-AT") == {@nbsp, ","}
+      assert Number.separators("es-MX") == {",", "."}
       assert Number.separators("et-EE") == {@nbsp, ","}
-      assert Number.separators(nil) == {",", "."}
+
+      for locale <- [nil, "", "nope"], do: assert(Number.separators(locale) == {",", "."})
     end
   end
 end

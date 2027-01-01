@@ -135,7 +135,7 @@ defmodule PhoenixKitWeb.Components.Core.NumberFormatterTest do
     end
 
     test ":current reads the page's language" do
-      Gettext.with_locale(PhoenixKitWeb.Gettext, "fr", fn ->
+      Gettext.with_locale(PhoenixKitWeb.Gettext, "et", fn ->
         assert render_number(%{number: 2_500, locale: :current}) =~ "2#{@nbsp}500"
       end)
     end
