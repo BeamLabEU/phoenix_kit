@@ -35,6 +35,12 @@ defmodule PhoenixKit.Utils.NumberFormatMoneyTest do
     assert Number.format_money(5, "USD", decimals: 0) == "$5"
   end
 
+  test "a currency divided into thousandths shows all three decimals" do
+    assert Number.format_money(Decimal.new("1.234"), "KWD") == "KWD#{@nbsp}1.234"
+    assert Number.format_money(5, "TND", locale: "fr") == "5,000#{@nbsp}TND"
+    assert Number.format_money(Decimal.new("1.234"), "KWD", decimals: 2) == "KWD#{@nbsp}1.23"
+  end
+
   test "max_decimals rounds further and drops trailing zeros down to decimals" do
     assert Number.format_money(Decimal.new("0.000031234"), "USD", max_decimals: 5) == "$0.00003"
     assert Number.format_money(Decimal.new("1.5"), "USD", max_decimals: 5) == "$1.50"

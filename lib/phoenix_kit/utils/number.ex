@@ -145,6 +145,10 @@ defmodule PhoenixKit.Utils.Number do
   # Currencies with no minor unit in use (ISO 4217 / CLDR zero-digit ones).
   @zero_decimal_currencies ~w(BIF CLP DJF GNF ISK JPY KMF KRW PYG RWF UGX UYI VND VUV XAF XOF XPF)
 
+  # Currencies divided into thousandths (ISO 4217): two decimals would round
+  # a real amount away.
+  @three_decimal_currencies ~w(BHD IQD JOD KWD LYD OMR TND)
+
   # Languages that write the sign before the amount, with a space after it;
   # `@point_languages` write it before with none ("$1,234.50"); every other
   # language writes it after, with a space ("1 234,50 €").
@@ -154,7 +158,8 @@ defmodule PhoenixKit.Utils.Number do
   Formats an amount of money the way a language writes it: `format/2`'s
   separators, the currency's sign where that language puts it, and two
   decimals (none for `JPY`, `KRW`, `XOF` and other currencies without
-  cents).
+  cents, three for `KWD`, `BHD`, `TND` and the other dinars and rials
+  divided into thousandths).
 
   English and the languages `separators/1` writes with a decimal point put
   the sign first (`$1,234.50`); Dutch and Portuguese put it first with a
@@ -167,8 +172,8 @@ defmodule PhoenixKit.Utils.Number do
 
     * `:locale` — as `format/2`: a language code, or `:current` for the
       page's. Without it, English.
-    * `:decimals` — the fewest decimals to show (default 2, or 0 for a
-      currency without cents).
+    * `:decimals` — the fewest decimals to show (default 2, or the
+      currency's own 0 or 3).
     * `:max_decimals` — round to this many instead, dropping trailing zeros
       down to `:decimals` (`decimals: 2, max_decimals: 5` writes `0.00003`
       as `$0.00003` and `1.5` as `$1.50`). Default: `:decimals`.
@@ -195,7 +200,7 @@ defmodule PhoenixKit.Utils.Number do
   @spec format_money(number() | Decimal.t() | nil, String.t(), keyword()) :: String.t()
   def format_money(amount, currency, opts \\ []) when is_binary(currency) do
     code = currency |> String.trim() |> String.upcase()
-    min = Keyword.get(opts, :decimals, if(code in @zero_decimal_currencies, do: 0, else: 2))
+    min = Keyword.get(opts, :decimals, currency_decimals(code))
     max = max(Keyword.get(opts, :max_decimals, min), min)
     locale = Keyword.get(opts, :locale)
 
@@ -214,6 +219,10 @@ defmodule PhoenixKit.Utils.Number do
       :suffix -> sign <> digits <> @nbsp <> symbol
     end
   end
+
+  defp currency_decimals(code) when code in @zero_decimal_currencies, do: 0
+  defp currency_decimals(code) when code in @three_decimal_currencies, do: 3
+  defp currency_decimals(_code), do: 2
 
   # Drops up to `count` trailing zeros of the fraction, and the mark with
   # them when none is left.

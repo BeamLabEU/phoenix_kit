@@ -5537,7 +5537,7 @@ msgstr "В разделе **Поддерживаемые типы аккаунт
 msgid "You may need to verify your phone number before creating API keys"
 msgstr "Перед созданием API-ключей может потребоваться подтверждение номера телефона"
 
-#: lib/phoenix_kit/utils/date.ex:400
+#: lib/phoenix_kit/utils/date.ex:409
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:72
 #: lib/phoenix_kit_web/components/core/time_display.ex:246
 #: lib/phoenix_kit_web/live/settings/integration_form.ex:1039
@@ -6837,7 +6837,7 @@ msgstr "Дек"
 msgid "%{month} %{day}, %{year}"
 msgstr "%{day} %{month} %{year}"
 
-#: lib/phoenix_kit/utils/date.ex:443
+#: lib/phoenix_kit/utils/date.ex:452
 #: lib/phoenix_kit_web/projects_gettext_manifest.ex:50
 #, elixir-autogen, elixir-format
 msgid "%{month} %{day}, %{year} at %{time}"
@@ -8391,11 +8391,11 @@ msgstr "Мониторинг и управление активными сесс
 #: lib/modules/sitemap/web/settings.ex:720
 #: lib/modules/storage/web/bucket_page.html.heex:379
 #: lib/phoenix_kit/integrations/providers.ex:1630
-#: lib/phoenix_kit/utils/date.ex:612
-#: lib/phoenix_kit/utils/date.ex:764
-#: lib/phoenix_kit/utils/date.ex:959
-#: lib/phoenix_kit/utils/date.ex:1104
-#: lib/phoenix_kit/utils/date.ex:1206
+#: lib/phoenix_kit/utils/date.ex:621
+#: lib/phoenix_kit/utils/date.ex:773
+#: lib/phoenix_kit/utils/date.ex:968
+#: lib/phoenix_kit/utils/date.ex:1113
+#: lib/phoenix_kit/utils/date.ex:1215
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:406
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:844
 #: lib/phoenix_kit_web/live/settings/api.html.heex:504
@@ -10411,17 +10411,17 @@ msgstr[2] "%{count} профилей"
 msgid "%{count}/hr"
 msgstr "%{count}/ч"
 
-#: lib/phoenix_kit/utils/date.ex:411
+#: lib/phoenix_kit/utils/date.ex:420
 #, elixir-autogen, elixir-format
 msgid "%{n}d ago"
 msgstr "%{n} дн. назад"
 
-#: lib/phoenix_kit/utils/date.ex:410
+#: lib/phoenix_kit/utils/date.ex:419
 #, elixir-autogen, elixir-format
 msgid "%{n}h ago"
 msgstr "%{n} ч назад"
 
-#: lib/phoenix_kit/utils/date.ex:409
+#: lib/phoenix_kit/utils/date.ex:418
 #, elixir-autogen, elixir-format
 msgid "%{n}m ago"
 msgstr "%{n} мин назад"
@@ -16794,12 +16794,12 @@ msgstr "Личные интеграции сохранены"
 msgid "Users who hold the Integrations permission can connect these services with their own accounts, under My Integrations in their profile. Only services that support personal use are listed."
 msgstr "Пользователи с разрешением «Интеграции» могут подключать эти сервисы к своим аккаунтам в разделе «Мои интеграции» в профиле. Показаны только сервисы, поддерживающие личное использование."
 
-#: lib/phoenix_kit/utils/date.ex:363
+#: lib/phoenix_kit/utils/date.ex:368
 #, elixir-autogen, elixir-format
 msgid "%{day} %{month}"
 msgstr "%{day} %{month}"
 
-#: lib/phoenix_kit/utils/date.ex:374
+#: lib/phoenix_kit/utils/date.ex:379
 #, elixir-autogen, elixir-format
 msgid "%{day} %{month} %{year}"
 msgstr "%{day} %{month} %{year}"
@@ -32084,13 +32084,13 @@ msgctxt "month in a date"
 msgid "December"
 msgstr "декабря"
 
-#: lib/phoenix_kit/utils/date.ex:349
+#: lib/phoenix_kit/utils/date.ex:353
 #, elixir-autogen, elixir-format
 msgctxt "time of day"
 msgid "AM"
 msgstr "AM"
 
-#: lib/phoenix_kit/utils/date.ex:350
+#: lib/phoenix_kit/utils/date.ex:354
 #, elixir-autogen, elixir-format
 msgctxt "time of day"
 msgid "PM"
@@ -32101,7 +32101,7 @@ msgstr "PM"
 msgid "The upload did not reach the server in full."
 msgstr "Загруженный файл дошёл до сервера не полностью."
 
-#: lib/phoenix_kit/utils/date.ex:424
+#: lib/phoenix_kit/utils/date.ex:433
 #: lib/phoenix_kit_web/components/core/time_display.ex:255
 #, elixir-autogen, elixir-format
 msgid "%{count} day ago"
@@ -32110,7 +32110,7 @@ msgstr[0] "%{count} день назад"
 msgstr[1] "%{count} дня назад"
 msgstr[2] "%{count} дней назад"
 
-#: lib/phoenix_kit/utils/date.ex:421
+#: lib/phoenix_kit/utils/date.ex:430
 #: lib/phoenix_kit_web/components/core/time_display.ex:252
 #, elixir-autogen, elixir-format
 msgid "%{count} hour ago"
@@ -32119,7 +32119,7 @@ msgstr[0] "%{count} час назад"
 msgstr[1] "%{count} часа назад"
 msgstr[2] "%{count} часов назад"
 
-#: lib/phoenix_kit/utils/date.ex:418
+#: lib/phoenix_kit/utils/date.ex:427
 #: lib/phoenix_kit_web/components/core/time_display.ex:249
 #, elixir-autogen, elixir-format
 msgid "%{count} minute ago"

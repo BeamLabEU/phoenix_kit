@@ -229,11 +229,11 @@ defmodule PhoenixKit.Utils.Date do
   `:month_names` and the like win).
 
   A `%B` that follows the day of the month (`%d`, `%-d`, `%_d`; no other
-  `%B` between them) is written in the `:in_date` form, so a
-  declining language reads as a date: ru `"%-d %B %Y"` gives
-  "15 января 2024", where a heading's `"%B %Y"` gives "Январь 2024". A `%b`
-  after the day (no `%B` between them) takes the
-  `:short_in_date` form the same way: ru `"%d %b %Y"` gives "03 мая 2026". `in_date: false` keeps the standalone
+  `%B` between them) is written in the `:in_date` form, so a declining
+  language reads as a date: ru `"%-d %B %Y"` gives "15 января 2024", where a
+  heading's `"%B %Y"` gives "Январь 2024". A `%b` after the day (no `%B`
+  between them) takes the `:short_in_date` form the same way: ru
+  `"%d %b %Y"` gives "03 мая 2026". `in_date: false` keeps the standalone
   names for every `%B` and `%b`; `in_date: true` uses the date forms for
   every one. English is the same either way.
 
@@ -355,8 +355,9 @@ defmodule PhoenixKit.Utils.Date do
 
   @doc """
   A short, localized day and month — "3 Oct" in English, "3. okt" in
-  Estonian. The order and punctuation come from the translation of
-  `"%{day} %{month}"`, so each language writes it its own way.
+  Estonian, "3 мая" in Russian. The order and punctuation come from the
+  translation of `"%{day} %{month}"`, so each language writes it its own
+  way; the month is in its `:short_in_date` form (`month_name/2`).
 
   Accepts a `Date`, `DateTime` or `NaiveDateTime`; `nil` gives `""`.
   """
@@ -364,7 +365,7 @@ defmodule PhoenixKit.Utils.Date do
   def short(nil), do: ""
 
   def short(%{day: day, month: month}) do
-    gettext("%{day} %{month}", day: day, month: short_month(month))
+    gettext("%{day} %{month}", day: day, month: month_name(month, :short_in_date))
   end
 
   @doc """
@@ -375,7 +376,11 @@ defmodule PhoenixKit.Utils.Date do
   def short_with_year(nil), do: ""
 
   def short_with_year(%{day: day, month: month, year: year}) do
-    gettext("%{day} %{month} %{year}", day: day, month: short_month(month), year: year)
+    gettext("%{day} %{month} %{year}",
+      day: day,
+      month: month_name(month, :short_in_date),
+      year: year
+    )
   end
 
   @doc """
@@ -445,7 +450,7 @@ defmodule PhoenixKit.Utils.Date do
     datetime = in_site_zone(datetime)
 
     gettext("%{month} %{day}, %{year} at %{time}",
-      month: short_month(datetime.month),
+      month: month_name(datetime.month, :short_in_date),
       day: pad2(datetime.day),
       year: datetime.year,
       time: "#{pad2(datetime.hour)}:#{pad2(datetime.minute)}"

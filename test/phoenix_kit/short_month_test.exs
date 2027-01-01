@@ -69,10 +69,18 @@ defmodule PhoenixKit.ShortMonthTest do
   describe "short/1 in a translated locale" do
     test "Estonian writes the day with a dot, and its own month abbreviation" do
       Gettext.put_locale(PhoenixKitWeb.Gettext, "et")
-      month = UtilsDate.short_month(10)
 
-      assert UtilsDate.short(~D[2026-10-03]) == "3. #{month}"
-      assert UtilsDate.short_with_year(~D[2026-10-03]) == "3. #{month} 2026"
+      assert UtilsDate.short(~D[2026-10-03]) == "3. okt"
+      assert UtilsDate.short_with_year(~D[2026-10-03]) == "3. okt 2026"
+    end
+
+    test "Russian writes the month as it reads after a day, not as a heading" do
+      Gettext.put_locale(PhoenixKitWeb.Gettext, "ru")
+
+      assert UtilsDate.short(~D[2026-05-03]) == "3 мая"
+      assert UtilsDate.short_with_year(~D[2026-01-15]) == "15 янв. 2026"
+      assert UtilsDate.format_short_datetime(~U[2026-05-03 07:05:00Z]) =~ "03 мая 2026 в "
+      assert UtilsDate.short_month(5) == "Май"
     end
   end
 end
