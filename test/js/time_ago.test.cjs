@@ -47,6 +47,26 @@ test("with data-locale: written in that language", () => {
   et.hook.destroyed();
 });
 
+test("data-style=long: Intl's long form; anything else is the short one", () => {
+  const long = setup((now) => ({ "data-datetime": iso(now - 5 * MIN), "data-locale": "en", "data-style": "long" }));
+  long.hook.mounted();
+  assert.equal(long.el.textContent, new Intl.RelativeTimeFormat("en", { numeric: "auto", style: "long" }).format(-5, "minute"));
+  long.hook.destroyed();
+
+  // Russian tells the two apart for days ("3 дн. назад" / "3 дня назад").
+  const days = setup((now) => ({ "data-datetime": iso(now - 3 * DAY), "data-locale": "ru", "data-style": "long" }));
+  days.hook.mounted();
+  const longDays = new Intl.RelativeTimeFormat("ru", { numeric: "always", style: "long" }).format(-3, "day");
+  assert.equal(days.el.textContent, longDays);
+  assert.notEqual(longDays, new Intl.RelativeTimeFormat("ru", { numeric: "always", style: "short" }).format(-3, "day"));
+  days.hook.destroyed();
+
+  const other = setup((now) => ({ "data-datetime": iso(now - 5 * MIN), "data-locale": "en", "data-style": "huge" }));
+  other.hook.mounted();
+  assert.equal(other.el.textContent, new Intl.RelativeTimeFormat("en", { numeric: "auto", style: "short" }).format(-5, "minute"));
+  other.hook.destroyed();
+});
+
 test("localizedText: units chosen from the rounded value", () => {
   const { def } = setup(() => ({}));
   const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto", style: "short" });

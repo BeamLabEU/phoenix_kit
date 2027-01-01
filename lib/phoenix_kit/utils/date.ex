@@ -383,22 +383,49 @@ defmodule PhoenixKit.Utils.Date do
   "5m ago", "3h ago", "2d ago", and from a week back the date itself
   (`short/1`, with the year when it is not this year's).
 
-  `nil` gives `""`.
-  """
-  @spec ago(DateTime.t() | nil) :: String.t()
-  def ago(nil), do: ""
+  The `:long` style writes the words out, in the plural form the count needs:
+  "5 minutes ago", "1 hour ago", "2 days ago" (ru "5 минут назад"). "just
+  now" and the date from a week back are the same in both styles.
 
-  def ago(%DateTime{} = datetime) do
+  `nil` gives `""`.
+
+      iex> PhoenixKit.Utils.Date.ago(DateTime.add(DateTime.utc_now(), -3 * 3600), :long)
+      "3 hours ago"
+  """
+  @spec ago(DateTime.t() | nil, :short | :long) :: String.t()
+  def ago(datetime, style \\ :short)
+  def ago(nil, _style), do: ""
+
+  def ago(%DateTime{} = datetime, style) when style in [:short, :long] do
     now = DateTime.utc_now()
     seconds = DateTime.diff(now, datetime)
 
     cond do
       seconds < 60 -> gettext("just now")
-      seconds < 3600 -> gettext("%{n}m ago", n: div(seconds, 60))
-      seconds < 86_400 -> gettext("%{n}h ago", n: div(seconds, 3600))
-      seconds < 604_800 -> gettext("%{n}d ago", n: div(seconds, 86_400))
+      seconds < 604_800 -> ago_text(seconds, style)
       datetime.year == now.year -> short(datetime)
       true -> short_with_year(datetime)
+    end
+  end
+
+  defp ago_text(seconds, :short) do
+    cond do
+      seconds < 3600 -> gettext("%{n}m ago", n: div(seconds, 60))
+      seconds < 86_400 -> gettext("%{n}h ago", n: div(seconds, 3600))
+      true -> gettext("%{n}d ago", n: div(seconds, 86_400))
+    end
+  end
+
+  defp ago_text(seconds, :long) do
+    cond do
+      seconds < 3600 ->
+        ngettext("%{count} minute ago", "%{count} minutes ago", div(seconds, 60))
+
+      seconds < 86_400 ->
+        ngettext("%{count} hour ago", "%{count} hours ago", div(seconds, 3600))
+
+      true ->
+        ngettext("%{count} day ago", "%{count} days ago", div(seconds, 86_400))
     end
   end
 

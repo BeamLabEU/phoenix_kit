@@ -5741,7 +5741,9 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   //
   // With `data-locale` (set by `<.time_ago live>`) the text is
   // Intl.RelativeTimeFormat in that language, rewritten after each patch;
-  // without it, the English "5m ago" it always was.
+  // without it, the English "5m ago" it always was. `data-style="long"`
+  // (`<.time_ago live style="long">`) asks Intl for its long form
+  // ("5 minutes ago").
   //
   // ---------------------------------------------------------------------------
 
@@ -5830,7 +5832,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       const now = Date.now();
       const locale = this.el.getAttribute("data-locale");
       if (locale) {
-        const text = this.localizedText(this.parsedTime, now, locale);
+        const style = this.el.getAttribute("data-style") === "long" ? "long" : "short";
+        const text = this.localizedText(this.parsedTime, now, locale, style);
         if (text) return text;
       }
 
@@ -5852,9 +5855,9 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     // `then` relative to `now` (ms) in `locale`, or null if Intl refuses.
     // Unit from the rounded magnitude (3590 s is "1 hr."); days numeric, as
     // "yesterday" could name the wrong calendar day.
-    localizedText(then, now, locale) {
+    localizedText(then, now, locale, style = "short") {
       try {
-        const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: "short" });
+        const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style });
         const secs = (then - now) / 1000;
         const sign = secs < 0 ? -1 : 1;
         const round = (n) => sign * Math.round(Math.abs(n));
@@ -5868,7 +5871,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
 
         const days = round(secs / 86400);
         if (Math.abs(secs) < 7 * 86400) {
-          return new Intl.RelativeTimeFormat(locale, { numeric: "always", style: "short" }).format(days, "day");
+          return new Intl.RelativeTimeFormat(locale, { numeric: "always", style }).format(days, "day");
         }
 
         const sameYear = new Date(then).getFullYear() === new Date(now).getFullYear();

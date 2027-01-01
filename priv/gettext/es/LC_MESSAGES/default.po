@@ -32003,6 +32003,30 @@ msgstr "p. m."
 msgid "The upload did not reach the server in full."
 msgstr "La subida no llegó completa al servidor."
 
+#: lib/phoenix_kit/utils/date.ex:424
+#: lib/phoenix_kit_web/components/core/time_display.ex:255
+#, elixir-autogen, elixir-format
+msgid "%{count} day ago"
+msgid_plural "%{count} days ago"
+msgstr[0] "hace %{count} día"
+msgstr[1] "hace %{count} días"
+
+#: lib/phoenix_kit/utils/date.ex:421
+#: lib/phoenix_kit_web/components/core/time_display.ex:252
+#, elixir-autogen, elixir-format
+msgid "%{count} hour ago"
+msgid_plural "%{count} hours ago"
+msgstr[0] "hace %{count} hora"
+msgstr[1] "hace %{count} horas"
+
+#: lib/phoenix_kit/utils/date.ex:418
+#: lib/phoenix_kit_web/components/core/time_display.ex:249
+#, elixir-autogen, elixir-format
+msgid "%{count} minute ago"
+msgid_plural "%{count} minutes ago"
+msgstr[0] "hace %{count} minuto"
+msgstr[1] "hace %{count} minutos"
+
 #: lib/phoenix_kit/utils/date.ex:152
 #, elixir-autogen, elixir-format
 msgctxt "short month in a date"
