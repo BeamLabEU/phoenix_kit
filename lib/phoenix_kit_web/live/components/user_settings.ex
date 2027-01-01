@@ -1375,7 +1375,7 @@ defmodule PhoenixKitWeb.Live.Components.UserSettings do
         <%!-- Email Section --%>
         <%= if :email in @sections do %>
           <div>
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <h2 class="text-lg font-semibold flex items-center gap-2">
                 <.icon name="hero-envelope" class="w-5 h-5 text-primary" /> {gettext("Email Address")}
               </h2>
@@ -1451,7 +1451,7 @@ defmodule PhoenixKitWeb.Live.Components.UserSettings do
         <%!-- Password Section --%>
         <%= if :password in @sections do %>
           <div>
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <h2 class="text-lg font-semibold flex items-center gap-2">
                 <.icon name="hero-lock-closed" class="w-5 h-5 text-primary" /> {gettext("Password")}
               </h2>
@@ -1703,7 +1703,7 @@ defmodule PhoenixKitWeb.Live.Components.UserSettings do
             <%!-- everyone, including the majority who never change a        --%>
             <%!-- preference. The summary line carries the state that used   --%>
             <%!-- to need scrolling to read.                                 --%>
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <h2 class="text-lg font-semibold flex items-center gap-2">
                 <.icon name="hero-bell" class="w-5 h-5 text-primary" /> {gettext("Notifications")}
               </h2>
