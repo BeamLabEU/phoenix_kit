@@ -1951,7 +1951,7 @@ defmodule PhoenixKitWeb.Live.Components.UserSettings do
             <div class="divider"></div>
           <% end %>
           <div>
-            <div class="flex items-center justify-between gap-3 mb-1">
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-1">
               <h2 class="text-lg font-semibold flex items-center gap-2">
                 <.icon name="hero-link" class="w-5 h-5 text-primary" /> {gettext("Integrations")}
               </h2>
