@@ -124,7 +124,7 @@ defmodule PhoenixKit.Utils.Multilang do
   pipeline resolves URLs to full dialects (`"en-US"`), or the reverse, so an
   exact lookup alone misses a record translated under `"en"` for a viewer on
   `"en-US"`. A value that is not a map (the `"_primary_language"` marker)
-  is never returned.
+  is never returned, unless `:values` asks for strings.
 
   Among several same-base dialects the pick is deterministic: `:prefer` when
   it is one of them, else the lexicographically first. Map order never
@@ -137,6 +137,11 @@ defmodule PhoenixKit.Utils.Multilang do
     * `:siblings` — `false` stops after the exact and base lookups, for a
       reader whose `lang` is the primary language and whose text is a
       primary column another dialect must not replace. Default `true`.
+    * `:values` — which values count as an entry: `:maps` (the default),
+      `:strings` for a map of language code to text
+      (`%{"et" => "Pliiats"}`, a translated name), or `:any` for either. With
+      `:strings` and `:any` the `"_primary_language"` marker is never an
+      entry.
 
   Pair it with `current_locale/0` for the viewer's language.
 
@@ -148,16 +153,21 @@ defmodule PhoenixKit.Utils.Multilang do
 
       iex> PhoenixKit.Utils.Multilang.language_entry(%{"et" => %{"name" => "Pliiats"}}, "fr")
       nil
+
+      iex> PhoenixKit.Utils.Multilang.language_entry(%{"et" => "Pliiats"}, "et-EE", values: :strings)
+      "Pliiats"
   """
-  @spec language_entry(map() | nil, String.t() | nil, keyword()) :: map() | nil
+  @spec language_entry(map() | nil, String.t() | nil, keyword()) :: map() | String.t() | nil
   def language_entry(entries, lang, opts \\ [])
 
   def language_entry(entries, lang, opts)
       when is_map(entries) and is_binary(lang) and lang != "" do
-    with :error <- fetch_lang_map(entries, lang),
+    values = values_option(opts)
+
+    with :error <- fetch_entry(entries, lang, values),
          base = DialectMapper.extract_base(lang),
-         :error <- fetch_lang_map(entries, base),
-         :error <- maybe_same_base(entries, base, opts) do
+         :error <- fetch_entry(entries, base, values),
+         :error <- maybe_same_base(entries, base, values, opts) do
       nil
     else
       {:ok, entry} -> entry
@@ -166,11 +176,36 @@ defmodule PhoenixKit.Utils.Multilang do
 
   def language_entry(_entries, _lang, _opts), do: nil
 
-  defp maybe_same_base(entries, base, opts) do
+  defp values_option(opts) do
+    case Keyword.get(opts, :values, :maps) do
+      values when values in [:maps, :strings, :any] ->
+        values
+
+      other ->
+        raise ArgumentError,
+              "language_entry :values must be :maps, :strings or :any, got: #{inspect(other)}"
+    end
+  end
+
+  defp maybe_same_base(entries, base, values, opts) do
     if Keyword.get(opts, :siblings, true),
-      do: fetch_same_base(entries, base, Keyword.get(opts, :prefer)),
+      do: fetch_same_base(entries, base, Keyword.get(opts, :prefer), values),
       else: :error
   end
+
+  # `language_entry/3` with `:values` other than maps; the map-only readers
+  # below keep their own path.
+  defp fetch_entry(data, key, :maps), do: fetch_lang_map(data, key)
+  defp fetch_entry(_data, @primary_language_key, _values), do: :error
+
+  defp fetch_entry(data, key, values) do
+    value = Map.get(data, key)
+    if entry_value?(value, values), do: {:ok, value}, else: :error
+  end
+
+  defp entry_value?(%{}, values), do: values in [:maps, :any]
+  defp entry_value?(value, values) when is_binary(value), do: values in [:strings, :any]
+  defp entry_value?(_value, _values), do: false
 
   # The record's own entry for `lang_code`, `%{}` when it has none; among
   # same-base siblings the record's primary wins.
@@ -191,12 +226,12 @@ defmodule PhoenixKit.Utils.Multilang do
   # Deterministic sibling pick: prefer the record's PRIMARY entry (the
   # complete field set), else the lexicographically first sibling — map
   # iteration order must never decide which translation a viewer sees.
-  defp fetch_same_base(data, base, primary) do
+  defp fetch_same_base(data, base, primary, values) do
     same_base_keys =
       data
       |> Enum.filter(fn
-        {key, %{}} when is_binary(key) and key != @primary_language_key ->
-          DialectMapper.extract_base(key) == base
+        {key, value} when is_binary(key) and key != @primary_language_key ->
+          entry_value?(value, values) and DialectMapper.extract_base(key) == base
 
         _ ->
           false

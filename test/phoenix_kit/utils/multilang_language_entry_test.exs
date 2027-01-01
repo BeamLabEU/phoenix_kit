@@ -39,6 +39,52 @@ defmodule PhoenixKit.Utils.MultilangLanguageEntryTest do
     assert Multilang.language_entry(data, "en") == nil
   end
 
+  describe "values:" do
+    @names %{
+      "et" => "Pliiats",
+      "es-MX" => "Lápiz (MX)",
+      "es-ES" => "Lápiz",
+      "en" => %{"name" => "Pen"}
+    }
+
+    test ":strings reads a map of language code to text, with the same fallbacks" do
+      assert Multilang.language_entry(@names, "et", values: :strings) == "Pliiats"
+      assert Multilang.language_entry(@names, "et-EE", values: :strings) == "Pliiats"
+      assert Multilang.language_entry(@names, "es", values: :strings) == "Lápiz"
+
+      assert Multilang.language_entry(@names, "es", values: :strings, prefer: "es-MX") ==
+               "Lápiz (MX)"
+
+      assert Multilang.language_entry(@names, "es-AR", values: :strings, siblings: false) == nil
+    end
+
+    test ":strings skips maps, :maps (the default) skips strings, :any takes both" do
+      assert Multilang.language_entry(@names, "en", values: :strings) == nil
+      assert Multilang.language_entry(@names, "et") == nil
+      assert Multilang.language_entry(@names, "et", values: :maps) == nil
+      assert Multilang.language_entry(@names, "en", values: :any) == %{"name" => "Pen"}
+      assert Multilang.language_entry(@names, "et", values: :any) == "Pliiats"
+    end
+
+    test "the primary-language marker is never an entry" do
+      data = %{"_primary_language" => "en"}
+      assert Multilang.language_entry(data, "_primary_language", values: :strings) == nil
+      assert Multilang.language_entry(data, "_primary_language", values: :any) == nil
+    end
+
+    test "other values are never entries" do
+      data = %{"et" => 3, "et-EE" => nil, "ru" => ["x"]}
+      assert Multilang.language_entry(data, "et", values: :any) == nil
+      assert Multilang.language_entry(data, "ru", values: :any) == nil
+    end
+
+    test "an unknown option raises" do
+      assert_raise ArgumentError, ~r/:values must be/, fn ->
+        Multilang.language_entry(@names, "et", values: :text)
+      end
+    end
+  end
+
   test "nil, empty string, and non-string input give nil" do
     assert Multilang.language_entry(nil, "en") == nil
     assert Multilang.language_entry(%{"en" => @en}, nil) == nil
