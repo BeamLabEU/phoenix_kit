@@ -34,9 +34,11 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
   # never renders.
   @oauth_secret_keys ~w(oauth_google_client_secret oauth_github_client_secret oauth_facebook_app_secret)
 
-  # Not password-masked, always resubmitted with the real (typed) value, so
-  # no `preserve_unset_secrets/2`-style handling is needed — only trimming,
-  # for the same copy-paste-padding reason as `@oauth_secret_keys`.
+  # Not password-masked: a field on the page submits its real (typed) value, and
+  # a blank one means the admin emptied it. The fields are on the page only while
+  # the master switch is on, so the page holds on to the others itself, see
+  # `keep_absent_ids/2` and `add_unsaved_ids/2`. Trimmed for the same
+  # copy-paste-padding reason as `@oauth_secret_keys`.
   @oauth_id_keys ~w(oauth_google_client_id oauth_github_client_id oauth_facebook_app_id)
 
   # `settings.security` on top of the admin gate's own check (`SecurityGate`).
@@ -172,7 +174,11 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
   end
 
   def handle_event("validate_settings", %{"settings" => settings_params}, socket) do
-    settings_params = preserve_unset_secrets(settings_params, socket.assigns.settings)
+    settings_params =
+      settings_params
+      |> keep_absent_ids(socket.assigns.settings)
+      |> preserve_unset_secrets(socket.assigns.settings)
+
     changeset = Settings.validate_settings(settings_params)
 
     socket =
@@ -185,6 +191,7 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
 
   def handle_event("save_settings", %{"settings" => settings_params}, socket) do
     socket = assign(socket, :saving, true)
+    settings_params = add_unsaved_ids(settings_params, socket.assigns)
 
     with :ok <- validate_background_color(settings_params),
          :ok <- validate_oauth_secret_formats(settings_params) do
@@ -351,6 +358,21 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
     end)
   end
 
+  # The page keeps only what the form submits. Without this, a client ID was lost
+  # while the master switch was off, and saved empty once it was on again.
+  defp keep_absent_ids(new_params, current_settings) do
+    current_settings |> Map.take(@oauth_id_keys) |> Map.merge(new_params)
+  end
+
+  # A save writes an absent ID only if it was changed on this page. One nobody
+  # touched is left out: the stored value may be newer than this page's copy.
+  defp add_unsaved_ids(new_params, %{settings: current_settings, saved_settings: saved_settings}) do
+    current_settings
+    |> Map.take(@oauth_id_keys)
+    |> Map.reject(fn {key, value} -> value == saved_settings[key] end)
+    |> Map.merge(new_params)
+  end
+
   defp do_save_settings(socket, settings_params) do
     settings_params = preserve_unset_secrets(settings_params, socket.assigns.settings)
 
@@ -360,6 +382,7 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
            scope: socket.assigns[:phoenix_kit_current_scope]
          ) do
       {:ok, updated_settings} ->
+        updated_settings = keep_absent_ids(updated_settings, socket.assigns.settings)
         OAuthConfig.configure_providers()
 
         changeset = Settings.change_settings(updated_settings)
