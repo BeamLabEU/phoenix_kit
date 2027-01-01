@@ -162,4 +162,50 @@ defmodule PhoenixKitWeb.Components.Core.TimeDisplayTest do
       refute html =~ "phx-hook"
     end
   end
+
+  describe "time_ago/1 style=\"long\"" do
+    defp render_long(datetime, locale, extra \\ "") do
+      Gettext.put_locale(@backend, locale)
+      assigns = %{datetime: datetime}
+
+      case extra do
+        "live" ->
+          rendered_to_string(~H|<.time_ago datetime={@datetime} id="t" style="long" live />|)
+
+        _ ->
+          rendered_to_string(~H|<.time_ago datetime={@datetime} style="long" />|)
+      end
+    end
+
+    test "writes the words out, in the plural form of the count" do
+      assert text(render_long(ago(5), "en")) == "just now"
+      assert text(render_long(ago(60 + 5), "en")) == "1 minute ago"
+      assert text(render_long(ago(5 * 60 + 5), "en")) == "5 minutes ago"
+      assert text(render_long(ago(3_600 + 5), "en")) == "1 hour ago"
+      assert text(render_long(ago(2 * @day + 60), "en")) == "2 days ago"
+      assert text(render_long(ago(-3_600), "en")) == "just now"
+    end
+
+    test "is translated" do
+      assert text(render_long(ago(5 * 60 + 5), "ru")) == "5 минут назад"
+      assert text(render_long(ago(2 * 3_600 + 5), "ru")) == "2 часа назад"
+      assert text(render_long(ago(21 * @day + 60), "ru")) == "21 день назад"
+      assert text(render_long(ago(3 * @day + 60), "et")) == "3 päeva tagasi"
+      assert text(render_long(ago(1 * 3_600 + 5), "et")) == "1 tund tagasi"
+    end
+
+    test "the default stays short, and live passes the style to the hook" do
+      assert text(render_ago(ago(5 * 60 + 5), "en")) == "5m ago"
+
+      [{"time", attrs, _}] =
+        ago(300) |> render_long("en", "live") |> Floki.parse_fragment!() |> Floki.find("time")
+
+      assert {"data-style", "long"} in attrs
+
+      Gettext.put_locale(@backend, "en")
+      assigns = %{datetime: ago(300)}
+      html = rendered_to_string(~H|<.time_ago datetime={@datetime} id="t" live />|)
+      refute html =~ "data-style"
+    end
+  end
 end

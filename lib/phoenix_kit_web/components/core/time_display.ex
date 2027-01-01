@@ -30,12 +30,20 @@ defmodule PhoenixKitWeb.Components.Core.TimeDisplay do
   until the hook mounts. A hook needs a DOM `id`, so `live` requires one.
   `locale` overrides the language (default: the current Gettext locale).
 
+  ## Long style
+
+  `style="long"` writes the words out: "5 minutes ago", "1 hour ago",
+  "2 days ago" (ru "5 минут назад"), and "just now" under a minute. With
+  `live` the hook writes Intl's long form too ("5 minutes ago", "5 minuti
+  fa").
+
   ## Attributes
   - `datetime` - DateTime or NaiveDateTime, or nil
   - `class` - CSS classes (default: "text-xs")
   - `id` - Optional DOM id; required with `live`
   - `live` - Keep the text current in the browser (default: false)
   - `locale` - The language the hook writes in (default: the Gettext locale)
+  - `style` - `"short"` ("5m ago", the default) or `"long"` ("5 minutes ago")
 
   ## Examples
 
@@ -44,6 +52,7 @@ defmodule PhoenixKitWeb.Components.Core.TimeDisplay do
       <.time_ago datetime={nil} />  # Shows "—"
       <.time_ago datetime={request.inserted_at} id="request-time-123" />
       <.time_ago datetime={comment.inserted_at} id={"comment-time-\#{comment.uuid}"} live />
+      <.time_ago datetime={event.inserted_at} style="long" />
   """
   attr :datetime, :any, required: true
   attr :class, :string, default: "text-xs"
@@ -56,6 +65,11 @@ defmodule PhoenixKitWeb.Components.Core.TimeDisplay do
   attr :locale, :string,
     default: nil,
     doc: "The language the live text is written in; default the current Gettext locale"
+
+  attr :style, :string,
+    default: "short",
+    values: ~w(short long),
+    doc: ~s|How the text reads: "short" ("5m ago") or "long" ("5 minutes ago")|
 
   def time_ago(assigns) do
     if assigns.live and assigns.id in [nil, ""] do
@@ -84,8 +98,9 @@ defmodule PhoenixKitWeb.Components.Core.TimeDisplay do
         phx-hook={@live && "TimeAgo"}
         data-datetime={@live && @iso_datetime}
         data-locale={@hook_locale}
+        data-style={@live && @style == "long" && "long"}
       >
-        {format_time_ago(@datetime)}
+        {format_time_ago(@datetime, @style)}
       </time>
     <% else %>
       <span class={@class}>—</span>
@@ -204,27 +219,44 @@ defmodule PhoenixKitWeb.Components.Core.TimeDisplay do
 
   defp format_iso8601(_), do: nil
 
-  defp format_time_ago(nil), do: "—"
+  defp format_time_ago(nil, _style), do: "—"
 
-  defp format_time_ago(datetime) when is_struct(datetime, DateTime) do
+  defp format_time_ago(datetime, style) when is_struct(datetime, DateTime) do
     now = UtilsDate.utc_now()
     diff_seconds = DateTime.diff(now, datetime, :second)
-    format_seconds_ago(diff_seconds)
+    format_seconds_ago(diff_seconds, style)
   end
 
-  defp format_time_ago(datetime) when is_struct(datetime, NaiveDateTime) do
+  defp format_time_ago(datetime, style) when is_struct(datetime, NaiveDateTime) do
     now = NaiveDateTime.utc_now()
     diff_seconds = NaiveDateTime.diff(now, datetime, :second)
-    format_seconds_ago(diff_seconds)
+    format_seconds_ago(diff_seconds, style)
   end
 
-  defp format_time_ago(_), do: gettext("Unknown")
+  defp format_time_ago(_, _style), do: gettext("Unknown")
 
   # A moment ahead of the clock (skew, a scheduled time) reads as 0s ago:
   # a plural form needs a count of zero or more.
-  defp format_seconds_ago(diff_seconds) when diff_seconds < 0, do: format_seconds_ago(0)
+  defp format_seconds_ago(diff_seconds, style) when diff_seconds < 0,
+    do: format_seconds_ago(0, style)
 
-  defp format_seconds_ago(diff_seconds) do
+  defp format_seconds_ago(diff_seconds, "long") do
+    cond do
+      diff_seconds < 60 ->
+        gettext("just now")
+
+      diff_seconds < 3_600 ->
+        ngettext("%{count} minute ago", "%{count} minutes ago", div(diff_seconds, 60))
+
+      diff_seconds < 86_400 ->
+        ngettext("%{count} hour ago", "%{count} hours ago", div(diff_seconds, 3_600))
+
+      true ->
+        ngettext("%{count} day ago", "%{count} days ago", div(diff_seconds, 86_400))
+    end
+  end
+
+  defp format_seconds_ago(diff_seconds, _style) do
     cond do
       diff_seconds < 60 ->
         ngettext("%{count}s ago", "%{count}s ago", diff_seconds)

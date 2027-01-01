@@ -1611,7 +1611,7 @@ msgstr "Seul le Propriétaire peut modifier les permissions Admin"
 #: lib/modules/storage/web/libraries_component.ex:637
 #: lib/phoenix_kit/email/core_templates.ex:251
 #: lib/phoenix_kit/notifications/channels/email.ex:261
-#: lib/phoenix_kit/notifications/channels/telegram.ex:266
+#: lib/phoenix_kit/notifications/channels/telegram.ex:267
 #: lib/phoenix_kit/notifications/messages.ex:219
 #: lib/phoenix_kit_web/components/core/preview_card.ex:318
 #: lib/phoenix_kit_web/components/core/preview_card.ex:371
@@ -1964,7 +1964,7 @@ msgstr "SWIFT/BIC"
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:768
 #: lib/phoenix_kit_web/live/components/passkeys.ex:295
 #: lib/phoenix_kit_web/live/components/push_notifications_card.ex:286
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:446
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:448
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1687
 #: lib/phoenix_kit_web/live/notifications/settings.ex:760
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1180
@@ -2086,7 +2086,7 @@ msgstr "Paramètres"
 msgid "Shared across modules"
 msgstr "Partagé entre les modules"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:459
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:466
 #: lib/phoenix_kit_web/users/registration.html.heex:256
 #, elixir-autogen, elixir-format
 msgid "Sign in"
@@ -2265,7 +2265,7 @@ msgstr "Non confirmé"
 #: lib/phoenix_kit/users/auth/user_notifier.ex:506
 #: lib/phoenix_kit/users/auth/user_notifier.ex:511
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:64
-#: lib/phoenix_kit_web/components/core/time_display.ex:221
+#: lib/phoenix_kit_web/components/core/time_display.ex:236
 #: lib/phoenix_kit_web/components/language_switcher.ex:880
 #: lib/phoenix_kit_web/live/components/library_activity.ex:287
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:108
@@ -2596,7 +2596,7 @@ msgstr "Définir par défaut"
 #: lib/modules/storage/web/settings.html.heex:155
 #: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:24
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:105
-#: lib/phoenix_kit_web/live/users/media_storage.ex:588
+#: lib/phoenix_kit_web/live/users/media_storage.ex:591
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:68
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:606
 #, elixir-autogen, elixir-format
@@ -3278,7 +3278,7 @@ msgstr "Instructions de configuration OAuth"
 #: lib/modules/storage/web/renditions_component.ex:795
 #: lib/modules/storage/web/renditions_component.ex:950
 #: lib/modules/storage/web/renditions_component.ex:1010
-#: lib/phoenix_kit_web/live/users/media_storage.ex:587
+#: lib/phoenix_kit_web/live/users/media_storage.ex:590
 #, elixir-autogen, elixir-format
 msgid "Original"
 msgstr "Original"
@@ -3843,7 +3843,7 @@ msgstr "Clé API"
 msgid "Accept"
 msgstr "Accepter"
 
-#: lib/phoenix_kit/notifications/types.ex:538
+#: lib/phoenix_kit/notifications/types.ex:553
 #: lib/phoenix_kit/users/table_columns.ex:314
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:349
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:249
@@ -4056,7 +4056,7 @@ msgstr "Connectez des services externes à utiliser dans tous les modules"
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:400
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:329
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:347
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:385
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:387
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:571
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:79
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:133
@@ -4180,8 +4180,8 @@ msgstr "Taux de taxe par défaut appliqué aux modules Facturation et Boutique"
 
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:424
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:483
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:379
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:413
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:381
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:415
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1601
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:543
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:230
@@ -4701,7 +4701,7 @@ msgstr "Membres"
 
 #: lib/modules/storage/web/settings.html.heex:940
 #: lib/phoenix_kit_web/components/core/integration_picker.ex:186
-#: lib/phoenix_kit_web/live/users/media_storage.ex:580
+#: lib/phoenix_kit_web/live/users/media_storage.ex:583
 #, elixir-autogen, elixir-format
 msgid "Missing"
 msgstr "Manquant"
@@ -4793,8 +4793,8 @@ msgstr "Préférences de notification enregistrées."
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:352
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1708
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:926
-#: lib/phoenix_kit_web/live/notifications_bell.ex:135
-#: lib/phoenix_kit_web/live/notifications_bell.ex:151
+#: lib/phoenix_kit_web/live/notifications_bell.ex:133
+#: lib/phoenix_kit_web/live/notifications_bell.ex:149
 #: lib/phoenix_kit_web/live/settings.html.heex:407
 #: lib/phoenix_kit_web/live/settings/users.ex:485
 #, elixir-autogen, elixir-format
@@ -5529,8 +5529,9 @@ msgstr "Sous **Supported account types**, choisissez l'audience : *Personal Micr
 msgid "You may need to verify your phone number before creating API keys"
 msgstr "Il se peut que vous deviez vérifier votre numéro de téléphone avant de créer des clés API"
 
-#: lib/phoenix_kit/utils/date.ex:367
+#: lib/phoenix_kit/utils/date.ex:400
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:72
+#: lib/phoenix_kit_web/components/core/time_display.ex:246
 #: lib/phoenix_kit_web/live/settings/integration_form.ex:1039
 #, elixir-autogen, elixir-format
 msgid "just now"
@@ -5559,8 +5560,8 @@ msgstr "Disponible"
 msgid "Body Saved"
 msgstr "Corps enregistré"
 
-#: lib/phoenix_kit/notifications/types.ex:581
-#: lib/phoenix_kit/notifications/types.ex:605
+#: lib/phoenix_kit/notifications/types.ex:596
+#: lib/phoenix_kit/notifications/types.ex:620
 #: lib/phoenix_kit/users/auth.ex:4756
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:1100
 #: lib/phoenix_kit_web/live/modules.ex:244
@@ -5731,7 +5732,7 @@ msgstr "nécessite le"
 #: lib/phoenix_kit_web/live/users/media_detail.ex:97
 #: lib/phoenix_kit_web/live/users/media_detail.ex:100
 #: lib/phoenix_kit_web/live/users/media_detail.ex:103
-#: lib/phoenix_kit_web/live/users/media_storage.ex:124
+#: lib/phoenix_kit_web/live/users/media_storage.ex:127
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:687
 #, elixir-autogen, elixir-format
 msgid "Media"
@@ -5752,41 +5753,41 @@ msgstr "Expiré"
 msgid "Transactional"
 msgstr "Transactionnel"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:260
+#: lib/phoenix_kit_web/components/core/time_display.ex:292
 #, elixir-autogen, elixir-format
 msgid "No expiration"
 msgstr "Aucune expiration"
 
 #: lib/phoenix_kit_web/components/core/date_input.ex:574
 #: lib/phoenix_kit_web/components/core/date_nav.ex:124
-#: lib/phoenix_kit_web/components/core/time_display.ex:266
+#: lib/phoenix_kit_web/components/core/time_display.ex:298
 #: lib/phoenix_kit_web/live/notifications/inbox.ex:221
 #, elixir-autogen, elixir-format
 msgid "Today"
 msgstr "Aujourd'hui"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:230
+#: lib/phoenix_kit_web/components/core/time_display.ex:262
 #, elixir-autogen, elixir-format
 msgid "%{count}s ago"
 msgid_plural "%{count}s ago"
 msgstr[0] "il y a %{count}s"
 msgstr[1] "il y a %{count}s"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:233
+#: lib/phoenix_kit_web/components/core/time_display.ex:265
 #, elixir-autogen, elixir-format
 msgid "%{count}m ago"
 msgid_plural "%{count}m ago"
 msgstr[0] "il y a %{count}m"
 msgstr[1] "il y a %{count}m"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:236
+#: lib/phoenix_kit_web/components/core/time_display.ex:268
 #, elixir-autogen, elixir-format
 msgid "%{count}h ago"
 msgid_plural "%{count}h ago"
 msgstr[0] "il y a %{count}h"
 msgstr[1] "il y a %{count}h"
 
-#: lib/phoenix_kit_web/components/core/time_display.ex:239
+#: lib/phoenix_kit_web/components/core/time_display.ex:271
 #, elixir-autogen, elixir-format
 msgid "%{count}d ago"
 msgid_plural "%{count}d ago"
@@ -5978,7 +5979,7 @@ msgstr "Entités"
 
 #: lib/modules/sitemap/web/settings.html.heex:174
 #: lib/modules/sitemap/web/settings.html.heex:354
-#: lib/phoenix_kit/notifications/types.ex:565
+#: lib/phoenix_kit/notifications/types.ex:580
 #: lib/phoenix_kit/users/auth.ex:4754
 #: lib/phoenix_kit_web/live/modules.ex:256
 #, elixir-autogen
@@ -6810,7 +6811,7 @@ msgstr "déc."
 msgid "%{month} %{day}, %{year}"
 msgstr "%{day} %{month} %{year}"
 
-#: lib/phoenix_kit/utils/date.ex:391
+#: lib/phoenix_kit/utils/date.ex:443
 #: lib/phoenix_kit_web/projects_gettext_manifest.ex:50
 #, elixir-autogen, elixir-format
 msgid "%{month} %{day}, %{year} at %{time}"
@@ -8358,11 +8359,11 @@ msgstr "Surveiller et gérer les sessions utilisateur actives"
 #: lib/modules/sitemap/web/settings.ex:720
 #: lib/modules/storage/web/bucket_page.html.heex:379
 #: lib/phoenix_kit/integrations/providers.ex:1630
-#: lib/phoenix_kit/utils/date.ex:560
-#: lib/phoenix_kit/utils/date.ex:712
-#: lib/phoenix_kit/utils/date.ex:906
-#: lib/phoenix_kit/utils/date.ex:1051
-#: lib/phoenix_kit/utils/date.ex:1153
+#: lib/phoenix_kit/utils/date.ex:612
+#: lib/phoenix_kit/utils/date.ex:764
+#: lib/phoenix_kit/utils/date.ex:959
+#: lib/phoenix_kit/utils/date.ex:1104
+#: lib/phoenix_kit/utils/date.ex:1206
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:406
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:844
 #: lib/phoenix_kit_web/live/settings/api.html.heex:504
@@ -9145,7 +9146,7 @@ msgstr "OpenAI exige un solde positif avant que l'API ne renvoie des complétion
 
 #: lib/phoenix_kit_web/components/core/file_exif_panel.ex:254
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:699
-#: lib/phoenix_kit_web/live/users/media_storage.ex:591
+#: lib/phoenix_kit_web/live/users/media_storage.ex:594
 #, elixir-autogen, elixir-format
 msgid "Other"
 msgstr "Autre"
@@ -10370,17 +10371,17 @@ msgstr[1] "%{count} profils"
 msgid "%{count}/hr"
 msgstr "%{count}/h"
 
-#: lib/phoenix_kit/utils/date.ex:370
+#: lib/phoenix_kit/utils/date.ex:411
 #, elixir-autogen, elixir-format
 msgid "%{n}d ago"
 msgstr "il y a %{n} jours"
 
-#: lib/phoenix_kit/utils/date.ex:369
+#: lib/phoenix_kit/utils/date.ex:410
 #, elixir-autogen, elixir-format
 msgid "%{n}h ago"
 msgstr "il y a %{n} h"
 
-#: lib/phoenix_kit/utils/date.ex:368
+#: lib/phoenix_kit/utils/date.ex:409
 #, elixir-autogen, elixir-format
 msgid "%{n}m ago"
 msgstr "il y a %{n} min"
@@ -11296,7 +11297,7 @@ msgstr "Tags"
 
 #: lib/phoenix_kit/integrations/providers.ex:1715
 #: lib/phoenix_kit/notifications/channels/telegram.ex:63
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:344
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:346
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:495
 #, elixir-autogen, elixir-format
 msgid "Telegram"
@@ -15887,7 +15888,7 @@ msgstr "Durée des liens privés (heures)"
 msgid "Role changed"
 msgstr "Rôle modifié"
 
-#: lib/phoenix_kit/notifications/types.ex:517
+#: lib/phoenix_kit/notifications/types.ex:532
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:350
 #, elixir-autogen, elixir-format
 msgid "Security"
@@ -16176,8 +16177,8 @@ msgstr "Affichage des %{count} premiers sur %{total}."
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:396
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2597
 #: lib/phoenix_kit_web/live/users/media_storage.ex:67
-#: lib/phoenix_kit_web/live/users/media_storage.ex:123
-#: lib/phoenix_kit_web/live/users/media_storage.ex:149
+#: lib/phoenix_kit_web/live/users/media_storage.ex:126
+#: lib/phoenix_kit_web/live/users/media_storage.ex:152
 #, elixir-autogen, elixir-format
 msgid "Storage"
 msgstr "Stockage"
@@ -16739,12 +16740,12 @@ msgstr "Intégrations personnelles enregistrées"
 msgid "Users who hold the Integrations permission can connect these services with their own accounts, under My Integrations in their profile. Only services that support personal use are listed."
 msgstr "Les utilisateurs disposant de la permission Intégrations peuvent connecter ces services avec leurs propres comptes, sous « Mes intégrations » dans leur profil. Seuls les services compatibles avec un usage personnel sont listés."
 
-#: lib/phoenix_kit/utils/date.ex:338
+#: lib/phoenix_kit/utils/date.ex:363
 #, elixir-autogen, elixir-format
 msgid "%{day} %{month}"
 msgstr "%{day} %{month}"
 
-#: lib/phoenix_kit/utils/date.ex:349
+#: lib/phoenix_kit/utils/date.ex:374
 #, elixir-autogen, elixir-format
 msgid "%{day} %{month} %{year}"
 msgstr "%{day} %{month} %{year}"
@@ -17492,7 +17493,7 @@ msgstr "Durée"
 #: lib/phoenix_kit_web/live/components/library_activity.ex:285
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:299
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:355
-#: lib/phoenix_kit_web/live/users/media_storage.ex:583
+#: lib/phoenix_kit_web/live/users/media_storage.ex:586
 #, elixir-autogen, elixir-format
 msgid "Failed"
 msgstr "Échec"
@@ -18347,7 +18348,7 @@ msgid "Hi {{user_email}},\n\n{{organization_name}} has invited you to join their
 msgstr "Bonjour {{user_email}},\n\n{{organization_name}} vous a invité à rejoindre son organisation.\n\nPour accepter l'invitation, créez un compte avec le bouton ci-dessous.\n\n[Accepter l'invitation]({{registration_url}})\n\nSi le bouton ne fonctionne pas, ouvrez ce lien : [{{registration_url}}]({{registration_url}})\n\nCe lien d'invitation expirera dans 7 jours.\n\nSi vous n'attendiez pas cette invitation, vous pouvez ignorer cet e-mail sans crainte.\n"
 
 #: lib/phoenix_kit/email/core_templates.ex:240
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:419
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:426
 #, elixir-autogen, elixir-format
 msgid "Notification"
 msgstr "Notification"
@@ -19645,7 +19646,7 @@ msgid "Permanently delete this file? This cannot be undone."
 msgstr "Supprimer définitivement ce fichier ? Cette action est irréversible."
 
 #: lib/phoenix_kit_web/components/media_canvas_viewer.ex:1036
-#: lib/phoenix_kit_web/live/users/media_storage.ex:582
+#: lib/phoenix_kit_web/live/users/media_storage.ex:585
 #, elixir-autogen, elixir-format
 msgid "Processing"
 msgstr "Traitement en cours"
@@ -19672,22 +19673,22 @@ msgstr[1] "%{count} variantes sont manquantes, périmées ou absentes du stockag
 msgid "%{ok} of %{total} copies match the checksum they were stored with."
 msgstr "%{ok} copies sur %{total} correspondent à la somme de contrôle enregistrée."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:565
+#: lib/phoenix_kit_web/live/users/media_storage.ex:568
 #, elixir-autogen, elixir-format
 msgid "%{px} px tall"
 msgstr "%{px} px de haut"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:571
+#: lib/phoenix_kit_web/live/users/media_storage.ex:574
 #, elixir-autogen, elixir-format
 msgid "%{px} px wide"
 msgstr "%{px} px de large"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:415
+#: lib/phoenix_kit_web/live/users/media_storage.ex:418
 #, elixir-autogen, elixir-format
 msgid "An edit is being applied. Try again shortly."
 msgstr "Une modification est en cours d’application. Réessayez dans un instant."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:741
+#: lib/phoenix_kit_web/live/users/media_storage.ex:744
 #, elixir-autogen, elixir-format
 msgid "Another pass is working on this file."
 msgstr "Un autre passage traite déjà ce fichier."
@@ -19712,12 +19713,12 @@ msgstr "Somme de contrôle (SHA-256)"
 msgid "Checksum of the original (SHA-256)"
 msgstr "Somme de contrôle de l’original (SHA-256)"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:603
+#: lib/phoenix_kit_web/live/users/media_storage.ex:606
 #, elixir-autogen, elixir-format
 msgid "Could not read"
 msgstr "Lecture impossible"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:601
+#: lib/phoenix_kit_web/live/users/media_storage.ex:604
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:494
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:514
 #, elixir-autogen, elixir-format
@@ -19734,7 +19735,7 @@ msgstr "Supprimer l’original non modifié"
 msgid "Delete the unedited original? The edit becomes permanent and this cannot be undone."
 msgstr "Supprimer l’original non modifié ? La modification devient définitive et cette action est irréversible."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:595
+#: lib/phoenix_kit_web/live/users/media_storage.ex:598
 #, elixir-autogen, elixir-format
 msgid "Differs"
 msgstr "Différent"
@@ -19770,23 +19771,23 @@ msgstr "Créer"
 msgid "Make every rendition again from the original? This can take a while."
 msgstr "Recréer toutes les variantes à partir de l’original ? Cela peut prendre un moment."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:594
+#: lib/phoenix_kit_web/live/users/media_storage.ex:597
 #, elixir-autogen, elixir-format
 msgid "Matches"
 msgstr "Correspond"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:598
+#: lib/phoenix_kit_web/live/users/media_storage.ex:601
 #, elixir-autogen, elixir-format
 msgid "No checksum recorded"
 msgstr "Aucune somme de contrôle enregistrée"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:584
-#: lib/phoenix_kit_web/live/users/media_storage.ex:597
+#: lib/phoenix_kit_web/live/users/media_storage.ex:587
+#: lib/phoenix_kit_web/live/users/media_storage.ex:600
 #, elixir-autogen, elixir-format
 msgid "No copy"
 msgstr "Aucune copie"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:596
+#: lib/phoenix_kit_web/live/users/media_storage.ex:599
 #, elixir-autogen, elixir-format
 msgid "Not in bucket"
 msgstr "Absent du bucket"
@@ -19801,12 +19802,12 @@ msgstr "Objet"
 msgid "Open in media view"
 msgstr "Ouvrir dans la vue des médias"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:589
+#: lib/phoenix_kit_web/live/users/media_storage.ex:592
 #, elixir-autogen, elixir-format
 msgid "Other format"
 msgstr "Autre format"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:581
+#: lib/phoenix_kit_web/live/users/media_storage.ex:584
 #, elixir-autogen, elixir-format
 msgid "Out of date"
 msgstr "Périmée"
@@ -19821,7 +19822,7 @@ msgstr "Enregistré"
 msgid "Regenerate all"
 msgstr "Tout régénérer"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:480
+#: lib/phoenix_kit_web/live/users/media_storage.ex:483
 #, elixir-autogen, elixir-format
 msgid "Regenerated %{count} rendition."
 msgid_plural "Regenerated %{count} renditions."
@@ -19840,7 +19841,7 @@ msgstr "Régénération…"
 msgid "Rendition"
 msgstr "Variante"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:468
+#: lib/phoenix_kit_web/live/users/media_storage.ex:471
 #, elixir-autogen, elixir-format
 msgid "Rendition made."
 msgstr "Variante créée."
@@ -19855,24 +19856,24 @@ msgstr "Restaurer l’original"
 msgid "Restore the unedited original? The edit is removed."
 msgstr "Restaurer l’original non modifié ? La modification est supprimée."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:320
-#: lib/phoenix_kit_web/live/users/media_storage.ex:416
+#: lib/phoenix_kit_web/live/users/media_storage.ex:323
+#: lib/phoenix_kit_web/live/users/media_storage.ex:419
 #, elixir-autogen, elixir-format
 msgid "Something is already running."
 msgstr "Une opération est déjà en cours."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:579
+#: lib/phoenix_kit_web/live/users/media_storage.ex:582
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:309
 #, elixir-autogen, elixir-format
 msgid "Stored"
 msgstr "Stockée"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:499
+#: lib/phoenix_kit_web/live/users/media_storage.ex:502
 #, elixir-autogen, elixir-format
 msgid "That did not finish. Try again."
 msgstr "L’opération ne s’est pas terminée. Réessayez."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:421
+#: lib/phoenix_kit_web/live/users/media_storage.ex:424
 #, elixir-autogen, elixir-format
 msgid "The change could not be made."
 msgstr "La modification n’a pas pu être effectuée."
@@ -19887,12 +19888,12 @@ msgstr "Le fichier recherché n’existe pas ou a été supprimé."
 msgid "The last edit could not be applied."
 msgstr "La dernière modification n’a pas pu être appliquée."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:469
+#: lib/phoenix_kit_web/live/users/media_storage.ex:472
 #, elixir-autogen, elixir-format
 msgid "The rendition could not be made."
 msgstr "La variante n’a pas pu être créée."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:487
+#: lib/phoenix_kit_web/live/users/media_storage.ex:490
 #, elixir-autogen, elixir-format
 msgid "The renditions could not be regenerated."
 msgstr "Les variantes n’ont pas pu être régénérées."
@@ -19902,12 +19903,12 @@ msgstr "Les variantes n’ont pas pu être régénérées."
 msgid "There was nothing to check: no copy is recorded for this file."
 msgstr "Il n’y avait rien à vérifier : aucune copie n’est enregistrée pour ce fichier."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:419
+#: lib/phoenix_kit_web/live/users/media_storage.ex:422
 #, elixir-autogen, elixir-format
 msgid "This image has annotations; restoring would move them."
 msgstr "Cette image comporte des annotations ; la restaurer les déplacerait."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:414
+#: lib/phoenix_kit_web/live/users/media_storage.ex:417
 #, elixir-autogen, elixir-format
 msgid "This image has not been edited."
 msgstr "Cette image n’a pas été modifiée."
@@ -19917,7 +19918,7 @@ msgstr "Cette image n’a pas été modifiée."
 msgid "This image was edited. Its unedited original is kept, and can be downloaded or restored."
 msgstr "Cette image a été modifiée. L’original non modifié est conservé et peut être téléchargé ou restauré."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:159
+#: lib/phoenix_kit_web/live/users/media_storage.ex:162
 #, elixir-autogen, elixir-format
 msgid "Unnamed file"
 msgstr "Fichier sans nom"
@@ -19938,18 +19939,18 @@ msgstr "Téléversé par"
 msgid "Verifying…"
 msgstr "Vérification…"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:590
+#: lib/phoenix_kit_web/live/users/media_storage.ex:593
 #, elixir-autogen, elixir-format
 msgid "With annotations"
 msgstr "Avec annotations"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:316
-#: lib/phoenix_kit_web/live/users/media_storage.ex:329
+#: lib/phoenix_kit_web/live/users/media_storage.ex:319
+#: lib/phoenix_kit_web/live/users/media_storage.ex:332
 #, elixir-autogen, elixir-format
 msgid "You may not change storage."
 msgstr "Vous ne pouvez pas modifier le stockage."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:413
+#: lib/phoenix_kit_web/live/users/media_storage.ex:416
 #, elixir-autogen, elixir-format
 msgid "You may not change this image."
 msgstr "Vous ne pouvez pas modifier cette image."
@@ -20089,7 +20090,7 @@ msgstr "Lent à lister et à sauvegarder"
 msgid "Too many"
 msgstr "Trop"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:445
+#: lib/phoenix_kit_web/live/users/media_storage.ex:448
 #, elixir-autogen, elixir-format
 msgid "%{count} problem is left. See the report."
 msgid_plural "%{count} problems are left. See the report."
@@ -20097,30 +20098,30 @@ msgstr[0] "Il reste %{count} problème. Voir le rapport."
 msgstr[1] "Il reste %{count} problèmes. Voir le rapport."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:195
-#: lib/phoenix_kit_web/live/users/media_storage.ex:709
+#: lib/phoenix_kit_web/live/users/media_storage.ex:712
 #, elixir-autogen, elixir-format
 msgid "Copied back into %{bucket} from %{from}."
 msgstr "Recopié dans %{bucket} depuis %{from}."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:218
-#: lib/phoenix_kit_web/live/users/media_storage.ex:733
+#: lib/phoenix_kit_web/live/users/media_storage.ex:736
 #, elixir-autogen, elixir-format
 msgid "Could not be fixed in %{bucket}."
 msgstr "N’a pas pu être réparé dans %{bucket}."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:220
-#: lib/phoenix_kit_web/live/users/media_storage.ex:735
+#: lib/phoenix_kit_web/live/users/media_storage.ex:738
 #, elixir-autogen, elixir-format
 msgid "Could not be made again."
 msgstr "N’a pas pu être recréé."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:213
-#: lib/phoenix_kit_web/live/users/media_storage.ex:727
+#: lib/phoenix_kit_web/live/users/media_storage.ex:730
 #, elixir-autogen, elixir-format
 msgid "Could not be read from %{bucket}; left as it is."
 msgstr "Lecture impossible dans %{bucket} ; laissé tel quel."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:442
+#: lib/phoenix_kit_web/live/users/media_storage.ex:445
 #, elixir-autogen, elixir-format
 msgid "Everything is intact now."
 msgstr "Tout est maintenant intact."
@@ -20136,30 +20137,30 @@ msgid "Fixing…"
 msgstr "Correction…"
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:207
-#: lib/phoenix_kit_web/live/users/media_storage.ex:721
+#: lib/phoenix_kit_web/live/users/media_storage.ex:724
 #, elixir-autogen, elixir-format
 msgid "Found in %{bucket} and recorded."
 msgstr "Trouvé dans %{bucket} et enregistré."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:197
-#: lib/phoenix_kit_web/live/users/media_storage.ex:711
+#: lib/phoenix_kit_web/live/users/media_storage.ex:714
 #, elixir-autogen, elixir-format
 msgid "Made again from the original."
 msgstr "Recréé à partir de l’original."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:210
-#: lib/phoenix_kit_web/live/users/media_storage.ex:724
+#: lib/phoenix_kit_web/live/users/media_storage.ex:727
 #, elixir-autogen, elixir-format
 msgid "No good copy exists anywhere, and it cannot be made again."
 msgstr "Aucune bonne copie n’existe et il ne peut pas être recréé."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:744
+#: lib/phoenix_kit_web/live/users/media_storage.ex:747
 #, elixir-autogen, elixir-format
 msgid "Not everything the profiles ask for could be made."
 msgstr "Tout ce que demandent les profils n’a pas pu être créé."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:215
-#: lib/phoenix_kit_web/live/users/media_storage.ex:730
+#: lib/phoenix_kit_web/live/users/media_storage.ex:733
 #, elixir-autogen, elixir-format
 msgid "Not made again: the original is damaged."
 msgstr "Non recréé : l’original est endommagé."
@@ -20174,7 +20175,7 @@ msgstr "Relit chaque copie, remplace ce qui manque ou est endommagé par une bon
 msgid "Repair report"
 msgstr "Rapport de réparation"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:738
+#: lib/phoenix_kit_web/live/users/media_storage.ex:741
 #, elixir-autogen, elixir-format
 msgid "Sizes and copies match the library's profiles."
 msgstr "Les tailles et les copies correspondent aux profils de la bibliothèque."
@@ -20301,19 +20302,19 @@ msgid "Storage log"
 msgstr "Journal du stockage"
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:201
-#: lib/phoenix_kit_web/live/users/media_storage.ex:715
+#: lib/phoenix_kit_web/live/users/media_storage.ex:718
 #, elixir-autogen, elixir-format
 msgid "Copied into %{bucket}."
 msgstr "Copié dans %{bucket}."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:198
-#: lib/phoenix_kit_web/live/users/media_storage.ex:712
+#: lib/phoenix_kit_web/live/users/media_storage.ex:715
 #, elixir-autogen, elixir-format
 msgid "Made from the original."
 msgstr "Créé à partir de l’original."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:204
-#: lib/phoenix_kit_web/live/users/media_storage.ex:718
+#: lib/phoenix_kit_web/live/users/media_storage.ex:721
 #, elixir-autogen, elixir-format
 msgid "Removed from %{bucket}, which the profile no longer uses."
 msgstr "Retiré de %{bucket}, que le profil n’utilise plus."
@@ -20383,7 +20384,7 @@ msgstr "Métadonnées de l'appareil photo"
 msgid "Remove the camera's metadata"
 msgstr "Supprimer les métadonnées de l'appareil photo"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:554
+#: lib/phoenix_kit_web/live/users/media_storage.ex:557
 #, elixir-autogen, elixir-format
 msgid "%{count} frame"
 msgid_plural "%{count} frames"
@@ -22022,73 +22023,73 @@ msgstr "Approbations et limites"
 msgid "The connection check gave an unexpected answer"
 msgstr "La vérification de la connexion a donné une réponse inattendue"
 
-#: lib/phoenix_kit/notifications/types.ex:540
+#: lib/phoenix_kit/notifications/types.ex:555
 #, elixir-autogen, elixir-format
 msgid "Password, email, role, timezone and profile changes made to your account"
 msgstr "Modifications du mot de passe, de l'adresse e-mail, du rôle, du fuseau horaire et du profil apportées à votre compte"
 
-#: lib/phoenix_kit/notifications/types.ex:566
+#: lib/phoenix_kit/notifications/types.ex:581
 #, elixir-autogen, elixir-format
 msgid "Likes, comments, mentions, and shares on your posts"
 msgstr "J'aime, commentaires, mentions et partages sur vos publications"
 
-#: lib/phoenix_kit/notifications/types.ex:574
+#: lib/phoenix_kit/notifications/types.ex:589
 #, elixir-autogen, elixir-format
 msgid "Likes"
 msgstr "J'aime"
 
-#: lib/phoenix_kit/notifications/types.ex:575
+#: lib/phoenix_kit/notifications/types.ex:590
 #, elixir-autogen, elixir-format
 msgid "Likes on your posts"
 msgstr "J'aime sur vos publications"
 
-#: lib/phoenix_kit/notifications/types.ex:582
+#: lib/phoenix_kit/notifications/types.ex:597
 #, elixir-autogen, elixir-format
 msgid "Comments on your posts"
 msgstr "Commentaires sur vos publications"
 
-#: lib/phoenix_kit/notifications/types.ex:589
-#: lib/phoenix_kit/notifications/types.ex:633
+#: lib/phoenix_kit/notifications/types.ex:604
+#: lib/phoenix_kit/notifications/types.ex:648
 #, elixir-autogen, elixir-format
 msgid "Mentions"
 msgstr "Mentions"
 
-#: lib/phoenix_kit/notifications/types.ex:590
+#: lib/phoenix_kit/notifications/types.ex:605
 #, elixir-autogen, elixir-format
 msgid "Mentions of you in posts"
 msgstr "Mentions de vous dans des publications"
 
-#: lib/phoenix_kit/notifications/types.ex:596
+#: lib/phoenix_kit/notifications/types.ex:611
 #, elixir-autogen, elixir-format
 msgid "Shares"
 msgstr "Partages"
 
-#: lib/phoenix_kit/notifications/types.ex:597
+#: lib/phoenix_kit/notifications/types.ex:612
 #, elixir-autogen, elixir-format
 msgid "Shares of your posts"
 msgstr "Partages de vos publications"
 
-#: lib/phoenix_kit/notifications/types.ex:606
+#: lib/phoenix_kit/notifications/types.ex:621
 #, elixir-autogen, elixir-format
 msgid "Replies and reactions to your comments"
 msgstr "Réponses et réactions à vos commentaires"
 
-#: lib/phoenix_kit/notifications/types.ex:612
+#: lib/phoenix_kit/notifications/types.ex:627
 #, elixir-autogen, elixir-format
 msgid "Replies"
 msgstr "Réponses"
 
-#: lib/phoenix_kit/notifications/types.ex:613
+#: lib/phoenix_kit/notifications/types.ex:628
 #, elixir-autogen, elixir-format
 msgid "Replies to your comments"
 msgstr "Réponses à vos commentaires"
 
-#: lib/phoenix_kit/notifications/types.ex:620
+#: lib/phoenix_kit/notifications/types.ex:635
 #, elixir-autogen, elixir-format
 msgid "Reactions"
 msgstr "Réactions"
 
-#: lib/phoenix_kit/notifications/types.ex:621
+#: lib/phoenix_kit/notifications/types.ex:636
 #, elixir-autogen, elixir-format
 msgid "Likes and reactions to your comments"
 msgstr "J'aime et réactions à vos commentaires"
@@ -22178,7 +22179,7 @@ msgstr "Revenez à votre propre compte avant de vous connecter en tant qu’autr
 msgid "%{organization}, from this browser"
 msgstr "%{organization}, depuis ce navigateur"
 
-#: lib/phoenix_kit/activity/activity.ex:1184
+#: lib/phoenix_kit/activity/activity.ex:1193
 #: lib/phoenix_kit/users/auth/scope.ex:168
 #, elixir-autogen, elixir-format
 msgid "%{organization} · via %{person}"
@@ -23099,7 +23100,7 @@ msgstr "Terminée avec des anomalies"
 msgid "Confirm the access or address change before saving."
 msgstr "Confirmez le changement d'accès ou d'adresse avant d'enregistrer."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:521
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:523
 #, elixir-autogen, elixir-format
 msgid "Connect Telegram"
 msgstr "Connecter Telegram"
@@ -23149,7 +23150,7 @@ msgstr "Impossible de modifier les variantes."
 msgid "Could not change this setting."
 msgstr "Impossible de modifier ce paramètre."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:312
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:314
 #, elixir-autogen, elixir-format
 msgid "Could not reach Telegram just now — try again."
 msgstr "Impossible de joindre Telegram pour le moment — réessayez."
@@ -23169,7 +23170,7 @@ msgstr "Impossible d'enregistrer les paramètres de la bibliothèque."
 msgid "Could not save the membership change. Please try again."
 msgstr "Impossible d'enregistrer la modification des membres. Veuillez réessayer."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:249
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:251
 #, elixir-autogen, elixir-format
 msgid "Could not save your Telegram preferences."
 msgstr "Impossible d'enregistrer vos préférences Telegram."
@@ -23291,12 +23292,12 @@ msgstr "Suivez les vérifications, les copies et les mises à jour du stockage. 
 msgid "General and access settings are managed by the owner or a site administrator."
 msgstr "Les paramètres généraux et d'accès sont gérés par le propriétaire ou un administrateur du site."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:497
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:499
 #, elixir-autogen, elixir-format
 msgid "Get a new link"
 msgstr "Obtenir un nouveau lien"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:510
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:512
 #, elixir-autogen, elixir-format
 msgid "Connect your Telegram chat to this account: open a link and press Start. It gets the notifications you pick, and the site's bot may let it read your data as you."
 msgstr "Connectez votre discussion Telegram à ce compte : vous ouvrez un lien et appuyez sur Démarrer. Elle reçoit les notifications que vous choisissez, et le bot du site peut lui permettre de lire vos données en votre nom."
@@ -23306,8 +23307,8 @@ msgstr "Connectez votre discussion Telegram à ce compte : vous ouvrez un lien e
 msgid "I understand and confirm the access or address change for this library and its existing files."
 msgstr "Je comprends et confirme le changement d'accès ou d'adresse pour cette bibliothèque et ses fichiers existants."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:466
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:488
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:468
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:490
 #, elixir-autogen, elixir-format
 msgid "I've sent it"
 msgstr "C'est fait"
@@ -23486,12 +23487,12 @@ msgstr "Aucune copie prête dans le stockage qui sert la bibliothèque"
 msgid "No stored copy is recorded"
 msgstr "Aucune copie stockée n'est enregistrée"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:420
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:422
 #, elixir-autogen, elixir-format
 msgid "Nothing is sent to Telegram for a type you leave unchecked."
 msgstr "Rien n'est envoyé à Telegram pour un type que vous laissez décoché."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:386
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:388
 #, elixir-autogen, elixir-format
 msgid "Notifications you pick below arrive in your Telegram chat, and this chat may read your data through the site's bot."
 msgstr "Les notifications que vous choisissez ci-dessous arrivent dans votre discussion Telegram, et cette discussion peut lire vos données via le bot du site."
@@ -23537,12 +23538,12 @@ msgstr "Seulement vous et les membres que vous ajoutez."
 msgid "Only you, invited members and site administrators can browse. Previously downloaded or cached copies cannot be recalled. Storage links already issued may remain valid until they expire."
 msgstr "Seuls vous, les membres invités et les administrateurs du site pouvez parcourir. Les copies déjà téléchargées ou mises en cache ne peuvent pas être révoquées. Les liens de stockage déjà émis peuvent rester valides jusqu'à leur expiration."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:457
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:459
 #, elixir-autogen, elixir-format
 msgid "Open Telegram"
 msgstr "Ouvrir Telegram"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:451
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:453
 #, elixir-autogen, elixir-format
 msgid "Open the link in Telegram and press Start. This page connects by itself within a few seconds."
 msgstr "Ouvrez le lien dans Telegram et appuyez sur Démarrer. Cette page se connecte d'elle-même en quelques secondes."
@@ -23694,7 +23695,7 @@ msgstr "La publication de bibliothèques n'est pas activée pour votre compte."
 msgid "Publishing libraries is not enabled for your account. You can still restrict access."
 msgstr "La publication de bibliothèques n'est pas activée pour votre compte. Vous pouvez tout de même restreindre l'accès."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:404
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:406
 #, elixir-autogen, elixir-format
 msgid "Reconnect"
 msgstr "Reconnecter"
@@ -23796,7 +23797,7 @@ msgstr "Lancer la vérification"
 msgid "Starting…"
 msgstr "Démarrage…"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:255
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:257
 #, elixir-autogen, elixir-format
 msgid "Disconnect this Telegram chat? Notifications stop, and it can no longer read your data."
 msgstr "Déconnecter cette discussion Telegram ? Les notifications s'arrêtent et elle ne pourra plus lire vos données."
@@ -23891,7 +23892,7 @@ msgstr "Suspendre"
 msgid "Suspended"
 msgstr "Suspendue"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:391
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:393
 #, elixir-autogen, elixir-format
 msgid "Switched off"
 msgstr "Désactivé"
@@ -23901,28 +23902,28 @@ msgstr "Désactivé"
 msgid "Take the public library “%{name}” offline? It answers as private until you bring it back; nothing is deleted."
 msgstr "Mettre hors ligne la bibliothèque publique « %{name} » ? Elle se comporte comme privée jusqu'à ce que vous la remettiez en ligne ; rien n'est supprimé."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:306
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:308
 #, elixir-autogen, elixir-format
 msgid "Telegram connected."
 msgstr "Telegram connecté."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:218
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:220
 #, elixir-autogen, elixir-format
 msgid "Telegram disconnected."
 msgstr "Telegram déconnecté."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:202
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:226
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:204
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:228
 #, elixir-autogen, elixir-format
 msgid "Telegram is not available right now. Please try again later."
 msgstr "Telegram n'est pas disponible pour le moment. Veuillez réessayer plus tard."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:245
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:247
 #, elixir-autogen, elixir-format
 msgid "Telegram preferences saved."
 msgstr "Préférences Telegram enregistrées."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:392
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:394
 #, elixir-autogen, elixir-format
 msgid "Telegram was switched off because delivery failed — for example, the bot was blocked."
 msgstr "Telegram a été désactivé car la distribution a échoué — par exemple, le bot a été bloqué."
@@ -23979,12 +23980,12 @@ msgstr "La bibliothèque est de nouveau en ligne"
 msgid "The library is suspended"
 msgstr "La bibliothèque est suspendue"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:151
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:153
 #, elixir-autogen, elixir-format
 msgid "The link expired before Start was pressed. Get a new one."
 msgstr "Le lien a expiré avant l'appui sur Démarrer. Obtenez-en un nouveau."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:470
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:472
 #, elixir-autogen, elixir-format
 msgid "The link works once and expires in %{minutes} minutes."
 msgstr "Le lien fonctionne une seule fois et expire dans %{minutes} minutes."
@@ -24174,7 +24175,7 @@ msgstr "Visibilité"
 msgid "Waiting for background work"
 msgstr "En attente des tâches en arrière-plan"
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:476
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:478
 #, elixir-autogen, elixir-format
 msgid "Waiting for you to press Start in Telegram. If you already did, press the button; otherwise get a new link."
 msgstr "En attente de votre appui sur Démarrer dans Telegram. Si c'est déjà fait, appuyez sur le bouton ; sinon, obtenez un nouveau lien."
@@ -24220,7 +24221,7 @@ msgstr "Sans cette case cochée, cette connexion **n'est pas utilisée pour les 
 msgid "Works: a file can be written, read and deleted."
 msgstr "Fonctionne : un fichier peut être écrit, lu et supprimé."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:359
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:361
 #, elixir-autogen, elixir-format
 msgid "You also have your own Telegram bot linked in your integrations — it is used first."
 msgstr "Vous avez aussi votre propre bot Telegram lié dans vos intégrations — il est utilisé en priorité."
@@ -24368,27 +24369,27 @@ msgstr "Afficher aussi les fichiers des dossiers situés en dessous"
 msgid "The bot's messages are read by the site, so your chat can't be detected here — link your chat by its ID below instead."
 msgstr "Les messages du bot sont lus par le site, votre conversation ne peut donc pas être détectée ici : associez plutôt votre conversation par son ID ci-dessous."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:263
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:265
 #, elixir-autogen, elixir-format
 msgid "Telegram can't be connected from this session."
 msgstr "Telegram ne peut pas être connecté depuis cette session."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:265
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:267
 #, elixir-autogen, elixir-format
 msgid "If this is your own account, remove it from the account switcher and add it again, or sign in to it on its own."
 msgstr "S’il s’agit de votre propre compte, retirez-le du sélecteur de comptes et ajoutez-le à nouveau, ou connectez-vous uniquement à ce compte."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:269
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:271
 #, elixir-autogen, elixir-format
 msgid "Telegram can't be connected on this page."
 msgstr "Telegram ne peut pas être connecté sur cette page."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:502
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:504
 #, elixir-autogen, elixir-format
 msgid "Your Telegram was disconnected because the account was secured (a password change or signing out sessions). Connect it again to receive notifications there."
 msgstr "Votre Telegram a été déconnecté car le compte a été sécurisé (changement de mot de passe ou fermeture de sessions). Reconnectez-le pour y recevoir les notifications."
 
-#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:368
+#: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:370
 #, elixir-autogen, elixir-format
 msgid "A Telegram chat connected to this account earlier is still linked. This account can no longer use Telegram."
 msgstr "Une discussion Telegram connectée auparavant à ce compte est toujours liée. Ce compte ne peut plus utiliser Telegram."
@@ -25611,7 +25612,7 @@ msgstr "Emplacement :"
 msgid "Make sure the user has access to their email account before proceeding."
 msgstr "Assurez-vous que l'utilisateur a accès à son compte de messagerie avant de continuer."
 
-#: lib/phoenix_kit_web/live/notifications_bell.ex:158
+#: lib/phoenix_kit_web/live/notifications_bell.ex:156
 #, elixir-autogen, elixir-format
 msgid "Mark all seen"
 msgstr "Tout marquer comme vu"
@@ -26293,7 +26294,7 @@ msgstr "URI de redirection OAuth valides"
 msgid "Verified"
 msgstr "Vérifié"
 
-#: lib/phoenix_kit_web/live/notifications_bell.ex:220
+#: lib/phoenix_kit_web/live/notifications_bell.ex:218
 #, elixir-autogen, elixir-format
 msgid "View all"
 msgstr "Tout afficher"
@@ -26355,7 +26356,7 @@ msgstr "Vous vous êtes inscrit via OAuth. Pensez à définir un mot de passe ci
 msgid "You switched to this account from another signed-in account."
 msgstr "Vous êtes passé à ce compte depuis un autre compte connecté."
 
-#: lib/phoenix_kit_web/live/notifications_bell.ex:165
+#: lib/phoenix_kit_web/live/notifications_bell.ex:163
 #, elixir-autogen, elixir-format
 msgid "You're all caught up."
 msgstr "Vous êtes à jour."
@@ -26905,7 +26906,7 @@ msgstr "Envoyer un e-mail aux utilisateurs lors d'une connexion depuis un nouvea
 msgid "Hi {{user_email}},\n\nWe noticed a login to your account from a new device or location:\n\n- Time: {{login_time}}\n- IP address: {{ip_address}}\n- Location: {{location}}\n- Device: {{browser_os}}\n\n{{failed_attempts}}\n\nIf this was you, no action is needed.\n\nIf you don't recognize this activity, secure your account:\n\n[Review account security]({{security_url}})\n\nIf the button doesn't work, open this link: [{{security_url}}]({{security_url}})\n"
 msgstr "Bonjour {{user_email}},\n\nNous avons remarqué une connexion à votre compte depuis un nouvel appareil ou un nouveau lieu :\n\n- Heure : {{login_time}}\n- Adresse IP : {{ip_address}}\n- Lieu : {{location}}\n- Appareil : {{browser_os}}\n\n{{failed_attempts}}\n\nSi c'était vous, aucune action n'est nécessaire.\n\nSi vous ne reconnaissez pas cette activité, sécurisez votre compte :\n\n[Vérifier la sécurité du compte]({{security_url}})\n\nSi le bouton ne fonctionne pas, ouvrez ce lien : [{{security_url}}]({{security_url}})\n"
 
-#: lib/phoenix_kit/notifications/types.ex:519
+#: lib/phoenix_kit/notifications/types.ex:534
 #, elixir-autogen, elixir-format
 msgid "New sign-ins to your account from a new device or country, and sessions opened on your account by someone else"
 msgstr "Nouvelles connexions à votre compte depuis un nouvel appareil ou un nouveau pays, et sessions ouvertes sur votre compte par quelqu'un d'autre"
@@ -27184,7 +27185,7 @@ msgstr "%{name} vous a mentionné."
 msgid "You were mentioned."
 msgstr "Vous avez été mentionné."
 
-#: lib/phoenix_kit/notifications/types.ex:634
+#: lib/phoenix_kit/notifications/types.ex:649
 #, elixir-autogen, elixir-format
 msgid "When someone mentions you with @"
 msgstr "Quand quelqu’un vous mentionne avec @"
@@ -28525,17 +28526,17 @@ msgstr "Acme Ltd : « Merci d’envoyer la facture à la nouvelle adresse. »"
 msgid "Add me"
 msgstr "M’ajouter"
 
-#: lib/phoenix_kit/notifications/types.ex:541
+#: lib/phoenix_kit/notifications/types.ex:556
 #, elixir-autogen, elixir-format
 msgid "An administrator gave you the Editor role."
 msgstr "Un administrateur vous a attribué le rôle Éditeur."
 
-#: lib/phoenix_kit/notifications/types.ex:583
+#: lib/phoenix_kit/notifications/types.ex:598
 #, elixir-autogen, elixir-format
 msgid "Anna commented on your post “Spring update”."
 msgstr "Anna a commenté votre publication « Nouveautés du printemps »."
 
-#: lib/phoenix_kit/notifications/types.ex:614
+#: lib/phoenix_kit/notifications/types.ex:629
 #, elixir-autogen, elixir-format
 msgid "Anna replied to your comment."
 msgstr "Anna a répondu à votre commentaire."
@@ -28567,7 +28568,7 @@ msgstr "Impossible d’enregistrer — les interrupteurs montrent ce qui est enr
 msgid "For example: %{example}"
 msgstr "Par exemple : %{example}"
 
-#: lib/phoenix_kit/notifications/types.ex:635
+#: lib/phoenix_kit/notifications/types.ex:650
 #, elixir-autogen, elixir-format
 msgid "Max wrote “@Anna, can you check this?” in a comment."
 msgstr "Max a écrit « @Anna, peux-tu vérifier ceci ? » dans un commentaire."
@@ -28617,7 +28618,7 @@ msgstr "Vous recevez ceci parce que « %{line} » est activé."
 msgid "You get this because “Comments” is on."
 msgstr "Vous recevez ceci parce que « Commentaires » est activé."
 
-#: lib/phoenix_kit/notifications/types.ex:522
+#: lib/phoenix_kit/notifications/types.ex:537
 #, elixir-autogen, elixir-format
 msgid "You signed in from a new phone in Tallinn."
 msgstr "Vous vous êtes connecté depuis un nouveau téléphone à Tallinn."
@@ -29114,7 +29115,7 @@ msgstr "Rien n’a changé."
 msgid "Some of this is inherited, not this type's own. Leave it as it is to keep inheriting; what you change here becomes this type's own."
 msgstr "Une partie est héritée, pas propre à ce type. Laissez-la telle quelle pour continuer à hériter ; ce que vous modifiez ici devient propre à ce type."
 
-#: lib/phoenix_kit/notifications/channels/telegram.ex:397
+#: lib/phoenix_kit/notifications/channels/telegram.ex:398
 #, elixir-autogen, elixir-format
 msgid "(open it to read the rest)"
 msgstr "(ouvrez-le pour lire la suite)"
@@ -29173,8 +29174,8 @@ msgstr "Recevoir les notifications sur cet iPhone"
 msgid "Group notifications that arrive within"
 msgstr "Regrouper les notifications arrivant en"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:448
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:460
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:455
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:467
 #, elixir-autogen, elixir-format
 msgid "Home"
 msgstr "Accueil"
@@ -29184,12 +29185,12 @@ msgstr "Accueil"
 msgid "How to"
 msgstr "Comment faire"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:439
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:446
 #, elixir-autogen, elixir-format
 msgid "It is for %{target}."
 msgstr "Elle est destinée à %{target}."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:454
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:461
 #, elixir-autogen, elixir-format
 msgid "It may be for another account, or it is too old. Sign in with the account it is for to see it."
 msgstr "Elle est peut-être destinée à un autre compte, ou trop ancienne. Connectez-vous avec le compte concerné pour la voir."
@@ -29272,12 +29273,12 @@ msgid "Show what happened on a locked screen (otherwise only “New notification
 msgstr "Afficher ce qui s’est passé sur l’écran verrouillé (sinon seulement « Nouvelle notification » ou « 3 notifications en attente »)"
 
 #: lib/phoenix_kit_web/components/core/modal.ex:280
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:474
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:481
 #, elixir-autogen, elixir-format
 msgid "Stay"
 msgstr "Rester"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:473
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:480
 #, elixir-autogen, elixir-format
 msgid "Switch and open"
 msgstr "Changer et ouvrir"
@@ -29302,13 +29303,13 @@ msgstr "Ce navigateur ne peut pas afficher les notifications des sites web."
 msgid "This browser's notification service isn't supported."
 msgstr "Le service de notifications de ce navigateur n’est pas pris en charge."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:445
 #: lib/phoenix_kit_web/controllers/push_open_controller.ex:452
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:459
 #, elixir-autogen, elixir-format
 msgid "This notification can't be opened here"
 msgstr "Cette notification ne peut pas être ouverte ici"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:437
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:444
 #, elixir-autogen, elixir-format
 msgid "This notification is for another account"
 msgstr "Cette notification est destinée à un autre compte"
@@ -29318,8 +29319,8 @@ msgstr "Cette notification est destinée à un autre compte"
 msgid "Turn on in this browser"
 msgstr "Activer dans ce navigateur"
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:428
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:440
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:435
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:447
 #, elixir-autogen, elixir-format
 msgid "You're using %{current}."
 msgstr "Vous utilisez %{current}."
@@ -30413,17 +30414,17 @@ msgstr "Ouvrir le PDF"
 msgid "This browser cannot show the PDF here."
 msgstr "Ce navigateur ne peut pas afficher le PDF ici."
 
-#: lib/phoenix_kit/notifications/types.ex:647
+#: lib/phoenix_kit/notifications/types.ex:662
 #, elixir-autogen, elixir-format
 msgid "Connections stopped working"
 msgstr "Connexions en panne"
 
-#: lib/phoenix_kit/notifications/types.ex:649
+#: lib/phoenix_kit/notifications/types.ex:664
 #, elixir-autogen, elixir-format
 msgid "A connection made by signing in to an account (Google and the like) stopped working and needs to be connected again. It is noticed at the first request that is refused."
 msgstr "Une connexion établie en se connectant à un compte (Google, etc.) ne fonctionne plus et doit être rétablie. On le constate à la première requête refusée."
 
-#: lib/phoenix_kit/notifications/types.ex:652
+#: lib/phoenix_kit/notifications/types.ex:667
 #, elixir-autogen, elixir-format
 msgid "The connection “Google Drive” stopped working."
 msgstr "La connexion « Google Drive » ne fonctionne plus."
@@ -31732,17 +31733,17 @@ msgstr "Conserver les valeurs actuelles"
 msgid "This notification sends an email of its own. The wording here is used only for its summary emails, and whenever it falls back to the standard email."
 msgstr "Cette notification envoie son propre e-mail. Le texte ci-dessous ne sert que pour ses e-mails récapitulatifs et lorsqu’elle se rabat sur l’e-mail standard."
 
-#: lib/phoenix_kit/notifications/types.ex:524
+#: lib/phoenix_kit/notifications/types.ex:539
 #, elixir-autogen, elixir-format
 msgid "Emails about a new sign-in or a change to your passkeys are sent even with Email off here."
 msgstr "Les e-mails concernant une nouvelle connexion ou une modification de vos clés d'accès sont envoyés même si l'e-mail est désactivé ici."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:429
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:436
 #, elixir-autogen, elixir-format
 msgid "Opening it switches you to %{organization} on this site, in your other tabs too, until you switch back."
 msgstr "En l'ouvrant, vous passez à %{organization} sur ce site, y compris dans vos autres onglets, jusqu'à ce que vous reveniez à votre compte."
 
-#: lib/phoenix_kit_web/controllers/push_open_controller.ex:426
+#: lib/phoenix_kit_web/controllers/push_open_controller.ex:433
 #, elixir-autogen, elixir-format
 msgid "This is for your work at %{organization}"
 msgstr "Ceci concerne votre travail chez %{organization}"
@@ -31752,7 +31753,7 @@ msgstr "Ceci concerne votre travail chez %{organization}"
 msgid "More information"
 msgstr "Plus d'informations"
 
-#: lib/phoenix_kit_web/components/core/stat_card.ex:356
+#: lib/phoenix_kit_web/components/core/stat_card.ex:359
 #, elixir-autogen, elixir-format
 msgid "%{delta} pp"
 msgstr "%{delta} pt"
@@ -31762,227 +31763,227 @@ msgstr "%{delta} pt"
 msgid "Filter by this column"
 msgstr "Filtrer par cette colonne"
 
-#: lib/phoenix_kit/utils/date.ex:203
+#: lib/phoenix_kit/utils/date.ex:219
 #, elixir-autogen, elixir-format
 msgid "Fri"
 msgstr "ven."
 
-#: lib/phoenix_kit/utils/date.ex:196
+#: lib/phoenix_kit/utils/date.ex:212
 #, elixir-autogen, elixir-format
 msgid "Friday"
 msgstr "vendredi"
 
-#: lib/phoenix_kit/utils/date.ex:199
+#: lib/phoenix_kit/utils/date.ex:215
 #, elixir-autogen, elixir-format
 msgid "Mon"
 msgstr "lun."
 
-#: lib/phoenix_kit/utils/date.ex:192
+#: lib/phoenix_kit/utils/date.ex:208
 #, elixir-autogen, elixir-format
 msgid "Monday"
 msgstr "lundi"
 
-#: lib/phoenix_kit/utils/date.ex:204
+#: lib/phoenix_kit/utils/date.ex:220
 #, elixir-autogen, elixir-format
 msgid "Sat"
 msgstr "sam."
 
-#: lib/phoenix_kit/utils/date.ex:197
+#: lib/phoenix_kit/utils/date.ex:213
 #, elixir-autogen, elixir-format
 msgid "Saturday"
 msgstr "samedi"
 
-#: lib/phoenix_kit/utils/date.ex:205
+#: lib/phoenix_kit/utils/date.ex:221
 #, elixir-autogen, elixir-format
 msgid "Sun"
 msgstr "dim."
 
-#: lib/phoenix_kit/utils/date.ex:198
+#: lib/phoenix_kit/utils/date.ex:214
 #, elixir-autogen, elixir-format
 msgid "Sunday"
 msgstr "dimanche"
 
-#: lib/phoenix_kit/utils/date.ex:202
+#: lib/phoenix_kit/utils/date.ex:218
 #, elixir-autogen, elixir-format
 msgid "Thu"
 msgstr "jeu."
 
-#: lib/phoenix_kit/utils/date.ex:195
+#: lib/phoenix_kit/utils/date.ex:211
 #, elixir-autogen, elixir-format
 msgid "Thursday"
 msgstr "jeudi"
 
-#: lib/phoenix_kit/utils/date.ex:200
+#: lib/phoenix_kit/utils/date.ex:216
 #, elixir-autogen, elixir-format
 msgid "Tue"
 msgstr "mar."
 
-#: lib/phoenix_kit/utils/date.ex:193
+#: lib/phoenix_kit/utils/date.ex:209
 #, elixir-autogen, elixir-format
 msgid "Tuesday"
 msgstr "mardi"
 
-#: lib/phoenix_kit/utils/date.ex:201
+#: lib/phoenix_kit/utils/date.ex:217
 #, elixir-autogen, elixir-format
 msgid "Wed"
 msgstr "mer."
 
-#: lib/phoenix_kit/utils/date.ex:194
+#: lib/phoenix_kit/utils/date.ex:210
 #, elixir-autogen, elixir-format
 msgid "Wednesday"
 msgstr "mercredi"
 
-#: lib/phoenix_kit/utils/date.ex:162
+#: lib/phoenix_kit/utils/date.ex:178
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "April"
 msgstr "avril"
 
-#: lib/phoenix_kit/utils/date.ex:166
+#: lib/phoenix_kit/utils/date.ex:182
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "August"
 msgstr "août"
 
-#: lib/phoenix_kit/utils/date.ex:170
+#: lib/phoenix_kit/utils/date.ex:186
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "December"
 msgstr "décembre"
 
-#: lib/phoenix_kit/utils/date.ex:160
+#: lib/phoenix_kit/utils/date.ex:176
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "February"
 msgstr "février"
 
-#: lib/phoenix_kit/utils/date.ex:159
+#: lib/phoenix_kit/utils/date.ex:175
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "January"
 msgstr "janvier"
 
-#: lib/phoenix_kit/utils/date.ex:165
+#: lib/phoenix_kit/utils/date.ex:181
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "July"
 msgstr "juillet"
 
-#: lib/phoenix_kit/utils/date.ex:164
+#: lib/phoenix_kit/utils/date.ex:180
 #, elixir-autogen, elixir-format
 msgctxt "month"
 msgid "June"
 msgstr "juin"
+
+#: lib/phoenix_kit/utils/date.ex:177
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "March"
+msgstr "mars"
+
+#: lib/phoenix_kit/utils/date.ex:179
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "May"
+msgstr "mai"
+
+#: lib/phoenix_kit/utils/date.ex:185
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "November"
+msgstr "novembre"
+
+#: lib/phoenix_kit/utils/date.ex:184
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "October"
+msgstr "octobre"
+
+#: lib/phoenix_kit/utils/date.ex:183
+#, elixir-autogen, elixir-format
+msgctxt "month"
+msgid "September"
+msgstr "septembre"
 
 #: lib/phoenix_kit/utils/date.ex:161
 #, elixir-autogen, elixir-format
-msgctxt "month"
-msgid "March"
-msgstr "mars"
-
-#: lib/phoenix_kit/utils/date.ex:163
-#, elixir-autogen, elixir-format
-msgctxt "month"
-msgid "May"
-msgstr "mai"
-
-#: lib/phoenix_kit/utils/date.ex:169
-#, elixir-autogen, elixir-format
-msgctxt "month"
-msgid "November"
-msgstr "novembre"
-
-#: lib/phoenix_kit/utils/date.ex:168
-#, elixir-autogen, elixir-format
-msgctxt "month"
-msgid "October"
-msgstr "octobre"
-
-#: lib/phoenix_kit/utils/date.ex:167
-#, elixir-autogen, elixir-format
-msgctxt "month"
-msgid "September"
-msgstr "septembre"
-
-#: lib/phoenix_kit/utils/date.ex:145
-#, elixir-autogen, elixir-format
 msgctxt "month in a date"
 msgid "January"
 msgstr "janvier"
 
-#: lib/phoenix_kit/utils/date.ex:146
+#: lib/phoenix_kit/utils/date.ex:162
 #, elixir-autogen, elixir-format
 msgctxt "month in a date"
 msgid "February"
 msgstr "février"
 
-#: lib/phoenix_kit/utils/date.ex:147
+#: lib/phoenix_kit/utils/date.ex:163
 #, elixir-autogen, elixir-format
 msgctxt "month in a date"
 msgid "March"
 msgstr "mars"
 
-#: lib/phoenix_kit/utils/date.ex:148
+#: lib/phoenix_kit/utils/date.ex:164
 #, elixir-autogen, elixir-format
 msgctxt "month in a date"
 msgid "April"
 msgstr "avril"
 
-#: lib/phoenix_kit/utils/date.ex:149
+#: lib/phoenix_kit/utils/date.ex:165
 #, elixir-autogen, elixir-format
 msgctxt "month in a date"
 msgid "May"
 msgstr "mai"
 
-#: lib/phoenix_kit/utils/date.ex:150
+#: lib/phoenix_kit/utils/date.ex:166
 #, elixir-autogen, elixir-format
 msgctxt "month in a date"
 msgid "June"
 msgstr "juin"
 
-#: lib/phoenix_kit/utils/date.ex:151
+#: lib/phoenix_kit/utils/date.ex:167
 #, elixir-autogen, elixir-format
 msgctxt "month in a date"
 msgid "July"
 msgstr "juillet"
 
-#: lib/phoenix_kit/utils/date.ex:152
+#: lib/phoenix_kit/utils/date.ex:168
 #, elixir-autogen, elixir-format
 msgctxt "month in a date"
 msgid "August"
 msgstr "août"
 
-#: lib/phoenix_kit/utils/date.ex:153
+#: lib/phoenix_kit/utils/date.ex:169
 #, elixir-autogen, elixir-format
 msgctxt "month in a date"
 msgid "September"
 msgstr "septembre"
 
-#: lib/phoenix_kit/utils/date.ex:154
+#: lib/phoenix_kit/utils/date.ex:170
 #, elixir-autogen, elixir-format
 msgctxt "month in a date"
 msgid "October"
 msgstr "octobre"
 
-#: lib/phoenix_kit/utils/date.ex:155
+#: lib/phoenix_kit/utils/date.ex:171
 #, elixir-autogen, elixir-format
 msgctxt "month in a date"
 msgid "November"
 msgstr "novembre"
 
-#: lib/phoenix_kit/utils/date.ex:156
+#: lib/phoenix_kit/utils/date.ex:172
 #, elixir-autogen, elixir-format
 msgctxt "month in a date"
 msgid "December"
 msgstr "décembre"
 
-#: lib/phoenix_kit/utils/date.ex:324
+#: lib/phoenix_kit/utils/date.ex:349
 #, elixir-autogen, elixir-format
 msgctxt "time of day"
 msgid "AM"
 msgstr "AM"
 
-#: lib/phoenix_kit/utils/date.ex:325
+#: lib/phoenix_kit/utils/date.ex:350
 #, elixir-autogen, elixir-format
 msgctxt "time of day"
 msgid "PM"
@@ -31992,3 +31993,99 @@ msgstr "PM"
 #, elixir-autogen, elixir-format
 msgid "The upload did not reach the server in full."
 msgstr "Le téléversement n'est pas arrivé complet sur le serveur."
+
+#: lib/phoenix_kit/utils/date.ex:424
+#: lib/phoenix_kit_web/components/core/time_display.ex:255
+#, elixir-autogen, elixir-format
+msgid "%{count} day ago"
+msgid_plural "%{count} days ago"
+msgstr[0] "il y a %{count} jour"
+msgstr[1] "il y a %{count} jours"
+
+#: lib/phoenix_kit/utils/date.ex:421
+#: lib/phoenix_kit_web/components/core/time_display.ex:252
+#, elixir-autogen, elixir-format
+msgid "%{count} hour ago"
+msgid_plural "%{count} hours ago"
+msgstr[0] "il y a %{count} heure"
+msgstr[1] "il y a %{count} heures"
+
+#: lib/phoenix_kit/utils/date.ex:418
+#: lib/phoenix_kit_web/components/core/time_display.ex:249
+#, elixir-autogen, elixir-format
+msgid "%{count} minute ago"
+msgid_plural "%{count} minutes ago"
+msgstr[0] "il y a %{count} minute"
+msgstr[1] "il y a %{count} minutes"
+
+#: lib/phoenix_kit/utils/date.ex:152
+#, elixir-autogen, elixir-format
+msgctxt "short month in a date"
+msgid "Apr"
+msgstr "avr."
+
+#: lib/phoenix_kit/utils/date.ex:156
+#, elixir-autogen, elixir-format
+msgctxt "short month in a date"
+msgid "Aug"
+msgstr "août"
+
+#: lib/phoenix_kit/utils/date.ex:160
+#, elixir-autogen, elixir-format
+msgctxt "short month in a date"
+msgid "Dec"
+msgstr "déc."
+
+#: lib/phoenix_kit/utils/date.ex:150
+#, elixir-autogen, elixir-format
+msgctxt "short month in a date"
+msgid "Feb"
+msgstr "févr."
+
+#: lib/phoenix_kit/utils/date.ex:149
+#, elixir-autogen, elixir-format
+msgctxt "short month in a date"
+msgid "Jan"
+msgstr "janv."
+
+#: lib/phoenix_kit/utils/date.ex:155
+#, elixir-autogen, elixir-format
+msgctxt "short month in a date"
+msgid "Jul"
+msgstr "juil."
+
+#: lib/phoenix_kit/utils/date.ex:154
+#, elixir-autogen, elixir-format
+msgctxt "short month in a date"
+msgid "Jun"
+msgstr "juin"
+
+#: lib/phoenix_kit/utils/date.ex:151
+#, elixir-autogen, elixir-format
+msgctxt "short month in a date"
+msgid "Mar"
+msgstr "mars"
+
+#: lib/phoenix_kit/utils/date.ex:153
+#, elixir-autogen, elixir-format
+msgctxt "short month in a date"
+msgid "May"
+msgstr "mai"
+
+#: lib/phoenix_kit/utils/date.ex:159
+#, elixir-autogen, elixir-format
+msgctxt "short month in a date"
+msgid "Nov"
+msgstr "nov."
+
+#: lib/phoenix_kit/utils/date.ex:158
+#, elixir-autogen, elixir-format
+msgctxt "short month in a date"
+msgid "Oct"
+msgstr "oct."
+
+#: lib/phoenix_kit/utils/date.ex:157
+#, elixir-autogen, elixir-format
+msgctxt "short month in a date"
+msgid "Sep"
+msgstr "sept."
