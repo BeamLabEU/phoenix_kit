@@ -128,6 +128,145 @@ defmodule PhoenixKit.Utils.Number do
 
   def separators(_locale), do: separators(nil)
 
+  # Currencies written with a sign of their own; any other code is written
+  # as the code ("CHF 5.00", "5,00 SEK").
+  @currency_symbols %{
+    "USD" => "$",
+    "EUR" => "€",
+    "GBP" => "£",
+    "JPY" => "¥",
+    "CNY" => "¥",
+    "INR" => "₹",
+    "RUB" => "₽",
+    "UAH" => "₴",
+    "PLN" => "zł"
+  }
+
+  # Currencies with no minor unit in use (ISO 4217 / CLDR zero-digit ones).
+  @zero_decimal_currencies ~w(BIF CLP DJF GNF ISK JPY KMF KRW PYG RWF UGX UYI VND VUV XAF XOF XPF)
+
+  # Languages that write the sign before the amount, with a space after it;
+  # `@point_languages` write it before with none ("$1,234.50"); every other
+  # language writes it after, with a space ("1 234,50 €").
+  @prefix_space_languages ~w(nl pt)
+
+  @doc """
+  Formats an amount of money the way a language writes it: `format/2`'s
+  separators, the currency's sign where that language puts it, and two
+  decimals (none for `JPY`, `KRW`, `XOF` and other currencies without
+  cents).
+
+  English and the languages `separators/1` writes with a decimal point put
+  the sign first (`$1,234.50`); Dutch and Portuguese put it first with a
+  space (`€ 1.234,50`); the others put it after, with a space
+  (`1.234,50 €`, `1 234,50 $`). A currency without a sign in the short list
+  here is written as its code (`CHF 5.00`, `5,00 CHF`). The space is a
+  no-break one.
+
+  ## Options
+
+    * `:locale` — as `format/2`: a language code, or `:current` for the
+      page's. Without it, English.
+    * `:decimals` — the fewest decimals to show (default 2, or 0 for a
+      currency without cents).
+    * `:max_decimals` — round to this many instead, dropping trailing zeros
+      down to `:decimals` (`decimals: 2, max_decimals: 5` writes `0.00003`
+      as `$0.00003` and `1.5` as `$1.50`). Default: `:decimals`.
+
+  ## Examples
+
+      iex> PhoenixKit.Utils.Number.format_money(Decimal.new("1234.5"), "USD")
+      "$1,234.50"
+
+      iex> PhoenixKit.Utils.Number.format_money(1234.5, "EUR", locale: "de")
+      "1.234,50\u00A0€"
+
+      iex> PhoenixKit.Utils.Number.format_money(-5, "usd")
+      "-$5.00"
+
+      iex> PhoenixKit.Utils.Number.format_money(1500, "JPY", locale: "ja")
+      "¥1,500"
+
+      iex> PhoenixKit.Utils.Number.format_money(0.00003, "USD", max_decimals: 5)
+      "$0.00003"
+
+  `nil` and anything else that is not an amount are written as zero.
+  """
+  @spec format_money(number() | Decimal.t() | nil, String.t(), keyword()) :: String.t()
+  def format_money(amount, currency, opts \\ []) when is_binary(currency) do
+    code = currency |> String.trim() |> String.upcase()
+    min = Keyword.get(opts, :decimals, if(code in @zero_decimal_currencies, do: 0, else: 2))
+    max = max(Keyword.get(opts, :max_decimals, min), min)
+    locale = Keyword.get(opts, :locale)
+
+    {sign, digits} =
+      case format(money_amount(amount), locale: locale, decimals: max) do
+        "-" <> digits -> {"-", digits}
+        digits -> {"", digits}
+      end
+
+    digits = trim_decimals(digits, elem(separators(locale), 1), max - min)
+    symbol = Map.get(@currency_symbols, code, code)
+
+    case money_placement(locale, symbol) do
+      :prefix -> sign <> symbol <> digits
+      :prefix_space -> sign <> symbol <> @nbsp <> digits
+      :suffix -> sign <> digits <> @nbsp <> symbol
+    end
+  end
+
+  # Drops up to `count` trailing zeros of the fraction, and the mark with
+  # them when none is left.
+  defp trim_decimals(digits, _mark, 0), do: digits
+
+  defp trim_decimals(digits, mark, count) do
+    case String.split(digits, mark, parts: 2) do
+      [whole, fraction] ->
+        keep = String.length(fraction) - count
+        {head, tail} = String.split_at(fraction, keep)
+        fraction = head <> String.trim_trailing(tail, "0")
+        if fraction == "", do: whole, else: whole <> mark <> fraction
+
+      [whole] ->
+        whole
+    end
+  end
+
+  defp money_placement(locale, symbol) do
+    language = money_language(locale)
+
+    cond do
+      language in @point_languages ->
+        # A code reads as a word: "CHF 5.00", not "CHF5.00".
+        if symbol =~ ~r/^[A-Z]{2,}$/, do: :prefix_space, else: :prefix
+
+      language in @prefix_space_languages ->
+        :prefix_space
+
+      true ->
+        :suffix
+    end
+  end
+
+  # Anything that is not an amount (nil, NaN, an infinity) is written as zero.
+  defp money_amount(%Decimal{} = amount) do
+    if Decimal.nan?(amount) or Decimal.inf?(amount), do: 0, else: amount
+  end
+
+  defp money_amount(amount) when is_number(amount), do: amount
+  defp money_amount(_amount), do: 0
+
+  defp money_language(:current), do: money_language(Gettext.get_locale(PhoenixKitWeb.Gettext))
+
+  defp money_language(locale) when is_binary(locale) do
+    case String.trim(locale) do
+      "" -> "en"
+      trimmed -> trimmed |> String.split(["-", "_"]) |> hd() |> String.downcase()
+    end
+  end
+
+  defp money_language(_locale), do: "en"
+
   # {sign, whole digits, fraction digits} or nil for a non-number. A value
   # that rounds to zero carries no sign ("-0.00" reads as a mistake).
   defp number_parts(number, decimals) when is_integer(number) and is_integer(decimals),
