@@ -430,6 +430,10 @@ and `<.sign_in_options>`. Landmines for core code:
 
 ## Sign-in methods from modules
 
+A module that brings a provider sign-in (Google, GitHub, Facebook) does not use
+this: it declares `sign_in_providers/0` (`PhoenixKit.SignInProvider`), and
+PhoenixKit keeps the whole sign-in, the rules of this guide included.
+
 A module adds a button to the log-in and registration pages with
 `sign_in_methods/0` (`PhoenixKit.SignInMethod`). The pages only show it, while
 the module is enabled; the button is a plain link to a controller of the

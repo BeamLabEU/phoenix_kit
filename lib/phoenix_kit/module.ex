@@ -1365,6 +1365,25 @@ defmodule PhoenixKit.Module do
   """
   @callback sign_in_methods() :: [map() | keyword()]
 
+  @doc """
+  Sign-in providers this module serves: `:google`, `:github` or `:facebook`. Each entry is a map
+  or a keyword list; see `PhoenixKit.SignInProvider` for the fields, all required.
+
+  PhoenixKit runs the sign-in itself (routes, session, accounts); the module's
+  `PhoenixKit.SignInProvider.Handler` only talks to the provider. That is the difference from
+  `c:sign_in_methods/0`, where the module runs the whole flow, and PhoenixKit does not read
+  `sign_in_methods/0` of a module that has this callback.
+
+  Read from every installed module, enabled or not, each time a sign-in page or a sign-in asks,
+  so keep it cheap. The provider is offered when `oauth_enabled` and `oauth_<id>_enabled` are on
+  and the keys are set; `enabled?/0` of such a module should read `oauth_<id>_enabled`, and
+  `enable_system/0` and `disable_system/0` write it.
+
+  There is no default. A module that must also compile against an older core defines it without
+  `@impl`.
+  """
+  @callback sign_in_providers() :: [map() | keyword()]
+
   @optional_callbacks [
     get_config: 0,
     permission_metadata: 0,
@@ -1405,7 +1424,8 @@ defmodule PhoenixKit.Module do
     api_problems: 0,
     header_widgets: 0,
     profile_settings_tabs: 0,
-    sign_in_methods: 0
+    sign_in_methods: 0,
+    sign_in_providers: 0
   ]
 
   defmacro __using__(_opts) do

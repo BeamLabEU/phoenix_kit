@@ -486,7 +486,10 @@ if Code.ensure_loaded?(Ueberauth) do
 
     # Private functions
 
-    defp identity_from_auth(provider, %Ueberauth.Auth{} = auth) do
+    @doc false
+    # A strategy's answer as an `Identity`, with the flags by `claims/3`. PhoenixKit's sign-in
+    # handlers use it too.
+    def identity_from_auth(provider, %Ueberauth.Auth{} = auth) do
       raw_info = get_raw_info(auth.extra)
       # Nothing is decided from what is no map, and there is no place to keep it.
       raw = if is_map(raw_info) and not is_struct(raw_info), do: raw_info, else: %{}
