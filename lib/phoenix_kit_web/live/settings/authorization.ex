@@ -192,6 +192,7 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
     settings_params =
       settings_params
       |> keep_absent_ids(socket.assigns.settings)
+      |> Map.merge(socket.assigns.typed_secrets)
       # What a blank field shows is the stored secret, not one typed and then erased.
       |> restore_blank_secrets(socket.assigns.saved_settings)
 
@@ -207,8 +208,11 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
 
   def handle_event("save_settings", %{"settings" => settings_params}, socket) do
     socket = socket |> assign(:saving, true) |> keep_typed_secrets(settings_params)
-    # An ID that is not on the page may have been changed on it.
-    settings_params = keep_absent_ids(settings_params, socket.assigns.settings)
+    # An ID or a secret that is not on the page may have been changed on it.
+    settings_params =
+      settings_params
+      |> keep_absent_ids(socket.assigns.settings)
+      |> add_absent_secrets(socket.assigns.typed_secrets)
 
     with :ok <- validate_background_color(settings_params),
          :ok <- validate_oauth_secret_formats(settings_params) do
@@ -374,12 +378,26 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
 
   # What is typed into a secret field and not saved yet goes back into that field: the
   # browser sets an input without focus to what the page rendered, so a secret would be
-  # gone as soon as another field is changed. Only what this form submitted, never a
-  # stored secret (S009).
-  defp keep_typed_secrets(socket, params),
-    do: assign(socket, :typed_secrets, Map.take(params, @oauth_secret_keys))
+  # gone as soon as another field is changed. Kept too while a switch has the field off
+  # the page. Only what this form submitted, never a stored secret (S009).
+  defp keep_typed_secrets(socket, params) do
+    typed = Map.merge(socket.assigns.typed_secrets, Map.take(params, @oauth_secret_keys))
+    assign(socket, :typed_secrets, typed)
+  end
 
-  # A secret is written only when the form submitted one. A blank or absent one
+  # A secret typed before its field left the page is saved like its ID, which would stand
+  # beside the old one otherwise. A half-typed one is left out: it would refuse the save
+  # over a field nobody sees.
+  defp add_absent_secrets(params, typed_secrets) do
+    for {key, id} <- @oauth_secrets,
+        not is_map_key(params, key),
+        secret = typed_secrets[key],
+        OAuthConfig.validate_secret_format(id, secret) == :ok,
+        into: params,
+        do: {key, secret}
+  end
+
+  # A secret is written only when one was typed here. A blank or absent one
   # is left out of the save, so the stored value stays, also one saved elsewhere
   # since this page was opened.
   defp drop_blank_secrets(params) do

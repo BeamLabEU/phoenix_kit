@@ -465,6 +465,36 @@ defmodule PhoenixKit.Integration.Users.SignInProviderScreensTest do
       end
     end
 
+    test "typed in full and the switch turned off: it is saved with its ID", %{conn: conn} do
+      for switch <- ["oauth_enabled", "oauth_github_enabled"] do
+        set("oauth_enabled", true)
+        set("oauth_github_enabled", true)
+        typed = "typed-before-#{switch}-0123456789"
+        view = authorization(conn)
+        edit(view, %{"oauth_github_client_id" => switch, "oauth_github_client_secret" => typed})
+        edit(view, %{switch => "false"})
+        save(view)
+
+        assert stored("oauth_github_client_id") == switch
+        assert stored("oauth_github_client_secret") == typed
+      end
+    end
+
+    test "typed and the switch turned off and on again: it is still in its field", context do
+      view = authorization(context.conn)
+      typed = "typed-github-secret-0123456789"
+
+      for switch <- ["oauth_enabled", "oauth_github_enabled"] do
+        edit(view, %{"oauth_github_client_secret" => typed})
+        edit(view, %{switch => "false"})
+        edit(view, %{"qr_login_enabled" => "true"})
+        refute has_element?(view, secret_input(:github, :client_secret))
+        edit(view, %{switch => "true"})
+
+        assert has_element?(view, secret_input(:github, :client_secret) <> ~s([value="#{typed}"]))
+      end
+    end
+
     test "a page left open does not put an old secret over a newer one", %{conn: conn} do
       view = authorization(conn)
       set("oauth_github_client_secret", "newer-github-secret-9876543210")
