@@ -17,12 +17,17 @@ if Code.ensure_loaded?(Ueberauth) do
 
       case conn.assigns do
         %{ueberauth_failure: failure} ->
-          {:error, conn, reason(conn, failure)}
+          {:error, forget(conn), reason(conn, failure)}
 
         %{ueberauth_auth: auth} ->
-          {:ok, conn, OAuth.identity_from_auth(context.provider, auth)}
+          {:ok, forget(conn), OAuth.identity_from_auth(context.provider, auth)}
       end
     end
+
+    # The strategy's answer holds the access token and the address, its failure the
+    # provider's words; neither stays on a conn that goes on to be logged or crash.
+    defp forget(conn),
+      do: %{conn | assigns: Map.drop(conn.assigns, [:ueberauth_auth, :ueberauth_failure])}
 
     # Without `:callback_url` Ueberauth builds the address from the raw `Host` header.
     defp paths(options, context) do

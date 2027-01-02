@@ -364,10 +364,14 @@ defmodule PhoenixKit.Integration.Users.SignInProviderHandlersTest do
         )
 
       case conn.assigns do
-        %{ueberauth_failure: failure} -> {:error, conn, reason(conn, failure)}
-        %{ueberauth_auth: auth} -> {:ok, conn, identity(auth)}
+        %{ueberauth_failure: failure} -> {:error, forget(conn), reason(conn, failure)}
+        %{ueberauth_auth: auth} -> {:ok, forget(conn), identity(auth)}
       end
     end
+
+    # The strategy's answer holds the access token and the address.
+    defp forget(conn),
+      do: %{conn | assigns: Map.drop(conn.assigns, [:ueberauth_auth, :ueberauth_failure])}
 
     defp options(context) do
       [
@@ -380,6 +384,7 @@ defmodule PhoenixKit.Integration.Users.SignInProviderHandlersTest do
 
     defp put_keys(%{credentials: %{client_id: id, client_secret: secret}}) do
       current = Application.get_env(:ueberauth, Ueberauth.Strategy.Github.OAuth, [])
+      current = if Keyword.keyword?(current), do: current, else: []
 
       Application.put_env(
         :ueberauth,
@@ -426,11 +431,12 @@ defmodule PhoenixKit.Integration.Users.SignInProviderHandlersTest do
     # surrounding spaces.
     defp verified_address?(auth) do
       address = normalize(auth.info.email)
-      listed = auth.extra.raw_info.user["emails"] || []
+      listed = List.wrap(auth.extra.raw_info.user["emails"])
 
       is_binary(address) and
         Enum.any?(listed, fn entry ->
-          normalize(entry["email"]) == address and entry["verified"] in [true, "true"]
+          is_map(entry) and normalize(entry["email"]) == address and
+            entry["verified"] in [true, "true"]
         end)
     end
 
@@ -438,7 +444,7 @@ defmodule PhoenixKit.Integration.Users.SignInProviderHandlersTest do
     defp normalize(_email), do: nil
   end
 
-  test "a module's handler, written from the documentation" do
+  defp from_the_docs do
     component = fn _assigns -> nil end
     field = &%{name: &1, label: fn -> "l" end, hint: fn -> "h" end}
 
@@ -451,6 +457,90 @@ defmodule PhoenixKit.Integration.Users.SignInProviderHandlersTest do
         credentials: [field.(:client_id), field.(:client_secret)],
         setup: component
       })
+
+    mine
+  end
+
+  # The conn a handler gives back is PhoenixKit's to log, render and crash with.
+  defp refute_secrets(conn, person) do
+    text = inspect(conn, limit: :infinity, printable_limit: :infinity)
+
+    for secret <- [person.access_token, person.refresh_token, person.email] do
+      refute text =~ secret
+    end
+  end
+
+  describe "the returned conn" do
+    for {name, id} <- [
+          {"google", :google},
+          {"github", :github},
+          {"facebook", :facebook},
+          {"a handler written from the documentation", :docs}
+        ] do
+      test "#{name}: holds no token and no address after a success" do
+        {id, handler} = handler_for(unquote(id))
+        person = served(id)
+
+        assert {:ok, conn, identity} = come_back(id, %{}, handler)
+        assert identity.access_token == person.access_token
+        assert identity.email == person.email
+        refute_secrets(conn, person)
+      end
+
+      test "#{name}: holds no token and no address after a failure" do
+        {id, handler} = handler_for(unquote(id))
+        person = served(id)
+        said = "#{person.access_token} of #{person.email}"
+
+        # Both words a provider says end up in the strategy's failure.
+        status = if id == :github, do: 200, else: 400
+
+        FakeOAuthProvider.serve(person,
+          token: {status, %{"error" => "invalid_grant", "error_description" => said}}
+        )
+
+        assert {:error, conn, {:failed, _code}} = come_back(id, %{}, handler)
+        refute_secrets(conn, person)
+      end
+    end
+
+    defp handler_for(:docs), do: {:github, from_the_docs()}
+    defp handler_for(id), do: {id, provider(id)}
+  end
+
+  test "the documentation's handler takes a configuration and a list as PhoenixKit's does" do
+    mine = from_the_docs()
+    entry = Ueberauth.Strategy.Github.OAuth
+    previous = Application.fetch_env(:ueberauth, entry)
+
+    on_exit(fn ->
+      case previous do
+        {:ok, value} -> Application.put_env(:ueberauth, entry, value)
+        :error -> Application.delete_env(:ueberauth, entry)
+      end
+    end)
+
+    # An address list with entries that are no maps.
+    person = served(:github)
+
+    FakeOAuthProvider.serve(person,
+      emails: {200, ["junk", 7, nil | FakeOAuthProvider.emails(person)]}
+    )
+
+    assert {:ok, _, identity} = come_back(:github, %{}, mine)
+    assert {:ok, _, ^identity} = come_back(:github)
+    assert identity.email_verified
+
+    # A configuration entry that is no keyword list is replaced, not merged into.
+    for handler <- [mine, provider(:github)] do
+      Application.put_env(:ueberauth, entry, %{client_id: "left-over"})
+      {_, query} = request(:github, handler)
+      assert query["client_id"] == "github-client-id"
+    end
+  end
+
+  test "a module's handler, written from the documentation" do
+    mine = from_the_docs()
 
     # One person, both handlers: a module's copy must say what PhoenixKit's says, or stored
     # links and the address rules would change with it.

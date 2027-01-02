@@ -21,10 +21,14 @@ defmodule PhoenixKit.SignInProvider.Handler do
           Ueberauth.run_callback(conn, context.provider, {Ueberauth.Strategy.Github, options(context)})
 
         case conn.assigns do
-          %{ueberauth_failure: failure} -> {:error, conn, reason(conn, failure)}
-          %{ueberauth_auth: auth} -> {:ok, conn, identity(auth)}
+          %{ueberauth_failure: failure} -> {:error, forget(conn), reason(conn, failure)}
+          %{ueberauth_auth: auth} -> {:ok, forget(conn), identity(auth)}
         end
       end
+
+      # The strategy's answer holds the access token and the address.
+      defp forget(conn),
+        do: %{conn | assigns: Map.drop(conn.assigns, [:ueberauth_auth, :ueberauth_failure])}
 
       defp options(context) do
         [
@@ -38,6 +42,7 @@ defmodule PhoenixKit.SignInProvider.Handler do
       # Add the two keys to what is there. The entry can hold settings of the site or of a test.
       defp put_keys(%{credentials: %{client_id: id, client_secret: secret}}) do
         current = Application.get_env(:ueberauth, Ueberauth.Strategy.Github.OAuth, [])
+        current = if Keyword.keyword?(current), do: current, else: []
 
         Application.put_env(
           :ueberauth,
@@ -84,11 +89,12 @@ defmodule PhoenixKit.SignInProvider.Handler do
       # surrounding spaces.
       defp verified_address?(auth) do
         address = normalize(auth.info.email)
-        listed = auth.extra.raw_info.user["emails"] || []
+        listed = List.wrap(auth.extra.raw_info.user["emails"])
 
         is_binary(address) and
           Enum.any?(listed, fn entry ->
-            normalize(entry["email"]) == address and entry["verified"] in [true, "true"]
+            is_map(entry) and normalize(entry["email"]) == address and
+              entry["verified"] in [true, "true"]
           end)
       end
 
@@ -107,6 +113,9 @@ defmodule PhoenixKit.SignInProvider.Handler do
     * Add the keys to the strategy's configuration before every run, as above; do not replace the
       entry, and do not pass the keys as strategy options, which end up in `conn.private`.
     * Keep the context out of the conn and the session.
+    * Delete `ueberauth_auth` and `ueberauth_failure` from the conn's assigns before returning,
+      after a success and after a failure: they hold the access token, the address and what the
+      provider said.
     * Log no token, key or address, and no message of the provider or of an exception.
 
   ## What the two functions return

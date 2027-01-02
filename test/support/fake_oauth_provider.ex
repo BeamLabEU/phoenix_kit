@@ -62,7 +62,8 @@ defmodule PhoenixKit.Test.FakeOAuthProvider do
 
   @doc """
   Makes the provider of `person` answer for them. `overrides` replaces a whole answer:
-  `token: {status, body}` for the code exchange, `user: {status, body}` for the profile.
+  `token: {status, body}` for the code exchange, `user: {status, body}` for the profile,
+  `emails: {status, body}` for GitHub's list of addresses.
   """
   def serve(person, overrides \\ []) do
     Process.put(__MODULE__, {person, Map.new(overrides)})
@@ -156,7 +157,7 @@ defmodule PhoenixKit.Test.FakeOAuthProvider do
         answer(env, Map.get(overrides, :user, {200, profile(person)}))
 
       {:github, :get, "api.github.com", "/user/emails"} ->
-        answer(env, {200, emails(person)})
+        answer(env, Map.get(overrides, :emails, {200, emails(person)}))
 
       {:facebook, :post, "graph.facebook.com", "/oauth/access_token"} ->
         answer(env, Map.get(overrides, :token, {200, token_body(person)}))

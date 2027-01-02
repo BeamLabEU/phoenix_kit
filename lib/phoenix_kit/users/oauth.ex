@@ -265,15 +265,19 @@ if Code.ensure_loaded?(Ueberauth) do
     defp provider_asserts_verified_email?(%{provider: "github"} = oauth_data) do
       address = normalize_email(oauth_data[:email])
 
-      oauth_data
-      |> raw_user()
-      |> fetch_claim(:emails)
-      |> List.wrap()
-      |> Enum.any?(fn entry ->
-        is_map(entry) and
-          normalize_email(fetch_claim(entry, :email)) == address and
-          truthy?(fetch_claim(entry, :verified))
-      end)
+      listed =
+        oauth_data
+        |> raw_user()
+        |> fetch_claim(:emails)
+        |> List.wrap()
+
+      # Without an address an entry without one would match it.
+      is_binary(address) and
+        Enum.any?(listed, fn entry ->
+          is_map(entry) and
+            normalize_email(fetch_claim(entry, :email)) == address and
+            truthy?(fetch_claim(entry, :verified))
+        end)
     end
 
     # Facebook's `verified` is an ACCOUNT-level flag, not a per-address one —

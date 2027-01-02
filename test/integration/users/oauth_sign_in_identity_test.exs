@@ -523,6 +523,13 @@ defmodule PhoenixKit.Integration.Users.OAuthSignInIdentityTest do
                %{email_verified: false, vouches_for_address: false}
     end
 
+    test "GitHub vouches for no address when there is none" do
+      for entry <- [%{"verified" => true}, %{"email" => nil, "verified" => true}] do
+        assert OAuth.claims("github", nil, %{user: %{"emails" => [entry]}}) ==
+                 %{email_verified: false, vouches_for_address: false}
+      end
+    end
+
     test "Facebook's claim is about the account" do
       assert OAuth.claims("facebook", "a@example.com", %{user: %{"verified" => "true"}}) ==
                %{email_verified: true, vouches_for_address: false}
