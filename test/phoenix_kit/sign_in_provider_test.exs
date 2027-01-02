@@ -85,10 +85,44 @@ defmodule PhoenixKit.SignInProviderTest do
 
   defmodule BothWays do
     def enabled?, do: true
-    def sign_in_providers, do: []
+    def sign_in_providers, do: [PhoenixKit.SignInProviderTest.declaration()]
 
     def sign_in_methods,
       do: [%{id: "both-ways", label: "Both ways", path: "/users/both/start"}]
+  end
+
+  # Written for a PhoenixKit that knows more providers than this one: its method is the fallback.
+  defmodule ForLater do
+    def enabled?, do: true
+    def sign_in_providers, do: [PhoenixKit.SignInProviderTest.declaration(%{id: :apple})]
+
+    def sign_in_methods,
+      do: [%{id: "for-later", label: "For later", path: "/users/later/start"}]
+  end
+
+  defmodule DeclaresNone do
+    def enabled?, do: true
+    def sign_in_providers, do: []
+
+    def sign_in_methods,
+      do: [%{id: "declares-none", label: "None", path: "/users/none/start"}]
+  end
+
+  # Written for a PhoenixKit that reads more of a declaration than this one.
+  defmodule Richer do
+    def sign_in_providers do
+      credentials = [
+        Map.put(PhoenixKit.SignInProviderTest.credential(:client_id), :placeholder, "x"),
+        PhoenixKit.SignInProviderTest.credential(:client_secret)
+      ]
+
+      [PhoenixKit.SignInProviderTest.declaration(%{credentials: credentials, shade: "dark"})]
+    end
+  end
+
+  # A clause that does not match holds its arguments in the stacktrace.
+  defmodule Strict do
+    def only(:nothing, _), do: :ok
   end
 
   # Registered though switched off: the Authorization page must be able to switch it on.
@@ -159,8 +193,7 @@ defmodule PhoenixKit.SignInProviderTest do
       credentials: :another_name,
       credentials: :a_third,
       credentials: :label_text,
-      credentials: :no_hint,
-      credentials: :extra_key
+      credentials: :no_hint
     ]
 
     for {{field, value}, index} <- Enum.with_index(@refused) do
@@ -172,10 +205,7 @@ defmodule PhoenixKit.SignInProviderTest do
       end
     end
 
-    test "is refused with a key of its own, or when it is no map" do
-      assert {:error, reason} = SignInProvider.new(declaration(%{module: __MODULE__}))
-      assert reason =~ "module"
-
+    test "is refused when it is no map" do
       for entry <- ["github", :github, [1, 2], %Identity{}] do
         assert {:error, _} = SignInProvider.new(entry)
       end
@@ -194,10 +224,27 @@ defmodule PhoenixKit.SignInProviderTest do
     defp broken(:no_hint),
       do: [Map.delete(credential(:client_id), :hint), credential(:client_secret)]
 
-    defp broken(:extra_key),
-      do: [Map.put(credential(:client_id), :secret, false), credential(:client_secret)]
-
     defp broken(value), do: value
+
+    test "keeps nothing of a key PhoenixKit does not know" do
+      credentials = [Map.put(credential(:client_id), :secret, false), credential(:client_secret)]
+      entry = declaration(%{credentials: credentials, module: __MODULE__, shade: "dark"})
+
+      assert {:ok, %SignInProvider{module: nil} = provider} = SignInProvider.new(entry)
+      refute Map.has_key?(provider, :shade)
+      assert Enum.all?(provider.credentials, &(Enum.sort(Map.keys(&1)) == [:hint, :label, :name]))
+    end
+
+    test "with unknown keys is served, and they are named once" do
+      log =
+        capture_log(fn ->
+          for _ <- 1..2, do: assert([%{module: Richer}] = SignInProvider.from_module(Richer))
+        end)
+
+      assert [_, said] = String.split(log, "keys this PhoenixKit does not know")
+      assert said =~ "shade"
+      assert said =~ "placeholder"
+    end
   end
 
   test "the callback is optional, as its siblings are" do
@@ -314,6 +361,17 @@ defmodule PhoenixKit.SignInProviderTest do
       # Only the registry leaves them out: the entry itself is a valid method.
       assert [%SignInMethod{}] = SignInMethod.from_module(BothWays)
     end
+
+    test "a module with no valid declaration keeps its sign-in methods" do
+      register([ForLater, DeclaresNone])
+
+      capture_log(fn ->
+        ids = Enum.map(ModuleRegistry.all_sign_in_methods(), & &1.id)
+
+        assert "for-later" in ids
+        assert "declares-none" in ids
+      end)
+    end
   end
 
   describe "a handler is called" do
@@ -367,8 +425,12 @@ defmodule PhoenixKit.SignInProviderTest do
           end)
 
         assert log =~ "#{inspect(Handler)}.request/2"
-        refute log =~ "secret"
+        refute log =~ "the-secret"
+        refute log =~ "the_secret"
         if unquote(label) == "a raise", do: assert(log =~ "raised RuntimeError")
+
+        if unquote(label) in ["a raise", "a throw", "an exit"],
+          do: assert(log =~ "sign_in_provider_test.exs:")
       end
     end
 
@@ -408,9 +470,28 @@ defmodule PhoenixKit.SignInProviderTest do
           end)
 
         assert log =~ "#{inspect(Handler)}.callback/2"
-        refute log =~ "secret"
+        refute log =~ "the-secret"
+        refute log =~ "the_secret"
         if unquote(label) == "a raise", do: assert(log =~ "raised RuntimeError")
+
+        if unquote(label) in ["a raise", "a throw", "an exit"],
+          do: assert(log =~ "sign_in_provider_test.exs:")
       end
+    end
+
+    test "a fault is placed by function and line, never by its arguments", context do
+      %{provider: p, conn: conn, context: sign_in} = context
+      answer(&Strict.only("the-secret-argument", &1))
+
+      log =
+        capture_log(fn ->
+          assert {:error, _, {:failed, "unknown"}} = SignInProvider.callback(p, conn, sign_in)
+        end)
+
+      assert log =~ "raised FunctionClauseError"
+      assert log =~ "#{inspect(Strict)}.only/2"
+      assert log =~ ~r/sign_in_provider_test\.exs:\d+/
+      refute log =~ "the-secret"
     end
 
     test "a sent conn is handed back as it is", %{provider: p, conn: conn, context: context} do

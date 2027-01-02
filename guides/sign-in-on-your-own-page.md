@@ -96,4 +96,7 @@ LiveView navigation to the kit's own pages passes `links={:navigate}`.
   page has no such field.
 - **Methods from modules** are declared with `sign_in_methods/0`
   (`PhoenixKit.SignInMethod`); the controller behind each one carries the duties
-  listed there.
+  listed there. A module with a valid `sign_in_providers/0` entry
+  (`PhoenixKit.SignInProvider`) shows no method of its own: its provider is among
+  `oauth_providers` while it is switched on and has keys, and otherwise the module shows
+  nothing.

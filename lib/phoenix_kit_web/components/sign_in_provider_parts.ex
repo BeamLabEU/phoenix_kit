@@ -75,19 +75,24 @@ defmodule PhoenixKitWeb.Components.SignInProviderParts do
     component = Map.fetch!(provider, part)
 
     case component.(Map.put(assigns, :__changed__, nil)) do
-      %Rendered{} = rendered ->
-        {:safe, Safe.to_iodata(rendered)}
-
-      {:safe, _iodata} = safe ->
-        safe
-
-      _other ->
-        failed(provider, part, "did not return a rendered template")
+      %Rendered{} = rendered -> finished(provider, part, Safe.to_iodata(rendered))
+      {:safe, iodata} -> finished(provider, part, iodata)
+      _other -> failed(provider, part, "did not return a rendered template")
     end
   rescue
     error -> failed(provider, part, "raised #{inspect(error.__struct__)}")
   catch
     kind, _reason -> failed(provider, part, "failed (#{kind})")
+  end
+
+  # Called inside the guard of `static/3`: what cannot be made one string raises here and not
+  # while the page is written, and bytes that are not text would break the page's connection.
+  defp finished(provider, part, iodata) do
+    html = IO.iodata_to_binary(iodata)
+
+    if String.valid?(html),
+      do: {:safe, html},
+      else: failed(provider, part, "returned bytes that are not text")
   end
 
   # A label or a hint that cannot be had gives way to the field's name.

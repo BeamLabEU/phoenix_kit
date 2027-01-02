@@ -130,8 +130,9 @@ defmodule PhoenixKit.SignInProvider.Handler do
   `c:callback/2` returns the conn **not sent and not halted**: PhoenixKit goes on with it. Any
   answer on a sent or halted conn is a failed sign-in.
 
-  A handler that raises, throws or exits is a failed sign-in; only the name of the exception is
-  logged.
+  A handler that raises, throws or exits is a failed sign-in. The log gets the name of the
+  exception and the top frames (module, function, arity, file, line), never a message or an
+  argument.
 
   ## Why a sign-in failed
 

@@ -27,12 +27,15 @@ defmodule PhoenixKit.SignInProvider do
   two questions only: where to send the browser, and what the provider said when it came back.
 
   This is not `PhoenixKit.SignInMethod`: there the module runs the whole sign-in itself, and the
-  page only links to it. PhoenixKit does not read `sign_in_methods/0` of a module that has
-  `sign_in_providers/0`.
+  page only links to it. PhoenixKit does not read `sign_in_methods/0` of a module that has at
+  least one valid declaration, which would show two buttons. A module whose declarations are all
+  refused, one written for a later PhoenixKit with another `:id` say, keeps its
+  `sign_in_methods/0`.
 
   ## Fields
 
-  All are required.
+  All are required. A key that is not listed here, in a declaration or in a credential, is
+  ignored with a warning, so a module can also say what a later PhoenixKit reads.
 
     * `:id` — `:google`, `:github` or `:facebook`. It is also the part of the address, the
       settings keys and the provider name of stored links.
@@ -54,9 +57,10 @@ defmodule PhoenixKit.SignInProvider do
       none of that. The assign `callback_url` is the address the person enters at the provider,
       for a step that wants to show it.
 
-  `:icon` and `:setup` are drawn as finished HTML: no `phx-` bindings, hooks or live components
-  work inside them. A fault in either, or in `label` or `hint`, leaves the page standing: a
-  general icon, no steps, the field's name.
+  `:icon` and `:setup` are to be finished HTML. They must use no `phx-` bindings or hooks: those
+  do work here, and would reach a page that does not know them. A live component cannot be drawn.
+  A fault in either, or in `label` or `hint`, leaves the page standing: a general icon, no steps,
+  the field's name.
 
   ## Which one answers
 
@@ -64,7 +68,8 @@ defmodule PhoenixKit.SignInProvider do
   PhoenixKit's settings `oauth_enabled` and `oauth_<id>_enabled`, and `enabled?/0` of the module
   should read the latter. A valid declaration replaces PhoenixKit's own handler for that
   provider. Between two modules the alphabetically first module name wins. A declaration that is
-  not valid is ignored with a warning, and PhoenixKit's handler answers if there is one.
+  not valid (another `:id`, other credential names, a value of the wrong kind) is ignored with a
+  warning, and PhoenixKit's handler answers if there is one.
 
   An installed module is trusted code, as PhoenixKit itself is: PhoenixKit cannot check that
   what a handler says is what the provider said.
@@ -154,7 +159,8 @@ defmodule PhoenixKit.SignInProvider do
   end
 
   @doc false
-  # PhoenixKit's own, by id. One whose handler is not compiled in is not offered.
+  # PhoenixKit's own, by id. A handler is missing only when Ueberauth itself is not installed.
+  # A missing strategy is not seen here; it fails at use.
   def core do
     [
       %__MODULE__{
@@ -210,19 +216,19 @@ defmodule PhoenixKit.SignInProvider do
   defp credential(name, label, hint), do: %{name: name, label: label, hint: hint}
 
   @doc false
-  # Whether PhoenixKit leaves `mod.sign_in_methods/0` unread: a module that declares providers
-  # would otherwise show two buttons.
+  # Whether PhoenixKit leaves `mod.sign_in_methods/0` unread: a module with a valid declaration
+  # would otherwise show two buttons. With none the methods are what the module has left.
   def replaces_sign_in_methods?(mod) do
-    declares? = function_exported?(mod, :sign_in_providers, 0)
+    replaces? = function_exported?(mod, :sign_in_providers, 0) and from_module(mod) != []
 
-    if declares? do
+    if replaces? do
       warn_once(
         {:methods, mod},
-        "#{inspect(mod)} has sign_in_providers/0, so its sign_in_methods/0 is not read"
+        "#{inspect(mod)} declares a sign-in provider, so its sign_in_methods/0 is not read"
       )
     end
 
-    declares?
+    replaces?
   end
 
   # ── What the modules declare ───────────────────────────────────────
@@ -260,6 +266,7 @@ defmodule PhoenixKit.SignInProvider do
   defp from_entry({entry, index}, mod) do
     case new(entry) do
       {:ok, provider} ->
+        warn_unknown_keys(Map.new(entry), mod, index)
         [%{provider | module: mod}]
 
       {:error, reason} ->
@@ -269,6 +276,20 @@ defmodule PhoenixKit.SignInProvider do
         )
 
         []
+    end
+  end
+
+  defp warn_unknown_keys(entry, mod, index) do
+    unknown =
+      (Map.keys(entry) -- @fields) ++
+        Enum.flat_map(entry.credentials, &(Map.keys(&1) -- @credential_fields))
+
+    if unknown != [] do
+      warn_once(
+        {:unknown_keys, mod, index},
+        "#{inspect(mod)}.sign_in_providers/0: entry #{index} has keys this PhoenixKit does " <>
+          "not know, ignored: #{inspect(Enum.uniq(unknown))}"
+      )
     end
   end
 
@@ -321,25 +342,18 @@ defmodule PhoenixKit.SignInProvider do
   end
 
   def new(entry) when is_map(entry) and not is_struct(entry) do
-    with :ok <- check_keys(entry, @fields),
-         {:ok, fields} <- check_id(entry[:id]),
+    with {:ok, fields} <- check_id(entry[:id]),
          :ok <- check_name(entry[:name]),
          :ok <- check_component(:icon, entry[:icon]),
          :ok <- check_handler(entry[:handler]),
          {:ok, credentials} <- check_credentials(entry[:credentials], fields),
          :ok <- check_component(:setup, entry[:setup]) do
-      {:ok, struct!(__MODULE__, Map.put(entry, :credentials, credentials))}
+      known = entry |> Map.take(@fields) |> Map.put(:credentials, credentials)
+      {:ok, struct!(__MODULE__, known)}
     end
   end
 
   def new(_entry), do: {:error, "expected a map or a keyword list"}
-
-  defp check_keys(entry, allowed) do
-    case Map.keys(entry) -- allowed do
-      [] -> :ok
-      unknown -> {:error, "unknown keys #{inspect(unknown)}"}
-    end
-  end
 
   defp check_id(id) do
     case Enum.find(@table, fn {known, _fields} -> known == id end) do
@@ -388,9 +402,8 @@ defmodule PhoenixKit.SignInProvider do
   defp check_credentials(_credentials, _fields), do: {:error, "credentials must be a list"}
 
   defp credential(%{name: _, label: label, hint: hint} = credential)
-       when is_function(label, 0) and is_function(hint, 0) do
-    if check_keys(credential, @credential_fields) == :ok, do: credential
-  end
+       when is_function(label, 0) and is_function(hint, 0),
+       do: Map.take(credential, @credential_fields)
 
   defp credential(_credential), do: nil
 
@@ -467,17 +480,39 @@ defmodule PhoenixKit.SignInProvider do
     if is_binary(code) and Regex.match?(@code_format, code), do: code, else: "unknown"
   end
 
-  # Only the name of what was raised is logged: a message or a reason can hold a token.
+  # Only the name of what was raised is logged, and where: a message or a reason can hold a token.
   defp guarded(handler, phase, fun) do
     {:ok, fun.()}
   rescue
     error ->
-      bad_answer(handler, phase, "raised #{inspect(error.__struct__)}")
+      bad_answer(handler, phase, "raised #{inspect(error.__struct__)}" <> where(__STACKTRACE__))
       :error
   catch
     kind, _reason ->
-      bad_answer(handler, phase, "failed (#{kind})")
+      bad_answer(handler, phase, "failed (#{kind})" <> where(__STACKTRACE__))
       :error
+  end
+
+  # The top frames, by function and line. Never the arguments: a frame can hold them in the
+  # place of the arity, and a handler's hold codes, keys and tokens.
+  defp where(stacktrace) do
+    case stacktrace |> Enum.take(5) |> Enum.map_join(", ", &frame/1) do
+      "" -> ""
+      frames -> " at " <> frames
+    end
+  end
+
+  defp frame({module, function, arguments, location}),
+    do: Exception.format_mfa(module, function, arity(arguments)) <> line(location)
+
+  defp frame({_fun, arguments, location}),
+    do: "a function/#{arity(arguments)}" <> line(location)
+
+  defp arity(arguments) when is_list(arguments), do: length(arguments)
+  defp arity(arity), do: arity
+
+  defp line(location) do
+    if location[:file], do: " (#{location[:file]}:#{location[:line]})", else: ""
   end
 
   defp bad_answer(handler, phase, detail),

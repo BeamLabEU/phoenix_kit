@@ -45,6 +45,8 @@ defmodule PhoenixKit.Integration.Users.SignInProviderScreensTest do
     def not_a_template(_assigns), do: :the_secret_value
     def thrown(_assigns), do: throw(:the_secret_value)
     def exits(_assigns), do: exit(:the_secret_value)
+    def unsafe(_assigns), do: {:safe, [:the_secret_value]}
+    def not_text(_assigns), do: {:safe, ["<li data-step>", <<255>>]}
 
     def steps_with_assign(assigns) do
       assigns = Phoenix.Component.assign(assigns, :word, "assigned")
@@ -291,7 +293,9 @@ defmodule PhoenixKit.Integration.Users.SignInProviderScreensTest do
           {"raises", :broken_logo, :broken_steps},
           {"returns no template", :not_a_template, :not_a_template},
           {"throws", :thrown, :thrown},
-          {"exits", :exits, :exits}
+          {"exits", :exits, :exits},
+          {"returns what cannot be written", :unsafe, :unsafe},
+          {"returns bytes that are not text", :not_text, :not_text}
         ] do
       test "the logo or the steps that #{kind}: the pages stand", %{conn: conn} do
         declares(%{
@@ -500,6 +504,42 @@ defmodule PhoenixKit.Integration.Users.SignInProviderScreensTest do
         assert text != String.replace(msgid, "%{provider}", "Xyz"), "#{locale}: #{msgid}"
         if msgid =~ "%{provider}", do: assert(text =~ "Xyz", "#{locale}: #{msgid}")
       end)
+    end
+  end
+
+  # ── The client IDs of the Authorization page ───────────────────────
+
+  # An ID and its secret are one pair: a page left open must not put its old ID beside a
+  # secret saved since.
+  describe "the client IDs of the Authorization page" do
+    test "a page left open writes no ID it did not change", %{conn: conn} do
+      view = authorization(conn)
+      set("oauth_github_client_id", "newer-github-id")
+      set("oauth_github_client_secret", "newer-github-secret-9876543210")
+      save(view)
+
+      assert stored("oauth_github_client_id") == "newer-github-id"
+      assert stored("oauth_github_client_secret") == "newer-github-secret-9876543210"
+    end
+
+    test "spaces around an ID are no change, also on the next save", %{conn: conn} do
+      view = authorization(conn)
+      set("oauth_github_client_id", "newer-github-id")
+      edit(view, %{"oauth_github_client_id" => "github-client-id  "})
+
+      for _ <- 1..2 do
+        save(view)
+        assert stored("oauth_github_client_id") == "newer-github-id"
+      end
+    end
+
+    test "a changed one is written, and an emptied one", %{conn: conn} do
+      view = authorization(conn)
+      save(view, %{"oauth_github_client_id" => " another-github-id "})
+      assert stored("oauth_github_client_id") == "another-github-id"
+
+      save(view, %{"oauth_github_client_id" => ""})
+      assert stored("oauth_github_client_id") == ""
     end
   end
 

@@ -256,8 +256,9 @@ defmodule PhoenixKit.ModuleRegistry do
   Collect the sign-in methods (`c:PhoenixKit.Module.sign_in_methods/0`) of the **enabled**
   modules, as `PhoenixKit.SignInMethod` structs tagged with `:module`. Only a module that
   defines `sign_in_methods/0` is asked whether it is enabled, and only an enabled one is asked
-  for its methods, so a disabled module's callback never runs on the log-in page. A module that
-  declares sign-in providers (`c:PhoenixKit.Module.sign_in_providers/0`) is not read here.
+  for its methods, so a disabled module's callback never runs on the log-in page. A module with a
+  valid sign-in provider declaration (`c:PhoenixKit.Module.sign_in_providers/0`) is not read
+  here.
   Invalid and duplicate entries are dropped: an invalid entry with one warning per module and position in
   its list, duplicates with at most one warning per module.
   """

@@ -1371,8 +1371,9 @@ defmodule PhoenixKit.Module do
 
   PhoenixKit runs the sign-in itself (routes, session, accounts); the module's
   `PhoenixKit.SignInProvider.Handler` only talks to the provider. That is the difference from
-  `c:sign_in_methods/0`, where the module runs the whole flow, and PhoenixKit does not read
-  `sign_in_methods/0` of a module that has this callback.
+  `c:sign_in_methods/0`, where the module runs the whole flow. PhoenixKit does not read
+  `sign_in_methods/0` of a module with at least one valid entry here; a module whose entries are
+  all refused keeps its methods. A key PhoenixKit does not know is ignored with a warning.
 
   Read from every installed module, enabled or not, each time a sign-in page or a sign-in asks,
   so keep it cheap. The provider is offered when `oauth_enabled` and `oauth_<id>_enabled` are on

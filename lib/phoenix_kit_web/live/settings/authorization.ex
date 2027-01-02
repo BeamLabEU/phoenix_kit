@@ -42,8 +42,9 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
   # Not password-masked: a field on the page submits its real (typed) value, and
   # a blank one means the admin emptied it. The fields are on the page only while
   # the master switch is on, so the page holds on to the others itself, see
-  # `keep_absent_ids/2` and `add_unsaved_ids/2`. Trimmed for the same
-  # copy-paste-padding reason as the secrets.
+  # `keep_absent_ids/2`. A save writes only the changed ones, see
+  # `drop_unchanged_ids/2`. Trimmed for the same copy-paste-padding reason as the
+  # secrets.
   @oauth_id_keys for {id, fields} <- SignInProvider.table(),
                      {name, :plain} <- fields,
                      do: "oauth_#{id}_#{name}"
@@ -201,11 +202,18 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
 
   def handle_event("save_settings", %{"settings" => settings_params}, socket) do
     socket = assign(socket, :saving, true)
-    settings_params = add_unsaved_ids(settings_params, socket.assigns)
+    # An ID that is not on the page may have been changed on it.
+    settings_params = keep_absent_ids(settings_params, socket.assigns.settings)
 
     with :ok <- validate_background_color(settings_params),
          :ok <- validate_oauth_secret_formats(settings_params) do
-      do_save_settings(socket, settings_params |> trim_oauth_secrets() |> drop_blank_secrets())
+      changes =
+        settings_params
+        |> trim_oauth_secrets()
+        |> drop_blank_secrets()
+        |> drop_unchanged_ids(socket.assigns.saved_settings)
+
+      do_save_settings(socket, changes)
     else
       {:error, message} ->
         {:noreply, socket |> assign(:saving, false) |> put_flash(:error, message)}
@@ -372,13 +380,14 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
     current_settings |> Map.take(@oauth_id_keys) |> Map.merge(new_params)
   end
 
-  # A save writes an absent ID only if it was changed on this page. One nobody
-  # touched is left out: the stored value may be newer than this page's copy.
-  defp add_unsaved_ids(new_params, %{settings: current_settings, saved_settings: saved_settings}) do
-    current_settings
-    |> Map.take(@oauth_id_keys)
-    |> Map.reject(fn {key, value} -> value == saved_settings[key] end)
-    |> Map.merge(new_params)
+  # A save writes an ID only if it was changed on this page, whether its field is on
+  # the page or not. One nobody touched is left out: the stored value may be newer
+  # than this page's copy, and an old ID beside a newer secret breaks the sign-in.
+  # An emptied one differs, so it is written.
+  defp drop_unchanged_ids(params, saved_settings) do
+    Map.reject(params, fn {key, value} ->
+      key in @oauth_id_keys and value == saved_settings[key]
+    end)
   end
 
   defp do_save_settings(socket, settings_params) do
@@ -390,9 +399,9 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
       {:ok, updated_settings} ->
         # The save answers with what it wrote; the page's copy keeps the rest.
         updated_settings =
-          updated_settings
-          |> keep_absent_ids(socket.assigns.settings)
-          |> then(&Map.merge(Map.take(socket.assigns.saved_settings, @oauth_secret_keys), &1))
+          socket.assigns.saved_settings
+          |> Map.take(@oauth_id_keys ++ @oauth_secret_keys)
+          |> Map.merge(updated_settings)
 
         OAuthConfig.configure_providers()
 
