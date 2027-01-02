@@ -37,18 +37,26 @@ defmodule PhoenixKit.SignInProvider do
     * `:id` — `:google`, `:github` or `:facebook`. It is also the part of the address, the
       settings keys and the provider name of stored links.
     * `:name` — the provider's name, not translated.
-    * `:icon` — a function component taking `class`.
+    * `:icon` — the logo: a function component that takes the assign `class`.
     * `:handler` — a module implementing `PhoenixKit.SignInProvider.Handler`.
     * `:credentials` — one map per field of the provider, `%{name:, label:, hint:}`. The names
       are PhoenixKit's and must be exactly these; `label` and `hint` are zero-arity functions, so
-      that they answer in the language of the request.
+      that they answer in the language of the request. The hint is the field's placeholder.
 
       | Provider | Names |
       |---|---|
       | `:google`, `:github` | `:client_id`, `:client_secret` |
       | `:facebook` | `:app_id`, `:app_secret` |
 
-    * `:setup` — a function component with the steps for getting the keys.
+    * `:setup` — how to get the keys: a function component that renders `<li>` items only.
+      PhoenixKit draws the numbered list around them and, once for every provider, the callback
+      address with its copy button and the note for sites behind a proxy, so a module repeats
+      none of that. The assign `callback_url` is the address the person enters at the provider,
+      for a step that wants to show it.
+
+  `:icon` and `:setup` are drawn as finished HTML: no `phx-` bindings, hooks or live components
+  work inside them. A fault in either, or in `label` or `hint`, leaves the page standing: a
+  general icon, no steps, the field's name.
 
   ## Which one answers
 
@@ -69,30 +77,32 @@ defmodule PhoenixKit.SignInProvider do
   alias PhoenixKit.ModuleRegistry
   alias PhoenixKit.SignInProvider.Context
   alias PhoenixKit.Users.OAuth.Identity
+  alias PhoenixKitWeb.Components.Core.Icons
+  alias PhoenixKitWeb.Components.SignInProviderSetup, as: Setup
 
   @type component :: (map() -> term())
 
   @type credential :: %{
           name: atom(),
           label: (-> String.t()),
-          hint: (-> String.t()) | nil
+          hint: (-> String.t())
         }
 
   @type t :: %__MODULE__{
           id: atom(),
           name: String.t(),
-          icon: component() | nil,
+          icon: component(),
           handler: module(),
           credentials: [credential()],
-          setup: component() | nil,
+          setup: component(),
           module: module() | nil
         }
 
   @typedoc "Why a phase did not go through."
   @type failure :: :cancelled | {:failed, String.t()}
 
-  # `module` is `nil` for a provider PhoenixKit serves itself; so are `icon` and `setup` there.
-  @enforce_keys [:id, :name, :handler, :credentials]
+  # `module` is `nil` for a provider PhoenixKit serves itself.
+  @enforce_keys [:id, :name, :icon, :handler, :credentials, :setup]
   defstruct [:id, :name, :icon, :handler, :credentials, :setup, :module]
 
   # The order is the order of the buttons. A setting is `oauth_<id>_<name>`. Which field is a
@@ -150,35 +160,54 @@ defmodule PhoenixKit.SignInProvider do
       %__MODULE__{
         id: :google,
         name: "Google",
+        icon: &Icons.icon_google/1,
         handler: PhoenixKit.SignInProvider.Google,
-        credentials: client_credentials()
+        credentials: [
+          credential(:client_id, fn -> gettext("Client ID") end, fn ->
+            gettext("Your Google OAuth Client ID")
+          end),
+          credential(:client_secret, fn -> gettext("Client Secret") end, fn ->
+            gettext("Your Google OAuth Client Secret")
+          end)
+        ],
+        setup: &Setup.google/1
       },
       %__MODULE__{
         id: :github,
         name: "GitHub",
+        icon: &Icons.icon_github/1,
         handler: PhoenixKit.SignInProvider.Github,
-        credentials: client_credentials()
+        credentials: [
+          credential(:client_id, fn -> gettext("Client ID") end, fn ->
+            gettext("Your GitHub OAuth Client ID")
+          end),
+          credential(:client_secret, fn -> gettext("Client Secret") end, fn ->
+            gettext("Your GitHub OAuth Client Secret")
+          end)
+        ],
+        setup: &Setup.github/1
       },
       %__MODULE__{
         id: :facebook,
         name: "Facebook",
+        icon: &Icons.icon_facebook/1,
         handler: PhoenixKit.SignInProvider.Facebook,
         credentials: [
-          %{name: :app_id, label: fn -> gettext("App ID") end, hint: nil},
-          %{name: :app_secret, label: fn -> gettext("App Secret") end, hint: nil}
-        ]
+          credential(:app_id, fn -> gettext("App ID") end, fn ->
+            gettext("Your Facebook App ID")
+          end),
+          credential(:app_secret, fn -> gettext("App Secret") end, fn ->
+            gettext("Your Facebook App Secret")
+          end)
+        ],
+        setup: &Setup.facebook/1
       }
     ]
     |> Enum.filter(&handler?(&1.handler))
     |> Map.new(&{&1.id, &1})
   end
 
-  defp client_credentials do
-    [
-      %{name: :client_id, label: fn -> gettext("Client ID") end, hint: nil},
-      %{name: :client_secret, label: fn -> gettext("Client Secret") end, hint: nil}
-    ]
-  end
+  defp credential(name, label, hint), do: %{name: name, label: label, hint: hint}
 
   @doc false
   # Whether PhoenixKit leaves `mod.sign_in_methods/0` unread: a module that declares providers
@@ -271,6 +300,15 @@ defmodule PhoenixKit.SignInProvider do
   end
 
   defp log_choice(_choice), do: :ok
+
+  @doc false
+  # A page calls a provider's parts on every render; one line in the log is enough.
+  def log_part_fault(%__MODULE__{module: mod, id: id}, part, what) do
+    warn_once(
+      {:part, mod, id, part},
+      "the #{part} of the #{id} sign-in provider#{if mod, do: " of #{inspect(mod)}"} #{what}"
+    )
+  end
 
   # ── One declaration ────────────────────────────────────────────────
 

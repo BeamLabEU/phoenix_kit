@@ -1110,21 +1110,6 @@ defmodule PhoenixKit.Integration.Users.OAuthSignInFlowTest do
     on_exit(fn -> ModuleRegistry.unregister(GithubModule) end)
   end
 
-  # PhoenixKit's GitHub as it will be once its handler has left: a row of the table that
-  # nothing answers for.
-  defp without_handler(module) do
-    {^module, code, file} = :code.get_object_code(module)
-    {:ok, ^module, empty} = :compile.forms([{:attribute, 1, :module, module}])
-
-    load = fn binary ->
-      :code.purge(module)
-      {:module, ^module} = :code.load_binary(module, file, binary)
-    end
-
-    load.(empty)
-    on_exit(fn -> load.(code) end)
-  end
-
   defp identity do
     %PhoenixKit.Users.OAuth.Identity{
       provider_uid: "4711",

@@ -33,6 +33,7 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
   alias PhoenixKitWeb.Components.Core.Icons
   alias PhoenixKitWeb.Components.Core.LanguageSwitcher
   alias PhoenixKitWeb.Components.Core.ThemeController
+  alias PhoenixKitWeb.Components.SignInProviderParts, as: Parts
   alias PhoenixKitWeb.Components.ThemeControllerScript
 
   import PhoenixKitWeb.Components.Core.Input, only: [input: 1]
@@ -570,7 +571,8 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
   attr :current_locale, :string, default: nil
 
   def add_account_modal(assigns) do
-    assigns = assign(assigns, :providers, OAuthAvailability.configured_providers_cached())
+    providers = Parts.providers(OAuthAvailability.configured_providers_cached())
+    assigns = assign(assigns, :providers, providers)
 
     ~H"""
     <input type="checkbox" id={@id} class="modal-toggle" />
@@ -619,13 +621,13 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
             <.link
               :for={provider <- @providers}
               href={
-                Routes.path("/users/auth/#{provider}", locale: :none) <>
+                Routes.path("/users/auth/#{provider.id}", locale: :none) <>
                   "?add_account=1&return_to=#{URI.encode_www_form(@current_path)}"
               }
               class="btn btn-outline w-full flex items-center justify-center gap-2"
             >
-              <.provider_icon provider={provider} />
-              <span>{provider_label(provider)}</span>
+              <Parts.provider_icon provider={provider} />
+              <span>{gettext("Add %{provider} account", provider: provider.name)}</span>
             </.link>
           </div>
         </div>
@@ -634,21 +636,6 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
     </div>
     """
   end
-
-  attr :provider, :atom, required: true
-
-  defp provider_icon(%{provider: :google} = assigns),
-    do: ~H'<Icons.icon_google class="w-5 h-5" />'
-
-  defp provider_icon(%{provider: :github} = assigns),
-    do: ~H'<Icons.icon_github class="w-5 h-5" />'
-
-  defp provider_icon(%{provider: :facebook} = assigns),
-    do: ~H'<Icons.icon_facebook class="w-5 h-5" />'
-
-  defp provider_label(:google), do: gettext("Add Google account")
-  defp provider_label(:github), do: gettext("Add GitHub account")
-  defp provider_label(:facebook), do: gettext("Add Facebook account")
 
   defp localized(current_locale, path),
     do: Routes.locale_aware_path(%{current_locale: current_locale}, path)

@@ -18,13 +18,13 @@ defmodule PhoenixKitWeb.CustomerStringsTranslationsTest do
   describe "OAuth buttons (lib/phoenix_kit_web/components/oauth_buttons.ex)" do
     test "German" do
       assert Gettext.with_locale(@backend, "de", fn ->
-               Gettext.gettext(@backend, "Continue with Google")
+               Gettext.gettext(@backend, "Continue with %{provider}", provider: "Google")
              end) == "Weiter mit Google"
     end
 
     test "French" do
       assert Gettext.with_locale(@backend, "fr", fn ->
-               Gettext.gettext(@backend, "Continue with Google")
+               Gettext.gettext(@backend, "Continue with %{provider}", provider: "Google")
              end) == "Continuer avec Google"
     end
   end

@@ -102,6 +102,23 @@ defmodule PhoenixKit.Test.OAuthSignInHelpers do
     come_back(conn, person.provider, %{"code" => "the-code", "state" => query["state"]})
   end
 
+  @doc """
+  Leaves `module`, one of PhoenixKit's handlers, with nothing in it until the test ends: a row
+  of the providers' table that nothing answers for, as one is once its handler has left.
+  """
+  def without_handler(module) do
+    {^module, code, file} = :code.get_object_code(module)
+    {:ok, ^module, empty} = :compile.forms([{:attribute, 1, :module, module}])
+
+    load = fn binary ->
+      :code.purge(module)
+      {:module, ^module} = :code.load_binary(module, file, binary)
+    end
+
+    load.(empty)
+    ExUnit.Callbacks.on_exit(fn -> load.(code) end)
+  end
+
   @doc "The account the browser is signed into, or `nil`."
   def signed_in_user(conn) do
     case get_session(conn, :user_token) do

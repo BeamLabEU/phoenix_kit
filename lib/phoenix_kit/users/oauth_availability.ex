@@ -54,10 +54,10 @@ defmodule PhoenixKit.Users.OAuthAvailability do
   defp fetch_configured_providers do
     if ueberauth_loaded?() and oauth_enabled_in_settings?() do
       providers =
-        Enum.filter([:google, :github, :facebook], fn provider ->
-          provider_switch_enabled?(provider) and
-            PhoenixKit.Settings.has_oauth_credentials_direct?(provider)
-        end)
+        for %{id: provider} <- PhoenixKit.SignInProvider.list(),
+            provider_switch_enabled?(provider),
+            PhoenixKit.Settings.has_oauth_credentials_direct?(provider),
+            do: provider
 
       {:ok, providers}
     else
@@ -167,8 +167,9 @@ defmodule PhoenixKit.Users.OAuthAvailability do
       false
   """
   @spec provider_enabled?(atom()) :: boolean()
-  def provider_enabled?(provider) when provider in [:google, :github, :facebook] do
-    oauth_enabled_in_settings?() and provider_switch_enabled?(provider)
+  def provider_enabled?(provider) when is_atom(provider) do
+    Keyword.has_key?(PhoenixKit.SignInProvider.table(), provider) and
+      oauth_enabled_in_settings?() and provider_switch_enabled?(provider)
   end
 
   def provider_enabled?(_), do: false

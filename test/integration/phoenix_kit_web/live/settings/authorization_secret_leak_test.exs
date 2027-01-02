@@ -46,6 +46,12 @@ defmodule PhoenixKitWeb.Live.Settings.AuthorizationSecretLeakTest do
 
   setup do
     {:ok, _} = Settings.update_setting("oauth_enabled", "true")
+
+    # A secret field is on the page only for a provider that is on.
+    for provider <- ~w(google github facebook) do
+      {:ok, _} = Settings.update_setting("oauth_#{provider}_enabled", "true")
+    end
+
     {:ok, _} = Settings.update_setting("oauth_google_client_secret", @google_secret)
     {:ok, _} = Settings.update_setting("oauth_github_client_secret", @github_secret)
     {:ok, _} = Settings.update_setting("oauth_facebook_app_secret", @facebook_secret)

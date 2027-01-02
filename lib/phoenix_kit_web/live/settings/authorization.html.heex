@@ -413,21 +413,10 @@
                 ]}>
                   <% oauth_locked? = @settings["oauth_enabled"] != "true" %>
                   <.checkbox
-                    name="settings[oauth_google_enabled]"
-                    checked={@settings["oauth_google_enabled"] == "true"}
-                    label={gettext("Google Sign-In")}
-                    wrapper_class={oauth_locked? && "pointer-events-none"}
-                  />
-                  <.checkbox
-                    name="settings[oauth_github_enabled]"
-                    checked={@settings["oauth_github_enabled"] == "true"}
-                    label={gettext("GitHub Sign-In")}
-                    wrapper_class={oauth_locked? && "pointer-events-none"}
-                  />
-                  <.checkbox
-                    name="settings[oauth_facebook_enabled]"
-                    checked={@settings["oauth_facebook_enabled"] == "true"}
-                    label={gettext("Facebook Sign-In")}
+                    :for={provider <- @providers}
+                    name={"settings[oauth_#{provider.id}_enabled]"}
+                    checked={@settings["oauth_#{provider.id}_enabled"] == "true"}
+                    label={gettext("%{provider} Sign-In", provider: provider.name)}
                     wrapper_class={oauth_locked? && "pointer-events-none"}
                   />
                 </div>
@@ -452,135 +441,64 @@
 
               <%!-- OAuth Provider Credential Forms --%>
               <%= if @settings["oauth_enabled"] == "true" do %>
-                <%!-- Google OAuth Credentials --%>
-                <div class={[
-                  if(@settings["oauth_google_enabled"] != "true", do: "hidden", else: "")
-                ]}>
-                  <div class="card bg-base-200 p-4 mt-3">
-                    <h3 class="font-semibold mb-3 flex items-center gap-2">
-                      <PhoenixKitWeb.Components.Core.Icons.icon_google class="h-5 w-5" />
-                      {gettext("Google OAuth Credentials")}
-                    </h3>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div class="fieldset">
-                        <.input
-                          type="text"
-                          name="settings[oauth_google_client_id]"
-                          value={@settings["oauth_google_client_id"] || ""}
-                          label={gettext("Client ID")}
-                          placeholder={gettext("Your Google OAuth Client ID")}
-                        />
-                      </div>
-
-                      <div class="fieldset">
-                        <.input
-                          type="password"
-                          name="settings[oauth_google_client_secret]"
-                          value=""
-                          label={gettext("Client Secret")}
-                          placeholder={
-                            oauth_secret_placeholder(
-                              @settings["oauth_google_client_secret"],
-                              gettext("Your Google OAuth Client Secret")
-                            )
-                          }
-                        />
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      phx-click="test_oauth"
-                      phx-value-provider="google"
-                      class="btn btn-sm btn-outline mt-3 w-fit"
-                      phx-disable-with={gettext("Testing…")}
-                    >
-                      {gettext("Test Credentials")}
-                    </button>
-
-                    <.oauth_setup_instructions
-                      callback_url={get_oauth_callback_url(@settings, "google")}
-                      copy_hint={gettext("Copy this URL to Google Cloud Console")}
-                    >
-                      <:steps>
-                        <li>
-                          {gettext("Visit")}
-                          <a
-                            href="https://console.cloud.google.com/apis/credentials"
-                            target="_blank"
-                            class="link link-primary"
-                          >
-                            Google Cloud Console
-                          </a>
-                        </li>
-                        <li>{gettext("Create project or select existing one")}</li>
-                        <li>
-                          {gettext("Go to")} <strong>{gettext("Credentials")}</strong>
-                          → <strong>{gettext("Create Credentials")}</strong>
-                          → <strong>{gettext("OAuth client ID")}</strong>
-                        </li>
-                        <li>
-                          {gettext("Select")}
-                          <strong>{gettext("Web application")}</strong> {gettext("type")}
-                        </li>
-                        <li>
-                          {gettext("Add callback URL above to")}
-                          <strong>{gettext("Authorized redirect URIs")}</strong>
-                        </li>
-                        <li>{gettext("Copy Client ID and Secret to fields above")}</li>
-                        <li>
-                          {gettext("Click")}
-                          <strong>{gettext("Test Credentials")}</strong> {gettext(
-                            "to verify setup"
-                          )}
-                        </li>
-                      </:steps>
-                    </.oauth_setup_instructions>
-                  </div>
-                </div>
-
-                <%!-- GitHub OAuth Credentials --%>
-                <div class={[
-                  "card bg-base-200 p-4 mt-3",
-                  if(@settings["oauth_github_enabled"] != "true", do: "hidden", else: "")
-                ]}>
+                <%!-- One key block per provider --%>
+                <div
+                  :for={provider <- @providers}
+                  class={[
+                    "card bg-base-200 p-4 mt-3",
+                    if(@settings["oauth_#{provider.id}_enabled"] != "true",
+                      do: "hidden",
+                      else: ""
+                    )
+                  ]}
+                >
                   <h3 class="font-semibold mb-3 flex items-center gap-2">
-                    <PhoenixKitWeb.Components.Core.Icons.icon_github class="h-5 w-5" />
-                    {gettext("GitHub OAuth Credentials")}
+                    <Parts.provider_icon provider={provider} class="h-5 w-5" />
+                    {gettext("%{provider} OAuth Credentials", provider: provider.name)}
                   </h3>
 
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div class="fieldset">
-                      <.input
-                        type="text"
-                        name="settings[oauth_github_client_id]"
-                        value={@settings["oauth_github_client_id"] || ""}
-                        label={gettext("Client ID")}
-                        placeholder={gettext("Your GitHub OAuth Client ID")}
-                      />
-                    </div>
-
-                    <div class="fieldset">
-                      <.input
-                        type="password"
-                        name="settings[oauth_github_client_secret]"
-                        value=""
-                        label={gettext("Client Secret")}
-                        placeholder={
-                          oauth_secret_placeholder(
-                            @settings["oauth_github_client_secret"],
-                            gettext("Your GitHub OAuth Client Secret")
-                          )
-                        }
-                      />
-                    </div>
+                    <%= for field <- provider.credentials do %>
+                      <% key = "oauth_#{provider.id}_#{field.name}" %>
+                      <%= if oauth_secret_field?(provider.id, field.name) do %>
+                        <%!-- Not on the page while the provider is off: a field nobody sees
+                              could be filled in by the browser. --%>
+                        <div
+                          :if={@settings["oauth_#{provider.id}_enabled"] == "true"}
+                          class="fieldset"
+                        >
+                          <.input
+                            type="password"
+                            name={"settings[#{key}]"}
+                            value=""
+                            autocomplete="new-password"
+                            label={Parts.label(provider, field)}
+                            placeholder={
+                              oauth_secret_placeholder(
+                                @settings[key],
+                                Parts.hint(provider, field)
+                              )
+                            }
+                          />
+                        </div>
+                      <% else %>
+                        <div class="fieldset">
+                          <.input
+                            type="text"
+                            name={"settings[#{key}]"}
+                            value={@settings[key] || ""}
+                            label={Parts.label(provider, field)}
+                            placeholder={Parts.hint(provider, field)}
+                          />
+                        </div>
+                      <% end %>
+                    <% end %>
                   </div>
 
                   <button
                     type="button"
                     phx-click="test_oauth"
-                    phx-value-provider="github"
+                    phx-value-provider={provider.id}
                     class="btn btn-sm btn-outline mt-3 w-fit"
                     phx-disable-with={gettext("Testing…")}
                   >
@@ -588,141 +506,18 @@
                   </button>
 
                   <.oauth_setup_instructions
-                    callback_url={get_oauth_callback_url(@settings, "github")}
-                    copy_hint={gettext("Copy this URL to GitHub OAuth Apps")}
+                    callback_url={get_oauth_callback_url(@settings, provider.id)}
+                    copy_hint={
+                      gettext("Copy this URL to the %{provider} app settings",
+                        provider: provider.name
+                      )
+                    }
                   >
                     <:steps>
-                      <li>
-                        {gettext("Visit")}
-                        <a
-                          href="https://github.com/settings/developers"
-                          target="_blank"
-                          class="link link-primary"
-                        >
-                          GitHub Developer Settings
-                        </a>
-                      </li>
-                      <li>
-                        {gettext("Go to")} <strong>{gettext("OAuth Apps")}</strong>
-                        → <strong>{gettext("New OAuth App")}</strong>
-                      </li>
-                      <li>
-                        {gettext("Enter")} <strong>{gettext("Application name")}</strong>
-                        {gettext("and")} <strong>{gettext("Homepage URL")}</strong>
-                      </li>
-                      <li>
-                        {gettext("Add callback URL above to")}
-                        <strong>{gettext("Authorization callback URL")}</strong>
-                      </li>
-                      <li>
-                        {gettext("Click")} <strong>{gettext("Register application")}</strong>
-                      </li>
-                      <li>
-                        {gettext("Copy")} <strong>{gettext("Client ID")}</strong>
-                        {gettext("and generate/copy")} <strong>{gettext("Client Secret")}</strong>
-                      </li>
-                      <li>
-                        {gettext("Click")}
-                        <strong>{gettext("Test Credentials")}</strong> {gettext("to verify setup")}
-                      </li>
-                    </:steps>
-                  </.oauth_setup_instructions>
-                </div>
-
-                <%!-- Facebook OAuth Credentials --%>
-                <div class={[
-                  "card bg-base-200 p-4 mt-3",
-                  if(@settings["oauth_facebook_enabled"] != "true", do: "hidden", else: "")
-                ]}>
-                  <h3 class="font-semibold mb-3 flex items-center gap-2">
-                    <PhoenixKitWeb.Components.Core.Icons.icon_facebook class="h-5 w-5" />
-                    {gettext("Facebook OAuth Credentials")}
-                  </h3>
-
-                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div class="fieldset">
-                      <.input
-                        type="text"
-                        name="settings[oauth_facebook_app_id]"
-                        value={@settings["oauth_facebook_app_id"] || ""}
-                        label={gettext("App ID")}
-                        placeholder={gettext("Your Facebook App ID")}
+                      <Parts.provider_setup
+                        provider={provider}
+                        callback_url={get_oauth_callback_url(@settings, provider.id)}
                       />
-                    </div>
-
-                    <div class="fieldset">
-                      <.input
-                        type="password"
-                        name="settings[oauth_facebook_app_secret]"
-                        value=""
-                        label={gettext("App Secret")}
-                        placeholder={
-                          oauth_secret_placeholder(
-                            @settings["oauth_facebook_app_secret"],
-                            gettext("Your Facebook App Secret")
-                          )
-                        }
-                      />
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    phx-click="test_oauth"
-                    phx-value-provider="facebook"
-                    class="btn btn-sm btn-outline mt-3 w-fit"
-                    phx-disable-with={gettext("Testing…")}
-                  >
-                    {gettext("Test Credentials")}
-                  </button>
-
-                  <.oauth_setup_instructions
-                    callback_url={get_oauth_callback_url(@settings, "facebook")}
-                    copy_hint={gettext("Copy this URL to Facebook App Settings")}
-                  >
-                    <:steps>
-                      <li>
-                        {gettext("Visit")}
-                        <a
-                          href="https://developers.facebook.com/apps"
-                          target="_blank"
-                          class="link link-primary"
-                        >
-                          Facebook Developers Console
-                        </a>
-                      </li>
-                      <li>
-                        {gettext("Create a new app or select existing one")}
-                      </li>
-                      <li>
-                        {gettext("Add")} <strong>Facebook Login</strong> {gettext("product")}
-                      </li>
-                      <li>
-                        {gettext("Go to")} <strong>Facebook Login</strong>
-                        → <strong>{gettext("Settings")}</strong>
-                      </li>
-                      <li>
-                        {gettext("Add callback URL above to")}
-                        <strong>{gettext("Valid OAuth Redirect URIs")}</strong>
-                      </li>
-                      <li>
-                        {gettext("Go to")} <strong>{gettext("Settings")}</strong>
-                        → <strong>{gettext("Basic")}</strong>
-                      </li>
-                      <li>
-                        {gettext("Copy")} <strong>{gettext("App ID")}</strong>
-                        {gettext("and")} <strong>{gettext("App Secret")}</strong>
-                        {gettext("to fields above")}
-                      </li>
-                      <li>
-                        {gettext("Switch app from")} <strong>{gettext("Development")}</strong>
-                        {gettext("to")} <strong>{gettext("Live")}</strong>
-                        {gettext("mode")}
-                      </li>
-                      <li>
-                        {gettext("Click")}
-                        <strong>{gettext("Test Credentials")}</strong> {gettext("to verify setup")}
-                      </li>
                     </:steps>
                   </.oauth_setup_instructions>
                 </div>
