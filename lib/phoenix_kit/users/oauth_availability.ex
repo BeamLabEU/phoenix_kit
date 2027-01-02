@@ -46,15 +46,18 @@ defmodule PhoenixKit.Users.OAuthAvailability do
   @spec configured_providers :: [atom()]
   def configured_providers do
     case fetch_configured_providers() do
-      {:ok, providers} -> providers
+      {:ok, providers} -> served(providers)
       :error -> []
     end
   end
 
+  # What the settings say: switched on, with keys. Whether anything answers for one is
+  # `served/1`'s question, asked of every answer, cached or not: a module comes and goes
+  # without a settings write.
   defp fetch_configured_providers do
     if ueberauth_loaded?() and oauth_enabled_in_settings?() do
       providers =
-        for %{id: provider} <- PhoenixKit.SignInProvider.list(),
+        for provider <- Keyword.keys(PhoenixKit.SignInProvider.table()),
             provider_switch_enabled?(provider),
             PhoenixKit.Settings.has_oauth_credentials_direct?(provider),
             do: provider
@@ -67,6 +70,14 @@ defmodule PhoenixKit.Users.OAuthAvailability do
     _ -> :error
   catch
     :exit, _ -> :error
+  end
+
+  # The account menu asks on every page: with nothing switched on, no module is called.
+  defp served([]), do: []
+
+  defp served(providers) do
+    ids = Enum.map(PhoenixKit.SignInProvider.list(), & &1.id)
+    Enum.filter(providers, &(&1 in ids))
   end
 
   # Derived key in the `:settings` cache: never a real setting row, so no
@@ -102,7 +113,7 @@ defmodule PhoenixKit.Users.OAuthAvailability do
       # bumps the cache's generation (even one that invalidates only its own
       # key), so a generation mismatch means the answer is stale — recompute.
       {^generation, providers} when is_list(providers) ->
-        providers
+        served(providers)
 
       _miss_or_stale ->
         case fetch_configured_providers() do
@@ -114,7 +125,7 @@ defmodule PhoenixKit.Users.OAuthAvailability do
               if_generation: generation
             )
 
-            providers
+            served(providers)
 
           :error ->
             []

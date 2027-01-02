@@ -17,6 +17,7 @@ defmodule PhoenixKit.Integration.Users.SignInProviderScreensTest do
 
   alias PhoenixKit.ModuleRegistry
   alias PhoenixKit.Settings
+  alias PhoenixKit.SignInOptions
   alias PhoenixKit.SignInProvider
   alias PhoenixKit.Test.RateLimitIsolation
   alias PhoenixKit.Users.Auth
@@ -67,6 +68,17 @@ defmodule PhoenixKit.Integration.Users.SignInProviderScreensTest do
         overrides
       )
     end
+  end
+
+  # Answers for GitHub when PhoenixKit does not. Nothing here calls it.
+  defmodule OtherHandler do
+    @moduledoc false
+    @behaviour PhoenixKit.SignInProvider.Handler
+
+    @impl true
+    def request(conn, _context), do: conn
+    @impl true
+    def callback(conn, _context), do: {:error, conn, :cancelled}
   end
 
   # A sign-in module as the modules page sees it: its switch is the provider's.
@@ -215,15 +227,56 @@ defmodule PhoenixKit.Integration.Users.SignInProviderScreensTest do
       assert count(page, ~s(button[data-pk-copy$="/users/auth/github/callback"])) == 1
       assert count(page, "ol") == 3
     end
+  end
 
-    test "its button goes when the provider has no handler here" do
+  # ── A provider nobody serves ───────────────────────────────────────
+
+  # Switched on and with keys, but nothing answers for it: PhoenixKit's handler has left and no
+  # module brings one.
+  describe "a provider without a handler" do
+    test "has no button in any list", %{conn: conn} do
       without_handler(PhoenixKit.SignInProvider.Github)
-      declares(%{handler: NoSuchHandler})
+      github = ~s(a[href*="/users/auth/github"])
+      google = ~s(a[href*="/users/auth/google"])
 
       assert OAuthAvailability.configured_providers() == [:google, :facebook]
-      assert count(buttons(), ~s(a[href*="/users/auth/github"])) == 0
+      assert SignInOptions.for_page(:login).oauth_providers == [:google, :facebook]
+      assert SignInOptions.for_page(:register).oauth_providers == [:google, :facebook]
+
+      for page <- [
+            buttons(),
+            add_account(),
+            conn |> get(Routes.path("/users/log-in")) |> html_response(200),
+            conn |> get(Routes.path("/users/register")) |> html_response(200)
+          ] do
+        assert count(page, github) == 0
+        assert count(page, google) == 1
+      end
+
+      {:ok, user} =
+        Auth.register_user(
+          %{email: "unserved@example.com", password: "ValidPassword123!"},
+          RateLimitIsolation.unique_ip()
+        )
+
+      assert count(profile(user), ~s(button[phx-value-provider="github"])) == 0
+      assert count(profile(user), ~s(button[phx-value-provider="google"])) == 1
       # A link made earlier keeps its name.
       assert profile(linked_user()) =~ "GitHub"
+    end
+
+    # A module comes or goes with no setting written, so a cached list must not hold either.
+    test "the cached list follows who serves, with no setting written" do
+      start_supervised!({PhoenixKit.Cache.Registry, []})
+      start_supervised!({PhoenixKit.Cache, name: :settings})
+      without_handler(PhoenixKit.SignInProvider.Github)
+      declares(%{handler: OtherHandler})
+
+      assert OAuthAvailability.configured_providers_cached() == [:google, :facebook]
+      register_module()
+      assert OAuthAvailability.configured_providers_cached() == [:google, :github, :facebook]
+      :ok = ModuleRegistry.unregister(GithubModule)
+      assert OAuthAvailability.configured_providers_cached() == [:google, :facebook]
     end
   end
 

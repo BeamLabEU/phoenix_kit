@@ -51,17 +51,21 @@ defmodule PhoenixKit.SignInProvider.Handler do
         )
       end
 
-      defp reason(conn, %{errors: [first | _] = errors}) do
+      defp reason(conn, %{errors: errors}) do
+        keys = Enum.map(errors, & &1.message_key)
         error = conn.params["error"]
 
         cond do
-          Enum.any?(errors, &(&1.message_key == "csrf_attack")) -> {:failed, "csrf_attack"}
+          "csrf_attack" in keys -> {:failed, "csrf_attack"}
           error == "access_denied" -> :cancelled
           is_binary(error) -> {:failed, error}
-          is_binary(first.message_key) -> {:failed, first.message_key}
-          true -> {:failed, "unknown"}
+          true -> {:failed, code(List.first(keys))}
         end
       end
+
+      # A token answer without `error` gives the strategy no key, and may give no error at all.
+      defp code(key) when is_binary(key), do: key
+      defp code(_key), do: "unknown"
 
       # GitHub's rules; see "The identity" below.
       defp identity(auth) do
