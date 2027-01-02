@@ -419,7 +419,7 @@ defmodule PhoenixKitWeb.Live.Modules do
   # Private — Authorization
   # ============================================================================
 
-  defp authorize_toggle(socket, _key) do
+  defp authorize_toggle(socket, key) do
     scope = socket.assigns[:phoenix_kit_current_scope]
 
     # Enabling/disabling modules is the `modules` management permission — hold
@@ -429,11 +429,19 @@ defmodule PhoenixKitWeb.Live.Modules do
     # hold a not-yet-enabled module's key). `has_module_access?/2` honors the
     # `"*"` superadmin key, and reaching this page already requires `modules`,
     # so this is a defense-in-depth re-check on the event, role-agnostic.
-    if scope && Scope.has_module_access?(scope, "modules") do
+    if scope && Scope.has_module_access?(scope, "modules") && sign_in_allowed?(scope, key) do
       :ok
     else
       {:error, :access_denied}
     end
+  end
+
+  # The switch of a sign-in module is its provider's own, a `settings.security` setting.
+  # Asked of the module's code, not of its declarations: `enable_system/0` writes the setting
+  # whether or not they are valid.
+  defp sign_in_allowed?(scope, key) do
+    not function_exported?(ModuleRegistry.get_by_key(key), :sign_in_providers, 0) or
+      Scope.can?(scope, "settings.security")
   end
 
   # Core's frozen Sitemap has no switch (its card shows none); with

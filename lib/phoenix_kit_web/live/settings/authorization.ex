@@ -10,6 +10,7 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
 
   alias PhoenixKit.Modules.Storage.URLSigner
   alias PhoenixKit.Settings
+  alias PhoenixKit.SignInProvider
   alias PhoenixKit.Users.EmailDomain
   alias PhoenixKit.Users.OAuthConfig
   alias PhoenixKit.Users.Passkeys
@@ -19,27 +20,36 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
   alias PhoenixKit.Utils.Routes
   alias PhoenixKit.Utils.TimeZone
   alias PhoenixKitWeb.Actor
+  alias PhoenixKitWeb.Components.SignInProviderParts, as: Parts
   alias PhoenixKitWeb.Live.Settings.SecurityGate
   alias PhoenixKitWeb.Live.Settings.UrlTabs
 
   require Logger
 
-  # S009: the only OAuth setting keys this page renders as `type="password"`
-  # inputs. The template never echoes the real value into `value=` (see
-  # authorization.html.heex), so an untouched field submits blank on every
-  # `validate_settings`/`save_settings` event — `preserve_unset_secrets/2`
-  # is what keeps that blank from overwriting the real stored secret.
-  # Deliberately NOT `Settings.restricted_setting_keys()`: that list also
-  # covers `aws_access_key_id`/`aws_secret_access_key`, which this page
-  # never renders.
-  @oauth_secret_keys ~w(oauth_google_client_secret oauth_github_client_secret oauth_facebook_app_secret)
+  # The credential settings of every provider in the table, `oauth_<id>_<name>`, whether or not
+  # a handler serves it: what is stored stays safe either way.
+  #
+  # S009: the secrets are the keys this page renders as `type="password"` inputs. The template
+  # never echoes the stored value into `value=`, only one typed here and not saved yet
+  # (`keep_typed_secrets/2`), so an untouched field submits blank. A blank or absent secret
+  # is not written at all, see `drop_blank_secrets/1`. Deliberately NOT
+  # `Settings.restricted_setting_keys()`: that list also covers `aws_access_key_id`/
+  # `aws_secret_access_key`, which this page never renders.
+  @oauth_secrets for {id, fields} <- SignInProvider.table(),
+                     {name, :secret} <- fields,
+                     do: {"oauth_#{id}_#{name}", id}
+  @oauth_secret_keys Enum.map(@oauth_secrets, &elem(&1, 0))
 
   # Not password-masked: a field on the page submits its real (typed) value, and
   # a blank one means the admin emptied it. The fields are on the page only while
   # the master switch is on, so the page holds on to the others itself, see
-  # `keep_absent_ids/2` and `add_unsaved_ids/2`. Trimmed for the same
-  # copy-paste-padding reason as `@oauth_secret_keys`.
-  @oauth_id_keys ~w(oauth_google_client_id oauth_github_client_id oauth_facebook_app_id)
+  # `keep_absent_ids/2`. A save writes only the changed ones, see
+  # `drop_unchanged_ids/2`. Trimmed for the same copy-paste-padding reason as the
+  # secrets.
+  @oauth_ids for {id, fields} <- SignInProvider.table(),
+                 {name, :plain} <- fields,
+                 do: {"oauth_#{id}_#{name}", id}
+  @oauth_id_keys Enum.map(@oauth_ids, &elem(&1, 0))
 
   # `settings.security` on top of the admin gate's own check (`SecurityGate`).
   def mount(params, session, socket) do
@@ -72,6 +82,9 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
       |> assign(:page_section_path, Routes.path("/admin/settings"))
       |> assign(:settings, merged_settings)
       |> assign(:saved_settings, merged_settings)
+      |> assign(:typed_secrets, %{})
+      # The providers this page draws a switch and a key block for.
+      |> assign(:providers, SignInProvider.list())
       |> assign(:changeset, changeset)
       |> assign(:saving, false)
       |> assign(
@@ -174,10 +187,14 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
   end
 
   def handle_event("validate_settings", %{"settings" => settings_params}, socket) do
+    socket = keep_typed_secrets(socket, settings_params)
+
     settings_params =
       settings_params
       |> keep_absent_ids(socket.assigns.settings)
-      |> preserve_unset_secrets(socket.assigns.settings)
+      |> Map.merge(socket.assigns.typed_secrets)
+      # What a blank field shows is the stored secret, not one typed and then erased.
+      |> restore_blank_secrets(socket.assigns.saved_settings)
 
     changeset = Settings.validate_settings(settings_params)
 
@@ -190,19 +207,29 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
   end
 
   def handle_event("save_settings", %{"settings" => settings_params}, socket) do
-    socket = assign(socket, :saving, true)
-    settings_params = add_unsaved_ids(settings_params, socket.assigns)
+    socket = socket |> assign(:saving, true) |> keep_typed_secrets(settings_params)
+    # An ID or a secret that is not on the page may have been changed on it.
+    settings_params =
+      settings_params
+      |> keep_absent_ids(socket.assigns.settings)
+      |> add_absent_secrets(socket.assigns.typed_secrets)
 
     with :ok <- validate_background_color(settings_params),
          :ok <- validate_oauth_secret_formats(settings_params) do
-      do_save_settings(socket, trim_oauth_secrets(settings_params))
+      changes =
+        settings_params
+        |> trim_oauth_secrets()
+        |> drop_blank_secrets()
+        |> drop_unchanged_ids(socket.assigns.saved_settings)
+
+      do_save_settings(socket, changes)
     else
       {:error, message} ->
         {:noreply, socket |> assign(:saving, false) |> put_flash(:error, message)}
     end
   end
 
-  @oauth_providers %{"google" => :google, "github" => :github, "facebook" => :facebook}
+  @oauth_providers Map.new(SignInProvider.table(), fn {id, _} -> {Atom.to_string(id), id} end)
   @media_targets %{
     "logo" => :logo,
     "background" => :background,
@@ -304,25 +331,20 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
   defp validate_background_color(_settings_params), do: :ok
 
   # Gate the save on secret *format* the same way `validate_background_color/1`
-  # gates it on color format — runs on the RAW submitted params, before
-  # `preserve_unset_secrets/2` fills a blank field back in with whatever is
-  # already stored. That ordering matters: an admin saving an unrelated
+  # gates it on color format — runs on the RAW submitted params, never on a
+  # value carried over from the database. That matters: an admin saving an unrelated
   # field (say, project_title) must not suddenly be blocked because an
   # OAuth secret saved before this fix already happens to be short — this
   # only rejects a secret the admin is actively typing right now, never one
   # that is merely being carried forward untouched.
   defp validate_oauth_secret_formats(settings_params) do
-    Enum.reduce_while(@oauth_secret_keys, :ok, fn key, :ok ->
-      case OAuthConfig.validate_secret_format(provider_for_secret_key(key), settings_params[key]) do
+    Enum.reduce_while(@oauth_secrets, :ok, fn {key, id}, :ok ->
+      case OAuthConfig.validate_secret_format(id, settings_params[key]) do
         :ok -> {:cont, :ok}
         {:error, message} -> {:halt, {:error, message}}
       end
     end)
   end
-
-  defp provider_for_secret_key("oauth_google_client_secret"), do: :google
-  defp provider_for_secret_key("oauth_github_client_secret"), do: :github
-  defp provider_for_secret_key("oauth_facebook_app_secret"), do: :facebook
 
   # `validate_secret_format/2` trims before checking length, but that
   # trimmed value never made it to disk on its own — a copy-paste with
@@ -342,20 +364,44 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
     end)
   end
 
-  # S009: the template never renders a real OAuth secret into `value=`
-  # (view-source can't leak it), so an untouched password field arrives here
-  # blank. Blindly assigning that would blank out `@settings` for the key on
-  # the next `validate_settings` event and wipe the stored secret on the
-  # next `save_settings` — this restores the currently-held value for any of
-  # `@oauth_secret_keys` that comes in blank, while a non-blank incoming
-  # value (the admin actively typing a new secret) always wins.
-  defp preserve_unset_secrets(new_params, current_settings) do
+  # S009: an untouched password field arrives blank. The page's copy of the
+  # settings takes the stored secret back, for the placeholder and for "Test
+  # Credentials"; a secret the admin is typing wins.
+  defp restore_blank_secrets(new_params, saved_settings) do
     Enum.reduce(@oauth_secret_keys, new_params, fn key, params ->
       case Map.get(params, key) do
-        value when value in [nil, ""] -> Map.put(params, key, Map.get(current_settings, key, ""))
+        value when value in [nil, ""] -> Map.put(params, key, Map.get(saved_settings, key, ""))
         _value -> params
       end
     end)
+  end
+
+  # What is typed into a secret field and not saved yet goes back into that field: the
+  # browser sets an input without focus to what the page rendered, so a secret would be
+  # gone as soon as another field is changed. Kept too while a switch has the field off
+  # the page. Only what this form submitted, never a stored secret (S009).
+  defp keep_typed_secrets(socket, params) do
+    typed = Map.merge(socket.assigns.typed_secrets, Map.take(params, @oauth_secret_keys))
+    assign(socket, :typed_secrets, typed)
+  end
+
+  # A secret typed before its field left the page is saved like its ID, which would stand
+  # beside the old one otherwise. A half-typed one is left out: it would refuse the save
+  # over a field nobody sees.
+  defp add_absent_secrets(params, typed_secrets) do
+    for {key, id} <- @oauth_secrets,
+        not is_map_key(params, key),
+        secret = typed_secrets[key],
+        OAuthConfig.validate_secret_format(id, secret) == :ok,
+        into: params,
+        do: {key, secret}
+  end
+
+  # A secret is written only when one was typed here. A blank or absent one
+  # is left out of the save, so the stored value stays, also one saved elsewhere
+  # since this page was opened.
+  defp drop_blank_secrets(params) do
+    Map.reject(params, fn {key, value} -> key in @oauth_secret_keys and value in [nil, ""] end)
   end
 
   # The page keeps only what the form submits. Without this, a client ID was lost
@@ -364,25 +410,35 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
     current_settings |> Map.take(@oauth_id_keys) |> Map.merge(new_params)
   end
 
-  # A save writes an absent ID only if it was changed on this page. One nobody
-  # touched is left out: the stored value may be newer than this page's copy.
-  defp add_unsaved_ids(new_params, %{settings: current_settings, saved_settings: saved_settings}) do
-    current_settings
-    |> Map.take(@oauth_id_keys)
-    |> Map.reject(fn {key, value} -> value == saved_settings[key] end)
-    |> Map.merge(new_params)
+  # An ID and its secret are one pair, and a page left open may hold an older one than
+  # is stored. So a save writes an ID, whether its field is on the page or not, only if
+  # it was changed on this page (an emptied one was) or if the provider's secret is
+  # written with it. Blank secrets are gone from `params` by now.
+  defp drop_unchanged_ids(params, saved_settings) do
+    written = for {key, id} <- @oauth_secrets, is_map_key(params, key), do: id
+
+    unchanged =
+      for {key, id} <- @oauth_ids,
+          id not in written,
+          params[key] == saved_settings[key],
+          do: key
+
+    Map.drop(params, unchanged)
   end
 
   defp do_save_settings(socket, settings_params) do
-    settings_params = preserve_unset_secrets(settings_params, socket.assigns.settings)
-
     case Settings.update_settings(settings_params,
            actor_uuid: Actor.uuid(socket),
            source: "settings",
            scope: socket.assigns[:phoenix_kit_current_scope]
          ) do
       {:ok, updated_settings} ->
-        updated_settings = keep_absent_ids(updated_settings, socket.assigns.settings)
+        # The save answers with what it wrote; the page's copy keeps the rest.
+        updated_settings =
+          socket.assigns.saved_settings
+          |> Map.take(@oauth_id_keys ++ @oauth_secret_keys)
+          |> Map.merge(updated_settings)
+
         OAuthConfig.configure_providers()
 
         changeset = Settings.change_settings(updated_settings)
@@ -391,6 +447,7 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
           socket
           |> assign(:settings, updated_settings)
           |> assign(:saved_settings, updated_settings)
+          |> assign(:typed_secrets, %{})
           |> assign(:changeset, changeset)
           |> assign(:saving, false)
           |> put_flash(:info, gettext("Authorization settings updated successfully"))
@@ -490,26 +547,14 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
   # the unsaved in-memory form state (`socket.assigns.settings`) rather than
   # the database — the "Test Credentials" button must validate what the
   # admin just typed, not the last-persisted values.
-  defp oauth_credentials_from_settings(:google, settings) do
-    %{
-      client_id: trim_credential(settings["oauth_google_client_id"]),
-      client_secret: trim_credential(settings["oauth_google_client_secret"])
-    }
+  defp oauth_credentials_from_settings(id, settings) do
+    Map.new(SignInProvider.table()[id], fn {name, _kind} ->
+      {name, trim_credential(settings["oauth_#{id}_#{name}"])}
+    end)
   end
 
-  defp oauth_credentials_from_settings(:github, settings) do
-    %{
-      client_id: trim_credential(settings["oauth_github_client_id"]),
-      client_secret: trim_credential(settings["oauth_github_client_secret"])
-    }
-  end
-
-  defp oauth_credentials_from_settings(:facebook, settings) do
-    %{
-      app_id: trim_credential(settings["oauth_facebook_app_id"]),
-      app_secret: trim_credential(settings["oauth_facebook_app_secret"])
-    }
-  end
+  @doc false
+  def oauth_secret_field?(id, name), do: SignInProvider.table()[id][name] == :secret
 
   # Same padding concern as `trim_oauth_secrets/1`, but on the "Test
   # Credentials" read path: a copy-pasted secret with surrounding

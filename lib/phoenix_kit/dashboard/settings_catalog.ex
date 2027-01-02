@@ -152,10 +152,11 @@ defmodule PhoenixKit.Dashboard.SettingsCatalog do
             "QR Code",
             %{label: "Passkeys", keywords: "webauthn fido biometric"},
             "Login Notifications",
-            %{label: "OAuth Providers", keywords: "sso social"},
-            "Google Sign-In",
-            "GitHub Sign-In",
-            "Facebook Sign-In"
+            %{
+              label: "OAuth Providers",
+              # The providers are declarations, so the page names each by its own name.
+              keywords: "sso social google sign-in github sign-in facebook sign-in"
+            }
           ]
         },
         %{

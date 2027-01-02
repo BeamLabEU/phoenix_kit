@@ -70,6 +70,7 @@ defmodule PhoenixKitWeb.Live.Components.UserSettings do
   alias PhoenixKit.Notifications.Prefs, as: NotificationPrefs
   alias PhoenixKit.Notifications.Types, as: NotificationTypes
   alias PhoenixKit.Settings
+  alias PhoenixKit.SignInProvider
   alias PhoenixKit.Users.ActingLink
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.Scope
@@ -87,6 +88,7 @@ defmodule PhoenixKitWeb.Live.Components.UserSettings do
   alias PhoenixKitWeb.Components.Core.Input, as: CoreInput
   alias PhoenixKitWeb.Components.MediaCanvasViewer
   alias PhoenixKitWeb.Components.ProfileSettingsTabs
+  alias PhoenixKitWeb.Components.SignInProviderParts, as: Parts
   alias PhoenixKitWeb.Users.BotCheck
 
   # `:integrations` deliberately NOT in the default list — unlike every
@@ -252,6 +254,7 @@ defmodule PhoenixKitWeb.Live.Components.UserSettings do
       |> assign_start_page()
       |> assign_new(:trigger_submit, fn -> false end)
       |> assign_new(:oauth_providers, fn -> OAuth.get_user_oauth_providers(user.uuid) end)
+      |> assign_new(:served_providers, fn -> SignInProvider.list() end)
       |> assign_new(:oauth_available, fn -> OAuthAvailability.oauth_available?() end)
       |> assign_new(:available_providers, fn ->
         oauth_providers = OAuth.get_user_oauth_providers(user.uuid)
@@ -502,7 +505,9 @@ defmodule PhoenixKitWeb.Live.Components.UserSettings do
       socket
       |> assign(
         :oauth_info_message,
-        gettext("Redirecting to %{provider}…", provider: format_provider_name(provider))
+        gettext("Redirecting to %{provider}…",
+          provider: Parts.name(socket.assigns.served_providers, provider)
+        )
       )
       |> redirect(external: oauth_url)
 
@@ -525,7 +530,7 @@ defmodule PhoenixKitWeb.Live.Components.UserSettings do
             |> assign(
               :oauth_success_message,
               gettext("%{provider} account disconnected successfully",
-                provider: format_provider_name(provider)
+                provider: Parts.name(socket.assigns.served_providers, provider)
               )
             )
             |> assign(:oauth_error_message, nil)
@@ -555,12 +560,12 @@ defmodule PhoenixKitWeb.Live.Components.UserSettings do
         if user.hashed_password == nil do
           gettext(
             "Cannot disconnect %{provider}. This is your only sign-in method. Please set a password or connect another provider first.",
-            provider: format_provider_name(provider)
+            provider: Parts.name(socket.assigns.served_providers, provider)
           )
         else
           gettext(
             "Cannot disconnect %{provider}. Please ensure you have at least one sign-in method available.",
-            provider: format_provider_name(provider)
+            provider: Parts.name(socket.assigns.served_providers, provider)
           )
         end
 
@@ -969,9 +974,8 @@ defmodule PhoenixKitWeb.Live.Components.UserSettings do
       OAuthAvailability.configured_providers_cached()
       |> Enum.map(&Atom.to_string/1)
 
-    ["google", "github"]
-    |> Enum.reject(&(&1 in connected))
-    |> Enum.filter(&(&1 in configured))
+    # Facebook is not offered for connecting here.
+    Enum.reject(configured, &(&1 == "facebook" or &1 in connected))
   end
 
   defp can_disconnect_provider?(user, _provider) do
@@ -1034,10 +1038,8 @@ defmodule PhoenixKitWeb.Live.Components.UserSettings do
   defp custom_field_params(%{params: %{"custom_fields" => typed}}) when is_map(typed), do: typed
   defp custom_field_params(_form), do: %{}
 
-  defp format_provider_name("google"), do: "Google"
-  defp format_provider_name("apple"), do: "Apple"
-  defp format_provider_name("github"), do: "GitHub"
-  defp format_provider_name(provider), do: String.capitalize(provider)
+  # The provider of a stored link, if one is served here.
+  defp served_provider(served, id), do: Enum.find(served, &(Atom.to_string(&1.id) == id))
 
   @impl Phoenix.LiveComponent
   def render(assigns) do
@@ -1569,18 +1571,18 @@ defmodule PhoenixKitWeb.Live.Components.UserSettings do
                 <%= for provider <- @oauth_providers do %>
                   <div class="flex items-center justify-between p-3 bg-base-200 rounded-lg">
                     <div class="flex items-center gap-3">
-                      <%= case provider.provider do %>
-                        <% "google" -> %>
-                          <.icon name="hero-globe-alt" class="w-5 h-5" />
-                        <% "apple" -> %>
+                      <%= cond do %>
+                        <% served = served_provider(@served_providers, provider.provider) -> %>
+                          <Parts.provider_icon provider={served} />
+                        <% provider.provider == "apple" -> %>
                           <.icon name="hero-device-phone-mobile" class="w-5 h-5" />
-                        <% "github" -> %>
-                          <.icon name="hero-code-bracket" class="w-5 h-5" />
-                        <% _ -> %>
+                        <% true -> %>
                           <.icon name="hero-link" class="w-5 h-5" />
                       <% end %>
                       <div>
-                        <span class="font-medium">{format_provider_name(provider.provider)}</span>
+                        <span class="font-medium">
+                          {Parts.name(@served_providers, provider.provider)}
+                        </span>
                         <div class="text-xs text-base-content/60">
                           {provider.provider_email || @current_email}
                         </div>
@@ -1617,7 +1619,9 @@ defmodule PhoenixKitWeb.Live.Components.UserSettings do
                     class="btn btn-outline"
                   >
                     <.icon name="hero-plus" class="w-4 h-4 mr-1" />
-                    {gettext("Connect %{provider}", provider: format_provider_name(provider))}
+                    {gettext("Connect %{provider}",
+                      provider: Parts.name(@served_providers, provider)
+                    )}
                   </button>
                 <% end %>
               </div>

@@ -16,6 +16,8 @@ defmodule PhoenixKitWeb.Live.Settings.AuthorizationOAuthSecretValidationTest do
 
   setup do
     {:ok, _} = Settings.update_setting("oauth_enabled", "true")
+    # A secret field is on the page only for a provider that is on.
+    {:ok, _} = Settings.update_setting("oauth_google_enabled", "true")
     :ok
   end
 

@@ -161,7 +161,7 @@ defmodule PhoenixKitWeb.Live.Settings.AuthorizationOAuthMasterSwitchTest do
       assert_stored(@secrets)
     end
 
-    # Only the IDs are checked: the half-typed secret itself is saved, here as before.
+    # The switch-off takes the secret's field off the page, so the half-typed one is not sent.
     test "a half-typed secret does not stop OAuth from being switched off", %{conn: conn} do
       view = open_page(conn)
       edit(view, %{"oauth_google_client_secret" => "abc"})

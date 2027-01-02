@@ -172,11 +172,7 @@ defmodule PhoenixKit.Users.OAuthConfig do
           client_secret: credentials.client_secret
         ]
 
-        Config.UeberAuth.set_provider_strategy_config(
-          :google,
-          Ueberauth.Strategy.Google.OAuth,
-          config
-        )
+        Config.UeberAuth.merge_provider_strategy_config(Ueberauth.Strategy.Google.OAuth, config)
 
         Logger.info("OAuth: Configured Google OAuth provider")
       else
@@ -197,11 +193,7 @@ defmodule PhoenixKit.Users.OAuthConfig do
           client_secret: credentials.client_secret
         ]
 
-        Config.UeberAuth.set_provider_strategy_config(
-          :github,
-          Ueberauth.Strategy.Github.OAuth,
-          config
-        )
+        Config.UeberAuth.merge_provider_strategy_config(Ueberauth.Strategy.Github.OAuth, config)
 
         Logger.info("OAuth: Configured GitHub OAuth provider")
       else
@@ -222,11 +214,7 @@ defmodule PhoenixKit.Users.OAuthConfig do
           client_secret: credentials.app_secret
         ]
 
-        Config.UeberAuth.set_provider_strategy_config(
-          :facebook,
-          Ueberauth.Strategy.Facebook.OAuth,
-          config
-        )
+        Config.UeberAuth.merge_provider_strategy_config(Ueberauth.Strategy.Facebook.OAuth, config)
 
         Logger.info("OAuth: Configured Facebook OAuth provider")
       else

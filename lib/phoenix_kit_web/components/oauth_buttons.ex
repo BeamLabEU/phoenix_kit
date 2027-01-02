@@ -1,6 +1,7 @@
 defmodule PhoenixKitWeb.Components.OAuthButtons do
   @moduledoc """
-  OAuth authentication buttons component for Google, GitHub, and Facebook Sign-In.
+  OAuth authentication buttons component: one button per provider, with the name and logo the
+  provider declares (`PhoenixKit.SignInProvider`).
 
   This component automatically checks if OAuth is available and configured.
   If OAuth is not available (dependencies not installed or not enabled in settings),
@@ -11,7 +12,7 @@ defmodule PhoenixKitWeb.Components.OAuthButtons do
   use Gettext, backend: PhoenixKitWeb.Gettext
   alias PhoenixKit.Users.OAuthAvailability
   alias PhoenixKit.Utils.Routes
-  alias PhoenixKitWeb.Components.Core.Icons
+  alias PhoenixKitWeb.Components.SignInProviderParts, as: Parts
 
   @doc """
   Renders OAuth provider buttons for authentication.
@@ -41,7 +42,7 @@ defmodule PhoenixKitWeb.Components.OAuthButtons do
     # dropped rather than handed to the callback's session stash.
     assigns =
       assigns
-      |> assign(:providers, OAuthAvailability.configured_providers_cached())
+      |> assign(:providers, Parts.providers(OAuthAvailability.configured_providers_cached()))
       |> assign(:return_query, oauth_return_query(assigns[:return_to]))
 
     ~H"""
@@ -54,21 +55,16 @@ defmodule PhoenixKitWeb.Components.OAuthButtons do
         <%!-- OAuth routes are non-localized, so we use locale: :none --%>
         <.link
           :for={provider <- @providers}
-          href={Routes.path("/users/auth/#{provider}", locale: :none) <> @return_query}
+          href={Routes.path("/users/auth/#{provider.id}", locale: :none) <> @return_query}
           class="btn btn-outline w-full flex items-center justify-center gap-2 hover:bg-base-200 transition-all hover:scale-[1.02] active:scale-[0.98]"
         >
-          <.provider_icon provider={provider} />
-          <span>{continue_label(provider)}</span>
+          <Parts.provider_icon provider={provider} />
+          <span>{gettext("Continue with %{provider}", provider: provider.name)}</span>
         </.link>
       </div>
     </div>
     """
   end
-
-  # Brand names stay inside the sentence so each one remains its own msgid.
-  defp continue_label(:google), do: gettext("Continue with Google")
-  defp continue_label(:github), do: gettext("Continue with GitHub")
-  defp continue_label(:facebook), do: gettext("Continue with Facebook")
 
   @doc """
   One compact button per provider that has credentials, named by the provider alone
@@ -83,35 +79,22 @@ defmodule PhoenixKitWeb.Components.OAuthButtons do
   attr :return_to, :string, default: nil
 
   def provider_links(assigns) do
-    assigns = assign(assigns, :return_query, oauth_return_query(assigns[:return_to]))
+    assigns =
+      assigns
+      |> assign(:providers, Parts.providers(assigns.providers))
+      |> assign(:return_query, oauth_return_query(assigns[:return_to]))
 
     ~H"""
     <.link
       :for={provider <- @providers}
-      href={Routes.path("/users/auth/#{provider}", locale: :none) <> @return_query}
+      href={Routes.path("/users/auth/#{provider.id}", locale: :none) <> @return_query}
       class="btn btn-outline w-full gap-2"
     >
-      <.provider_icon provider={provider} />
-      <span>{provider_name(provider)}</span>
+      <Parts.provider_icon provider={provider} />
+      <span>{provider.name}</span>
     </.link>
     """
   end
-
-  attr :provider, :atom, required: true
-
-  defp provider_icon(%{provider: :google} = assigns),
-    do: ~H(<Icons.icon_google class="w-5 h-5" />)
-
-  defp provider_icon(%{provider: :github} = assigns),
-    do: ~H(<Icons.icon_github class="w-5 h-5" />)
-
-  defp provider_icon(%{provider: :facebook} = assigns),
-    do: ~H(<Icons.icon_facebook class="w-5 h-5" />)
-
-  # Brand names, not translated.
-  defp provider_name(:google), do: "Google"
-  defp provider_name(:github), do: "GitHub"
-  defp provider_name(:facebook), do: "Facebook"
 
   defp oauth_return_query(return_to) do
     if is_binary(return_to) and Routes.local_path?(return_to) do

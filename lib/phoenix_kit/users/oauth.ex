@@ -16,6 +16,7 @@ if Code.ensure_loaded?(Ueberauth) do
     alias PhoenixKit.Users.Auth
     alias PhoenixKit.Users.Auth.User
     alias PhoenixKit.Users.EmailProof
+    alias PhoenixKit.Users.OAuth.Identity
     alias PhoenixKit.Users.OAuthProvider
     alias PhoenixKit.Users.RateLimiter
     alias PhoenixKit.Users.Referrals
@@ -29,7 +30,34 @@ if Code.ensure_loaded?(Ueberauth) do
     Handles OAuth callback from Ueberauth.
     """
     def handle_oauth_callback(%Ueberauth.Auth{} = auth, opts \\ []) do
-      oauth_data = extract_oauth_data(auth)
+      provider = to_string(auth.provider)
+      sign_in(provider, identity_from_auth(provider, auth), opts)
+    end
+
+    @doc false
+    # The account side of one sign-in through `provider`: find, link or create, in one
+    # transaction. The provider's name and the whole `identity` are checked before
+    # anything happens.
+    def sign_in(provider, %Identity{} = identity, opts \\ []) when is_binary(provider) do
+      with :ok <- check_provider(provider),
+           :ok <- Identity.validate(identity) do
+        sign_in_checked(account_data(provider, identity), opts)
+      else
+        {:error, field, error} -> {:error, refused_identity(field, error)}
+      end
+    end
+
+    # The link table takes only these, and it is written after the confirmation
+    # mail of a new account has left.
+    defp check_provider(provider) do
+      if provider in OAuthProvider.supported_providers(),
+        do: :ok,
+        else:
+          {:error, :provider,
+           {"must be one of: #{Enum.join(OAuthProvider.supported_providers(), ", ")}", []}}
+    end
+
+    defp sign_in_checked(oauth_data, opts) do
       track_geolocation = Keyword.get(opts, :track_geolocation, false)
       ip_address = Keyword.get(opts, :ip_address)
       referral_code = Keyword.get(opts, :referral_code)
@@ -39,7 +67,7 @@ if Code.ensure_loaded?(Ueberauth) do
 
       Revocation.transaction(fn ->
         with {:ok, user, status} <-
-               find_or_create_user(oauth_data, track_geolocation, ip_address, first_owner),
+               resolve_account(oauth_data, track_geolocation, ip_address, first_owner),
              {:ok, _provider} <- link_oauth_provider(user, oauth_data),
              {:ok, user} <- maybe_fill_google_email(user, oauth_data),
              {:ok, user} <- maybe_save_oauth_avatar(user, oauth_data),
@@ -68,8 +96,8 @@ if Code.ensure_loaded?(Ueberauth) do
     defp proves_address?(%{provider: "facebook"}, _user), do: false
 
     defp proves_address?(oauth_data, %User{email: email}) do
-      provider_asserts_verified_email?(oauth_data) and
-        normalize_email(oauth_data[:email]) == normalize_email(email)
+      oauth_data.email_verified == true and oauth_data.vouches_for_address == true and
+        normalize_email(oauth_data.email) == normalize_email(email)
     end
 
     @doc """
@@ -94,6 +122,8 @@ if Code.ensure_loaded?(Ueberauth) do
     setting (default `true`) for a deployment whose provider does not surface a
     verification claim; it is a deliberate, operator-visible decision rather
     than a silent default.
+
+    The claim is read from `oauth_data.raw_info`.
     """
     def find_or_create_user(
           oauth_data,
@@ -101,6 +131,19 @@ if Code.ensure_loaded?(Ueberauth) do
           ip_address \\ nil,
           first_owner \\ Setup.public_claim()
         ) do
+      claims =
+        claims(
+          Map.get(oauth_data, :provider),
+          Map.get(oauth_data, :email),
+          Map.get(oauth_data, :raw_info)
+        )
+
+      oauth_data
+      |> Map.merge(claims)
+      |> resolve_account(track_geolocation, ip_address, first_owner)
+    end
+
+    defp resolve_account(oauth_data, track_geolocation, ip_address, first_owner) do
       cond do
         linked_user = user_by_provider_identity(oauth_data) ->
           found(linked_user)
@@ -198,11 +241,22 @@ if Code.ensure_loaded?(Ueberauth) do
     # True when the provider states it verified the address, or when the
     # operator has explicitly turned the requirement off.
     defp email_ownership_proven?(oauth_data) do
-      not require_verified_email?() or provider_asserts_verified_email?(oauth_data)
+      not require_verified_email?() or oauth_data.email_verified == true
     end
 
     defp require_verified_email? do
       PhoenixKit.Settings.get_boolean_setting("oauth_require_verified_email", true)
+    end
+
+    @doc false
+    # The two flags of `Identity` as the raw answer of a provider gives them, by
+    # PhoenixKit's rules for the providers it knows. Facebook's claim is about the
+    # account, so it never vouches for an address.
+    def claims(provider, email, raw_info) do
+      verified? =
+        provider_asserts_verified_email?(%{provider: provider, email: email, raw_info: raw_info})
+
+      %{email_verified: verified?, vouches_for_address: verified? and provider != "facebook"}
     end
 
     # Reads the provider's own verification claim out of the raw callback
@@ -211,15 +265,19 @@ if Code.ensure_loaded?(Ueberauth) do
     defp provider_asserts_verified_email?(%{provider: "github"} = oauth_data) do
       address = normalize_email(oauth_data[:email])
 
-      oauth_data
-      |> raw_user()
-      |> fetch_claim(:emails)
-      |> List.wrap()
-      |> Enum.any?(fn entry ->
-        is_map(entry) and
-          normalize_email(fetch_claim(entry, :email)) == address and
-          truthy?(fetch_claim(entry, :verified))
-      end)
+      listed =
+        oauth_data
+        |> raw_user()
+        |> fetch_claim(:emails)
+        |> List.wrap()
+
+      # Without an address an entry without one would match it.
+      is_binary(address) and
+        Enum.any?(listed, fn entry ->
+          is_map(entry) and
+            normalize_email(fetch_claim(entry, :email)) == address and
+            truthy?(fetch_claim(entry, :verified))
+        end)
     end
 
     # Facebook's `verified` is an ACCOUNT-level flag, not a per-address one —
@@ -392,7 +450,9 @@ if Code.ensure_loaded?(Ueberauth) do
       |> OAuthProvider.changeset(attrs)
       |> Repo.insert(
         on_conflict: {:replace_all_except, kept_on_relink(oauth_data)},
-        conflict_target: [:user_uuid, :provider]
+        conflict_target: [:user_uuid, :provider],
+        # The parameters are the tokens.
+        log: false
       )
     end
 
@@ -430,20 +490,50 @@ if Code.ensure_loaded?(Ueberauth) do
 
     # Private functions
 
-    defp extract_oauth_data(%Ueberauth.Auth{} = auth) do
-      %{
-        provider: to_string(auth.provider),
-        provider_uid: to_string(auth.uid),
-        email: auth.info.email,
-        first_name: auth.info.first_name,
-        last_name: auth.info.last_name,
-        image: auth.info.image,
-        # FIXED: Use dot notation for struct fields (structs don't implement Access behaviour)
-        access_token: auth.credentials.token,
-        refresh_token: auth.credentials.refresh_token,
-        token_expires_at: get_token_expires_at(auth.credentials),
-        raw_info: get_raw_info(auth.extra)
-      }
+    @doc false
+    # A strategy's answer as an `Identity`, with the flags by `claims/3`. PhoenixKit's sign-in
+    # handlers use it too.
+    def identity_from_auth(provider, %Ueberauth.Auth{} = auth) do
+      raw_info = get_raw_info(auth.extra)
+      # Nothing is decided from what is no map, and there is no place to keep it.
+      raw = if is_map(raw_info) and not is_struct(raw_info), do: raw_info, else: %{}
+
+      struct!(
+        %Identity{
+          provider_uid: to_string(auth.uid),
+          email: auth.info.email,
+          first_name: auth.info.first_name,
+          last_name: auth.info.last_name,
+          image: auth.info.image,
+          access_token: auth.credentials.token,
+          refresh_token: auth.credentials.refresh_token,
+          token_expires_at: get_token_expires_at(auth.credentials),
+          raw: raw
+        },
+        claims(provider, auth.info.email, raw)
+      )
+    end
+
+    # The shape the account rules and the link writer take: the identity, with
+    # its `raw` under the name the public functions use and the flags made exact.
+    defp account_data(provider, %Identity{} = identity) do
+      identity
+      |> Map.from_struct()
+      |> Map.merge(%{
+        provider: provider,
+        raw_info: identity.raw,
+        email_verified: identity.email_verified == true,
+        vouches_for_address: identity.vouches_for_address == true
+      })
+    end
+
+    # Shaped as the refusal of the link row is, so that a caller handles it like
+    # any other refused write. It holds no value of the identity.
+    defp refused_identity(field, {message, opts}) do
+      %OAuthProvider{}
+      |> Ecto.Changeset.change()
+      |> Ecto.Changeset.add_error(field, message, opts)
+      |> Map.put(:action, :insert)
     end
 
     # Helper to safely extract raw_info from extra struct
@@ -476,7 +566,7 @@ if Code.ensure_loaded?(Ueberauth) do
         # treated as proven, so a squatted one cannot be laundered into a
         # confirmed local account.
         {:ok, user} ->
-          if provider_asserts_verified_email?(oauth_data) do
+          if oauth_data.email_verified == true do
             maybe_confirm_user(user, oauth_data, new_account: true)
           else
             deliver_oauth_confirmation(user)
@@ -538,34 +628,11 @@ if Code.ensure_loaded?(Ueberauth) do
     defp build_raw_data(oauth_data) do
       %{
         image: oauth_data[:image],
-        raw_info: serialize_raw_info(oauth_data[:raw_info])
+        raw_info: Identity.stored_raw(oauth_data[:raw_info])
       }
       |> Enum.reject(fn {_k, v} -> is_nil(v) end)
       |> Enum.into(%{})
     end
-
-    defp serialize_raw_info(nil), do: %{}
-
-    defp serialize_raw_info(raw_info) when is_map(raw_info) do
-      Enum.into(raw_info, %{}, fn {key, value} ->
-        {key, serialize_value(value)}
-      end)
-    end
-
-    defp serialize_raw_info(raw_info), do: raw_info
-
-    # Serialize OAuth2.AccessToken if present
-    defp serialize_value(%OAuth2.AccessToken{} = token) do
-      %{
-        access_token: token.access_token,
-        refresh_token: token.refresh_token,
-        expires_at: token.expires_at,
-        token_type: token.token_type,
-        other_params: token.other_params
-      }
-    end
-
-    defp serialize_value(value), do: value
 
     # A referral code on the callback is a SIGN-UP code: it is honoured only for
     # the account this callback has just created.

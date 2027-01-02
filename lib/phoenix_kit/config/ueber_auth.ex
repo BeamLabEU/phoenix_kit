@@ -330,6 +330,16 @@ defmodule PhoenixKit.Config.UeberAuth do
     :ok
   end
 
+  @doc false
+  # Adds `opts` to a strategy's configuration and keeps what else is there: a site or a test may
+  # have set it. Used by the loader and by PhoenixKit's sign-in handlers.
+  def merge_provider_strategy_config(strategy_module, opts) when is_list(opts) do
+    current = Application.get_env(:ueberauth, strategy_module)
+    current = if Keyword.keyword?(current), do: current, else: []
+
+    Application.put_env(:ueberauth, strategy_module, Keyword.merge(current, opts))
+  end
+
   # Helper function to get the default base path based on URL prefix
   defp get_default_base_path do
     url_prefix = Config.get_url_prefix()
