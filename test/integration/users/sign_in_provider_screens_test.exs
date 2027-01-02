@@ -495,6 +495,16 @@ defmodule PhoenixKit.Integration.Users.SignInProviderScreensTest do
       end
     end
 
+    test "typed and the switch turned off and on again: the test button tries it", %{conn: conn} do
+      view = authorization(conn)
+      edit(view, %{"oauth_github_client_secret" => "half"})
+      edit(view, %{"oauth_github_enabled" => "false"})
+      edit(view, %{"oauth_github_enabled" => "true"})
+
+      page = view |> element(~s(button[phx-value-provider="github"])) |> render_click()
+      assert page =~ "GitHub secret looks too short to be real"
+    end
+
     test "a page left open does not put an old secret over a newer one", %{conn: conn} do
       view = authorization(conn)
       set("oauth_github_client_secret", "newer-github-secret-9876543210")
