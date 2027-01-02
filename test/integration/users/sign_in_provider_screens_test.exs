@@ -522,6 +522,21 @@ defmodule PhoenixKit.Integration.Users.SignInProviderScreensTest do
       assert stored("oauth_github_client_secret") == "newer-github-secret-9876543210"
     end
 
+    test "a secret typed on a page left open is written with the ID it was typed for", context do
+      view = authorization(context.conn)
+      google = stored("oauth_google_client_id")
+      set("oauth_google_client_id", "newer-google-id")
+      set("oauth_github_client_id", "newer-github-id")
+      set("oauth_github_client_secret", "newer-github-secret-9876543210")
+      save(view, %{"oauth_github_client_secret" => "rotated-github-secret-0123456789"})
+
+      assert stored("oauth_github_client_id") == "github-client-id"
+      assert stored("oauth_github_client_secret") == "rotated-github-secret-0123456789"
+      # Another provider's pair is not touched.
+      refute google == "newer-google-id"
+      assert stored("oauth_google_client_id") == "newer-google-id"
+    end
+
     test "spaces around an ID are no change, also on the next save", %{conn: conn} do
       view = authorization(conn)
       set("oauth_github_client_id", "newer-github-id")

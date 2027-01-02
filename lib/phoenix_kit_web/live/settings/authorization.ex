@@ -45,9 +45,10 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
   # `keep_absent_ids/2`. A save writes only the changed ones, see
   # `drop_unchanged_ids/2`. Trimmed for the same copy-paste-padding reason as the
   # secrets.
-  @oauth_id_keys for {id, fields} <- SignInProvider.table(),
-                     {name, :plain} <- fields,
-                     do: "oauth_#{id}_#{name}"
+  @oauth_ids for {id, fields} <- SignInProvider.table(),
+                 {name, :plain} <- fields,
+                 do: {"oauth_#{id}_#{name}", id}
+  @oauth_id_keys Enum.map(@oauth_ids, &elem(&1, 0))
 
   # `settings.security` on top of the admin gate's own check (`SecurityGate`).
   def mount(params, session, socket) do
@@ -380,14 +381,20 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
     current_settings |> Map.take(@oauth_id_keys) |> Map.merge(new_params)
   end
 
-  # A save writes an ID only if it was changed on this page, whether its field is on
-  # the page or not. One nobody touched is left out: the stored value may be newer
-  # than this page's copy, and an old ID beside a newer secret breaks the sign-in.
-  # An emptied one differs, so it is written.
+  # An ID and its secret are one pair, and a page left open may hold an older one than
+  # is stored. So a save writes an ID, whether its field is on the page or not, only if
+  # it was changed on this page (an emptied one was) or if the provider's secret is
+  # written with it. Blank secrets are gone from `params` by now.
   defp drop_unchanged_ids(params, saved_settings) do
-    Map.reject(params, fn {key, value} ->
-      key in @oauth_id_keys and value == saved_settings[key]
-    end)
+    written = for {key, id} <- @oauth_secrets, is_map_key(params, key), do: id
+
+    unchanged =
+      for {key, id} <- @oauth_ids,
+          id not in written,
+          params[key] == saved_settings[key],
+          do: key
+
+    Map.drop(params, unchanged)
   end
 
   defp do_save_settings(socket, settings_params) do
