@@ -30,8 +30,9 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
   # a handler serves it: what is stored stays safe either way.
   #
   # S009: the secrets are the keys this page renders as `type="password"` inputs. The template
-  # never echoes the stored value into `value=`, so an untouched field submits blank. A blank
-  # or absent secret is not written at all, see `drop_blank_secrets/1`. Deliberately NOT
+  # never echoes the stored value into `value=`, only one typed here and not saved yet
+  # (`keep_typed_secrets/2`), so an untouched field submits blank. A blank or absent secret
+  # is not written at all, see `drop_blank_secrets/1`. Deliberately NOT
   # `Settings.restricted_setting_keys()`: that list also covers `aws_access_key_id`/
   # `aws_secret_access_key`, which this page never renders.
   @oauth_secrets for {id, fields} <- SignInProvider.table(),
@@ -81,6 +82,7 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
       |> assign(:page_section_path, Routes.path("/admin/settings"))
       |> assign(:settings, merged_settings)
       |> assign(:saved_settings, merged_settings)
+      |> assign(:typed_secrets, %{})
       # The providers this page draws a switch and a key block for.
       |> assign(:providers, SignInProvider.list())
       |> assign(:changeset, changeset)
@@ -185,6 +187,8 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
   end
 
   def handle_event("validate_settings", %{"settings" => settings_params}, socket) do
+    socket = keep_typed_secrets(socket, settings_params)
+
     settings_params =
       settings_params
       |> keep_absent_ids(socket.assigns.settings)
@@ -202,7 +206,7 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
   end
 
   def handle_event("save_settings", %{"settings" => settings_params}, socket) do
-    socket = assign(socket, :saving, true)
+    socket = socket |> assign(:saving, true) |> keep_typed_secrets(settings_params)
     # An ID that is not on the page may have been changed on it.
     settings_params = keep_absent_ids(settings_params, socket.assigns.settings)
 
@@ -368,6 +372,13 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
     end)
   end
 
+  # What is typed into a secret field and not saved yet goes back into that field: the
+  # browser sets an input without focus to what the page rendered, so a secret would be
+  # gone as soon as another field is changed. Only what this form submitted, never a
+  # stored secret (S009).
+  defp keep_typed_secrets(socket, params),
+    do: assign(socket, :typed_secrets, Map.take(params, @oauth_secret_keys))
+
   # A secret is written only when the form submitted one. A blank or absent one
   # is left out of the save, so the stored value stays, also one saved elsewhere
   # since this page was opened.
@@ -418,6 +429,7 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
           socket
           |> assign(:settings, updated_settings)
           |> assign(:saved_settings, updated_settings)
+          |> assign(:typed_secrets, %{})
           |> assign(:changeset, changeset)
           |> assign(:saving, false)
           |> put_flash(:info, gettext("Authorization settings updated successfully"))

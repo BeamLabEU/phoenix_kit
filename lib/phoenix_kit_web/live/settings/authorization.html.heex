@@ -470,7 +470,7 @@
                           <.input
                             type="password"
                             name={"settings[#{key}]"}
-                            value=""
+                            value={@typed_secrets[key] || ""}
                             autocomplete="new-password"
                             label={Parts.label(provider, field)}
                             placeholder={

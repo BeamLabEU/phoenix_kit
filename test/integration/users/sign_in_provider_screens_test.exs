@@ -406,6 +406,33 @@ defmodule PhoenixKit.Integration.Users.SignInProviderScreensTest do
       end
     end
 
+    # The browser puts into an input without focus what the page rendered, so a typed secret
+    # is lost at the next change unless the page gives it back.
+    test "typed before another field is changed: it stays in its field and is saved", context do
+      view = authorization(context.conn)
+      typed = "typed-github-secret-0123456789"
+
+      edit(view, %{"oauth_github_client_secret" => typed})
+      edit(view, %{"oauth_github_client_id" => "another-github-id"})
+      edit(view, %{"oauth_google_client_id" => "another-google-id"})
+      assert has_element?(view, secret_input(:github, :client_secret) <> ~s([value="#{typed}"]))
+
+      refute save(view) =~ typed
+      assert stored("oauth_github_client_secret") == typed
+      assert stored("oauth_github_client_id") == "another-github-id"
+    end
+
+    test "half-typed: a refused save keeps it in its field", %{conn: conn} do
+      view = authorization(conn)
+      before = stored("oauth_github_client_secret")
+
+      page = view |> settings_form(%{"oauth_github_client_secret" => "abc"}) |> render_submit()
+
+      refute page =~ "Authorization settings updated successfully"
+      assert has_element?(view, secret_input(:github, :client_secret) <> ~s([value="abc"]))
+      assert stored("oauth_github_client_secret") == before
+    end
+
     test "typed and erased again: the stored one stays", %{conn: conn} do
       view = authorization(conn)
       edit(view, %{"oauth_github_client_secret" => "half"})
