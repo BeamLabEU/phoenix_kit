@@ -346,6 +346,8 @@ defmodule PhoenixKit.SignInProviderTest do
 
     for {label, fun, status} <- [
           {"a conn without a redirect", quote(do: & &1), nil},
+          {"a redirect status that names no address", quote(do: &Plug.Conn.put_status(&1, 302)),
+           nil},
           {"a page of its own", quote(do: &Plug.Conn.send_resp(&1, 200, "x")), 200},
           {"something else", quote(do: fn _ -> :ok end), nil},
           {"a raise", quote(do: fn _ -> raise "the-secret" end), nil},

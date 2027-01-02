@@ -4,7 +4,7 @@ defmodule PhoenixKit.Integration.Users.OAuthSignInFlowTest do
   the session keys, where the person lands, "add account", the refusals and the log. The real
   Ueberauth strategies run against a fake provider.
 
-  "changes with the seam" pins the behaviour that is going to be changed on purpose.
+  "changes with the seam" pins what the provider handlers changed on purpose.
   """
   use PhoenixKitWeb.ConnCase, async: false
 
@@ -15,11 +15,13 @@ defmodule PhoenixKit.Integration.Users.OAuthSignInFlowTest do
   import PhoenixKit.Test.OAuthSignInHelpers
 
   alias PhoenixKit.ModuleRegistry
+  alias PhoenixKit.SignInProvider.Github
   alias PhoenixKit.Test.FakeOAuthProvider
   alias PhoenixKit.Test.ManagedOrganizationFixtures, as: Orgs
   alias PhoenixKit.Test.RateLimitIsolation
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.User
+  alias PhoenixKit.Users.Auth.UserToken
   alias PhoenixKit.Users.OAuthConfig
   alias PhoenixKit.Users.OAuthProvider
   alias PhoenixKit.Users.RateLimiter
@@ -45,6 +47,49 @@ defmodule PhoenixKit.Integration.Users.OAuthSignInFlowTest do
       send(self(), {:use_code, code, user_uuid})
       {:ok, %{code: code, user_uuid: user_uuid}}
     end
+  end
+
+  # A module that serves GitHub. A test may say what a phase does; otherwise it is the
+  # flow of PhoenixKit's own handler.
+  defmodule ModuleHandler do
+    @moduledoc false
+    @behaviour PhoenixKit.SignInProvider.Handler
+
+    @impl true
+    def request(conn, context), do: answer(:request, conn, context)
+    @impl true
+    def callback(conn, context), do: answer(:callback, conn, context)
+
+    defp answer(phase, conn, context) do
+      send(self(), {:module_handler, phase})
+
+      case Process.get(phase) do
+        nil -> apply(Github, phase, [conn, context])
+        answer -> answer.(conn)
+      end
+    end
+  end
+
+  defmodule GithubModule do
+    @moduledoc false
+    def sign_in_providers do
+      credential = fn name ->
+        %{name: name, label: fn -> "#{name}" end, hint: fn -> "hint" end}
+      end
+
+      [
+        %{
+          id: :github,
+          name: "Module GitHub",
+          icon: &__MODULE__.nothing/1,
+          handler: ModuleHandler,
+          credentials: [credential.(:client_id), credential.(:client_secret)],
+          setup: &__MODULE__.nothing/1
+        }
+      ]
+    end
+
+    def nothing(_assigns), do: nil
   end
 
   setup %{conn: conn} do
@@ -532,16 +577,6 @@ defmodule PhoenixKit.Integration.Users.OAuthSignInFlowTest do
                    "Please contact your administrator."
       end
     end
-
-    test "an unknown provider, in both phases", %{conn: conn} do
-      for path <- [auth_path("twitter"), callback_path("twitter")] do
-        {conn, _log} = with_log(fn -> get(conn, path, %{"code" => "x"}) end)
-
-        assert_refused(conn)
-        assert flash(conn, :error) == "Unknown OAuth provider: twitter"
-        assert provider_requests() == []
-      end
-    end
   end
 
   # ── Back without a sign-in ─────────────────────────────────────────
@@ -633,82 +668,106 @@ defmodule PhoenixKit.Integration.Users.OAuthSignInFlowTest do
     end
   end
 
-  # ── What is going to change on purpose ─────────────────────────────
+  # ── Changed on purpose ─────────────────────────────────────────────
 
   describe "changes with the seam" do
-    # Becomes: the return checks both switches and the keys again and refuses.
-    for {name, key, value} <- [
-          {"the site's switch", "oauth_enabled", "false"},
-          {"the provider's switch", "oauth_google_enabled", "false"},
-          {"the keys", "oauth_google_client_secret", ""}
+    for {name, key, value, message} <- [
+          {"the site's switch", "oauth_enabled", "false",
+           "OAuth authentication is currently disabled. " <>
+             "Please contact your administrator to enable it."},
+          {"the provider's switch", "oauth_google_enabled", "false",
+           "OAuth provider 'google' is currently disabled."},
+          {"the keys", "oauth_google_client_secret", "",
+           "OAuth provider 'google' is not configured. Please contact your administrator."}
         ] do
-      test "#{name} taken away while the person is at the provider still signs in", %{
+      test "#{name} taken away while the person is at the provider signs nobody in", %{
         conn: conn
       } do
-        conn =
-          sign_in(conn, FakeOAuthProvider.person(:google),
-            between: fn conn ->
-              set(unquote(key), unquote(value))
-              :ok = OAuthConfig.configure_providers()
-              conn
-            end
-          )
+        person = FakeOAuthProvider.person(:google)
 
-        assert signed_in_user(conn)
+        {conn, _log} =
+          with_log(fn ->
+            sign_in(conn, person,
+              params: %{"return_to" => "/somewhere", "add_account" => "0"},
+              between: fn conn ->
+                set(unquote(key), unquote(value))
+                :ok = OAuthConfig.configure_providers()
+                conn
+              end
+            )
+          end)
+
+        assert_refused(conn)
+        assert flash(conn, :error) == unquote(message)
+        assert_keys_cleared(conn)
+        # Not even the code is exchanged.
+        assert provider_requests() == []
+        refute Auth.get_user_by_email(person.email)
       end
     end
 
-    # Becomes: one general message, whatever the provider or the strategy said.
+    test "an unknown provider, in both phases", %{conn: conn} do
+      for path <- [auth_path("twitter"), callback_path("twitter")] do
+        {conn, _log} = with_log(fn -> get(conn, path, %{"code" => "x"}) end)
+
+        assert_refused(conn)
+        assert flash(conn, :error) == "Sign-in with this provider is not available."
+        assert provider_requests() == []
+      end
+    end
+
     for provider <- @providers do
-      test "#{provider}: a cancelled sign-in shows the strategy's text", %{conn: conn} do
-        {conn, _log} = with_log(fn -> return_cancelled(conn, unquote(provider)) end)
+      test "#{provider}: a cancelled sign-in shows a general message", %{conn: conn} do
+        {conn, log} = with_log(fn -> return_cancelled(conn, unquote(provider)) end)
 
-        assert flash(conn, :error) == "Authentication failed: No code received"
+        assert flash(conn, :error) == "Authentication failed. Please try again."
+        assert log =~ "OAuth authentication failure via #{unquote(provider)}: cancelled"
       end
 
-      test "#{provider}: a wrong state shows the strategy's text", %{conn: conn} do
-        {conn, _log} = with_log(fn -> return_with_wrong_state(conn, unquote(provider)) end)
+      test "#{provider}: a wrong state shows a general message", %{conn: conn} do
+        {conn, log} = with_log(fn -> return_with_wrong_state(conn, unquote(provider)) end)
 
-        assert flash(conn, :error) ==
-                 "Authentication failed: Cross-Site Request Forgery attack"
+        assert flash(conn, :error) == "Authentication failed. Please try again."
+        assert log =~ "OAuth authentication failure via #{unquote(provider)}: csrf_attack"
       end
     end
 
-    # Becomes: one general message.
-    test "a failed exchange shows what Google said", %{conn: conn} do
+    test "a failed exchange with Google does not show what Google said", %{conn: conn} do
       {conn, _log} = with_log(fn -> return_with_refused_code(conn, :google) end)
 
-      assert flash(conn, :error) == "Authentication failed: Bad Request"
+      assert flash(conn, :error) == "Authentication failed. Please try again."
     end
 
-    # Becomes: one general message.
-    test "a failed exchange with GitHub shows what GitHub said", %{conn: conn} do
+    test "a failed exchange with GitHub does not show what GitHub said", %{conn: conn} do
       {conn, _log} = with_log(fn -> return_with_refused_code(conn, :github) end)
 
-      assert flash(conn, :error) ==
-               "Authentication failed: The code passed is incorrect or expired."
+      assert flash(conn, :error) == "Authentication failed. Please try again."
     end
 
-    # Becomes: one general message.
-    test "an HTTP error from GitHub's token endpoint shows the strategy's text", %{conn: conn} do
+    test "an HTTP error from GitHub's token endpoint shows a general message", %{conn: conn} do
       {conn, _log} = with_log(fn -> return_with_github_http_error(conn) end)
 
-      assert flash(conn, :error) == "Authentication failed: Failed to obtain an access token"
+      assert flash(conn, :error) == "Authentication failed. Please try again."
     end
 
-    # Becomes: one general message. Today the whole answer of Facebook's token endpoint,
-    # headers and body, is put on the page.
-    test "a failed exchange with Facebook shows its whole answer", %{conn: conn} do
-      {conn, _log} = with_log(fn -> return_with_refused_code(conn, :facebook) end)
+    # The token endpoint's answer used to be on the page, headers and body.
+    test "a failed exchange with Facebook shows and logs none of its answer", %{conn: conn} do
+      log =
+        capture_debug_log(fn ->
+          send(self(), {:conn, return_with_refused_code(conn, :facebook)})
+        end)
 
-      message = flash(conn, :error)
-      assert message =~ "Server responded with status: 400"
-      assert message =~ "content-type: application/json"
-      assert message =~ "Code was already used"
+      assert_received {:conn, conn}
+      assert flash(conn, :error) == "Authentication failed. Please try again."
+      line = phoenix_kit_line(log, "OAuth authentication failure via facebook")
+
+      for text <- ["Server responded", "content-type", "Code was already used"] do
+        refute line =~ text
+        refute Enum.any?(phoenix_kit_lines(log), &(&1 =~ text))
+      end
     end
 
-    # Becomes: a refusal with a message.
-    test "a return to a browser acting for an organization is a server error", %{} do
+    test "a return to a browser acting for an organization is refused", %{} do
       set("multi_session_enabled", true)
       %{conn: plain, person: person} = plain_browser()
       FakeOAuthProvider.serve(FakeOAuthProvider.person(:google))
@@ -725,48 +784,281 @@ defmodule PhoenixKit.Integration.Users.OAuthSignInFlowTest do
         |> put_req_cookie(cookie, started.resp_cookies[cookie].value)
         |> init_test_session(Map.put(session, "oauth_add_account_intent", "add_account"))
 
-      assert_error_sent 500, fn ->
-        come_back(returning, :google, %{"code" => "the-code", "state" => query["state"]})
+      tokens = Repo.aggregate(UserToken, :count)
+
+      conn = come_back(returning, :google, %{"code" => "the-code", "state" => query["state"]})
+
+      assert conn.status == 302
+      assert redirected_to(conn) != log_in_path()
+
+      assert flash(conn, :error) ==
+               "Return to your own account before adding another account."
+
+      for key <- ["user_token", "pk_session_accounts", "pk_organization_token"] do
+        assert get_session(conn, key) == session[key], "#{key} changed"
       end
+
+      assert Repo.aggregate(UserToken, :count) == tokens
+      assert_keys_cleared(conn)
     end
 
-    # Becomes: uuid, provider and code only.
-    test "the log names the address of a sign-in", %{conn: conn} do
+    test "the log of a sign-in names the account, not the address", %{conn: conn} do
       person = FakeOAuthProvider.person(:google)
 
-      log = capture_debug_log(fn -> sign_in(conn, person) end)
+      log = capture_debug_log(fn -> send(self(), {:conn, sign_in(conn, person)}) end)
 
-      assert phoenix_kit_line(log, "authenticated via OAuth") =~ person.email
+      assert_received {:conn, conn}
+      line = phoenix_kit_line(log, "authenticated via OAuth")
+      assert line =~ signed_in_user(conn).uuid
+      assert line =~ "google"
+      refute_address(log, person)
     end
 
-    # Becomes: no address.
-    test "the log names the address of a refused link", %{conn: conn} do
+    test "the log of a refused link names no address", %{conn: conn} do
       person = FakeOAuthProvider.person(:google, %{verified: false})
       account(person.email)
 
       {_, log} = with_log(fn -> sign_in(conn, person) end)
 
-      assert phoenix_kit_line(log, "OAuth link refused") =~ person.email
+      assert phoenix_kit_line(log, "OAuth link refused") =~ "google"
+      refute_address(log, person)
     end
 
-    # Becomes: no address.
-    test "the log names the address of a registration that failed", %{conn: conn} do
+    test "the log of a registration that failed names the fields, not the address", %{
+      conn: conn
+    } do
       spend_registrations(conn)
       person = FakeOAuthProvider.person(:google)
 
       {_, log} = with_log(fn -> sign_in(conn, person) end)
 
-      assert phoenix_kit_line(log, "OAuth authentication failed") =~ person.email
+      assert phoenix_kit_line(log, "OAuth authentication failed") =~
+               "via google: refused fields [:email]"
+
+      refute_address(log, person)
     end
 
-    # Becomes: no address.
-    test "the log names the address of a refused registration", %{conn: conn} do
+    test "the log of a refused registration names no address", %{conn: conn} do
       set("allow_registration", false)
       person = FakeOAuthProvider.person(:google)
 
       log = capture_debug_log(fn -> sign_in(conn, person) end)
 
-      assert phoenix_kit_line(log, "OAuth registration refused") =~ person.email
+      assert phoenix_kit_line(log, "OAuth registration refused") =~ "google"
+      refute_address(log, person)
+    end
+  end
+
+  # ── Refused: the same in both phases ───────────────────────────────
+
+  describe "a refusal is the same answer in both phases" do
+    @general_off "OAuth authentication is currently disabled. " <>
+                   "Please contact your administrator to enable it."
+    @unavailable "Sign-in with this provider is not available."
+
+    for {why, name, setting, message} <- [
+          {"the site's switch is off", "github", {"oauth_enabled", false}, @general_off},
+          {"the provider is unknown", "twitter", nil, @unavailable},
+          {"its switch is off", "github", {"oauth_github_enabled", false},
+           "OAuth provider 'github' is currently disabled."},
+          {"it has no keys", "github", {"oauth_github_client_secret", ""},
+           "OAuth provider 'github' is not configured. Please contact your administrator."},
+          {"it has no handler", "github", :no_handler, @unavailable}
+        ] do
+      test why, %{conn: conn} do
+        case unquote(Macro.escape(setting)) do
+          nil -> :ok
+          :no_handler -> without_handler(Github)
+          {key, value} -> set(key, value)
+        end
+
+        kept = %{
+          oauth_return_to: "/somewhere",
+          oauth_referral_code: "GOODCODE",
+          oauth_add_account_intent: "add_account"
+        }
+
+        {answers, _log} =
+          with_log(fn ->
+            [
+              get(conn, auth_path(unquote(name))),
+              conn
+              |> init_test_session(kept)
+              |> get(callback_path(unquote(name)), %{"code" => "x", "state" => "y"})
+            ]
+          end)
+
+        for answer <- answers do
+          assert answer.status == 302
+          assert_refused(answer)
+          assert flash(answer, :error) == unquote(message)
+        end
+
+        # The return takes the attempt's keys away even when it is refused.
+        assert_keys_cleared(List.last(answers))
+        assert provider_requests() == []
+        assert Repo.aggregate(OAuthProvider, :count) == 0
+      end
+    end
+  end
+
+  # ── Between the two phases ─────────────────────────────────────────
+
+  describe "between the two phases" do
+    test "an abandoned attempt leaves nothing to the next one", %{conn: conn} do
+      set("multi_session_enabled", true)
+      ModuleRegistry.register(StubReferrals)
+      on_exit(fn -> ModuleRegistry.unregister(StubReferrals) end)
+      default = conn |> sign_in(FakeOAuthProvider.person(:google)) |> redirected_to()
+      refute_received {:use_code, _, _}
+
+      FakeOAuthProvider.serve(FakeOAuthProvider.person(:google))
+
+      {abandoned, _} =
+        start(browser(build_conn()), :google, %{
+          "return_to" => Routes.path("/dashboard/settings"),
+          "referral_code" => "GOODCODE",
+          "add_account" => "1"
+        })
+
+      # The same browser starts over, plainly.
+      next = browser(build_conn()) |> init_test_session(get_session(abandoned))
+      conn = sign_in(next, FakeOAuthProvider.person(:google))
+
+      assert redirected_to(conn) == default
+      assert flash(conn, :info) == "Successfully signed in with Google!"
+      refute_received {:use_code, _, _}
+    end
+
+    test "begun with PhoenixKit's handler, finished with a module's", %{conn: conn} do
+      person = FakeOAuthProvider.person(:github)
+      return_to = Routes.path("/dashboard/settings")
+
+      conn =
+        sign_in(conn, person,
+          params: %{"return_to" => return_to},
+          between: fn conn ->
+            register_github_module()
+            conn
+          end
+        )
+
+      assert signed_in_user(conn).email == person.email
+      assert flash(conn, :info) == "Successfully signed in with Module GitHub!"
+      assert redirected_to(conn) == return_to
+      assert_received {:module_handler, :callback}
+      refute_received {:module_handler, :request}
+    end
+  end
+
+  # ── A module's handler and the controller ──────────────────────────
+
+  describe "what a handler leaves to the controller" do
+    setup do
+      register_github_module()
+    end
+
+    @elsewhere "https://provider.example/authorize"
+
+    test "a redirect that is prepared and not sent is sent", %{conn: conn} do
+      prepared = [
+        fn conn ->
+          conn
+          |> Plug.Conn.put_resp_header("location", @elsewhere)
+          |> Plug.Conn.resp(302, "")
+        end,
+        fn conn ->
+          conn
+          |> Plug.Conn.put_resp_header("location", @elsewhere)
+          |> Plug.Conn.put_status(302)
+        end
+      ]
+
+      for answer <- prepared do
+        Process.put(:request, answer)
+
+        conn = get(conn, auth_path(:github), %{"return_to" => "/somewhere"})
+
+        assert conn.state == :sent
+        assert redirected_to(conn) == @elsewhere
+        assert get_session(conn, :oauth_return_to) == "/somewhere"
+      end
+    end
+
+    test "a request that leads nowhere is a failed sign-in, and keeps no keys", %{conn: conn} do
+      for answer <- [
+            &Plug.Conn.put_status(&1, 302),
+            &Plug.Conn.resp(&1, 200, "a page of the module's own"),
+            fn _conn -> raise "the-secret-in-the-message" end
+          ] do
+        Process.put(:request, answer)
+
+        {conn, log} =
+          with_log(fn -> get(conn, auth_path(:github), %{"return_to" => "/somewhere"}) end)
+
+        assert_refused(conn)
+        assert flash(conn, :error) == "Authentication failed. Please try again."
+        assert_keys_cleared(conn)
+        refute log =~ "the-secret-in-the-message"
+      end
+    end
+
+    # Nothing of the account side runs for a return that failed.
+    test "a failed return creates, links, mails and signs in nothing", %{conn: conn} do
+      ModuleRegistry.register(StubReferrals)
+      on_exit(fn -> ModuleRegistry.unregister(StubReferrals) end)
+      set("multi_session_enabled", true)
+      root = account("root_#{System.unique_integer([:positive])}@example.com")
+      token = Auth.generate_user_session_token(root)
+
+      conn =
+        init_test_session(conn, %{
+          user_token: token,
+          pk_session_accounts: [token],
+          oauth_referral_code: "GOODCODE",
+          oauth_add_account_intent: "add_account"
+        })
+
+      counts = fn -> Enum.map([User, UserToken, OAuthProvider], &Repo.aggregate(&1, :count)) end
+      before = counts.()
+      mails()
+
+      for answer <- [
+            &{:error, &1, :cancelled},
+            &{:error, &1, {:failed, "nope"}},
+            # An identity on a halted conn is a failure too.
+            &{:ok, Plug.Conn.halt(&1), identity()},
+            fn _conn -> raise "the-secret-in-the-message" end
+          ] do
+        Process.put(:callback, answer)
+
+        {conn, _log} =
+          with_log(fn -> get(conn, callback_path(:github), %{"code" => "x"}) end)
+
+        assert redirected_to(conn) == log_in_path()
+        assert flash(conn, :error) == "Authentication failed. Please try again."
+        assert flash(conn, :info) == nil
+        assert_kept(conn, token)
+        assert get_session(conn, :pk_session_accounts) == [token]
+        assert counts.() == before
+        assert mails() == []
+        refute_received {:use_code, _, _}
+      end
+    end
+
+    # A handler is asked not to send; one that did keeps its response, and signs nobody in.
+    test "a response the handler sent itself is left as it is", %{conn: conn} do
+      Process.put(:callback, fn conn ->
+        {:ok, Plug.Conn.send_resp(conn, 418, "the module's own"), identity()}
+      end)
+
+      users = Repo.aggregate(User, :count)
+
+      {conn, _log} = with_log(fn -> get(conn, callback_path(:github), %{"code" => "x"}) end)
+
+      assert conn.status == 418
+      assert conn.resp_body == "the module's own"
+      assert Repo.aggregate(User, :count) == users
     end
   end
 
@@ -812,6 +1104,47 @@ defmodule PhoenixKit.Integration.Users.OAuthSignInFlowTest do
   end
 
   # ── Helpers ────────────────────────────────────────────────────────
+
+  defp register_github_module do
+    :ok = ModuleRegistry.register(GithubModule)
+    on_exit(fn -> ModuleRegistry.unregister(GithubModule) end)
+  end
+
+  # PhoenixKit's GitHub as it will be once its handler has left: a row of the table that
+  # nothing answers for.
+  defp without_handler(module) do
+    {^module, code, file} = :code.get_object_code(module)
+    {:ok, ^module, empty} = :compile.forms([{:attribute, 1, :module, module}])
+
+    load = fn binary ->
+      :code.purge(module)
+      {:module, ^module} = :code.load_binary(module, file, binary)
+    end
+
+    load.(empty)
+    on_exit(fn -> load.(code) end)
+  end
+
+  defp identity do
+    %PhoenixKit.Users.OAuth.Identity{
+      provider_uid: "4711",
+      email: "from_the_module@example.com",
+      email_verified: true,
+      vouches_for_address: true
+    }
+  end
+
+  # Registration itself logs the new account's address when it gives it a role, for a
+  # password sign-up too; that line is not the sign-in's.
+  defp refute_address(log, person) do
+    lines = Enum.reject(phoenix_kit_lines(log), &(&1 =~ "assigned user role"))
+    assert lines != []
+    refute Enum.any?(lines, &(&1 =~ person.email))
+  end
+
+  defp phoenix_kit_lines(log) do
+    log |> String.split("\n") |> Enum.filter(&(&1 =~ "PhoenixKit" or &1 =~ "OAuth"))
+  end
 
   defp assert_refused(conn) do
     assert redirected_to(conn) == log_in_path()

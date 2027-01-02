@@ -1,11 +1,11 @@
 if Code.ensure_loaded?(Ueberauth) do
   defmodule PhoenixKitWeb.Users.OAuth do
     @moduledoc """
-    OAuth authentication controller using Ueberauth with dynamic provider configuration.
+    The sign-in by provider at `/users/auth/:provider`.
 
-    This controller uses `Ueberauth.run_request/4` and `Ueberauth.run_callback/4` for
-    dynamic OAuth invocation, eliminating compile-time configuration requirements.
-    OAuth credentials are loaded from database at runtime.
+    The provider is looked up in `PhoenixKit.SignInProvider`: PhoenixKit's own handler or a
+    module's talks to it. Everything that decides who gets in is here and in
+    `PhoenixKit.Users.OAuth`. The keys are read from the database on each request.
 
     This controller requires the following optional dependencies to be installed:
     - ueberauth
@@ -33,18 +33,17 @@ if Code.ensure_loaded?(Ueberauth) do
 
     plug PhoenixKitWeb.Plugs.EnsureOAuthScheme
     plug PhoenixKitWeb.Plugs.EnsureOAuthConfig
-    # NOTE: No `plug Ueberauth` - we call Ueberauth.run_request/4 and run_callback/4 dynamically
+    # NOTE: No `plug Ueberauth` - the handlers run their strategies dynamically
 
-    alias PhoenixKit.Config
     alias PhoenixKit.Settings
+    alias PhoenixKit.SignInProvider
+    alias PhoenixKit.SignInProvider.Context
     alias PhoenixKit.Users.Auth
     alias PhoenixKit.Users.Auth.Scope
     alias PhoenixKit.Users.OAuth
-    alias PhoenixKit.Users.OAuthConfig
     alias PhoenixKit.Users.Setup
     alias PhoenixKit.Utils.IpAddress
     alias PhoenixKit.Utils.Routes
-    alias PhoenixKitWeb.Plugs.EnsureOAuthScheme
     alias PhoenixKitWeb.Users.Auth, as: UserAuth
     alias PhoenixKitWeb.Users.MultiSession
 
@@ -55,23 +54,13 @@ if Code.ensure_loaded?(Ueberauth) do
     # provider-link flow. Value is "add_account" when set.
     @add_account_intent_key :oauth_add_account_intent
 
-    # Map provider names (strings) to strategy modules
-    @provider_strategies %{
-      "google" => Ueberauth.Strategy.Google,
-      "github" => Ueberauth.Strategy.Github,
-      "facebook" => Ueberauth.Strategy.Facebook
-    }
-
     @doc """
-    Initiates OAuth authentication flow.
-
-    Uses `Ueberauth.run_request/4` for dynamic OAuth invocation,
-    reading credentials from database at runtime.
+    Sends the browser to the provider.
     """
     def request(conn, %{"add_account" => "1"} = params) do
       if MultiSession.acting?(get_session(conn)) do
         conn
-        |> put_flash(:error, gettext("Return to your own account before adding another account."))
+        |> put_flash(:error, return_to_own_account())
         |> redirect(to: Routes.safe_destination(conn, scope: conn_scope(conn)))
       else
         request_provider(conn, params)
@@ -80,131 +69,97 @@ if Code.ensure_loaded?(Ueberauth) do
 
     def request(conn, params), do: request_provider(conn, params)
 
-    defp request_provider(conn, %{"provider" => provider} = params) do
-      Logger.debug("PhoenixKit OAuth request for provider: #{provider}")
+    defp request_provider(conn, %{"provider" => name} = params) do
+      Logger.debug("PhoenixKit OAuth request for provider: #{inspect(name)}")
 
-      # Check if OAuth is enabled in settings
-      if oauth_enabled_in_settings?() do
-        # Check if provider is supported and enabled
-        case validate_provider(provider) do
-          {:ok, strategy_module} ->
-            handle_oauth_request(conn, provider, strategy_module, params)
-
-          {:error, :unknown_provider} ->
-            Logger.warning("PhoenixKit OAuth: Unknown provider '#{provider}'")
-
-            conn
-            |> put_flash(
-              :error,
-              gettext("Unknown OAuth provider: %{provider}", provider: provider)
-            )
-            |> redirect(to: Routes.path("/users/log-in"))
-
-          {:error, :provider_disabled} ->
-            Logger.warning("PhoenixKit OAuth: Provider '#{provider}' is disabled in settings")
-
-            conn
-            |> put_flash(
-              :error,
-              gettext("OAuth provider '%{provider}' is currently disabled.", provider: provider)
-            )
-            |> redirect(to: Routes.path("/users/log-in"))
-
-          {:error, :no_credentials} ->
-            Logger.warning(
-              "PhoenixKit OAuth: No credentials configured for provider '#{provider}'"
-            )
-
-            conn
-            |> put_flash(
-              :error,
-              gettext(
-                "OAuth provider '%{provider}' is not configured. Please contact your administrator.",
-                provider: provider
-              )
-            )
-            |> redirect(to: Routes.path("/users/log-in"))
-        end
-      else
-        Logger.warning("PhoenixKit OAuth: OAuth is disabled in settings")
-
-        conn
-        |> put_flash(
-          :error,
-          gettext(
-            "OAuth authentication is currently disabled. Please contact your administrator to enable it."
-          )
-        )
-        |> redirect(to: Routes.path("/users/log-in"))
+      case available_provider(name) do
+        {:ok, provider} -> start_sign_in(conn, provider, params)
+        {:error, refusal} -> refuse(conn, name, refusal)
       end
     end
 
-    defp handle_oauth_request(conn, provider, strategy_module, params) do
-      # Store referral_code, return_to, and add-account intent in session.
-      # The add-account intent is set when the request comes from the "Add account"
-      # modal (add_account=1 query param). It is consumed and cleared in the callback.
+    # The checks of both phases, in this order. A refusal is answered the same in both.
+    defp available_provider(name) do
+      with :ok <- check(Settings.get_boolean_setting("oauth_enabled", false), :oauth_disabled),
+           {:ok, provider} <- fetch_provider(name),
+           :ok <- check(provider_enabled?(provider), :provider_disabled),
+           :ok <- check(Settings.has_oauth_credentials_direct?(provider.id), :no_credentials) do
+        {:ok, provider}
+      end
+    end
+
+    defp check(true, _refusal), do: :ok
+    defp check(_, refusal), do: {:error, refusal}
+
+    # A name that is not a provider and a provider nobody serves get one answer.
+    defp fetch_provider(name) do
+      with :error <- SignInProvider.fetch(name), do: {:error, :unavailable}
+    end
+
+    defp provider_enabled?(provider),
+      do: Settings.get_boolean_setting("oauth_#{provider.id}_enabled", false)
+
+    defp refuse(conn, name, refusal) do
+      Logger.warning("PhoenixKit OAuth: sign-in with #{inspect(name)} refused: #{refusal}")
+
+      to_log_in(conn, :error, refusal_message(refusal, name))
+    end
+
+    defp refusal_message(:oauth_disabled, _name) do
+      gettext(
+        "OAuth authentication is currently disabled. Please contact your administrator to enable it."
+      )
+    end
+
+    defp refusal_message(:unavailable, _name),
+      do: gettext("Sign-in with this provider is not available.")
+
+    defp refusal_message(:provider_disabled, name),
+      do: gettext("OAuth provider '%{provider}' is currently disabled.", provider: name)
+
+    defp refusal_message(:no_credentials, name) do
+      gettext(
+        "OAuth provider '%{provider}' is not configured. Please contact your administrator.",
+        provider: name
+      )
+    end
+
+    defp start_sign_in(conn, provider, params) do
+      # Set or cleared: the referral code, the return address and the add-account
+      # mark of an earlier attempt must not ride along with this one.
       conn =
         conn
         |> maybe_put_session(:oauth_referral_code, params["referral_code"])
         |> maybe_put_session(:oauth_return_to, params["return_to"])
         |> maybe_set_add_account_intent(params)
 
-      # Dynamic Ueberauth call - reads credentials from Application env
-      # (configured by EnsureOAuthConfig plug)
-      Ueberauth.run_request(conn, provider, provider_config(conn, provider, strategy_module))
-    end
-
-    # The options of one dynamic Ueberauth call, the same for the request and
-    # the callback phase (the provider compares the `redirect_uri` of the two).
-    #
-    # `run_request/4` and `run_callback/4` take the strategy options from this
-    # tuple alone and never look at `config :ueberauth, Ueberauth, providers:`,
-    # so the options PhoenixKit runs a provider with (GitHub's `user:email`
-    # scope, Google's `allow_unverified_email`) have to be in it.
-    #
-    # `:callback_url` is the address `EnsureOAuthScheme` resolved. Without it
-    # Ueberauth builds the URL from the raw `Host` header, which behind a proxy
-    # that rewrites `Host` is the upstream's name (Ueberauth 0.12 stopped
-    # reading `X-Forwarded-Host`).
-    defp provider_config(conn, provider, strategy_module) do
-      base_path = Config.UeberAuth.get_base_path()
-      request_path = "#{base_path}/#{provider}"
-      callback_path = "#{request_path}/callback"
-
-      options =
-        provider
-        |> String.to_existing_atom()
-        |> OAuthConfig.strategy_options()
-        |> Keyword.merge(
-          request_path: request_path,
-          callback_path: callback_path,
-          callback_url: EnsureOAuthScheme.callback_url(conn, mounted_path(conn, callback_path))
-        )
-
-      {strategy_module, options}
-    end
-
-    # As Ueberauth does for the callback path: below the router's mount point.
-    defp mounted_path(conn, path), do: Path.join(["/" | conn.script_name] ++ [path])
-
-    defp validate_provider(provider) do
-      case Map.get(@provider_strategies, provider) do
-        nil ->
-          {:error, :unknown_provider}
-
-        strategy_module ->
-          # Check if provider is enabled in settings
-          if Settings.get_boolean_setting("oauth_#{provider}_enabled", false) do
-            # Check if credentials exist
-            if Settings.has_oauth_credentials_direct?(String.to_existing_atom(provider)) do
-              {:ok, strategy_module}
-            else
-              {:error, :no_credentials}
-            end
-          else
-            {:error, :provider_disabled}
-          end
+      case SignInProvider.request(provider, conn, Context.new(conn, provider)) do
+        {:ok, conn} -> deliver(conn)
+        {:error, conn, _failure} -> failed(conn)
       end
+    end
+
+    # A redirect the handler prepared and did not send.
+    defp deliver(%Plug.Conn{state: state} = conn) when state in [:unset, :set],
+      do: send_resp(conn, conn.status, conn.resp_body || "")
+
+    defp deliver(conn), do: conn
+
+    # One message whatever went wrong: what a provider or a strategy says can hold a token.
+    # A response the handler sent itself cannot be taken back.
+    defp failed(%Plug.Conn{state: state} = conn)
+         when state in [:unset, :set, :set_chunked, :set_file] do
+      conn
+      |> clear_oauth_session_keys()
+      |> to_log_in(:error, gettext("Authentication failed. Please try again."))
+    end
+
+    defp failed(conn), do: conn
+
+    defp to_log_in(conn, kind, message) do
+      conn
+      |> put_flash(kind, message)
+      |> redirect(to: Routes.path("/users/log-in"))
     end
 
     # Set-or-CLEAR, never leave the previous attempt's value behind. A no-op on
@@ -227,111 +182,81 @@ if Code.ensure_loaded?(Ueberauth) do
       |> delete_session(@add_account_intent_key)
     end
 
-    defp oauth_enabled_in_settings? do
-      Settings.get_boolean_setting("oauth_enabled", false)
+    # What the first phase kept, taken out of the session whatever comes of the return.
+    defp take_attempt(conn) do
+      attempt = %{
+        referral_code: get_session(conn, :oauth_referral_code),
+        return_to: get_session(conn, :oauth_return_to),
+        add_account?: get_session(conn, @add_account_intent_key) == "add_account"
+      }
+
+      {clear_oauth_session_keys(conn), attempt}
     end
 
     @doc """
-    Handles OAuth callback from provider.
-
-    Uses `Ueberauth.run_callback/4` for dynamic OAuth invocation,
-    then processes the result from conn.assigns.
+    Takes the browser back from the provider.
     """
-    def callback(conn, %{"provider" => provider} = _params) do
-      Logger.debug("PhoenixKit OAuth callback for provider: #{provider}")
+    def callback(conn, %{"provider" => name} = _params) do
+      Logger.debug("PhoenixKit OAuth callback for provider: #{inspect(name)}")
 
-      case Map.get(@provider_strategies, provider) do
-        nil ->
-          Logger.error("PhoenixKit OAuth: Unknown provider in callback: #{provider}")
+      {conn, attempt} = take_attempt(conn)
 
-          conn
-          |> put_flash(:error, gettext("Unknown OAuth provider: %{provider}", provider: provider))
-          |> redirect(to: Routes.path("/users/log-in"))
-
-        strategy_module ->
-          # Dynamic Ueberauth callback - processes OAuth response
-          conn =
-            Ueberauth.run_callback(
-              conn,
-              provider,
-              provider_config(conn, provider, strategy_module)
-            )
-
-          # Handle the result based on assigns set by Ueberauth
-          handle_callback_result(conn)
+      # Asked again: a provider switched off, or its keys removed, while the person was
+      # away signs nobody in.
+      case available_provider(name) do
+        {:ok, provider} -> finish(conn, provider, attempt)
+        {:error, refusal} -> refuse(conn, name, refusal)
       end
     end
 
-    # Handle successful OAuth authentication
-    defp handle_callback_result(%{assigns: %{ueberauth_auth: auth}} = conn) do
-      track_geolocation = Settings.get_boolean_setting("track_registration_geolocation", false)
-      ip_address = IpAddress.extract_from_conn(conn)
-      referral_code = get_session(conn, :oauth_referral_code)
-      return_to = get_session(conn, :oauth_return_to)
-      # Consume the add-account marker immediately — regardless of outcome below.
-      add_account_intent = get_session(conn, @add_account_intent_key)
+    # Nothing of the account side runs unless the handler came back with an identity.
+    defp finish(conn, provider, attempt) do
+      case SignInProvider.callback(provider, conn, Context.new(conn, provider)) do
+        {:ok, conn, identity} ->
+          sign_in(conn, provider, identity, attempt)
 
-      conn =
-        conn
-        |> delete_session(:oauth_referral_code)
-        |> delete_session(:oauth_return_to)
-        |> delete_session(@add_account_intent_key)
+        {:error, conn, failure} ->
+          Logger.warning(
+            "PhoenixKit: OAuth authentication failure via #{provider.id}: " <>
+              failure_code(failure)
+          )
+
+          failed(conn)
+      end
+    end
+
+    defp failure_code(:cancelled), do: "cancelled"
+    defp failure_code({:failed, code}), do: code
+
+    # The log names the account, the provider and the reason, never an address.
+    defp sign_in(conn, provider, identity, attempt) do
+      name = Atom.to_string(provider.id)
 
       opts = [
-        track_geolocation: track_geolocation,
-        ip_address: ip_address,
-        referral_code: referral_code,
+        track_geolocation: Settings.get_boolean_setting("track_registration_geolocation", false),
+        ip_address: IpAddress.extract_from_conn(conn),
+        referral_code: attempt.referral_code,
         first_owner: Setup.claim_from_conn(conn)
       ]
 
-      case OAuth.handle_oauth_callback(auth, opts) do
+      case OAuth.sign_in(name, identity, opts) do
         {:ok, user} ->
-          Logger.info(
-            "PhoenixKit: User #{user.uuid} (#{user.email}) authenticated via OAuth (#{auth.provider})"
-          )
-
-          # When the add-account intent is present AND the root session is still valid AND
-          # the multi-session gate allows it, add the OAuth user to the stack instead of
-          # performing a full login. This mirrors the password add_account/3 path.
-          cond do
-            add_account_intent == "add_account" and
-                MultiSession.gate_allowed?(get_session(conn)) ->
-              handle_oauth_add_account(conn, user, return_to)
-
-            # Intent was set but the gate is now closed (setting toggled off, or the
-            # root token expired). Don't silently replace the primary session with a
-            # full login — surface it and return home.
-            add_account_intent == "add_account" ->
-              conn
-              |> put_flash(:error, gettext("Account switching is currently disabled."))
-              |> redirect(to: Routes.safe_destination(conn, scope: conn_scope(conn)))
-
-            true ->
-              flash_message =
-                gettext("Successfully signed in with %{provider}!",
-                  provider: format_provider_name(auth.provider)
-                )
-
-              # No checkbox in an OAuth round-trip, so persistence follows the
-              # site-wide policy setting.
-              login_params =
-                Map.put(UserAuth.remember_me_params(), "return_to", return_to)
-
-              conn
-              |> put_flash(:info, flash_message)
-              |> UserAuth.log_in_user(user, login_params)
-          end
+          Logger.info("PhoenixKit: User #{user.uuid} authenticated via OAuth (#{name})")
+          signed_in(conn, user, provider, attempt)
 
         {:error, %Ecto.Changeset{} = changeset} ->
-          errors = format_changeset_errors(changeset)
-
           Logger.warning(
-            "PhoenixKit: OAuth authentication failed for #{auth.info.email}: #{inspect(errors)}"
+            "PhoenixKit: OAuth authentication failed via #{name}: " <>
+              "refused fields #{inspect(Keyword.keys(changeset.errors))}"
           )
 
-          conn
-          |> put_flash(:error, gettext("Authentication failed: %{errors}", errors: errors))
-          |> redirect(to: Routes.path("/users/log-in"))
+          to_log_in(
+            conn,
+            :error,
+            gettext("Authentication failed: %{errors}",
+              errors: format_changeset_errors(changeset)
+            )
+          )
 
         {:error, :provider_email_unverified} ->
           # An account with this address already exists locally and the provider
@@ -340,18 +265,17 @@ if Code.ensure_loaded?(Ueberauth) do
           # signing in with a password is the way through, and that nothing is
           # broken on their side.
           Logger.warning(
-            "PhoenixKit: OAuth link refused for #{auth.info.email} via #{auth.provider} — " <>
-              "provider did not assert the address is verified and a local account already exists"
+            "PhoenixKit: OAuth link refused via #{name} — provider did not assert the " <>
+              "address is verified and a local account already exists"
           )
 
-          conn
-          |> put_flash(
+          to_log_in(
+            conn,
             :error,
             gettext(
               "An account already exists for that email address. Sign in with your password first, then connect this provider from your account settings."
             )
           )
-          |> redirect(to: Routes.path("/users/log-in"))
 
         {:error, :provider_email_missing} ->
           # The provider gave no address to find or create an account by.
@@ -359,71 +283,73 @@ if Code.ensure_loaded?(Ueberauth) do
           # address the provider verified, so this is also what an unverified
           # GitHub address looks like. Retrying will not help, so say what will.
           Logger.info(
-            "PhoenixKit: OAuth sign-in refused via #{auth.provider} — " <>
+            "PhoenixKit: OAuth sign-in refused via #{name} — " <>
               "the provider shared no verified email address"
           )
 
-          conn
-          |> put_flash(
+          to_log_in(
+            conn,
             :error,
             gettext(
               "%{provider} did not share a verified email address for your account. Verify your email address with %{provider}, or use a different sign-in method.",
-              provider: format_provider_name(auth.provider)
+              provider: provider.name
             )
           )
-          |> redirect(to: Routes.path("/users/log-in"))
 
         {:error, :registration_disabled} ->
           # No new accounts anywhere while `allow_registration` is off. Said
           # plainly, because "authentication failed" would send someone to
           # retry a provider that is working perfectly well.
           Logger.info(
-            "PhoenixKit: OAuth registration refused for #{auth.info.email} via " <>
-              "#{auth.provider} — registration is disabled"
+            "PhoenixKit: OAuth registration refused via #{name} — registration is disabled"
           )
 
-          conn
-          |> put_flash(
+          to_log_in(
+            conn,
             :error,
             gettext("Registration is currently disabled. Contact an administrator for access.")
           )
-          |> redirect(to: Routes.path("/users/log-in"))
 
         {:error, reason} ->
-          Logger.error("PhoenixKit: OAuth authentication error: #{inspect(reason)}")
+          reason = if is_atom(reason), do: reason, else: :unexpected
+          Logger.error("PhoenixKit: OAuth authentication error via #{name}: #{inspect(reason)}")
 
-          conn
-          |> put_flash(
+          to_log_in(
+            conn,
             :error,
             gettext("Authentication failed. Please try again or use a different sign-in method.")
           )
-          |> redirect(to: Routes.path("/users/log-in"))
       end
     end
 
-    # Handle OAuth authentication failure
-    defp handle_callback_result(%{assigns: %{ueberauth_failure: failure}} = conn) do
-      error_message = format_ueberauth_failure(failure)
-      Logger.warning("PhoenixKit: OAuth authentication failure: #{inspect(failure)}")
+    # When the add-account intent is present AND the root session is still valid AND
+    # the multi-session gate allows it, add the OAuth user to the stack instead of
+    # performing a full login. This mirrors the password add_account/3 path.
+    defp signed_in(conn, user, provider, %{return_to: return_to} = attempt) do
+      cond do
+        attempt.add_account? and MultiSession.gate_allowed?(get_session(conn)) ->
+          handle_oauth_add_account(conn, user, return_to)
 
-      conn
-      # Clear every transient OAuth key so a later normal sign-in can't inherit
-      # this abandoned attempt's redirect target or referral attribution.
-      |> clear_oauth_session_keys()
-      |> put_flash(:error, error_message)
-      |> redirect(to: Routes.path("/users/log-in"))
-    end
+        # Intent was set but the gate is now closed (setting toggled off, or the
+        # root token expired). Don't silently replace the primary session with a
+        # full login — surface it and return home.
+        attempt.add_account? ->
+          conn
+          |> put_flash(:error, gettext("Account switching is currently disabled."))
+          |> redirect(to: Routes.safe_destination(conn, scope: conn_scope(conn)))
 
-    # Handle unexpected callback without auth or failure
-    defp handle_callback_result(conn) do
-      Logger.error("PhoenixKit: Unexpected OAuth callback without auth or failure")
+        true ->
+          flash_message =
+            gettext("Successfully signed in with %{provider}!", provider: provider.name)
 
-      conn
-      # Clear every transient OAuth key so a later normal sign-in can't inherit
-      # this abandoned attempt's redirect target or referral attribution.
-      |> clear_oauth_session_keys()
-      |> put_flash(:error, gettext("Authentication failed. Please try again."))
-      |> redirect(to: Routes.path("/users/log-in"))
+          # No checkbox in an OAuth round-trip, so persistence follows the
+          # site-wide policy setting.
+          login_params = Map.put(UserAuth.remember_me_params(), "return_to", return_to)
+
+          conn
+          |> put_flash(:info, flash_message)
+          |> UserAuth.log_in_user(user, login_params)
+      end
     end
 
     # Adds an OAuth-authenticated user to the multi-session stack.
@@ -449,8 +375,17 @@ if Code.ensure_loaded?(Ueberauth) do
           conn
           |> put_flash(:error, gettext("That account is inactive."))
           |> redirect_back(return_to)
+
+        # The person entered an organization while they were at the provider.
+        {:error, :acting_organization} ->
+          conn
+          |> put_flash(:error, return_to_own_account())
+          |> redirect_back(return_to)
       end
     end
+
+    defp return_to_own_account,
+      do: gettext("Return to your own account before adding another account.")
 
     defp redirect_back(conn, return_to) do
       redirect(conn,
@@ -478,19 +413,6 @@ if Code.ensure_loaded?(Ueberauth) do
       |> Scope.for_user()
     end
 
-    # Private helper functions
-
-    defp format_provider_name(provider) when is_atom(provider) do
-      provider |> to_string() |> format_provider_name()
-    end
-
-    defp format_provider_name("google"), do: "Google"
-    defp format_provider_name("github"), do: "GitHub"
-    defp format_provider_name("facebook"), do: "Facebook"
-    defp format_provider_name("twitter"), do: "Twitter"
-    defp format_provider_name("microsoft"), do: "Microsoft"
-    defp format_provider_name(provider), do: String.capitalize(provider)
-
     defp format_changeset_errors(changeset) do
       Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
         Enum.reduce(opts, msg, fn {key, value}, acc ->
@@ -500,19 +422,6 @@ if Code.ensure_loaded?(Ueberauth) do
       |> Enum.map_join("; ", fn {field, errors} ->
         "#{field}: #{Enum.join(errors, ", ")}"
       end)
-    end
-
-    defp format_ueberauth_failure(%Ueberauth.Failure{errors: errors}) do
-      case errors do
-        [] ->
-          gettext("Authentication failed. Please try again.")
-
-        [%{message: message} | _] when is_binary(message) ->
-          gettext("Authentication failed: %{message}", message: message)
-
-        _ ->
-          gettext("Authentication failed. Please try again.")
-      end
     end
   end
 else

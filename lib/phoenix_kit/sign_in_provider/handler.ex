@@ -111,8 +111,8 @@ defmodule PhoenixKit.SignInProvider.Handler do
 
   ## What the two functions return
 
-  `c:request/2` returns the conn with a redirect (`Ueberauth.run_request/4` does that). Anything
-  else is a failed sign-in.
+  `c:request/2` returns the conn with a redirect, a 3xx status and a `location` header
+  (`Ueberauth.run_request/4` does that). Anything else is a failed sign-in.
 
   `c:callback/2` returns the conn **not sent and not halted**: PhoenixKit goes on with it. Any
   answer on a sent or halted conn is a failed sign-in.

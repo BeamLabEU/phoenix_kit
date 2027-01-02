@@ -169,7 +169,7 @@ defmodule PhoenixKit.SignInProvider do
         ]
       }
     ]
-    |> Enum.filter(&Code.ensure_loaded?(&1.handler))
+    |> Enum.filter(&handler?(&1.handler))
     |> Map.new(&{&1.id, &1})
   end
 
@@ -322,10 +322,15 @@ defmodule PhoenixKit.SignInProvider do
     do: {:error, "#{field} must be a function component (one argument)"}
 
   defp check_handler(handler) do
-    if is_atom(handler) and Code.ensure_loaded?(handler) and
-         function_exported?(handler, :request, 2) and function_exported?(handler, :callback, 2),
-       do: :ok,
-       else: {:error, "the handler must be a loaded module with request/2 and callback/2"}
+    if handler?(handler),
+      do: :ok,
+      else: {:error, "the handler must be a loaded module with request/2 and callback/2"}
+  end
+
+  # The one meaning of "has a handler", for PhoenixKit's own and for a module's.
+  defp handler?(handler) do
+    is_atom(handler) and Code.ensure_loaded?(handler) and
+      function_exported?(handler, :request, 2) and function_exported?(handler, :callback, 2)
   end
 
   # The names are exactly the table's, each once; answered in the table's order.
@@ -362,11 +367,12 @@ defmodule PhoenixKit.SignInProvider do
   def request(%__MODULE__{handler: handler}, %Plug.Conn{} = conn, %Context{} = context) do
     case guarded(handler, :request, fn -> handler.request(conn, context) end) do
       {:ok, %Plug.Conn{status: status} = answered} when status in 300..399 ->
-        {:ok, answered}
+        if Plug.Conn.get_resp_header(answered, "location") == [],
+          do: no_redirect(handler, answered, conn),
+          else: {:ok, answered}
 
       {:ok, %Plug.Conn{} = answered} ->
-        bad_answer(handler, :request, "did not redirect")
-        {:error, usable_conn(answered, conn), {:failed, "unknown"}}
+        no_redirect(handler, answered, conn)
 
       {:ok, _other} ->
         bad_answer(handler, :request, "did not return a conn")
@@ -375,6 +381,11 @@ defmodule PhoenixKit.SignInProvider do
       :error ->
         {:error, conn, {:failed, "unknown"}}
     end
+  end
+
+  defp no_redirect(handler, answered, conn) do
+    bad_answer(handler, :request, "did not redirect")
+    {:error, usable_conn(answered, conn), {:failed, "unknown"}}
   end
 
   @doc false

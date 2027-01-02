@@ -9,7 +9,7 @@ defmodule PhoenixKit.Integration.Users.SignInProviderHandlersTest do
   @moduletag :capture_log
 
   import PhoenixKit.Test.OAuthSignInHelpers,
-    only: [setup_providers: 0, set: 2, start: 2, browser: 1, auth_path: 1, callback_path: 1]
+    only: [setup_providers: 0, set: 2, auth_path: 1, callback_path: 1]
 
   alias PhoenixKit.SignInProvider
   alias PhoenixKit.SignInProvider.Context
@@ -148,26 +148,6 @@ defmodule PhoenixKit.Integration.Users.SignInProviderHandlersTest do
         assert cookie.path == auth_path(@id)
         assert cookie.same_site == "Lax"
         assert cookie.secure
-      end
-
-      test "sends the browser where the controller sends it today", %{conn: conn} do
-        {controller, controller_query} = start(browser(conn), @id)
-        {handler, handler_query} = request(@id)
-
-        assert Map.delete(handler_query, "state") == Map.delete(controller_query, "state")
-        assert handler_query["state"]
-
-        cookies = fn conn ->
-          Map.new(conn.resp_cookies, fn {name, options} ->
-            {name, Map.delete(options, :value)}
-          end)
-        end
-
-        assert map_size(cookies.(handler)) == 1
-
-        for {name, options} <- cookies.(handler) do
-          assert cookies.(controller)[name] == options
-        end
       end
 
       test "sends the return address PhoenixKit resolved, not the one of the Host header" do
